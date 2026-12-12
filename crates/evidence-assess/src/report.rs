@@ -4,18 +4,15 @@
 //! For a produced subject that is the adopted version, never a modified working file.
 //! *Usage coverage* shows how much of a subject is cited by other knowledge in the Evidence Graph.
 
-use evidence::format::{KnowledgeOrigin, ObjectId, RefVersion, Selector, Span};
-use evidence::{
-    ClaimSelection, ClaimState, ClaimStatus, Error, Inspection, Knowledge, Project, Result,
-};
+use std::collections::BTreeMap;
+
+use evidence::format::{EvidenceEntry, KnowledgeOrigin, RefVersion, Selector, Span};
+use evidence::{ClaimState, ClaimStatus, Error, Inspection, Knowledge, Project, Result};
 use serde::Serialize;
 
-use crate::policy::{CoveragePolicy, load as coverage_policy};
-
-/// Resolves evidence citations for `knowledge`.
-pub fn claim_selections(inspect: &Inspection<'_>, knowledge: &Knowledge) -> Vec<ClaimSelection> {
-    inspect.claims(knowledge)
-}
+use crate::line_coverage::LineCoverage;
+use crate::policy::{self, CoveragePolicy};
+use crate::{BroadFinding, CoverageAssessment};
 
 /// Coverage status of a line, ordered by priority (the greatest wins where ranges overlap).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
@@ -66,7 +63,10 @@ pub struct CoverageSegment {
     pub end: usize,
     /// Status.
     pub status: LineStatus,
-    /// Evidence entries covering these lines.
+    /// Non-blank lines in this segment.
+    #[serde(skip)]
+    pub counted: usize,
+    /// Claims covering these lines.
     pub claims: Vec<String>,
 }
 
@@ -83,12 +83,36 @@ pub struct CoverageCounts {
     pub broken: usize,
     /// Uncovered lines.
     pub uncovered: usize,
+    /// Lines still matched after excluding broad claims. These overlap the status counts.
+    #[serde(skip)]
+    pub narrow_matched: usize,
 }
 
 impl CoverageCounts {
     /// Non-blank lines.
     pub fn total(&self) -> usize {
         self.matched + self.suspect + self.stale + self.broken + self.uncovered
+    }
+
+    /// Share backed by matched claims.
+    pub fn ratio(&self) -> f64 {
+        share(self.matched, self.total())
+    }
+
+    /// Share backed by matched claims after excluding broad ones.
+    pub fn narrow_ratio(&self) -> f64 {
+        share(self.narrow_matched, self.total())
+    }
+}
+
+impl std::ops::AddAssign<&Self> for CoverageCounts {
+    fn add_assign(&mut self, other: &Self) {
+        self.matched += other.matched;
+        self.suspect += other.suspect;
+        self.stale += other.stale;
+        self.broken += other.broken;
+        self.uncovered += other.uncovered;
+        self.narrow_matched += other.narrow_matched;
     }
 }
 
@@ -143,16 +167,8 @@ pub struct BroadRange {
     pub share: f64,
 }
 
-/// Counted (non-blank) lines of `range`.
-fn counted(blank: &[bool], range: &std::ops::RangeInclusive<usize>) -> usize {
-    range
-        .clone()
-        .filter(|l| !blank.get(l - 1).copied().unwrap_or(true))
-        .count()
-}
-
 #[allow(clippy::cast_precision_loss)]
-fn share(n: usize, total: usize) -> f64 {
+pub(crate) fn share(n: usize, total: usize) -> f64 {
     if total == 0 {
         0.0
     } else {
@@ -160,19 +176,94 @@ fn share(n: usize, total: usize) -> f64 {
     }
 }
 
-/// Computes subject coverage of any knowledge, on its current version.
-pub fn coverage(project: &Project, knowledge: &Knowledge) -> Result<CoverageReport> {
-    let config = coverage_policy(project)?;
-    coverage_with_config(project, knowledge, &config)
+/// One reading of the project for measuring claims, inbound usage and their lines.
+#[derive(Debug)]
+pub struct Coverage<'a> {
+    project: &'a Project,
+    inspect: Inspection<'a>,
+    policy: policy::AssessPolicy,
 }
 
-/// Computes subject coverage of `knowledge` on its current version using an explicit [`CoveragePolicy`].
+impl<'a> Coverage<'a> {
+    /// Load the project's measurement defaults and open one inspection.
+    pub fn new(project: &'a Project) -> Result<Self> {
+        Ok(Self {
+            project,
+            inspect: project.inspect(),
+            policy: policy::load_assess(project)?,
+        })
+    }
+
+    /// Project defaults before any per-subject overrides.
+    pub fn defaults(&self) -> &CoveragePolicy {
+        &self.policy.coverage
+    }
+
+    /// Breadth is measured under the policy of the subject being counted.
+    pub fn policy(&self, knowledge: &Knowledge) -> Result<CoveragePolicy> {
+        Ok(policy::load_for_knowledge(&self.policy, knowledge)?.coverage)
+    }
+
+    /// Measure the claims on the current version of one subject.
+    pub fn subject(&self, knowledge: &Knowledge) -> Result<CoverageReport> {
+        measure_subject(&self.inspect, knowledge, &self.policy(knowledge)?)
+    }
+
+    /// Measure incoming citations from all or a chosen subset of the project.
+    pub fn usage(
+        &self,
+        targets: &[(&Knowledge, Option<String>)],
+        from: Option<&[&Knowledge]>,
+    ) -> Result<Vec<(String, Result<UsageReport>)>> {
+        let citations = collect_citations(self.project, &self.inspect, from);
+        targets
+            .iter()
+            .map(|(knowledge, within)| {
+                let config = self.policy(knowledge)?;
+                let report = usage_of(
+                    &self.inspect,
+                    knowledge,
+                    within.as_deref(),
+                    &citations,
+                    &config,
+                );
+                Ok((knowledge.id.clone(), report))
+            })
+            .collect()
+    }
+
+    /// Read the text measured in this inspection. An editable version may never
+    /// have been stored. Reject a change if a large input had to be reopened.
+    pub fn text(&self, id: &str, snapshot: &str, file: Option<&str>) -> Result<String> {
+        let subject = self.inspect.subject(id, RefVersion::Current)?;
+        if subject.snapshot().to_string() != snapshot {
+            return Err(Error::Conflict(format!(
+                "{id} changed while measuring coverage"
+            )));
+        }
+        subject.text(file)
+    }
+}
+
+/// Computes subject coverage of any knowledge, on its current version.
+pub fn coverage(project: &Project, knowledge: &Knowledge) -> Result<CoverageReport> {
+    Coverage::new(project)?.subject(knowledge)
+}
+
+/// Computes subject coverage using an explicit policy in place of project and subject settings.
 pub fn coverage_with_config(
     project: &Project,
     knowledge: &Knowledge,
     config: &CoveragePolicy,
 ) -> Result<CoverageReport> {
-    let inspect = project.inspect();
+    measure_subject(&project.inspect(), knowledge, config)
+}
+
+fn measure_subject(
+    inspect: &Inspection<'_>,
+    knowledge: &Knowledge,
+    config: &CoveragePolicy,
+) -> Result<CoverageReport> {
     let version = inspect.subject(&knowledge.id, RefVersion::Current)?;
     let text = version.text(None).map_err(|error| {
         let message = format!("`{}`: {error}", knowledge.id);
@@ -184,103 +275,189 @@ pub fn coverage_with_config(
     })?;
     let working_differs = knowledge.definition.origin() == KnowledgeOrigin::Generated
         && !version.matches_path(&knowledge.subject_path);
-    let evals = claim_selections(&inspect, knowledge);
-
-    let mut spans: Vec<(Span, LineStatus, String)> = Vec::new();
-    for eval in &evals {
-        if let Some(span) = &eval.span {
-            spans.push((
-                span.clone(),
-                eval.status.state.into(),
-                eval.status.id.clone(),
-            ));
-        }
-    }
-    let cov = crate::line_coverage::LineCoverage::new(
-        &text,
-        spans.iter().map(|(s, st, _)| (s.clone(), *st)),
-    );
-    let mut lines = Vec::new();
-    let mut counts = CoverageCounts::default();
-    for line in cov.lines() {
-        let status = line.status.unwrap_or(LineStatus::Uncovered);
-        lines.push(status);
-        if line.blank {
-            continue;
-        }
-        match status {
-            LineStatus::Matched => counts.matched += 1,
-            LineStatus::Suspect => counts.suspect += 1,
-            LineStatus::Stale => counts.stale += 1,
-            LineStatus::Broken => counts.broken += 1,
-            LineStatus::Uncovered => counts.uncovered += 1,
-        }
-    }
-
-    let mut segments: Vec<CoverageSegment> = Vec::new();
-    for (i, status) in lines.iter().enumerate() {
-        let n = i + 1;
-        let claims: Vec<String> = spans
-            .iter()
-            .filter(|(s, _, _)| s.lines.contains(&n))
-            .map(|(_, _, id)| id.clone())
-            .collect();
-        match segments.last_mut() {
-            Some(seg) if seg.status == *status && seg.claims == claims => seg.end = n,
-            _ => segments.push(CoverageSegment {
-                start: n,
-                end: n,
-                status: *status,
-                claims,
-            }),
-        }
-    }
-
-    // Broad ranges, and coverage without them.
-    let blank: Vec<bool> = cov.lines().iter().map(|l| l.blank).collect();
-    let counted_total = counts.total();
+    let claims = inspect.claims(knowledge);
+    let mut cov = LineCoverage::from_text(&text);
     let mut broad = Vec::new();
-    let mut narrow: Vec<(Span, LineStatus)> = Vec::new();
-    for eval in &evals {
-        let Some(span) = &eval.span else { continue };
-        let selected = counted(&blank, &span.lines);
-        if config.is_broad(selected, counted_total) {
+    for claim in &claims {
+        if let Some(span) = &claim.span
+            && let Some(selected) = cov.cover(span, LineStatus::from(claim.status.state), config)
+        {
             broad.push(BroadRange {
-                claim: format!("{}#{}", knowledge.id, eval.status.id),
+                claim: format!("{}#{}", knowledge.id, claim.status.id),
                 target: knowledge.id.clone(),
                 path: None,
                 lines: (*span.lines.start(), *span.lines.end()),
                 selected,
-                total: counted_total,
-                share: share(selected, counted_total),
+                total: cov.total,
+                share: share(selected, cov.total),
             });
-        } else {
-            narrow.push((span.clone(), eval.status.state.into()));
         }
     }
-    let ncov = crate::line_coverage::LineCoverage::new(&text, narrow);
-    let mut n_matched = 0;
-    for line in ncov.lines() {
-        if !line.blank && line.status == Some(LineStatus::Matched) {
-            n_matched += 1;
+    let mut counts = CoverageCounts::default();
+    let mut lines = Vec::with_capacity(cov.lines().len());
+    let mut segments: Vec<CoverageSegment> = Vec::new();
+    for line in cov.lines() {
+        let status = line.status.unwrap_or(LineStatus::Uncovered);
+        lines.push(status);
+        if !line.blank {
+            counts.narrow_matched += usize::from(line.narrow == Some(LineStatus::Matched));
+            match status {
+                LineStatus::Matched => counts.matched += 1,
+                LineStatus::Suspect => counts.suspect += 1,
+                LineStatus::Stale => counts.stale += 1,
+                LineStatus::Broken => counts.broken += 1,
+                LineStatus::Uncovered => counts.uncovered += 1,
+            }
+        }
+        let n = line.number;
+        let covering: Vec<_> = claims
+            .iter()
+            .filter(|claim| claim.span.as_ref().is_some_and(|s| s.lines.contains(&n)))
+            .map(|claim| claim.status.id.clone())
+            .collect();
+        let counted = usize::from(!line.blank);
+        match segments.last_mut() {
+            Some(seg) if seg.status == status && seg.claims == covering => {
+                seg.end = n;
+                seg.counted += counted;
+            }
+            _ => segments.push(CoverageSegment {
+                start: n,
+                end: n,
+                status,
+                counted,
+                claims: covering,
+            }),
         }
     }
-
-    let total = counts.total();
     Ok(CoverageReport {
-        narrow_ratio: share(n_matched, total),
+        narrow_ratio: counts.narrow_ratio(),
         broad,
         id: knowledge.id.clone(),
         content: knowledge.definition.origin(),
         subject: knowledge.subject_rel.clone(),
         snapshot: version.snapshot().to_string(),
         working_differs,
-        ratio: share(counts.matched, total),
+        ratio: counts.ratio(),
         counts,
         segments,
-        claims: evals.into_iter().map(|e| e.status).collect(),
+        claims: claims.into_iter().map(|e| e.status).collect(),
         lines,
     })
+}
+
+/// Verification records the measured claims and their outgoing citations.
+/// Inbound usage answers a separate question and does not belong in the report.
+pub(crate) fn assessment(
+    inspect: &Inspection<'_>,
+    knowledge: &Knowledge,
+    config: &CoveragePolicy,
+) -> Result<Option<CoverageAssessment>> {
+    let subject = match measure_subject(inspect, knowledge, config) {
+        Ok(report) => report,
+        Err(Error::NonTextSubject(_)) => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    let uncovered_lines = subject
+        .segments
+        .iter()
+        .filter(|s| s.status == LineStatus::Uncovered && s.counted > 0)
+        .map(|s| format_line_range(s.start, s.end))
+        .collect();
+    let claims: BTreeMap<_, _> = knowledge
+        .definition
+        .claims()
+        .into_iter()
+        .map(|claim| (claim.key(), claim))
+        .collect();
+    let wide: BTreeMap<_, _> = subject
+        .broad
+        .iter()
+        .map(|b| (b.claim.as_str(), b))
+        .collect();
+    let mut broad = Vec::new();
+    for observed in subject.claims {
+        let claim = claims.get(&observed.id).ok_or_else(|| {
+            Error::Invalid(format!("missing claim {}#{}", knowledge.id, observed.id))
+        })?;
+        let key = format!("{}#{}", knowledge.id, observed.id);
+        if let Some(range) = wide.get(key.as_str()) {
+            broad.push(BroadFinding {
+                id: claim.id.clone(),
+                at: claim.at.clone(),
+                from: None,
+                lines: format_line_range(range.lines.0, range.lines.1),
+                selected: range.selected,
+                total: range.total,
+            });
+        }
+        broad.extend(outgoing_ranges(inspect, claim, &observed, config));
+    }
+    let counts = subject.counts;
+    Ok(Some(CoverageAssessment {
+        broad_share: config.effective_broad_share(),
+        broad_min_lines: config.effective_broad_min_lines(),
+        matched: counts.matched,
+        suspect: counts.suspect,
+        stale: counts.stale,
+        broken: counts.broken,
+        uncovered: counts.uncovered,
+        narrow_matched: counts.narrow_matched,
+        uncovered_lines,
+        broad,
+    }))
+}
+
+fn outgoing_ranges(
+    inspect: &Inspection<'_>,
+    claim: &EvidenceEntry,
+    observed: &ClaimStatus,
+    config: &CoveragePolicy,
+) -> Vec<BroadFinding> {
+    let mut findings = Vec::new();
+    for citation in &observed.references {
+        let reference = &citation.reference;
+        let Ok(version) = inspect.subject(&citation.id, reference.version()) else {
+            continue;
+        };
+        let Ok(files) = version.files() else { continue };
+        for file in files {
+            if !path_matches(reference.path(), file.as_deref()) {
+                continue;
+            }
+            let Ok(text) = version.text(file.as_deref()) else {
+                continue;
+            };
+            let Ok(span) = citation_span(reference.selector(), &text) else {
+                continue;
+            };
+            let lines = LineCoverage::<LineStatus>::from_text(&text);
+            if let Some(selected) = lines.broad(&span, config) {
+                let mut fixed = reference.clone();
+                if file.is_some() {
+                    fixed.path = file;
+                }
+                fixed.revision = Some(version.snapshot());
+                findings.push(BroadFinding {
+                    id: claim.id.clone(),
+                    at: claim.at.clone(),
+                    from: Some(fixed),
+                    lines: format_line_range(*span.lines.start(), *span.lines.end()),
+                    selected,
+                    total: lines.total,
+                });
+            }
+        }
+    }
+    findings
+}
+
+fn format_line_range(start: usize, end: usize) -> String {
+    if start == end {
+        start.to_string()
+    } else {
+        format!("{start}-{end}")
+    }
 }
 
 // ---- Usage coverage ----
@@ -328,20 +505,26 @@ pub struct UsageCounts {
     pub broken: usize,
     /// Lines no entry selects.
     pub unused: usize,
+    /// Lines used by at least one narrow citation, regardless of claim state.
+    #[serde(skip)]
+    pub narrow: usize,
+}
+
+impl std::ops::AddAssign<&Self> for UsageCounts {
+    fn add_assign(&mut self, other: &Self) {
+        self.matched += other.matched;
+        self.suspect += other.suspect;
+        self.stale += other.stale;
+        self.broken += other.broken;
+        self.unused += other.unused;
+        self.narrow += other.narrow;
+    }
 }
 
 impl UsageCounts {
     /// Total non-blank lines.
     pub fn total(&self) -> usize {
         self.matched + self.suspect + self.stale + self.broken + self.unused
-    }
-
-    fn add(&mut self, other: &Self) {
-        self.matched += other.matched;
-        self.suspect += other.suspect;
-        self.stale += other.stale;
-        self.broken += other.broken;
-        self.unused += other.unused;
     }
 
     /// Share of non-blank lines that some entry selects (0 without lines).
@@ -355,6 +538,11 @@ impl UsageCounts {
     /// Share of non-blank lines that a matched entry selects (0 without lines).
     pub fn matched_ratio(&self) -> f64 {
         share(self.matched, self.total())
+    }
+
+    /// Share used by at least one narrow citation.
+    pub fn narrow_ratio(&self) -> f64 {
+        share(self.narrow, self.total())
     }
 }
 
@@ -443,46 +631,32 @@ pub struct UsageReport {
     pub unresolved: Vec<String>,
 }
 
-/// One reference of a citation entry.
-#[derive(Debug, Clone)]
-struct Use {
+/// One direct citation, with its resolved target and the state of the citing claim.
+#[derive(Debug)]
+struct Citation {
     target: String,
-    path: Option<String>,
-    selector: Option<Selector>,
-    revision: Option<ObjectId>,
+    reference: evidence::format::Reference,
     state: ClaimState,
     claim: String,
 }
 
-/// Every reference of every citation entry of `from` (all knowledge when `None`).
-fn collect_uses(
+fn collect_citations(
     project: &Project,
     inspect: &Inspection<'_>,
     from: Option<&[&Knowledge]>,
-) -> Vec<Use> {
+) -> Vec<Citation> {
     let mut out = Vec::new();
     for other in project.knowledge() {
         if from.is_some_and(|f| !f.iter().any(|p| p.id == other.id)) {
             continue;
         }
-        let evals = claim_selections(inspect, other);
-        for (claim, eval) in other.definition.citations().into_iter().zip(&evals) {
-            let key = claim.key();
-            for r in claim.from.refs() {
-                let target = other
-                    .resolve_target(r.target())
-                    .unwrap_or_else(|| r.target())
-                    .to_owned();
-                out.push(Use {
-                    target,
-                    path: r.path().map(|p| p.trim_matches('/').to_owned()),
-                    selector: r.selector().cloned(),
-                    revision: match r.version() {
-                        RefVersion::Revision(v) => Some(v),
-                        RefVersion::Current => None,
-                    },
-                    state: eval.status.state,
-                    claim: format!("{}#{key}", other.id),
+        for claim in inspect.claims(other) {
+            for citation in claim.status.references {
+                out.push(Citation {
+                    target: citation.id,
+                    reference: citation.reference,
+                    state: claim.status.state,
+                    claim: format!("{}#{}", other.id, claim.status.id),
                 });
             }
         }
@@ -490,12 +664,24 @@ fn collect_uses(
     out
 }
 
-/// Whether a reference with `path` selects (part of) `file`.
-fn use_path_matches(path: Option<&str>, file: Option<&str>) -> bool {
-    match (path.filter(|p| !p.is_empty()), file) {
+fn path_matches(path: Option<&str>, file: Option<&str>) -> bool {
+    match (
+        path.map(|p| p.trim_matches('/')).filter(|p| !p.is_empty()),
+        file,
+    ) {
         (None, _) => true,
         (Some(_), None) => false,
         (Some(p), Some(f)) => f == p || f.starts_with(&format!("{p}/")),
+    }
+}
+
+fn citation_span(selector: Option<&Selector>, text: &str) -> std::result::Result<Span, String> {
+    match selector {
+        Some(sel) => sel.resolve(text).map_err(|e| format!("{sel}: {e}")),
+        None => Ok(Span {
+            bytes: 0..text.len(),
+            lines: 1..=text.lines().count().max(1),
+        }),
     }
 }
 
@@ -505,25 +691,14 @@ pub fn usage(
     targets: &[(&Knowledge, Option<String>)],
     from: Option<&[&Knowledge]>,
 ) -> Result<Vec<(String, Result<UsageReport>)>> {
-    let inspect = project.inspect();
-    let config = coverage_policy(project)?;
-    let uses = collect_uses(project, &inspect, from);
-    Ok(targets
-        .iter()
-        .map(|(knowledge, within)| {
-            (
-                knowledge.id.clone(),
-                usage_of(&inspect, knowledge, within.as_deref(), &uses, &config),
-            )
-        })
-        .collect())
+    Coverage::new(project)?.usage(targets, from)
 }
 
 fn usage_of(
     inspect: &Inspection<'_>,
     knowledge: &Knowledge,
     within: Option<&str>,
-    uses: &[Use],
+    citations: &[Citation],
     config: &CoveragePolicy,
 ) -> Result<UsageReport> {
     let version = inspect.subject(&knowledge.id, RefVersion::Current)?;
@@ -531,16 +706,19 @@ fn usage_of(
     let within = within
         .map(|w| w.trim_matches('/'))
         .filter(|w| !w.is_empty());
-    let mine: Vec<&Use> = uses.iter().filter(|u| u.target == knowledge.id).collect();
+    let mine: Vec<&Citation> = citations
+        .iter()
+        .filter(|u| u.target == knowledge.id)
+        .collect();
     let mut other_revision: Vec<String> = mine
         .iter()
-        .filter(|u| u.revision.is_some_and(|r| r != current))
+        .filter(|u| u.reference.revision().is_some_and(|r| r != current))
         .map(|u| u.claim.clone())
         .collect();
     other_revision.dedup();
-    let mine: Vec<&Use> = mine
+    let mine: Vec<&Citation> = mine
         .into_iter()
-        .filter(|u| u.revision.is_none_or(|r| r == current))
+        .filter(|u| u.reference.revision().is_none_or(|r| r == current))
         .collect();
 
     let mut files = Vec::new();
@@ -548,7 +726,6 @@ fn usage_of(
     let mut unresolved = Vec::new();
     let mut counts = UsageCounts::default();
     let mut broad = Vec::new();
-    let mut narrow_total = 0;
     for file in version.files()? {
         if let (Some(w), Some(f)) = (within, file.as_deref())
             && f != w
@@ -556,9 +733,9 @@ fn usage_of(
         {
             continue;
         }
-        let here: Vec<&&Use> = mine
+        let here: Vec<&&Citation> = mine
             .iter()
-            .filter(|u| use_path_matches(u.path.as_deref(), file.as_deref()))
+            .filter(|u| path_matches(u.reference.path(), file.as_deref()))
             .collect();
         let text = match version.text(file.as_deref()) {
             Ok(t) => t,
@@ -585,55 +762,30 @@ fn usage_of(
                 ClaimState::Stale => UsageStatus::Stale,
                 ClaimState::Broken => UsageStatus::Broken,
             };
-            let span = match &u.selector {
-                None => Span {
-                    bytes: 0..text.len(),
-                    lines: 1..=n.max(1),
-                },
-                Some(sel) => match sel.resolve(&text) {
-                    Ok(s) => s,
-                    Err(e) => {
-                        let at = file
-                            .as_deref()
-                            .map_or_else(String::new, |f| format!("{f}: "));
-                        unresolved.push(format!("{}: {at}{sel}: {e}", u.claim));
-                        continue;
-                    }
-                },
-            };
-            spans.push((span, status, u.claim.clone()));
+            match citation_span(u.reference.selector(), &text) {
+                Ok(span) => spans.push((span, status, u.claim.clone())),
+                Err(error) => {
+                    let at = file
+                        .as_deref()
+                        .map_or_else(String::new, |f| format!("{f}: "));
+                    unresolved.push(format!("{}: {at}{error}", u.claim));
+                }
+            }
         }
-        let cov = crate::line_coverage::LineCoverage::new(
-            &text,
-            spans.iter().map(|(s, st, _)| (s.clone(), *st)),
-        );
-        let blank: Vec<bool> = cov.lines().iter().map(|l| l.blank).collect();
-        let file_total = blank.iter().filter(|&&b| !b).count();
-        let mut narrow_lines = vec![false; blank.len()];
-        for (span, _, claim) in &spans {
-            let selected = counted(&blank, &span.lines);
-            if config.is_broad(selected, file_total) {
+        let mut cov = LineCoverage::from_text(&text);
+        for (span, status, claim) in &spans {
+            if let Some(selected) = cov.cover(span, *status, config) {
                 broad.push(BroadRange {
                     claim: claim.clone(),
                     target: knowledge.id.clone(),
                     path: file.clone(),
                     lines: (*span.lines.start(), *span.lines.end()),
                     selected,
-                    total: file_total,
-                    share: share(selected, file_total),
+                    total: cov.total,
+                    share: share(selected, cov.total),
                 });
-            } else {
-                for l in span.lines.clone() {
-                    if let Some(m) = narrow_lines.get_mut(l - 1) {
-                        *m = true;
-                    }
-                }
             }
         }
-        let narrow = (0..blank.len())
-            .filter(|&i| !blank[i] && narrow_lines[i])
-            .count();
-        narrow_total += narrow;
         let mut c = UsageCounts::default();
         let mut lines = Vec::with_capacity(n);
         for line in cov.lines() {
@@ -642,6 +794,7 @@ fn usage_of(
             if line.blank {
                 continue;
             }
+            c.narrow += usize::from(line.narrow.is_some());
             match status {
                 UsageStatus::Matched => c.matched += 1,
                 UsageStatus::Suspect => c.suspect += 1,
@@ -669,14 +822,14 @@ fn usage_of(
                 }),
             }
         }
-        counts.add(&c);
+        counts += &c;
         files.push(UsageFile {
             path: file,
             ratio: c.ratio(),
             matched_ratio: c.matched_ratio(),
-            narrow_ratio: share(narrow, c.total()),
+            narrow_ratio: c.narrow_ratio(),
+            narrow: c.narrow,
             counts: c,
-            narrow,
             segments,
             lines,
         });
@@ -690,7 +843,7 @@ fn usage_of(
         snapshot: current.to_string(),
         ratio: counts.ratio(),
         matched_ratio: counts.matched_ratio(),
-        narrow_ratio: share(narrow_total, counts.total()),
+        narrow_ratio: counts.narrow_ratio(),
         counts,
         broad,
         files,

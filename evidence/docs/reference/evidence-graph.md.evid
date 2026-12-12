@@ -6,19 +6,19 @@ visibility = "public"
 [[evidence]]
 id = "title"
 at = "lines:1"
-from = ["spec.extensions.graph", "code.evidence-cli.cli#lines:96-111"]
+from = ["spec.extensions.graph", "code.evidence-cli.cli#lines:97-112"]
 note = "The page title names the `graph` Extension."
 
 [[evidence]]
 id = "name"
 at = "heading:## Name"
-from = ["spec.extensions.graph", "code.evidence-cli.cli#lines:96-111"]
+from = ["spec.extensions.graph", "code.evidence-cli.cli#lines:97-112"]
 note = "`graph` shows the knowledge graph or the result of a GQL query over it, as the command table and its declaration say."
 
 [[evidence]]
 id = "synopsis"
 at = "heading:## Synopsis"
-from = ["spec.extensions.graph", "code.evidence-cli.cli#lines:96-111"]
+from = ["spec.extensions.graph", "code.evidence-cli.cli#lines:97-112"]
 note = "`graph` takes one optional query argument."
 
 [[evidence]]
@@ -73,7 +73,7 @@ id = "options"
 at = "heading:## Options"
 from = [
   "spec.extensions.graph",
-  "code.evidence-cli.cli#lines:96-111",
+  "code.evidence-cli.cli#lines:97-112",
   "code.evidence-graph.lib",
   "code.evidence.graph",
 ]

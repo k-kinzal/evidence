@@ -25,8 +25,9 @@ pub struct Report {
     pub wanted_pages: Vec<Wanted>,
     /// Names that match several pages equally well.
     pub ambiguous: Vec<Ambiguous>,
-    /// Pages whose evidence is not ok (stale or broken claims, failed productions, …).
-    pub stale: Vec<Stale>,
+    /// Pages that need review. The check command keeps its original JSON key.
+    #[serde(rename = "stale")]
+    pub review: Vec<PageReview>,
     /// Markdown files in the pages directory without an evidence file.
     pub unpaired: Vec<String>,
     /// Categories pages name that have no page.
@@ -119,7 +120,7 @@ pub struct Ambiguous {
 
 /// A page whose evidence needs attention.
 #[derive(Debug, Clone, Serialize)]
-pub struct Stale {
+pub struct PageReview {
     /// Page id.
     pub id: String,
     /// Subject path.
@@ -246,7 +247,7 @@ pub fn check(wiki: &Wiki) -> Report {
         .map(|(name, pages)| Ambiguous { name, pages })
         .collect();
 
-    // Stale evidence.
+    // A refresh interval alone needs no editorial review.
     let statuses = wiki.project().statuses();
     for s in &statuses {
         if matches!(s.currency, Currency::Ok | Currency::Due) {
@@ -270,16 +271,16 @@ pub fn check(wiki: &Wiki) -> Report {
         let mut seen = HashSet::new();
         reasons.retain(|reason| seen.insert(reason.clone()));
         reasons.truncate(5);
-        r.stale.push(Stale {
+        r.review.push(PageReview {
             id: s.id.clone(),
             path: s.subject.clone(),
             currency: s.currency,
             reasons,
         });
     }
-    r.stale
+    r.review
         .sort_by(|a, b| b.currency.cmp(&a.currency).then(a.id.cmp(&b.id)));
-    r.stale.truncate(limit);
+    r.review.truncate(limit);
 
     // Markdown files without an evidence file.
     r.unpaired = unpaired(wiki, &prefix, limit);
@@ -406,8 +407,8 @@ fn actions(r: &Report) -> Vec<Action> {
     add(
         "stale",
         "evidence-wiki-refresh",
-        r.stale.len(),
-        "pages whose sources changed or whose claims are not pinned: revise the text, then pin",
+        r.review.len(),
+        "pages needing review after changes, unresolved claims or failed updates",
     );
     add(
         "unpaired",

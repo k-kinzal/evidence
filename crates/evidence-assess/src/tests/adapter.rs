@@ -248,7 +248,7 @@ fn parses_answers_by_question_and_preserves_only_valid_confidence() {
     ] {
         let adapter = adapter(provider);
         assert_eq!(
-            adapter.outcome(&response, "q1").unwrap(),
+            adapter.answer(&response, "q1").unwrap(),
             DecisionAnswer::Assessed {
                 label: DecisionLabel::Supported,
                 probabilities: expected_probs,
@@ -256,11 +256,11 @@ fn parses_answers_by_question_and_preserves_only_valid_confidence() {
             }
         );
         assert_eq!(
-            adapter.outcome(&response, "q2").unwrap(),
+            adapter.answer(&response, "q2").unwrap(),
             DecisionAnswer::Refused
         );
         assert_eq!(
-            adapter.outcome(&response, "q3").unwrap_err().to_string(),
+            adapter.answer(&response, "q3").unwrap_err().to_string(),
             "Decision API omitted the answer for q3"
         );
     }
@@ -289,7 +289,7 @@ fn rejects_unusable_answers_with_the_corresponding_reason() {
         ),
     ] {
         let response = json!({"answers": {"q0": answer}});
-        let actual = adapter.outcome(&response, "q0").unwrap_err().to_string();
+        let actual = adapter.answer(&response, "q0").unwrap_err().to_string();
         assert!(actual.contains(error) && actual.ends_with("q0"), "{actual}");
     }
 }
@@ -301,7 +301,7 @@ fn decision_probabilities_preserve_rounding_and_reject_duplicate_or_incomplete_c
     });
     let response = json!({"answers": {"q0": {"choice": "supported", "probabilities": rounded}}});
     assert_eq!(
-        adapter(Provider::Gemini).outcome(&response, "q0").unwrap(),
+        adapter(Provider::Gemini).answer(&response, "q0").unwrap(),
         DecisionAnswer::Assessed {
             label: DecisionLabel::Supported,
             probabilities: DecisionProbabilities {
@@ -325,7 +325,7 @@ fn decision_probabilities_preserve_rounding_and_reject_duplicate_or_incomplete_c
         });
         assert_eq!(
             adapter(Provider::AzureOpenai)
-                .outcome(&response, "q0")
+                .answer(&response, "q0")
                 .unwrap_err()
                 .to_string(),
             "Decision API returned invalid choice probabilities for q0"

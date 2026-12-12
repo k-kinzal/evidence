@@ -34,10 +34,10 @@ from = [
   "spec.interfaces#heading:### Writing Configuration",
   "code.evidence-cli.commands#lines:40-67",
   "code.evidence-cli.commands#lines:175-184",
-  "code.evidence-cli.commands#lines:562-583",
+  "code.evidence-cli.commands#lines:571-592",
   "code.evidence.distributed.mod#lines:88-93",
   "code.evidence.distributed.mod#lines:95-161",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "test.evidence-cli.distributed#lines:147-189",
 ]
 note = "`init --bare` creates a bare peer, `config set --local remote.origin.url` configures it, `push` reports records and object parts sent, and `clone` names the copy, records `origin`, and restores subjects without running."
@@ -50,11 +50,11 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.format.config#lines:94-108",
   "code.evidence.layout#lines:13-18",
-  "code.evidence-cli.commands#lines:526-547",
-  "code.evidence-cli.commands#lines:549-561",
+  "code.evidence-cli.commands#lines:535-556",
+  "code.evidence-cli.commands#lines:558-570",
   "code.evidence.distributed.mod#lines:88-161",
   "code.evidence-ledger.transport.mod",
-  "test.evidence-cli.cli#lines:597-638",
+  "test.evidence-cli.cli#lines:684-725",
 ]
 note = "A peer is the configuration entry `remote.NAME.url`, a path or `tls://HOST[:PORT]`, shown by `config list --show-origin` and `config get`; the local layer is ignored by Git, and `clone` stores the canonical absolute path of its origin."
 
@@ -64,7 +64,7 @@ at = "heading:## Adding a Peer"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "code.evidence.distributed.worktree#lines:552-563",
   "code.evidence.distributed.worktree#lines:565-604",
   "test.evidence-cli.distributed#lines:385-446",
@@ -79,11 +79,11 @@ from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:## Confidentiality",
   "code.evidence-cli.commands#lines:40-67",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "code.evidence.distributed.worktree#lines:1778-1818",
   "code.evidence-ledger.shared#lines:368-682",
   "code.evidence.storage_policy#lines:29-63",
-  "code.evidence-cli.commands#lines:357-364",
+  "code.evidence-cli.commands#lines:361-368",
   "test.evidence-cli.distributed#lines:1141-1195",
   "test.evidence.distributed.worktree#lines:198-242",
 ]
@@ -97,11 +97,11 @@ from = [
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "code.evidence.distributed.mod#lines:186-269",
   "code.evidence.distributed.worktree#lines:620-682",
-  "code.evidence.distributed.worktree#lines:2020-2046",
+  "code.evidence.distributed.worktree#lines:2020-2053",
   "code.evidence.distributed.store#lines:1161-1179",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.update#lines:195-486",
-  "code.evidence-cli.commands#lines:295-365",
+  "code.evidence.update#lines:185-476",
+  "code.evidence-cli.commands#lines:295-369",
   "test.evidence-cli.distributed#lines:191-243",
 ]
 note = "Status reads only local records; `update --dry-run` fetches and reports incoming versions without restoring or running; an update for targets fetches only them and their dependencies, and restores accepted versions without running."
@@ -146,10 +146,10 @@ from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Writing Configuration",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-cli.cli#lines:141-169",
-  "code.evidence-cli.commands#lines:524-606",
-  "code.evidence-cli.commands#lines:525-547",
-  "test.evidence-cli.cli#lines:640-720",
+  "code.evidence-cli.cli#lines:142-170",
+  "code.evidence-cli.commands#lines:533-615",
+  "code.evidence-cli.commands#lines:534-556",
+  "test.evidence-cli.cli#lines:727-807",
 ]
 note = "No command renames or removes a remote; `config path` lists the layer files, the remote tables are edited by hand, and records already received stay because a transfer only adds."
 

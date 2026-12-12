@@ -71,7 +71,7 @@ from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:## Confidentiality",
   "code.evidence-cli.commands#lines:40-67",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "code.evidence.layout#lines:590-613",
   "code.evidence.distributed.record#lines:92-149",
   "test.evidence-cli.distributed#lines:1141-1195",

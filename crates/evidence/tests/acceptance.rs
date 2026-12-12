@@ -135,6 +135,74 @@ fn produced_and_note(fx: &Fx) {
 }
 
 #[test]
+fn returning_to_a_previous_producer_compares_against_the_adopted_run() {
+    for other in ["B", "A"] {
+        let fx = Fx::new();
+        let declare = |name: &str, value: &str| {
+            fx.write(
+                "report.txt.evid",
+                &evid(&format!(
+                    r#"id = "report"
+visibility = "public"
+[evidence]
+by = "{name}"
+[commands.{name}]
+run = ["printf", "{value}"]
+stdout = true
+"#
+                )),
+            );
+        };
+        fx.write(
+            "summary.txt.evid",
+            &evid(
+                r#"id = "summary"
+visibility = "public"
+[evidence]
+by = "copy"
+from = "report"
+[commands.copy]
+run = ["cat", "{input}"]
+stdout = true
+"#,
+            ),
+        );
+        declare("alpha", "A");
+        assert!(!fx.update(|_| {}).has_failures());
+        declare("beta", other);
+        assert!(!fx.update(|_| {}).has_failures());
+        assert_eq!(fx.read("summary.txt"), other);
+        declare("alpha", "A");
+        let status = fx.status("report");
+        assert_eq!(status.currency, Currency::Stale);
+        assert_eq!(status.commands[0].reasons[0].code, "command-changed");
+        let planned = fx.update(|o| o.dry_run = true);
+        assert_eq!(run(&planned, "report").unwrap().command, "alpha");
+        assert_eq!(fx.read("report.txt"), other);
+        // Reproduction still concerns the recorded beta run.
+        let replay = fx.project().reproduce(&["report".into()]).unwrap();
+        assert!(replay.all_reproduced());
+        assert_eq!(replay.results[0].command.as_deref(), Some("beta"));
+
+        let applied = fx.update(|_| {});
+        assert!(!applied.has_failures(), "{applied:?}");
+        let report = run(&applied, "report").unwrap();
+        assert_eq!(report.command, "alpha");
+        assert_eq!(report.reasons, run(&planned, "report").unwrap().reasons);
+        assert_eq!(run(&applied, "summary").is_some(), other != "A");
+        assert_eq!(fx.read("summary.txt"), "A");
+        let state = fx.state("report");
+        assert_eq!(state.content.unwrap().run, state.runs["alpha"].run);
+        assert_eq!(
+            state.observation,
+            Some(evidence::state::SubjectObservation::Executed)
+        );
+        assert_eq!(fx.status("report").currency, Currency::Ok);
+        assert!(fx.update(|_| {}).runs.is_empty());
+    }
+}
+
+#[test]
 fn editing_a_produced_subject_keeps_its_adopted_version() {
     let fx = Fx::new();
     produced_and_note(&fx);
@@ -1127,6 +1195,27 @@ fn fixed_inputs_do_not_follow_the_current_version() {
             .to_string(),
         v2
     );
+}
+
+#[test]
+fn pin_resolves_complete_paths_and_claim_keys_containing_hashes() {
+    let fx = Fx::new();
+    fx.write("source", "3\n");
+    fx.write("source.evid", &evid("id = 'source'\n"));
+    fx.write("foo#bar.md", "## Total\n\n3\n");
+    fx.write(
+        "foo#bar.md.evid",
+        &evid("id = 'note'\n[[evidence]]\nat = 'heading:## Total'\nfrom = 'source'\n[[evidence]]\nid = 'rest'\nfrom = 'source'\n"),
+    );
+    let report = fx.pin(&["foo#bar.md#heading:## Total"]);
+    assert!(report.recorded);
+    assert_eq!(report.knowledge[0].pinned.len(), 1);
+    assert_eq!(report.knowledge[0].pinned[0].claim, "heading:## Total");
+    fx.write("foo#bar.md#rest", "a separate subject\n");
+    fx.write("foo#bar.md#rest.evid", &evid("id = 'other'\n"));
+    let report = fx.pin(&["foo#bar.md#rest"]);
+    assert_eq!(report.knowledge[0].id, "other");
+    assert!(!fx.state("note").pins.contains_key("rest"));
 }
 
 /// `--pin <target>#<claim>` with an unknown claim id is an error and records nothing.

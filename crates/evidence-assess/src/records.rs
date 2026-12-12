@@ -18,13 +18,13 @@ pub const ASSE_SCHEMA_URL: &str = "https://evidence-cli.github.io/schemas/v1/ass
 /// Default maximum number of evidence entries sharing identical citations grouped per request.
 pub const DEFAULT_QUESTIONS_PER_REQUEST: u16 = 16;
 
-/// An evaluation report (`*.asse`) recording what was evaluated and the minimal specification
-/// required for external re-examination.
+/// An evaluation of one subject version. Checking recorded excerpts requires the
+/// referenced snapshots. Recomputing coverage also requires the historical project state.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 #[schemars(
     title = "Assessment file",
-    description = "Evaluation report recording what subject and grounds were evaluated and the minimal specification required for external re-examination."
+    description = "Evaluation of one subject version, with observed coverage and evaluator answers. Recomputing coverage requires the corresponding project state."
 )]
 pub struct AssessmentFile {
     /// Schema URL declaring the `.asse` format version.
@@ -50,10 +50,22 @@ pub struct AssessmentFile {
 }
 
 impl AssessmentFile {
-    /// Standard sidecar `<subject>.asse` path next to `knowledge.evid_path`.
+    /// Whether verification produced coverage or an evaluator response, including refusals.
+    #[must_use]
+    pub fn has_observations(&self) -> bool {
+        self.coverage.is_some() || !self.decision.is_empty()
+    }
+
+    /// A dedicated `.evid` file owns the matching `.asse` path. A template has no
+    /// subject of its own, so each member's report goes beside that member's subject.
     #[must_use]
     pub fn sidecar_path(knowledge: &Knowledge) -> PathBuf {
-        knowledge.evid_path.with_extension("asse")
+        if let Some(path) = knowledge.definition_path() {
+            return path.with_extension("asse");
+        }
+        let mut name = knowledge.subject_path.as_os_str().to_owned();
+        name.push(".asse");
+        PathBuf::from(name)
     }
 
     /// Validates structural invariants of this evaluation report.
@@ -126,9 +138,35 @@ impl AssessmentFile {
             .map_err(|e| evidence::Error::Invalid(format!("{}: {e}", path.display())))
     }
 
-    /// Reads the sidecar `<subject>.asse` for `knowledge` if present.
+    /// Reads the sidecar for `knowledge`. A previous evaluation may have a different
+    /// snapshot or definition, but it must still refer to this subject.
     pub fn read_knowledge(knowledge: &Knowledge) -> evidence::Result<Option<Self>> {
-        Self::read(&Self::sidecar_path(knowledge))
+        Self::read_for(&Self::sidecar_path(knowledge), knowledge)
+    }
+
+    pub(crate) fn read_for(path: &Path, knowledge: &Knowledge) -> evidence::Result<Option<Self>> {
+        let Some(report) = Self::read(path)? else {
+            return Ok(None);
+        };
+        let subject = match &report.subject {
+            Some(subject) => path.with_file_name(subject),
+            None => path.with_extension(""),
+        };
+        if subject != knowledge.subject_path
+            && !subject.canonicalize().is_ok_and(|actual| {
+                knowledge
+                    .subject_path
+                    .canonicalize()
+                    .is_ok_and(|expected| actual == expected)
+            })
+        {
+            return Err(evidence::Error::Conflict(format!(
+                "{} refers to another subject ({})",
+                path.display(),
+                subject.display()
+            )));
+        }
+        Ok(Some(report))
     }
 }
 
@@ -204,26 +242,14 @@ impl CoverageAssessment {
 
     /// Share (`0.0..=1.0`) of counted non-blank lines in matched entries.
     #[must_use]
-    #[allow(clippy::cast_precision_loss)]
     pub fn ratio(&self) -> f64 {
-        let total = self.total();
-        if total == 0 {
-            0.0
-        } else {
-            self.matched as f64 / total as f64
-        }
+        crate::report::share(self.matched, self.total())
     }
 
     /// Share (`0.0..=1.0`) of counted non-blank lines in matched non-broad entries.
     #[must_use]
-    #[allow(clippy::cast_precision_loss)]
     pub fn narrow_ratio(&self) -> f64 {
-        let total = self.total();
-        if total == 0 {
-            0.0
-        } else {
-            self.narrow_matched as f64 / total as f64
-        }
+        crate::report::share(self.narrow_matched, self.total())
     }
 
     fn validate(&self) -> evidence::Result<()> {

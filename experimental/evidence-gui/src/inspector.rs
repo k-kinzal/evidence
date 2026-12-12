@@ -182,16 +182,28 @@ impl Workbench {
                         }
                         Some(Ok(Detail::Files {
                             subject_path,
-                            definition_path,
+                            source_path,
+                            rendered,
                             subject,
                             definition,
                         })) => column()
                             .gap_3()
-                            .child(self.file_card("Working subject", subject_path, subject, cx))
                             .child(self.file_card(
-                                "Evidence definition",
-                                definition_path,
+                                "Working subject",
+                                subject_path,
+                                subject,
+                                false,
+                                cx,
+                            ))
+                            .child(self.file_card(
+                                if *rendered {
+                                    "Rendered definition"
+                                } else {
+                                    "Evidence definition"
+                                },
+                                source_path,
                                 definition,
+                                *rendered,
                                 cx,
                             )),
                         Some(Ok(Detail::History(history))) => self.history(id, history, cx),
@@ -498,7 +510,7 @@ impl Workbench {
                     .enumerate()
                     .map(|(index, claim)| {
                         let target = format!("{id}#{}", claim.id);
-                        let definition = knowledge.definition.citation(&claim.id);
+                        let definition = knowledge.definition.claim(&claim.id);
                         let request = definition.map(|definition| Excerpt {
                             id: id.clone(),
                             revision: None,
@@ -694,6 +706,7 @@ impl Workbench {
         title: &'static str,
         path: &Path,
         result: &anyhow::Result<Preview>,
+        rendered: bool,
         cx: &Context<Self>,
     ) -> Div {
         let path = path.to_owned();
@@ -708,7 +721,7 @@ impl Workbench {
                     .child(
                         button(
                             gpui::SharedString::from(format!("{title}:open")),
-                            "Open",
+                            if rendered { "Open template" } else { "Open" },
                             Button::Neutral,
                         )
                         .on_click({
@@ -719,7 +732,11 @@ impl Workbench {
                     .child(
                         button(
                             gpui::SharedString::from(format!("{title}:reveal")),
-                            "Reveal",
+                            if rendered {
+                                "Reveal template"
+                            } else {
+                                "Reveal"
+                            },
                             Button::Quiet,
                         )
                         .on_click(move |_, _, cx| cx.reveal_path(&path)),
@@ -1067,6 +1084,9 @@ impl Workbench {
                                 .child(chip(state_label, state_color))
                                 .child(code(file.snapshot.short())),
                         )
+                        .when(!file.has_observations(), |card| {
+                            card.child(subtext("No checks performed"))
+                        })
                         .when_some(file.coverage.as_ref(), |card, cov| {
                             card.child(subtext(format!(
                                 "Coverage: {:.1}% backed ({:.1}% narrow, {} broad)",

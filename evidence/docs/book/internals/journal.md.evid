@@ -32,8 +32,8 @@ from = [
   "spec.interfaces#heading:### Output",
   "code.evidence.journal#lines:344-386",
   "code.evidence.project#lines:409-413",
-  "code.evidence-cli.commands#lines:407-414",
-  "test.evidence-cli.cli#lines:779-834",
+  "code.evidence-cli.commands#lines:417-424",
+  "test.evidence-cli.cli#lines:866-921",
   "code.evidence.journal#lines:777-821",
 ]
 note = "A transaction stopped after its marker is reported by status as an interrupted adoption (`pending_adoptions` in JSON) and completed by the next update without running again, as the Atomicity table and the recovery test show."
@@ -41,7 +41,7 @@ note = "A transaction stopped after its marker is reported by status as an inter
 [[evidence]]
 id = "interrupted-before-the-commit"
 at = "heading:## Interrupted Before the Commit"
-from = ["spec.ledger#heading:## Atomicity", "test.evidence-cli.cli#lines:779-834"]
+from = ["spec.ledger#heading:## Atomicity", "test.evidence-cli.cli#lines:866-921"]
 note = "Without the marker nothing is applied, status shows only the ordinary stale knowledge, and the next update discards the transaction and runs again."
 
 [[evidence]]

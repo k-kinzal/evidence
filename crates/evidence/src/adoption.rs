@@ -412,8 +412,8 @@ impl AdoptedSubjects {
                 let run = parsed.as_ref().and_then(|file| {
                     let (_, cmd_name, cmd) = file.subject_producer()?;
                     let cmd = cmd?;
-                    let mut run = state.runs.get(cmd_name)?.clone();
-                    if state.content.as_ref()?.snapshot != run.subject?
+                    let mut run = state.adopted_run(cmd_name)?.clone();
+                    if run.subject.is_none()
                         || run.subject_storage != Some(SnapshotStorage::Plain)
                         || run
                             .inputs
@@ -620,7 +620,7 @@ fn publish_pins(
     }
     let written: BTreeSet<String> = file
         .iter()
-        .flat_map(|f| f.citations())
+        .flat_map(|f| f.claims())
         .map(crate::format::EvidenceEntry::key)
         .collect();
     let public = pins.iter().all(|(key, pin)| {

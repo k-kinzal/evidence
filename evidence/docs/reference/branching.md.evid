@@ -10,7 +10,7 @@ from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.interfaces#heading:### Commands",
-  "code.evidence-cli.cli#lines:58-95",
+  "code.evidence-cli.cli#lines:58-96",
   "code.evidence.distributed.mod#lines:367-370",
   "code.evidence.distributed.mod#lines:436-446",
   "doc.reference.evidence-branch#lines:1",

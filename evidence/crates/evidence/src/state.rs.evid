@@ -43,26 +43,35 @@ from = ["spec.reproduction#heading:## Replay", "spec.ledger#heading:## Confident
 note = "A confidential snapshot: its encrypted object, its data key wrapped for the project key and for the exact inputs, and the evidence IDs whose exact content opens it, at most 256, sorted and unique."
 
 [[evidence]]
+id = "adopted-run"
+at = "lines:149-169"
+from = [
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## Choosing What Runs",
+]
+note = "Identify the success responsible for the adopted subject using the recorded producer, run and content identities where available. Earlier successes can still supply command-specific context."
+
+[[evidence]]
 id = "state-is-empty"
-at = "lines:149-154"
+at = "lines:171-175"
 from = "spec.model#heading:## Pieces of Knowledge"
 note = "Whether nothing has been recorded for a piece of knowledge."
 
 [[evidence]]
 id = "snapshot-storage"
-at = "lines:156-173"
+at = "lines:177-194"
 from = "spec.ledger#heading:## Confidentiality"
 note = "Whether a recorded version is plaintext or encrypted."
 
 [[evidence]]
 id = "content-record"
-at = "lines:175-196"
+at = "lines:196-217"
 from = "spec.freshness#heading:## The Present Version"
 note = "The adopted version of generated knowledge and the run that produced it."
 
 [[evidence]]
 id = "run-record"
-at = "lines:198-224"
+at = "lines:219-245"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.interfaces#heading:### Productions",
@@ -71,13 +80,13 @@ note = "The last successful run: the identity of the method, the subject it wrot
 
 [[evidence]]
 id = "input-version"
-at = "lines:226-248"
+at = "lines:247-269"
 from = "spec.freshness#heading:## The Currency of Generated Knowledge"
 note = "The version of an input a run read, the identity of its selected part, and whether it was fixed."
 
 [[evidence]]
 id = "failed-attempt"
-at = "lines:250-266"
+at = "lines:271-287"
 from = [
   "spec.updating#heading:## When a Run Fails",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
@@ -86,7 +95,7 @@ note = "The last failed attempt of a command, kept apart from its last successfu
 
 [[evidence]]
 id = "pin-record"
-at = "lines:268-295"
+at = "lines:289-316"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The State of a Claim",
@@ -95,21 +104,21 @@ note = "A pin: the identity of the claim's definition, the subject version and c
 
 [[evidence]]
 id = "pinned-content"
-at = "lines:310-326"
+at = "lines:331-347"
 from = "spec.freshness#heading:## Remembering a Judgment"
 note = "The subject side of a pin: its version and the identity of the claimed part."
 
 [[evidence]]
 id = "pinned-reference"
-at = "lines:328-350"
+at = "lines:349-371"
 from = "spec.freshness#heading:## Remembering a Judgment"
 note = "One citation of a pin: its key, the version it resolved to, and the identity of the cited part."
 
 [[evidence]]
 id = "run-status"
-at = "lines:352-379"
+at = "lines:373-400"
 from = ["spec.updating#heading:## The Life of a Run", "spec.updating#heading:## When a Run Fails"]
-note = "The outcome of a run: changed, unchanged, or failed with the adopted version kept."
+note = "A run reports changed, unchanged or failed. Failure keeps the previously adopted version."
 
 [meta]
 title = "crates/evidence/src/state.rs"

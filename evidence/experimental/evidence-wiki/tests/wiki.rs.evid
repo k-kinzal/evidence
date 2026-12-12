@@ -53,9 +53,9 @@ from = [
   "spec.extensions.wiki#heading:### The Maintenance Report",
   "spec.extensions.wiki#heading:## Search and Grep",
   "code.evidence-wiki.search#lines:140-219",
-  "code.evidence-wiki.check#lines:179-379",
-  "code.evidence-wiki.check#lines:388-515",
-  "code.evidence-wiki.check#lines:532-654",
+  "code.evidence-wiki.check#lines:180-380",
+  "code.evidence-wiki.check#lines:389-516",
+  "code.evidence-wiki.check#lines:533-655",
 ]
 note = "Verifies search ranking by title, alias, metadata, and body; the maintenance report's wanted pages and categories, unpaired files, outdated categories, unused sources, term candidates, unlinked mentions, uncited pages, and that each finding names its skill; and that ambiguous links and an unreadable evidence file are reported while a hidden broken page is left out of the stale list."
 
@@ -256,6 +256,16 @@ note = "Verifies that init writes a home page and installs the skills, that new 
 id = "metadata-file-extensions"
 at = "lines:1657-1666"
 from = "code.evidence-wiki.wiki#lines:445-468"
+
+[[evidence]]
+id = "review-currency"
+at = "lines:1668-1693"
+from = [
+  "code.evidence-wiki.check#lines:15-49",
+  "code.evidence-wiki.check#lines:121-134",
+  "code.evidence-wiki.check#lines:250-283",
+]
+note = "Preserve the currency of each page under review and the published JSON field."
 
 [meta]
 title = "experimental/evidence-wiki/tests/wiki.rs"

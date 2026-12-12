@@ -21,11 +21,11 @@ id = "what-a-branch-is"
 at = "heading:## What a Branch Is"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.worktree#lines:2272-2311",
+  "code.evidence.distributed.worktree#lines:2279-2318",
   "code.evidence.distributed.worktree#lines:548-550",
-  "code.evidence.distributed.worktree#lines:2737-2767",
+  "code.evidence.distributed.worktree#lines:2744-2774",
   "code.evidence-cli.commands#lines:68-121",
-  "code.evidence-cli.commands#lines:450-478",
+  "code.evidence-cli.commands#lines:460-488",
   "test.evidence-cli.distributed#lines:1098-1139",
 ]
 note = "A branch tracks a latest version per ID; `evidence branch NAME` prints nothing, copies nothing, starts from the current version of every ID and does not switch, and `log --branch` shows the shared history, as branch creation and the log command implement."
@@ -46,8 +46,8 @@ id = "switching-rewrites-files"
 at = "heading:## Switching Rewrites Your Files"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.worktree#lines:2377-2411",
-  "code.evidence.distributed.worktree#lines:2413-2528",
+  "code.evidence.distributed.worktree#lines:2384-2418",
+  "code.evidence.distributed.worktree#lines:2420-2535",
   "test.evidence-cli.distributed#lines:1250-1297",
   "test.evidence-cli.distributed#lines:1197-1248",
 ]
@@ -58,7 +58,7 @@ id = "merging-per-part"
 at = "heading:## Merging Is per Knowledge and per Part"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:2530-2629",
+  "code.evidence.distributed.worktree#lines:2537-2636",
   "code.evidence.distributed.merge#lines:21-155",
 ]
 note = "The receiving worktree merges per evidence ID and field. Record parents preserve the merged histories, and conflicts retain their conflicting parts."

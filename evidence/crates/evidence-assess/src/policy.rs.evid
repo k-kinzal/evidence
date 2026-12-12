@@ -16,13 +16,24 @@ note = "Defines `[extensions.assess]` project/local policy and per-subject `[met
 
 [[evidence]]
 id = "coverage-and-decision-settings"
-at = "lines:69-270"
+at = "lines:69-291"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Evaluators and Credentials",
+  "spec.extensions.assess#heading:## Exit Statuses",
 ]
-note = "Defaults and validates coverage settings (`broad_share`, `broad_min_lines`, `min`, `narrow_min`, `allow_broad`) and Decision settings (`provider`, `endpoint`, `model`, `api_key_env`, `questions_per_request`, `jobs`, `timeout`, `allow_labels`), and merges the `[meta.assess]` overrides of each piece of knowledge."
+note = "Resolve and validate per-subject coverage, evaluator and acceptance settings. Apply the same refusal and label rule to standalone decisions and verification."
+
+[[evidence]]
+id = "acceptance"
+at = "lines:293-329"
+from = [
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Exit Statuses",
+  "spec.extensions.assess#heading:## External Re-examination",
+]
+note = "Reapply thresholds, breadth rules and allowed labels to the observations in an existing report without calling an evaluator or editing the report."
 
 [meta]
 title = "crates/evidence-assess/src/policy.rs"

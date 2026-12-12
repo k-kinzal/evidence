@@ -13,7 +13,9 @@ use jiff::Timestamp;
 use serde::Serialize;
 
 use crate::fingerprint;
-use crate::format::{Command, EvidenceEntry, FromRefs, KnowledgeOrigin, RefVersion, Reference};
+use crate::format::{
+    Command, EvidenceEntry, FromRefs, Interval, KnowledgeOrigin, RefVersion, Reference,
+};
 use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot};
 use crate::state::{RunRecord, SnapshotStorage};
 use crate::storage_policy;
@@ -148,7 +150,7 @@ pub struct ClaimReason {
     pub message: String,
 }
 
-/// One reference of a manual evidence entry, as resolved now.
+/// One direct citation of a claim, as resolved now.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ReferenceStatus {
     /// Typed reference, including the selected path and range.
@@ -173,7 +175,7 @@ pub struct ReferenceStatus {
     pub snapshot: Option<String>,
 }
 
-/// Status of one manual evidence entry.
+/// Status of one claim.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ClaimStatus {
     /// Version of the subject when this entry was confirmed.
@@ -331,7 +333,11 @@ fn status_with(resolver: &Resolver<'_>, knowledge: &Knowledge, now: Timestamp) -
             }
         }
         if let Some(cmd) = cmd {
-            let reasons = command_reasons_with(resolver, knowledge, entry, cmd_name, cmd, now);
+            let reasons: Vec<_> =
+                command_reasons_with(resolver, knowledge, entry, cmd_name, cmd, now)
+                    .into_iter()
+                    .map(CommandReason::report)
+                    .collect();
             let record = state.runs.get(cmd_name);
             let failure = state.failures.get(cmd_name);
             for r in &reasons {
@@ -409,8 +415,95 @@ fn status_with(resolver: &Resolver<'_>, knowledge: &Knowledge, now: Timestamp) -
     out
 }
 
-/// Reasons to run `cmd` (empty when nothing changed). Shared by status and the update
-/// planner, so both see the same facts.
+/// Facts about one command. Codes and messages are the public report of a fact.
+/// The planner also considers requests, upstream changes and retry suppression.
+pub(crate) enum CommandReason {
+    NeverRun { missing: bool },
+    CommandChanged(&'static str),
+    InputChanged(String),
+    StorageChanged(String),
+    Due(Interval, Timestamp),
+    OutputMissing,
+    Modified(ObjectId),
+    Waiting,
+    InputMissing(String),
+    Failed(String),
+}
+
+impl CommandReason {
+    fn report(self) -> Reason {
+        match self {
+            Self::NeverRun { missing } => Reason::new(
+                if missing {
+                    Currency::Missing
+                } else {
+                    Currency::Stale
+                },
+                "never-run",
+                "never run; run `evidence update`",
+            ),
+            Self::CommandChanged(message) => {
+                Reason::new(Currency::Stale, "command-changed", message)
+            }
+            Self::InputChanged(message) => Reason::new(Currency::Stale, "input-changed", message),
+            Self::StorageChanged(message) => {
+                Reason::new(Currency::Stale, "storage-changed", message)
+            }
+            Self::Due(interval, at) => Reason::new(
+                Currency::Due,
+                "due",
+                format!("interval {interval} elapsed since {at}"),
+            ),
+            Self::OutputMissing => Reason::new(
+                Currency::Missing,
+                "output-missing",
+                "subject was deleted; `evidence update` restores it",
+            ),
+            Self::Modified(adopted) => Reason::new(
+                Currency::Modified,
+                "modified",
+                format!(
+                    "subject differs from the adopted version {}; `evidence update` replaces it",
+                    adopted.short()
+                ),
+            ),
+            Self::Waiting => Reason::new(
+                Currency::Missing,
+                "waiting",
+                "waiting for the content or exact inputs of the accepted version",
+            ),
+            Self::InputMissing(message) => Reason::new(Currency::Stale, "input-missing", message),
+            Self::Failed(message) => Reason::new(Currency::Failed, "run-failed", message),
+        }
+    }
+
+    pub(crate) fn for_update(self) -> Option<Reason> {
+        match self {
+            Self::Waiting | Self::InputMissing(_) | Self::Failed(_) => None,
+            Self::NeverRun { .. }
+            | Self::CommandChanged(_)
+            | Self::InputChanged(_)
+            | Self::StorageChanged(_)
+            | Self::Due(..)
+            | Self::OutputMissing
+            | Self::Modified(_) => Some(self.report()),
+        }
+    }
+
+    pub(crate) fn storage_changed(&self) -> bool {
+        matches!(self, Self::StorageChanged(_))
+    }
+}
+
+pub(crate) fn elapsed_interval(cmd: &Command, at: Timestamp, now: Timestamp) -> Option<Interval> {
+    cmd.interval().filter(|interval| {
+        jiff::SignedDuration::try_from(interval.0)
+            .ok()
+            .and_then(|step| at.checked_add(step).ok())
+            .is_some_and(|next| next <= now)
+    })
+}
+
 pub(crate) fn command_reasons(
     ws: &Workspace,
     knowledge: &Knowledge,
@@ -418,7 +511,7 @@ pub(crate) fn command_reasons(
     cmd_name: &str,
     cmd: &Command,
     now: Timestamp,
-) -> Vec<Reason> {
+) -> Vec<CommandReason> {
     command_reasons_with(&Resolver::new(ws), knowledge, entry, cmd_name, cmd, now)
 }
 
@@ -454,125 +547,72 @@ fn command_reasons_with(
     cmd_name: &str,
     cmd: &Command,
     now: Timestamp,
-) -> Vec<Reason> {
+) -> Vec<CommandReason> {
     let state = knowledge.state();
-    let record = state.runs.get(cmd_name);
+    let last_success = state.runs.get(cmd_name);
     let mut out = Vec::new();
     if let Some(failure) = state.failures.get(cmd_name)
-        && record.is_none_or(|r| failure.at >= r.at)
+        && last_success.is_none_or(|r| failure.at >= r.at)
     {
-        out.push(Reason::new(
-            Currency::Failed,
-            "run-failed",
-            format!("last attempt at {} failed: {}", failure.at, failure.message),
-        ));
-        if let Some(basis) = failure.basis
-            && record.is_none()
-        {
-            if basis != attempt_basis(resolver, knowledge, entry, cmd_name, cmd) {
-                out.push(Reason::new(
-                    Currency::Stale,
-                    "input-changed",
-                    "the method or its inputs changed since the failed attempt",
-                ));
-            }
-            if let Some(interval) = cmd.interval() {
-                let step =
-                    jiff::SignedDuration::try_from(interval.0).unwrap_or(jiff::SignedDuration::MAX);
-                if failure.at.checked_add(step).is_ok_and(|next| next <= now) {
-                    out.push(Reason::new(
-                        Currency::Due,
-                        "due",
-                        format!("interval {interval} elapsed since {}", failure.at),
+        out.push(CommandReason::Failed(format!(
+            "last attempt at {} failed: {}",
+            failure.at, failure.message
+        )));
+        if last_success.is_none() {
+            if let Some(basis) = failure.basis {
+                if basis != attempt_basis(resolver, knowledge, entry, cmd_name, cmd) {
+                    out.push(CommandReason::InputChanged(
+                        "the method or its inputs changed since the failed attempt".into(),
                     ));
+                }
+                if let Some(interval) = elapsed_interval(cmd, failure.at, now) {
+                    out.push(CommandReason::Due(interval, failure.at));
                 }
             }
             return out;
         }
-        if record.is_none() {
-            return out;
-        }
     }
-    let Some(record) = record else {
-        if state.pending.is_some() {
-            out.push(Reason::new(
-                Currency::Missing,
-                "waiting",
-                "waiting for the content or exact inputs of the accepted version",
+
+    if let Some(record) = state.adopted_run(cmd_name) {
+        if record.fingerprint
+            != fingerprint::command(knowledge, entry, cmd_name, cmd, resolver.ws.root())
+        {
+            out.push(CommandReason::CommandChanged(
+                "the command definition changed since the last run",
             ));
-            return out;
         }
-        if let Some(definition) = state.shared_baseline {
-            if crate::plain::definition_id(knowledge) != Some(definition) {
-                out.push(Reason::new(
-                    Currency::Stale,
-                    "command-changed",
-                    "the public definition changed since the restored snapshot was accepted",
-                ));
-            } else if !entry.from.is_empty() {
-                out.push(Reason::new(
-                    Currency::Stale,
-                    "input-changed",
-                    "the restored snapshot has no record of its command inputs",
-                ));
-            }
-            let adopted = state.content.as_ref().map(|c| c.snapshot);
-            if !knowledge.subject_path.exists() {
-                out.push(Reason::new(
-                    Currency::Missing,
-                    "output-missing",
-                    "subject was deleted; `evidence update` restores it",
-                ));
-            } else if let Some(adopted) = adopted
-                && disk_snapshot(&knowledge.subject_path) != Some(adopted)
-            {
-                out.push(Reason::new(
-                    Currency::Modified,
-                    "modified",
-                    format!(
-                        "subject differs from the adopted version {}; `evidence update` replaces it",
-                        adopted.short()
-                    ),
-                ));
-            }
-            return out;
+        if let Some(interval) = elapsed_interval(cmd, record.at, now) {
+            out.push(CommandReason::Due(interval, record.at));
         }
-        let missing = !knowledge.subject_path.exists();
-        out.push(Reason::new(
-            if missing {
-                Currency::Missing
-            } else {
-                Currency::Stale
-            },
-            "never-run",
-            "never run; run `evidence update`",
-        ));
+        out.extend(input_reasons(resolver, knowledge, entry, record));
+    } else if state.pending.is_some() {
+        out.push(CommandReason::Waiting);
         return out;
-    };
-    if record.fingerprint
-        != fingerprint::command(knowledge, entry, cmd_name, cmd, resolver.ws.root())
-    {
-        out.push(Reason::new(
-            Currency::Stale,
-            "command-changed",
-            "the command definition changed since the last run",
+    } else if last_success.is_some() {
+        // The same command name may have succeeded before another producer took over.
+        out.push(CommandReason::CommandChanged(
+            "the adopted subject was produced by a different run",
         ));
-    }
-    if let Some(interval) = cmd.interval() {
-        let step = jiff::SignedDuration::try_from(interval.0).unwrap_or(jiff::SignedDuration::MAX);
-        if record.at.checked_add(step).is_ok_and(|n| n <= now) {
-            out.push(Reason::new(
-                Currency::Due,
-                "due",
-                format!("interval {interval} elapsed since {}", record.at),
+    } else if let Some(definition) = state.shared_baseline {
+        if crate::plain::definition_id(knowledge) != Some(definition) {
+            out.push(CommandReason::CommandChanged(
+                "the public definition changed since the restored snapshot was accepted",
+            ));
+        } else if !entry.from.is_empty() {
+            out.push(CommandReason::InputChanged(
+                "the restored snapshot has no record of its command inputs".into(),
             ));
         }
+    } else {
+        out.push(CommandReason::NeverRun {
+            missing: !knowledge.subject_path.exists(),
+        });
+        return out;
     }
-    out.extend(input_reasons(resolver, knowledge, entry, record));
-    if state
-        .content
-        .as_ref()
-        .is_some_and(|c| c.storage == SnapshotStorage::Plain)
+
+    if let Some(content) = &state.content
+        && content.storage == SnapshotStorage::Plain
+        && let Some(record) = state.adopted_run(content.command.as_deref().unwrap_or(cmd_name))
     {
         let mut deps = storage_policy::subject_dependencies(knowledge, &mut |r| {
             storage_policy::reference_storage(resolver, knowledge, r)
@@ -581,31 +621,17 @@ fn command_reasons_with(
             deps.add(&input.id, input.storage);
         }
         if deps.decide(resolver, knowledge) != Ok(SnapshotStorage::Plain) {
-            out.push(Reason::new(
-                Currency::Stale,
-                "storage-changed",
-                "the subject's visibility policy or evidence dependencies changed",
+            out.push(CommandReason::StorageChanged(
+                "the subject's visibility policy or evidence dependencies changed".into(),
             ));
         }
     }
-    let adopted = state.content.as_ref().map(|c| c.snapshot);
     if !knowledge.subject_path.exists() {
-        out.push(Reason::new(
-            Currency::Missing,
-            "output-missing",
-            "subject was deleted; `evidence update` restores it",
-        ));
-    } else if let Some(adopted) = adopted
+        out.push(CommandReason::OutputMissing);
+    } else if let Some(adopted) = state.content.as_ref().map(|c| c.snapshot)
         && disk_snapshot(&knowledge.subject_path) != Some(adopted)
     {
-        out.push(Reason::new(
-            Currency::Modified,
-            "modified",
-            format!(
-                "subject differs from the adopted version {}; `evidence update` replaces it",
-                adopted.short()
-            ),
-        ));
+        out.push(CommandReason::Modified(adopted));
     }
     out
 }
@@ -615,7 +641,7 @@ fn input_reasons(
     knowledge: &Knowledge,
     entry: &EvidenceEntry,
     record: &RunRecord,
-) -> Vec<Reason> {
+) -> Vec<CommandReason> {
     let mut out = Vec::new();
     for (alias, input) in entry.from.entries() {
         let name = FromRefs::input_name(alias, input);
@@ -625,27 +651,21 @@ fn input_reasons(
             continue;
         }
         let Some(target) = resolver.ws.resolve_ref(knowledge, input) else {
-            out.push(Reason::new(
-                Currency::Stale,
-                "input-missing",
-                format!("input `{name}` is unavailable"),
-            ));
+            out.push(CommandReason::InputMissing(format!(
+                "input `{name}` is unavailable"
+            )));
             continue;
         };
         // Not produced yet: the upstream command is pending, not this one.
         let now = match resolver.version_of(knowledge, input) {
             Ok(version) => version,
             Err(e @ ResolveError::StorageConflict(_)) => {
-                out.push(Reason::new(
-                    Currency::Stale,
-                    "storage-changed",
-                    e.to_string(),
-                ));
+                out.push(CommandReason::StorageChanged(e.to_string()));
                 continue;
             }
             Err(e) => {
                 if used.is_some() {
-                    out.push(Reason::new(Currency::Stale, "input-missing", e.to_string()));
+                    out.push(CommandReason::InputMissing(e.to_string()));
                 }
                 continue;
             }
@@ -666,15 +686,11 @@ fn input_reasons(
             }
         };
         if changed {
-            out.push(Reason::new(
-                Currency::Stale,
-                "input-changed",
-                format!(
-                    "input `{name}` changed ({} -> {})",
-                    used.map_or_else(|| "none".to_owned(), |u| u.snapshot.short()),
-                    now.snapshot().short()
-                ),
-            ));
+            out.push(CommandReason::InputChanged(format!(
+                "input `{name}` changed ({} -> {})",
+                used.map_or_else(|| "none".to_owned(), |u| u.snapshot.short()),
+                now.snapshot().short()
+            )));
         }
     }
     out
@@ -690,18 +706,18 @@ pub(crate) fn subject_version_and_text(
     Ok((version, text))
 }
 
-/// Evaluates the current ranges and freshness of the manual evidence entries of a piece of knowledge.
+/// Evaluates the current ranges and freshness of the claims on a piece of knowledge.
 pub(crate) fn evaluate_claims_at(
     resolver: &Resolver<'_>,
     knowledge: &Knowledge,
     now: Timestamp,
 ) -> Vec<crate::ClaimSelection> {
-    let citations = knowledge.definition.citations();
-    if citations.is_empty() {
+    let claims = knowledge.definition.claims();
+    if claims.is_empty() {
         return Vec::new();
     }
     let subject = subject_version_and_text(resolver, knowledge);
-    citations
+    claims
         .into_iter()
         .map(|entry| evaluate_entry(resolver, knowledge, entry, &subject, now))
         .collect()
@@ -854,7 +870,7 @@ fn evaluate_entry(
             "not pinned yet; run `evidence update --pin`",
         ),
         Some(pin) => {
-            if pin.definition == fingerprint::evidence_entry(entry) {
+            if pin.definition == fingerprint::claim(entry) {
                 for target in selected.difference(&pin.selected) {
                     let subject = resolver
                         .ws
@@ -995,18 +1011,24 @@ fn pending_reference(
     let (entry, cmd_name, cmd) = target.definition.subject_producer()?;
     let cmd = cmd?;
     let reasons = command_reasons_with(resolver, target, entry, cmd_name, cmd, now);
-    if reasons.iter().any(|reason| reason.code == "run-failed") {
+    if reasons
+        .iter()
+        .any(|reason| matches!(reason, CommandReason::Failed(_)))
+    {
         return None;
     }
-    let pending: Vec<&str> = reasons
-        .iter()
+    let pending: Vec<_> = reasons
+        .into_iter()
         .filter(|r| {
             matches!(
-                r.code,
-                "input-changed" | "storage-changed" | "due" | "command-changed"
+                r,
+                CommandReason::InputChanged(_)
+                    | CommandReason::StorageChanged(_)
+                    | CommandReason::Due(..)
+                    | CommandReason::CommandChanged(_)
             )
         })
-        .map(|r| r.code)
+        .map(|r| r.report().code)
         .collect();
     (!pending.is_empty()).then(|| Notice {
         code: "reference-pending",

@@ -787,7 +787,7 @@ fn load_page(
             .filter(|m| m.is_file())
             .map(std::fs::Metadata::len),
         modified,
-        claims: f.citations().len(),
+        claims: f.claims().len(),
         headings,
         summary,
         text,

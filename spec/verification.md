@@ -26,15 +26,16 @@ their snapshot identities and storage classes. It also supplies each entry's fre
 identity of the normalized definition without `[meta]`. With these, a report can name exactly
 what it examined.
 
-A report can be kept as a file beside the subject or as a
-[derived record](extensions.md#derived-records). Core stages a file through the project journal and
-retains the examined subject and cited snapshots in the local object store, without adding records
-to the history of the subject. The project's retention and confidentiality rules apply to both.
+An Extension can stage a local report and retain the versions named in it together, or
+publish a [derived record](extensions.md#derived-records) under the rules for its inputs.
+Local retention adds no history entry. It keeps versions accessible during collection.
+Reconstructing an earlier freshness judgment also takes the corresponding definitions, pins
+and knowledge selected by queries.
 
 ## What an Examination Never Changes
 
 A report is a record of an examination, not a certificate of correctness. Finding evidence for a
 statement does not show that the evidence supports it, and the answer of an evaluator does not show
 that the evaluator was right. A report therefore does not change the state of any evidence entry,
-is not read when currency is decided, and never pins anything. Its worth lies in what it names:
-anyone who holds the same versions can repeat the examination and compare the result.
+is not read when currency is decided, and never pins anything. The [assessment report](extensions/assess.md#external-re-examination)
+specifies which observations can be checked from snapshots and which need further project state.

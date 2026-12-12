@@ -72,8 +72,8 @@ at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.commands#lines:40-67",
-  "code.evidence-cli.commands#lines:295-365",
-  "code.evidence-cli.commands#lines:309-327",
+  "code.evidence-cli.commands#lines:295-369",
+  "code.evidence-cli.commands#lines:309-331",
   "test.evidence-cli.distributed#lines:147-189",
 ]
 note = "`Cloned evidence project in ROOT` is followed by the update's report, and with `--json` only the `update` envelope is written, as the CLI's clone dispatch shows."
@@ -83,7 +83,7 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:295-365",
+  "code.evidence-cli.commands#lines:295-369",
   "code.evidence.distributed.mod#lines:95-161",
   "code.evidence-ledger.transport.mod",
   "test.evidence-cli.distributed#lines:147-189",
@@ -98,7 +98,7 @@ from = [
   "spec.reproduction#heading:## Waiting for Content",
   "code.evidence.distributed.mod#lines:95-161",
   "code.evidence.distributed.worktree#lines:1778-1818",
-  "code.evidence-cli.commands#lines:309-327",
+  "code.evidence-cli.commands#lines:309-331",
   "test.evidence-cli.distributed#lines:147-189",
   "test.evidence-cli.distributed#lines:1141-1195",
   "test.evidence-daemon.cli#lines:187-213",

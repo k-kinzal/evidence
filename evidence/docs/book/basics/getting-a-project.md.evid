@@ -85,8 +85,8 @@ from = [
   "code.evidence.storage_policy#lines:29-63",
   "code.evidence.storage_policy#lines:98-147",
   "code.evidence.distributed.mod#lines:182-184",
-  "code.evidence-cli.commands#lines:407-414",
-  "code.evidence-cli.commands#lines:309-327",
+  "code.evidence-cli.commands#lines:417-424",
+  "code.evidence-cli.commands#lines:309-331",
   "test.evidence.project#lines:583-696",
   "test.evidence-cli.distributed#lines:1141-1195",
 ]
@@ -101,11 +101,11 @@ from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "code.evidence-cli.commands#lines:228-278",
-  "code.evidence-cli.commands#lines:450-478",
+  "code.evidence-cli.commands#lines:460-488",
   "code.evidence.distributed.mod#lines:285-318",
   "code.evidence.layout#lines:434-449",
   "code.evidence-ledger.local#lines:47-94",
-  "test.evidence.acceptance#lines:683-729",
+  "test.evidence.acceptance#lines:751-797",
 ]
 note = "Pinning records an editable subject's current content as a version, which `evidence log` lists with its kind, time and changed fields, and the first changing operation writes `.evidence/` with its Git rules, objects, and the private project key."
 
@@ -121,11 +121,11 @@ from = [
   "code.evidence.distributed.mod#lines:95-161",
   "code.evidence.distributed.mod#lines:163-165",
   "code.evidence-cli.commands#lines:40-67",
-  "code.evidence-cli.commands#lines:562-583",
-  "code.evidence-cli.commands#lines:295-365",
+  "code.evidence-cli.commands#lines:571-592",
+  "code.evidence-cli.commands#lines:295-369",
   "test.evidence-cli.distributed#lines:147-189",
   "test.evidence-cli.distributed#lines:385-446",
-  "test.evidence-cli.cli#lines:1125-1129",
+  "test.evidence-cli.cli#lines:1212-1216",
 ]
 note = "A bare peer from `init --bare` receives records and shared objects by `push`, and `clone` creates a worktree, configures the peer as `origin`, and restores every plaintext subject without running anything, verified against its identity."
 

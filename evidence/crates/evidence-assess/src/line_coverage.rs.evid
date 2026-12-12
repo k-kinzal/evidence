@@ -5,39 +5,39 @@ visibility = "public"
 
 [[evidence]]
 id = "coverage-types"
-at = "lines:1-29"
+at = "lines:1-16"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Broad Ranges",
 ]
-note = "One line of a report with its status and whether it is blank, and, for tests, runs of lines with the same status."
+note = "Each line keeps its strongest status overall, its strongest status among narrow selections and whether it is blank."
 
 [[evidence]]
 id = "coverage-new"
-at = "lines:31-96"
+at = "lines:18-73"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Broad Ranges",
 ]
-note = "Gives every line one status; where spans overlap the most severe status wins, and blank lines are marked."
+note = "Track the most severe status per line both with all claims and with only narrow claims. Mark blank lines separately."
 
 [[evidence]]
 id = "lines-and-counts"
-at = "lines:64-77"
+at = "lines:75-79"
 from = "spec.extensions.assess#heading:## Counted Lines"
-note = "Exposes every line with its status; a test-only helper counts every non-blank line exactly once, under its single status."
-
-[[evidence]]
-id = "segments"
-at = "lines:79-95"
-from = "spec.extensions.assess#heading:## Claim Coverage"
-note = "Test-only: groups consecutive lines of equal status into runs, a blank uncovered line joining the surrounding run."
+note = "Read the measured lines in source order."
 
 [[evidence]]
 id = "test-coverage"
-at = "lines:98-181"
-from = ["spec.extensions.assess#heading:## Counted Lines", "spec.extensions.assess#heading:## Claim Coverage"]
-note = "Tests overlap precedence, blank-line exclusion, and contiguous segments."
+at = "lines:81-135"
+from = [
+  "spec.extensions.assess#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
+]
+note = "Check overlap precedence in both orders, blank lines and the strict threshold for broad selections."
 
 [meta]
 title = "crates/evidence-assess/src/line_coverage.rs"

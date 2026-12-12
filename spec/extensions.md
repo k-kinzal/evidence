@@ -23,7 +23,10 @@ Core owns evidence definitions, provenance, exact version and selection resoluti
 freshness, subject schema validation, and adoption. A caller gets the same resolution of a
 current or fixed citation that Core uses. The caller constructs its own reports from those
 facts. The reports, metadata, and rules an Extension introduces belong to that Extension, and Core
-does not interpret them.
+does not interpret them. An Extension chooses how to use the available operations within
+the existing rules for identity, selection, adoption and confidentiality. If a proposed
+feature would violate those rules, change the feature. A new Extension needs no new Core
+record kind or Ledger interpretation.
 
 The evidence definition has two uses. As a portable document, it preserves the generic `[meta]`
 table opaque to Core. As a Core inspection result (`evidence_definition()`), `[meta]` is
@@ -45,13 +48,19 @@ to interpret it; Extension configuration lives under `[extensions.NAME]` in `con
 
 ### Derived Records
 
-An Extension submits its payload with a namespace, the Evidence IDs that own it, and the
+A local report can use `RecordTransaction::stage_file` and `retain_snapshots` together.
+The file and the exact retained versions for a namespace and owner change in one journal
+transaction. Replacing that set releases the old retention. This operation creates no
+public object link or history entry. The Extension chooses a safe file representation
+and owns the relationship between its report and its retained inputs.
+
+For a content-addressed derived record, an Extension uses `record_derived`. It submits its payload with a namespace, the Evidence IDs that own it, and the
 exact input snapshot identities and storage classes. Core stores the payload by its content
 identity and keeps its input versions reachable during collection. The project journal adopts
 the local registration with any companion files. Unknown or confidential input storage makes
 the payload confidential. A confidential payload stays local.
 
-During record capture, the accepted history of each owning piece of knowledge gains the new public object link.
+For public payloads, record capture adds an object link to each owner's history.
 The record carries the namespace, content identity, and shared manifest. Sync transfers the
 manifest and object parts through Ledger. A reader resolves links through the owner's applied
 ancestry and verifies the content identity before passing bytes to the Extension. The

@@ -9,7 +9,7 @@ at = "lines:1-11"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.ledger#heading:## History",
-  "code.evidence-cli.cli#lines:75-95",
+  "code.evidence-cli.cli#lines:75-96",
   "code.evidence.distributed.inspect#lines:43-71",
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence-graph.lib",

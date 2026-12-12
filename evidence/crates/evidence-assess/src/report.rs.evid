@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-13"
+at = "lines:1-15"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
@@ -14,22 +14,23 @@ note = "Module documentation and imports: coverage of subjects by their entries,
 
 [[evidence]]
 id = "line-status"
-at = "lines:20-58"
+at = "lines:17-55"
 from = "spec.extensions.assess#heading:## Claim Coverage"
 note = "The line statuses uncovered, matched, suspect, stale, and broken, ordered so that the most severe wins where parts overlap, and the status the state of an entry gives its lines."
 
 [[evidence]]
 id = "segments-and-counts"
-at = "lines:60-93"
+at = "lines:57-117"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Broad Ranges",
 ]
-note = "Runs of lines with one status, and counts per status over non-blank lines, with excluded lines outside the total."
+note = "Group lines by status. Count non-blank lines once and track the number that still match when broad claims are excluded."
 
 [[evidence]]
 id = "coverage-report"
-at = "lines:95-124"
+at = "lines:119-148"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
@@ -39,33 +40,80 @@ note = "The coverage report of a subject: the version measured and whether the w
 
 [[evidence]]
 id = "broad-range"
-at = "lines:126-144"
+at = "lines:150-168"
 from = "spec.extensions.assess#heading:## Broad Ranges"
 note = "A broad claimed or cited range with its counted lines, the file's counted lines, and the share."
 
 [[evidence]]
 id = "counted-and-share"
-at = "lines:146-161"
+at = "lines:170-177"
 from = [
   "spec.extensions.assess#heading:## Counted Lines",
   "spec.extensions.assess#heading:## Claim Coverage",
 ]
-note = "Counted lines of a range are those that are not blank; a share of no counted lines is zero."
+note = "A share uses the count of included lines as its denominator. An empty denominator gives zero."
+
+[[evidence]]
+id = "measurement"
+at = "lines:179-260"
+from = [
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
+  "code.evidence-assess.coverage-config#lines:246-291",
+]
+note = "Share one inspection across measurements. Apply breadth settings for the subject being measured and verify the measured snapshot before showing lines."
 
 [[evidence]]
 id = "claim-coverage-lines"
-at = "lines:163-284"
+at = "lines:262-347"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Broad Ranges",
+  "code.span-select.coverage#lines:18-73",
 ]
-note = "Gives every line of the present version the status of the entries covering it; a claimed part that cannot be found covers nothing, and blank lines are not counted."
+note = "Assign the most severe covering status to each line. Count full and narrow matches in the same traversal, excluding blank lines."
 
 [[evidence]]
 id = "claim-coverage-report"
-at = "lines:269-283"
-from = "spec.extensions.assess#heading:## Claim Coverage"
-note = "The matched share counts matched lines alone."
+at = "lines:333-347"
+from = [
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
+]
+note = "Report the measured snapshot with both matched shares, segments and per-claim observations."
+
+[[evidence]]
+id = "verification-coverage"
+at = "lines:349-461"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
+  "spec.interfaces#heading:### Claims and Citations",
+]
+note = "Project line counts and uncovered runs into the assessment. Associate outgoing broad citations with their declarations by claim key and preserve the observed revision."
+
+[[evidence]]
+id = "usage-report"
+at = "lines:463-632"
+from = [
+  "spec.extensions.assess#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Counted Lines",
+  "spec.extensions.assess#heading:## Broad Ranges",
+]
+note = "Report incoming citations per file, combined counts and skipped files. Count each line with a narrow citation regardless of the citing claim's status."
+
+[[evidence]]
+id = "incoming"
+at = "lines:634-854"
+from = [
+  "spec.extensions.assess#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
+  "spec.extensions.assess#heading:## Counted Lines",
+]
+note = "Group incoming citations by source, select the cited ranges in the measured version and count usage under the source's breadth settings."
 
 [meta]
 title = "crates/evidence-assess/src/report.rs"

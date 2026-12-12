@@ -272,10 +272,17 @@ that is the subject of [Verification](verification.md), and it never changes the
 
 ## The Currency of Generated Knowledge
 
-Generated knowledge rests on its command lifecycle, and the judgment it carries is its last
-successful run. A run remembers the identity of the method and of every input it read, in the
-same way a pin does. Generated knowledge is therefore out of date when the method or any input
-differs from what the run remembers.
+For generated knowledge, compare the present method and its inputs with the run that
+produced the **adopted content**. The command name, run identity and output snapshot must
+agree wherever they are recorded. A restored public snapshot can have only a definition
+baseline. In that case compare the definition and refresh any inputs whose observations
+are missing.
+
+Suppose `alpha` ran, then `beta` ran, and the definition now names `alpha` again. The
+adopted run belongs to `beta`. The earlier success of `alpha` cannot make the present
+definition current, even if both commands wrote identical bytes. The next ordinary update
+runs `alpha`. When the resulting content is unchanged, the change of producer alone gives
+a consumer of that content no reason to run.
 
 The method fingerprint comprises everything that determines what a run yields:
 

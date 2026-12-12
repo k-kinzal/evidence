@@ -245,7 +245,7 @@ fn update_locked(
     }
     let bare = worktree::bare(layout.root());
     let use_worktree = branch == wt.branch() && !bare;
-    let scope = worktree::targets(layout, cwd, &options.targets)?;
+    let scope = worktree::targets(layout, cwd, &options.targets, false)?;
     if use_worktree && !options.dry_run {
         wt.discover_edits(now, &BTreeSet::new())?;
     }
@@ -330,7 +330,7 @@ fn pin_locked(
         ));
     }
     let mut wt = Worktree::open(layout)?;
-    let scope = worktree::targets(layout, cwd, &opts.targets)?;
+    let scope = worktree::targets(layout, cwd, &opts.targets, true)?;
     if !offline {
         wt.connect(None)?;
         let branch = wt.branch().to_owned();

@@ -51,7 +51,7 @@ note = "`branch [NAME] [-d]`, `switch`, `merge`, and `resolve ID [--take SIDE]`.
 
 [[evidence]]
 id = "commands-history"
-at = "lines:75-95"
+at = "lines:75-96"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.ledger#heading:## Immutability",
@@ -61,19 +61,19 @@ note = "`revert ID[@VERSION]`, `log ID` with `--branch` or `--all`, and `diff TA
 
 [[evidence]]
 id = "command-gc"
-at = "lines:96-103"
+at = "lines:97-104"
 from = ["spec.interfaces#heading:### Commands", "spec.ledger#heading:## The Object Store"]
 note = "`gc` verifies and collects the object store."
 
 [[evidence]]
 id = "commands-graph-and-extension"
-at = "lines:96-111"
+at = "lines:97-112"
 from = ["spec.interfaces#heading:### Commands", "spec.interfaces#heading:## Extensions"]
 note = "`update`, `reproduce [TARGET…]`, `status`, `config`, and the catch-all that makes every other name, such as `graph`, an Extension."
 
 [[evidence]]
 id = "update-args"
-at = "lines:114-139"
+at = "lines:115-140"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:### Targets",
@@ -86,7 +86,7 @@ note = "The options of `update`: targets, `--force`, `--isolated`, `--offline`, 
 
 [[evidence]]
 id = "config-command"
-at = "lines:141-169"
+at = "lines:142-170"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:### Layers and Precedence",

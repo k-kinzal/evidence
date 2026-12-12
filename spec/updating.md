@@ -124,17 +124,18 @@ stdout = true
 
 ## Choosing What Runs
 
-A command runs only for a reason, and the reasons are the facts from which
-[The Currency of Knowledge](freshness.md) decides that generated knowledge is not current.
-Deciding what to run and reporting the state of the project are thus one decision, seen from
-two sides: whatever a status report gives as the reason that a command is stale, due,
-modified, or missing is what makes a plain update run it, and nothing else does.
+A plain update and [currency](freshness.md) use the same comparison against the run
+that produced the adopted subject. An earlier success under the declared command name
+may still supply previous locator values. It cannot establish that this method produced
+the adopted content. Waiting for an accepted version, an unavailable input and a failed
+attempt are reported separately. The update planner also considers explicit requests,
+changes earlier in the update and the retry rule below.
 
 | Reason | Code | Arises when |
 |---|---|---|
 | never run | `never-run` | the command has no successful run |
-| definition changed | `command-changed` | the command fingerprint differs from the one the last run used |
-| input changed | `input-changed` | an input resolves to content other than the last run read, or an input was adopted anew earlier in this update |
+| definition changed | `command-changed` | the method fingerprint differs from the adopted run, or the earlier success belongs to a different adoption |
+| input changed | `input-changed` | an input resolves to different content, or an upstream result changed earlier in the update |
 | due | `due` | `[commands.<name>.refresh].interval` has elapsed since the last run |
 | modified | `modified` | the content where the subject is kept is not its adopted version |
 | missing | `output-missing` | the subject's content is gone |

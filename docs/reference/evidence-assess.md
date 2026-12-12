@@ -31,13 +31,11 @@ grounds, combining deterministic structural coverage with probabilistic Decision
 It separates **issuing an evaluation report** (`verify --record` / `--output`) from
 **individual stateless checks** (`coverage`, `decision`, and plain `verify`).
 
-Evidence never decides whether knowledge is true, and a Decision model returning `supported`
-is not a proof. Instead, `verify --record` (or `--output`) issues a minimal, self-contained
-TOML evaluation report (`<subject>.asse`, validated by `schemas/asse.schema.json`) shaped like
-a formal certificate's audit counterpart: it omits raw HTTP logs, prose excerpts, storage
-classes, and endpoint URLs, and records only **what was evaluated** and **the minimal
-specification required for an external party to verify digests, recompute coverage, and
-re-examine the evaluation independently**.
+Each `.asse` report records an evaluation of one version. With the referenced snapshots
+you can check the digests of the exact excerpts the evaluator saw. To recompute historical
+coverage you also need the corresponding definitions, pins, query selections, graph and
+measurement settings. An allowed answer records a policy decision about the response.
+It cannot establish the truth of a statement.
 
 ### verify
 
@@ -51,17 +49,26 @@ policy (`[extensions.assess]` in `config.toml` / `config.local.toml`), per-subje
    `coverage = false`), recording `matched`, `suspect`, `stale`, `broken`, `uncovered`, and
    `narrow_matched` non-blank line counts, `uncovered_lines`, and any `broad` selections on
    the subject or its cited `from` references.
-3. Evaluates manual citation entries (`[[evidence]]` without `by`) with the configured
-   Decision API (unless disabled by `--no-decision`, `decision = false`, or the absence of
-   manual citations). Entries are grouped only within the same piece of knowledge when their cited
-   excerpts match in order, so each `<subject>.asse` file is completely self-contained.
-4. Checks active policy gates (`min`, `narrow_min`, `allow_broad = false`, `allow_labels`, and
-   evaluator refusals).
-5. Writes nothing by default. With `--record`, stages `<subject>.asse` sidecars atomically
-   through Core's journal and retains all evaluated snapshots in the local object store
-   without adding synthetic commits to the subject's Ledger history. With `--output <PATH>`,
-   writes `.asse` output to `<PATH>` (a file for one target, or a directory for multiple
-   targets).
+3. Sends claims with direct citations to the configured Decision API unless disabled
+   by `--no-decision` or `decision = false`. Claims with only queries still count for
+   structural coverage. Claims that cite identical texts in the same order can share a
+   request within one subject.
+4. Checks thresholds, breadth, allowed labels and refusals. If neither check produced an
+   observation, text output says `skip`. With no policy failure the exit status remains 0.
+5. Writes only on request. `--record` stages all project sidecars with the subject and
+   fixed snapshots named in the reports. A change during evaluation cannot substitute a
+   newer citation. If the evaluated version is unavailable, the old records remain.
+
+For a dedicated `defs/note.evid` declaring `subject = "../note.md"`, look for
+`defs/note.asse` with the same `subject`. For members of a template, look beside each
+subject (`pages/a.md.asse`, `pages/b.md.asse`). The template itself has no report.
+Assess rejects conflicting destinations and reports for another subject. Adopt a new
+anonymous definition or template with `evidence update` before recording.
+
+`--output PATH` exports one file for a single subject, or mirrors the report paths under a
+directory. Reserve project report paths for `--record`. Exports adjust `subject` for
+their location and retain no snapshots. When both options are used, the project
+transaction commits first and each export follows individually.
 
 ### coverage
 
@@ -76,15 +83,18 @@ entries. `--used` reverses the question to measure which lines of a source are s
 manual citations across the project (`--from` narrows citing knowledge, `--files` expands
 directory subjects). `--broad` lists claim ranges and references exceeding
 `broad_share` in files with at least `broad_min_lines` counted lines, exiting with `1` if any
-exist.
+exist. The thresholds include each measured subject's `[meta.assess.coverage]` settings.
+`coverage --broad X` checks claims on X and incoming citations of X. `verify X` checks
+claims on X and the citations they make.
 
 ### decision
 
 Stateless Decision API evaluation of evidence IDs, paths, directories, or individual entries narrowed
-with `#<entry>` (`summary#alice`). Sends the extracted statement and cited excerpts in
-separate `claims` and `citations` fields and prints the classification (`supported`,
-`partial`, `insufficient`, `contradicted` with `P(supported)`, or `refused`) without writing
-or modifying any `.asse` file.
+with `#<entry>` (`summary#alice`). A complete path takes precedence over a suffix. For one
+claim, name one subject. Give the claim an explicit ID if two splits are possible.
+The request sends separate `claims` and `citations` fields. The command prints `supported`,
+`partial`, `insufficient` or `contradicted` with `P(supported)`, or `refused` for a refusal.
+The command leaves `.asse` files untouched.
 
 ### Decision API Providers
 
@@ -136,7 +146,7 @@ disk.
   for `#<entry>` selections.
 
 `--record`
-: Issue `<subject>.asse` sidecars in the project and retain evaluated snapshots.
+: Issue project reports and retain the snapshots named in them.
 
 `-o <PATH>`, `--output <PATH>`
 : Write `.asse` report(s) to `<PATH>` (a file for a single target, or a directory).
@@ -179,7 +189,7 @@ Under `[extensions.assess]` in `config.toml` / `config.local.toml`, and per-subj
 
 `2`
 : An input, configuration, credential, network transport, malformed response, or storage
-  error; no `.asse` file is written.
+  error. Those failures occur before any report is written. A later export error can leave earlier writes in place.
 
 ## See Also
 

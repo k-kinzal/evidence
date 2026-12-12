@@ -265,7 +265,11 @@ requires that confidential data not leak through derived records.
 
 ### Claims and Citations
 
-Manual evidence entries are entries in `[evidence]` or `[[evidence]]` without `by`:
+An `[evidence]` or `[[evidence]]` entry with `by` names the method for generating the
+subject. Each entry without `by` declares one **claim**, even on a generated subject. Its
+`from` can contain direct citations, queries, or both. Each direct citation selects content.
+Each query watches a set of knowledge for additions. A claim can therefore have zero, one,
+or many direct citations. Pinning confirms one claim at a time, including its query selections.
 
 | Key | Meaning |
 |---|---|
@@ -274,7 +278,7 @@ Manual evidence entries are entries in `[evidence]` or `[[evidence]]` without `b
 | `from` | required for manual entries: one reference or a list of references and queries (named maps are only for commands with `by`) |
 | `note` | optional explanation of why the grounds support the subject; part of the entry's fingerprint |
 
-Every manual entry in a file has a stable key: its explicit `id` if given, else its normalized
+Every claim in a definition has a stable key given by its explicit `id` if given, else its normalized
 `at` selector string, else `"whole"`. Manual entry keys must be unique within the file
 (`duplicate`).
 
@@ -539,21 +543,23 @@ has the same semantics as the default values.
 
 ## The Rust Client
 
-`evidence_client::Client` takes a directory from which the Core discovers the nearest project.
-`project()` opens a Core `Project`, which exposes typed operations for reading and changing
-evidence. The client uses the same directory for initialization, cloning, status, and graph
-inspection. Status returns structured findings. Graph inspection returns nodes and edges, an
-optional GQL result table, and any query warnings. Extensions read opaque metadata from `[meta]` in portable `.evid` definitions and from
-`[extensions.NAME]` in configuration, as described in
-[Boundary of the Core](extensions.md#boundary-of-the-core).
+`evidence_client::Client` supplies its chosen directory to Core operations and registered
+Extensions. `snapshot()` lists the discovered knowledge and template documents separately,
+including templates with no members. `checked_statuses()` reports every subject, diagnostics,
+and distributed findings together under one read guard. When recovery is pending, the count of
+interrupted adoptions is positive and the subjects remain uninspected. `status()` filters out
+healthy subjects. Separate reads can observe different project states.
 
-The client registers implementations of Core's `Extension` trait by name. Each implementation
-declares its request, response, and error types. A call selects the registration by name and
-checks the implementation type before passing the typed request and the client's directory to it.
-Registrations belong to one client instance. An empty name or a name containing `/` or `\` is
-invalid. Reusing a registered name returns an error and keeps the original implementation.
-Calls distinguish a missing registration, a type mismatch, and an error from the implementation.
-The client passes the directory explicitly and leaves the application's working directory in place.
+`register` returns a typed handle. `register_named` adds a name for the same implementation
+and also returns its handle. A handle identifies a registration on the issuing client, even
+when another client uses the same directory and implementation type. `call` rejects a foreign
+handle. `call_named` distinguishes an absent name from a registered name with different
+request, response, or error types. Both operations report an implementation failure separately.
+Names must be nonempty, unique within the client, and free of `/` and `\`.
+
+Each call passes the directory explicitly and leaves the process working directory in place.
+The Extension opens its own project when needed. See [Boundary of the Core](extensions.md#boundary-of-the-core)
+for metadata and configuration.
 
 See the [client README](../crates/evidence-client/README.md) for integration examples.
 
@@ -590,8 +596,11 @@ subject path, or project-relative `.evid` path. Otherwise it is resolved as a pa
 the working directory: the path of a subject or of an evidence file selects that knowledge, and a
 directory selects all knowledge whose subject or evidence file lies beneath it. A template, named
 by its evidence ID, alias, or document path, selects all knowledge it renders. A target that
-selects nothing is an error. With `--pin`, `TARGET#ENTRY` selects one manual evidence entry by
-its explicit `id` or derived key. The commands of the Ledger name knowledge by evidence ID only,
+selects nothing is an error. The whole target takes precedence even when a path contains `#`.
+With `--pin`, `TARGET#ENTRY` selects a claim by its explicit `id` or derived key.
+The key can itself contain `#`. A split must identify a claim on every selected subject.
+If two splits are valid the request is ambiguous and fails without pinning.
+The commands of the Ledger name knowledge by evidence ID only,
 optionally with `@VERSION`. History is kept per identifier, and a path says only where a
 subject is now.
 
@@ -619,6 +628,10 @@ holding the version of the output shapes and one payload under a key named after
 ```json
 { "version": 1, "status": { "knowledge": [], "diagnostics": [], "pending_adoptions": 0, "distributed": [] } }
 ```
+
+An empty update reports that no commands ran (or would run in a dry run). A separate `status`
+inspection can still find claims awaiting review. Text status groups reasons by claim. The normal
+diff includes changes in how a definition was derived, as does `diff --definition`.
 
 A command that fails with `--json` writes `{"version": 1, "error": {"message": "…"}}` to
 standard error. The envelope's version is the version of the output shapes, and it is

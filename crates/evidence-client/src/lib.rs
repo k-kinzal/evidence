@@ -45,6 +45,8 @@ pub struct ProjectSnapshot {
     pub branches: BTreeSet<String>,
     /// Loaded knowledge in discovery order.
     pub knowledge: Vec<Knowledge>,
+    /// Template documents, including those with no current members.
+    pub templates: Vec<Template>,
     /// Diagnostics found while discovering and parsing definitions.
     pub problems: Vec<Diagnostic>,
     /// Configuration error when project configuration fell back to defaults.
@@ -98,6 +100,7 @@ impl Client {
             branch,
             branches,
             knowledge: project.knowledge().to_vec(),
+            templates: project.templates().to_vec(),
             problems: project.problems().to_vec(),
             config_error,
             config: project.config().clone(),
@@ -169,6 +172,16 @@ impl Client {
 
     /// Inspect knowledge that needs attention, validation diagnostics, and pending changes.
     pub fn status(&self) -> Result<StatusReport> {
+        let mut report = self.checked_statuses()?;
+        report
+            .knowledge
+            .retain(|status| status.currency != Currency::Ok);
+        Ok(report)
+    }
+
+    /// Inspect every subject and its diagnostics in one project read. Interrupted
+    /// adoptions leave `knowledge` empty and `pending_adoptions` positive.
+    pub fn checked_statuses(&self) -> Result<StatusReport> {
         let guard = Project::read_scope(&self.directory)?;
         if guard.pending() != 0 {
             return Ok(StatusReport {
@@ -179,11 +192,7 @@ impl Client {
             });
         }
         let (project, config_error) = self.open_project_for_status()?;
-        let (statuses, mut diagnostics) = project.checked_statuses();
-        let knowledge = statuses
-            .into_iter()
-            .filter(|status| status.currency != Currency::Ok)
-            .collect();
+        let (knowledge, mut diagnostics) = project.checked_statuses();
         if !diagnostics.iter().any(|diagnostic| {
             matches!(diagnostic.code, "config" | "toml")
                 && diagnostic
@@ -377,7 +386,7 @@ impl Client {
 /// Read-only findings from a status inspection.
 #[derive(Debug, Serialize)]
 pub struct StatusReport {
-    /// Knowledge with a status other than `ok`.
+    /// Inspected knowledge. [`Client::status`] omits entries whose status is `ok`.
     pub knowledge: Vec<KnowledgeStatus>,
     /// Diagnostics for project configuration and definitions.
     pub diagnostics: Vec<Diagnostic>,

@@ -121,7 +121,7 @@ impl<'a> Provenance<'a> {
     ) -> Result<Self> {
         let entries: BTreeSet<_> = graph.entries().collect();
         let mut manual = BTreeMap::<String, Vec<&'a EvidenceEntry>>::new();
-        for entry in knowledge.definition.citations() {
+        for entry in knowledge.definition.claims() {
             if let Some(Selector::Json(pointer)) = &entry.at
                 && entries.contains(pointer)
                 && !entry.from.refs().is_empty()

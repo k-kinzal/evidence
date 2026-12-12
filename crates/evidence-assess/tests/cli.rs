@@ -377,7 +377,7 @@ fn connection_or_distribution_errors_exit_with_status_two_and_never_write_asse()
 }
 
 #[test]
-fn verify_records_self_contained_per_subject_asse_files_and_decision_stays_stateless() {
+fn verify_records_evaluations_per_subject_and_decision_stays_stateless() {
     let dir = tempfile::tempdir().unwrap();
     workspace(dir.path());
 

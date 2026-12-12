@@ -378,7 +378,7 @@ impl Project {
                                                         self.now(),
                                                     )
                                                     .iter()
-                                                    .all(|reason| reason.code != "storage-changed")
+                                                    .all(|reason| !reason.storage_changed())
                                                 })
                                             },
                                         )

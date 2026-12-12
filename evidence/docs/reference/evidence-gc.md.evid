@@ -6,19 +6,19 @@ visibility = "public"
 [[evidence]]
 id = "title"
 at = "lines:1"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-103"]
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:97-104"]
 note = "The page title names the built-in `gc` command."
 
 [[evidence]]
 id = "name"
 at = "heading:## Name"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-103"]
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:97-104"]
 note = "`gc` verifies the stores and removes unreferenced snapshots, as the command table and its declaration say."
 
 [[evidence]]
 id = "synopsis"
 at = "heading:## Synopsis"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:96-103"]
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:97-104"]
 note = "`gc` takes no arguments, as its clap declaration shows."
 
 [[evidence]]
@@ -36,7 +36,7 @@ note = "The order of the check (lock, journal recovery, verification of local an
 [[evidence]]
 id = "options"
 at = "heading:## Options"
-from = ["spec.interfaces#heading:### Global Options", "code.evidence-cli.cli#lines:96-103"]
+from = ["spec.interfaces#heading:### Global Options", "code.evidence-cli.cli#lines:97-104"]
 note = "`gc` declares no options of its own, only the global ones."
 
 [[evidence]]

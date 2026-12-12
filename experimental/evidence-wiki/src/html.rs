@@ -1322,9 +1322,9 @@ impl Site<'_> {
         section(
             &mut body,
             "stale",
-            "Stale evidence",
+            "Pages needing review",
             report
-                .stale
+                .review
                 .iter()
                 .map(|s| {
                     format!(

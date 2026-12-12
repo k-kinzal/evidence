@@ -28,7 +28,7 @@ id = "each-peer-runs-its-own"
 at = "heading:## Each Peer Runs Its Own Acquisitions"
 from = [
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
-  "code.evidence.update#lines:757-1037",
+  "code.evidence.update#lines:742-1022",
 ]
 note = "Without `reproduce.run`, a received acquisition arrives without content and the recipient's update runs the acquisition itself, possibly getting other data, as the capture of acquisition records and the reproduction spec's local-only versions describe."
 
@@ -38,9 +38,9 @@ at = "heading:## Reconstructing a Published Version"
 from = [
   "spec.reproduction#heading:## Reconstruction",
   "spec.interfaces#heading:### Productions",
-  "code.evidence.format.evid#lines:818-826",
+  "code.evidence.format.evid#lines:823-831",
   "code.evidence.exec#lines:246-272",
-  "code.evidence.update#lines:757-1037",
+  "code.evidence.update#lines:742-1022",
   "test.evidence-cli.distributed#lines:1794-1975",
   "code.evidence.exec#lines:559-593",
 ]
@@ -54,7 +54,7 @@ from = [
   "spec.ledger#heading:### Structure Without Content",
   "code.evidence.distributed.worktree#lines:1778-1818",
   "code.evidence.distributed.worktree#lines:1874-1918",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
 ]
 note = "An acquisition without `reproduce.run` is local-only with that reason, reported by status and push, while its record still travels, as the local-only reason and push implement."
 

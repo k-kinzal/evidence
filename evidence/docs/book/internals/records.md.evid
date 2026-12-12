@@ -48,7 +48,7 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.distributed.record#lines:19-37",
   "code.evidence.distributed.inspect#lines:43-71",
-  "code.evidence-cli.commands#lines:450-478",
+  "code.evidence-cli.commands#lines:460-488",
   "test.evidence-cli.distributed#lines:1534-1600",
 ]
 note = "The seven kinds are those of the Records table, the kind is chosen from what happened when a version is captured, and `evidence log` prints each version with its kind, time, changed parts, and parents."

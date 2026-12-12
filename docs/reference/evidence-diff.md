@@ -54,7 +54,7 @@ changed before you run [evidence resolve](evidence-resolve.md).
 : `ID[:PATH][@VERSION]`, the new side. Must have the same ID and path as `TARGET`.
 
 `--definition`
-: Show only the TOML key changes. With `--stat`, list only the changed keys. Cannot be combined with `--subject`.
+: Show TOML key changes and changes to the source of a rendered definition (`derivation`). With `--stat`, list only these changed parts. Cannot be combined with `--subject`.
 
 `--subject`
 : Show only changes to the subject. With `--stat`, print `subject` if it changed.

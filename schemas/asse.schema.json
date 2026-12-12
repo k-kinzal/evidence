@@ -628,7 +628,7 @@
   "$id": "https://evidence-cli.github.io/schemas/v1/asse.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "Evaluation report recording what subject and grounds were evaluated and the minimal specification required for external re-examination.",
+  "description": "Evaluation of one subject version, with observed coverage and evaluator answers. Recomputing coverage requires the corresponding project state.",
   "properties": {
     "$schema": {
       "const": "https://evidence-cli.github.io/schemas/v1/asse.schema.json",

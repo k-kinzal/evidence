@@ -96,7 +96,7 @@ from = [
   "code.evidence.layout#lines:1-11",
   "code.evidence.workspace#lines:1-16",
   "code.evidence.update#lines:1-29",
-  "code.evidence.status#lines:1-21",
+  "code.evidence.status#lines:1-23",
   "code.evidence.pin#lines:1-22",
   "code.evidence.distributed.mod",
   "code.evidence.derivation",

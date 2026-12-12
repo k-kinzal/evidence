@@ -70,7 +70,7 @@ from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Assessment Records",
-  "code.evidence.coverage#lines:522-533",
+  "code.evidence.coverage#lines:697-720",
   "code.evidence.coverage",
 ]
 note = "Evidence does not claim truth; claim and usage coverage show what is backed and used, and citation assessments are kept as assessment records anyone can inspect and repeat."

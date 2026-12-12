@@ -340,7 +340,7 @@ hidden = true
     assert_eq!(report.summary.articles, 4);
     let private = wiki.project().get("private").unwrap();
     assert_eq!(wiki.project().status(private).currency.as_str(), "broken");
-    assert!(report.stale.iter().all(|page| page.id != "private"));
+    assert!(report.review.iter().all(|page| page.id != "private"));
     assert_eq!(report.ambiguous.len(), 1, "{report:?}");
     assert_eq!(report.ambiguous[0].name, "Shared name");
     assert_eq!(report.ambiguous[0].pages, ["aim", "objective"]);
@@ -1663,4 +1663,31 @@ fn companion_files_exclude_metadata_extensions_in_every_path_component() {
     }
     write(dir.path(), "wiki/notes.evid.txt", "public notes");
     assert!(wiki.servable_file("wiki/notes.evid.txt").is_some());
+}
+
+#[test]
+fn review_keeps_each_pages_currency_and_the_published_json_field() {
+    let (dir, _) = fixture();
+    let root = dir.path();
+    write(root, "wiki/broken.md", "# Broken\n");
+    write(
+        root,
+        "wiki/broken.md.evid",
+        &evid("id = 'broken'\n[evidence]\nat = 'lines:8'\nfrom = 'vulns'\n"),
+    );
+    let wiki = Wiki::open(root).unwrap();
+    let report = check::check(&wiki);
+    let page = |id: &str| {
+        report
+            .review
+            .iter()
+            .find(|p| p.id == id)
+            .map(|p| p.currency)
+    };
+    assert_eq!(page("broken"), Some(evidence::Currency::Broken));
+    assert_eq!(page("security.sbom"), Some(evidence::Currency::Stale));
+    assert_eq!(page("home"), None);
+    let json = serde_json::to_value(&report).unwrap();
+    assert_eq!(json["stale"], serde_json::to_value(report.review).unwrap());
+    assert!(json.get("review").is_none());
 }

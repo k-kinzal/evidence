@@ -164,7 +164,13 @@ fn reproduce_knowledge(
         ));
     };
     let expected = content.snapshot;
-    let run_record = state.runs.get(cmd_name);
+    let run_record = state.adopted_run(cmd_name);
+    if state.runs.contains_key(cmd_name) && run_record.is_none() {
+        return Ok(non_reproducible(
+            prod_name,
+            "the recorded run does not match the adopted subject".into(),
+        ));
+    }
 
     let mut locators = BTreeMap::new();
     let spec = if let Some(repro) = &cmd.reproduce {

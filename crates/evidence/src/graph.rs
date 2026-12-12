@@ -176,7 +176,7 @@ impl Graph {
                     graph.reference(knowledge, &id, input, "INPUT")?;
                 }
             }
-            for claim in definition.citations() {
+            for claim in definition.claims() {
                 let key = claim.key();
                 let id = claim_node(&knowledge.id, &key);
                 let mut properties = to_json(claim)?;
@@ -425,7 +425,7 @@ fn full(ws: &Workspace) -> Result<(Graph, Vec<String>)> {
     let mut selections = Vec::new();
     let mut warnings = Vec::new();
     for knowledge in ws.knowledge() {
-        for claim in knowledge.definition.citations() {
+        for claim in knowledge.definition.claims() {
             let from = claim_node(&knowledge.id, &claim.key());
             for query in claim.from.queries() {
                 match declared.select(query) {

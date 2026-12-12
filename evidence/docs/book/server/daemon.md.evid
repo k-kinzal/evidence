@@ -69,7 +69,7 @@ from = [
   "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-daemon.lib",
   "code.evidence-ledger.transport.mod",
-  "code.evidence-cli.commands#lines:562-583",
+  "code.evidence-cli.commands#lines:571-592",
   "test.evidence-ledger.transport",
   "test.evidence-daemon.cli#lines:215-240",
   "test.evidence-daemon.cli#lines:132-185",

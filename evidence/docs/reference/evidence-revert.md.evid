@@ -6,19 +6,19 @@ visibility = "public"
 [[evidence]]
 id = "title"
 at = "lines:1"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-95"]
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-96"]
 note = "The page title names the built-in `revert` command."
 
 [[evidence]]
 id = "name"
 at = "heading:## Name"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-95"]
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-96"]
 note = "`revert` restores an earlier version by recording a new one, as the command table and its clap doc comment say."
 
 [[evidence]]
 id = "synopsis"
 at = "heading:## Synopsis"
-from = ["spec.interfaces#heading:### Targets", "code.evidence-cli.cli#lines:75-95"]
+from = ["spec.interfaces#heading:### Targets", "code.evidence-cli.cli#lines:75-96"]
 note = "`revert` takes one `ID[@VERSION]` target, the form the Ledger commands use."
 
 [[evidence]]
@@ -29,10 +29,10 @@ from = [
   "spec.ledger#heading:## History",
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence.distributed.mod#lines:427-446",
-  "code.evidence.distributed.worktree#lines:2631-2653",
-  "code.evidence.distributed.worktree#lines:2655-2712",
-  "code.evidence.distributed.worktree#lines:2714-2735",
-  "code.evidence.distributed.worktree#lines:2377-2411",
+  "code.evidence.distributed.worktree#lines:2638-2660",
+  "code.evidence.distributed.worktree#lines:2662-2719",
+  "code.evidence.distributed.worktree#lines:2721-2742",
+  "code.evidence.distributed.worktree#lines:2384-2418",
   "test.evidence-cli.distributed#lines:1005-1096",
   "test.evidence-cli.distributed#lines:1534-1600",
   "test.evidence-cli.distributed#lines:245-307",
@@ -44,7 +44,7 @@ id = "options"
 at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Targets",
-  "code.evidence-cli.cli#lines:75-95",
+  "code.evidence-cli.cli#lines:75-96",
   "code.evidence-cli.commands#lines:122-148",
   "doc.reference.setup#heading:## Global Options",
 ]
@@ -57,7 +57,7 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:2655-2712",
+  "code.evidence.distributed.worktree#lines:2662-2719",
   "code.evidence.distributed.worktree#lines:552-563",
 ]
 note = "`user.name` is the author of the `revert` record and configured remotes are opened for the earlier snapshot."
@@ -79,7 +79,7 @@ from = [
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.main#lines:52-67",
   "code.evidence.distributed.mod#lines:427-446",
-  "code.evidence.distributed.worktree#lines:2631-2712",
+  "code.evidence.distributed.worktree#lines:2638-2719",
 ]
 note = "Every refusal of `revert` is an error that exits 2, per the exit status table and the CLI error mapping."
 
@@ -89,9 +89,9 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## Immutability",
   "code.evidence-cli.commands#lines:122-148",
-  "code.evidence-cli.commands#lines:450-478",
-  "code.evidence.distributed.worktree#lines:2631-2735",
-  "code.evidence.distributed.worktree#lines:2377-2411",
+  "code.evidence-cli.commands#lines:460-488",
+  "code.evidence.distributed.worktree#lines:2638-2742",
+  "code.evidence.distributed.worktree#lines:2384-2418",
   "test.evidence-cli.distributed#lines:1005-1096",
   "test.evidence-cli.distributed#lines:1534-1600",
   "test.evidence-cli.distributed#lines:245-307",

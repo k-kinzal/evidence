@@ -128,7 +128,7 @@ Run `evidence update` again, and nothing happens:
 
 ```console
 $ evidence update
-Everything is up to date.
+No commands were run.
 ```
 
 ### What Was Recorded

@@ -65,7 +65,15 @@ fn dispatches_a_typed_extension_in_the_clients_directory() -> Result<(), Box<dyn
         nested_client.call_named::<PathBuf, PathBuf, Error>("root", PathBuf::new()),
         Err(ExtensionCallError::NotRegistered(_))
     ));
-    nested_client.register_named("root", Root)?;
+    let registered = nested_client.register_named("root", Root)?;
+    assert!(matches!(
+        nested_client.call(registered, "missing".into()),
+        Err(ExtensionCallError::Failed(Error::Io { .. }))
+    ));
+    assert!(matches!(
+        nested_client.call_named::<(), usize, Error>("root", ()),
+        Err(ExtensionCallError::InterfaceMismatch(_))
+    ));
     assert!(matches!(
         nested_client.register_named("root", Other),
         Err(RegistrationError::Duplicate(_))
@@ -96,6 +104,48 @@ fn dispatches_a_typed_extension_in_the_clients_directory() -> Result<(), Box<dyn
 }
 
 #[test]
+fn a_handle_selects_one_registration_on_its_issuing_client()
+-> Result<(), Box<dyn std::error::Error>> {
+    let mut first = Client::new(".");
+    let mut second = Client::new(".");
+    let handle = first.register(Other);
+    assert!(matches!(
+        second.call(handle, PathBuf::new()),
+        Err(ExtensionCallError::ForeignHandle)
+    ));
+    let named = second.register_named("other", Other)?;
+    let mut different = Client::new(".");
+    different.register(KnowledgeCount);
+    assert!(matches!(
+        different.call(handle, PathBuf::new()),
+        Err(ExtensionCallError::ForeignHandle)
+    ));
+    // Same directory, type and index, including zero-sized implementations.
+    assert!(matches!(
+        second.call(handle, PathBuf::new()),
+        Err(ExtensionCallError::ForeignHandle)
+    ));
+    assert!(matches!(
+        first.call(named, PathBuf::new()),
+        Err(ExtensionCallError::ForeignHandle)
+    ));
+    let moved = Box::new(first);
+    assert_eq!(moved.call(handle, "file".into())?, Path::new("./file"));
+    assert_eq!(
+        second.call(named, "file".into())?,
+        second.call_named::<_, PathBuf, Error>("other", PathBuf::from("file"))?
+    );
+    drop(moved);
+    let mut third = Client::new(".");
+    third.register(Other);
+    assert!(matches!(
+        third.call(handle, PathBuf::new()),
+        Err(ExtensionCallError::ForeignHandle)
+    ));
+    Ok(())
+}
+
+#[test]
 fn extension_registry_rejects_empty_and_backslash_names() -> Result<(), Box<dyn std::error::Error>>
 {
     let temp = tempfile::tempdir()?;
@@ -108,6 +158,42 @@ fn extension_registry_rejects_empty_and_backslash_names() -> Result<(), Box<dyn 
         client.register_named(r"bad\name", Root),
         Err(RegistrationError::InvalidName(_))
     ));
+    Ok(())
+}
+
+#[test]
+fn a_project_listing_includes_empty_templates_and_a_review_can_include_healthy_subjects()
+-> Result<(), Box<dyn std::error::Error>> {
+    let temp = tempfile::tempdir()?;
+    let client = Client::new(temp.path());
+    let root = client.initialize(None, false)?;
+    assert!(client.snapshot()?.templates.is_empty());
+    let schema = "https://evidence-cli.github.io/schemas/v1/evid.schema.json";
+    std::fs::write(root.join("items.json"), "[]")?;
+    std::fs::write(
+        root.join("items.json.evid"),
+        format!("\"$schema\" = '{schema}'\nid = 'items'\n"),
+    )?;
+    std::fs::write(
+        root.join("notes.evid"),
+        format!(
+            r#""$schema" = "{schema}"
+subject = "${{/key}}.txt"
+[each]
+id = "notes"
+from = "./items.json"
+key = "/key"
+"#
+        ),
+    )?;
+    let snapshot = client.snapshot()?;
+    assert_eq!(snapshot.templates.len(), 1);
+    assert_eq!(snapshot.templates[0].id, "notes");
+    assert_eq!(snapshot.knowledge.len(), 1);
+    let all = client.checked_statuses()?;
+    assert_eq!(all.knowledge.len(), 1);
+    assert_eq!(all.knowledge[0].currency, evidence_client::Currency::Ok);
+    assert!(client.status()?.knowledge.is_empty());
     Ok(())
 }
 
@@ -268,5 +354,37 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
     let removed = client.remove("notes", false, false)?;
     assert_eq!(removed.id, "notes");
     assert!(root.join("notes.txt").is_file());
+    Ok(())
+}
+
+#[test]
+fn both_dispatch_paths_share_one_instance_and_reject_foreign_calls_before_invocation()
+-> Result<(), Box<dyn std::error::Error>> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    struct Counter(AtomicUsize);
+
+    impl Extension for Counter {
+        type Request = ();
+        type Response = usize;
+        type Error = Error;
+
+        fn call(&self, _: &Path, (): ()) -> EvResult<usize> {
+            Ok(self.0.fetch_add(1, Ordering::Relaxed))
+        }
+    }
+
+    let mut first = Client::new(".");
+    let mut second = Client::new(".");
+    let handle = first.register_named("counter", Counter(AtomicUsize::new(0)))?;
+    let foreign = second.register_named("counter", Counter(AtomicUsize::new(0)))?;
+    assert!(matches!(
+        first.call(foreign, ()),
+        Err(ExtensionCallError::ForeignHandle)
+    ));
+    assert_eq!(first.call(handle, ())?, 0);
+    assert_eq!(first.call_named::<(), usize, Error>("counter", ())?, 1);
+    assert_eq!(first.call(handle, ())?, 2);
+    assert_eq!(second.call(foreign, ())?, 0);
     Ok(())
 }

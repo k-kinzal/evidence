@@ -86,6 +86,7 @@ pub(crate) enum Command {
     Diff {
         target: String,
         other: Option<String>,
+        /// Show declaration changes and changes to their template inputs.
         #[arg(long, conflicts_with = "subject")]
         definition: bool,
         #[arg(long)]

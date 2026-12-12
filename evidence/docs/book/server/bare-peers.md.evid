@@ -61,8 +61,8 @@ from = [
   "code.evidence.distributed.mod#lines:79-86",
   "code.evidence.distributed.mod#lines:186-269",
   "code.evidence.distributed.worktree#lines:565-604",
-  "code.evidence.distributed.worktree#lines:2067-2127",
-  "code.evidence.distributed.worktree#lines:2193-2203",
+  "code.evidence.distributed.worktree#lines:2074-2134",
+  "code.evidence.distributed.worktree#lines:2200-2210",
   "test.evidence-daemon.cli#lines:120-273",
 ]
 note = "A bare peer with remotes fetches records and their objects on `update` (main unless `--branch`), can be cloned like any peer, and pushes all its records across branches, as the update of a bare peer and push implement."

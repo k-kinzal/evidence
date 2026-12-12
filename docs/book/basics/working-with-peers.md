@@ -321,7 +321,7 @@ locally and push to any reachable peer by name:
 
 ```console
 $ evidence update --offline
-Everything is up to date.
+No commands were run.
 $ evidence push origin
 Sent 0 record(s) and 0 object part(s).
 ```
@@ -337,7 +337,7 @@ $ cat .evidence/config.local.toml
 [remote.origin]
 url = "/home/you/hub.evidence"
 $ evidence update
-Everything is up to date.
+No commands were run.
 ```
 
 ## Record Your Work Before You Update

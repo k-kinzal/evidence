@@ -69,7 +69,9 @@ records without reading their payloads.
   `locate` values (`{locate.KEY}`). The output must match the saved acquisition proof before
   adoption. Changing source data, unavailable credentials, and transient failures leave the
   prior adoption intact.
-* **Independent execution** runs the declared command (`[commands.<name>].run`, or
+* **Independent execution** uses the recorded generation method for the adopted version.
+  Editing the working definition can make the subject stale while the recorded version
+  remains reproducible. The check runs that recorded command (`[commands.<name>].run`, or
   `reproduce.run` with recorded locators) against the recorded input snapshots in an isolated
   scratch workspace and compares the resulting content identity against the adopted snapshot.
   `evidence reproduce` performs this check without mutating the project and reports each piece of knowledge as

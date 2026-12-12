@@ -17,10 +17,10 @@ from = [
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence-cli.commands#lines:68-121",
   "code.evidence-cli.commands#lines:228-278",
-  "code.evidence-cli.commands#lines:328-364",
-  "code.evidence-cli.commands#lines:384-403",
-  "code.evidence.distributed.worktree#lines:2413-2528",
-  "code.evidence.status#lines:902-922",
+  "code.evidence-cli.commands#lines:332-368",
+  "code.evidence-cli.commands#lines:388-413",
+  "code.evidence.distributed.worktree#lines:2420-2535",
+  "code.evidence.status#lines:918-938",
   "test.evidence-cli.distributed#lines:1005-1096",
 ]
 note = "`evidence switch` prints `Switched to NAME.`, the listing stars the current branch, and pins and updates on the branch rebuild and stale downstream knowledge exactly as on main, as the switch, pin and update output and the status of claims show."
@@ -31,8 +31,8 @@ at = "heading:## Switching Back"
 from = [
   "spec.ledger#heading:### Branches",
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence.distributed.worktree#lines:2377-2411",
-  "code.evidence.distributed.worktree#lines:2413-2528",
+  "code.evidence.distributed.worktree#lines:2384-2418",
+  "code.evidence.distributed.worktree#lines:2420-2535",
   "code.evidence-cli.main#lines:52-67",
   "test.evidence-cli.distributed#lines:1250-1297",
 ]
@@ -45,8 +45,8 @@ from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.ledger#heading:## History",
   "code.evidence-cli.commands#lines:68-121",
-  "code.evidence-cli.commands#lines:439-478",
-  "code.evidence.distributed.worktree#lines:2530-2629",
+  "code.evidence-cli.commands#lines:449-488",
+  "code.evidence.distributed.worktree#lines:2537-2636",
   "code.evidence.distributed.merge#lines:21-66",
   "code.evidence.distributed.record#lines:92-149",
   "test.evidence-cli.distributed#lines:1250-1297",
@@ -60,10 +60,10 @@ at = "heading:## Finishing the Merge"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.ledger#heading:### Branches",
-  "code.evidence.status#lines:902-922",
+  "code.evidence.status#lines:918-938",
   "code.evidence-cli.commands#lines:228-278",
-  "code.evidence-cli.commands#lines:407-414",
-  "code.evidence.distributed.worktree#lines:2313-2320",
+  "code.evidence-cli.commands#lines:417-424",
+  "code.evidence.distributed.worktree#lines:2320-2327",
   "test.evidence-cli.distributed#lines:1098-1139",
 ]
 note = "Claims citing merged knowledge are stale until they are revised and pinned, and `evidence branch -d` removes the merged branch from the list, as claim status, pinning and branch deletion implement."

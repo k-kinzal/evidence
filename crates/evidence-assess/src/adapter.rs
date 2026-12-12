@@ -350,7 +350,7 @@ impl Adapter {
         }
     }
 
-    pub(crate) fn outcome(&self, response: &Value, question: &str) -> Result<DecisionAnswer> {
+    pub(crate) fn answer(&self, response: &Value, question: &str) -> Result<DecisionAnswer> {
         let answer = self
             .answer_body(response)
             .get("answers")

@@ -2,14 +2,14 @@
 
 `evidence assess` examines what [Verification](../verification.md) leaves open, in two ways.
 **Coverage** measures where evidence is present, absent, out of date, or too coarse to say much.
-**Assessment** records evaluations of citations made outside the system, by an evaluator such as a
-model behind a decision API. Neither certifies anything.
+**Decision** asks an evaluator how well a claim is supported by its cited excerpts.
+**Verification** applies the active policy to those observations. Recording a report is optional.
 
 `evidence assess` computes subject claim coverage, inbound usage coverage, and broad-range
 detection from the Evidence Graph and `[extensions.assess]` / `[meta.assess]` policy without
 requiring coverage annotations inside `.evid` files. It provides stateless check commands
 (`coverage`, `decision`) and a primary `verify` command that evaluates targets according to
-policy and, when `--record` or `--output` is passed, issues minimal self-contained `.asse`
+policy and, when `--record` or `--output` is passed, issues per-subject `.asse`
 evaluation reports for external re-examination.
 
 ```mermaid
@@ -191,6 +191,12 @@ single number that `total` holds. The ranges checked are the claimed part of eve
 evidence entry, measured against its own subject, and the selection of every reference, measured
 against the file it selects from.
 
+The thresholds for a measured subject include its `[meta.assess.coverage]` overrides.
+`coverage --broad X` examines claims made **on** X and citations **of** X by other claims.
+`verify X` examines those same subject lines and the selections **made by** X's claims,
+using X's policy throughout. The two commands can therefore report different citations.
+Totals sum the actual line counts from each subject, including its narrow matched count.
+
 Claim coverage and usage coverage also state their shares without broad ranges, as **narrow**
 shares, so that a high share earned by a few broad ranges can be seen for what it is. Suppose a
 60-line log is cited by three entries of a findings document, one citing the whole log, one
@@ -240,23 +246,18 @@ their output.
 
 ## Assessment Records
 
-An evaluation of evidence is made to verify knowledge continuously, and what `evidence assess`
-issues when `--record` or `--output` is requested on `verify` is an **evaluation report**
-(`<subject>.asse`, validated by `schemas/asse.schema.json`). Like a proof certificate in formal
-methods—except that empirical knowledge cannot be deductively proven true—an `.asse` file is not
-an execution log: it omits raw HTTP requests, raw HTTP responses, prose excerpts, storage engine
-classes, and network endpoints, and records only **what was evaluated** and **the minimal
-specification required for anyone outside to re-examine it**.
-
-Each `<subject>.asse` file is self-contained for one subject version:
+Each `.asse` file describes the evaluation of one subject version. The
+[format](../../schemas/asse.schema.json) omits raw HTTP traffic, excerpts, storage classes,
+network endpoints, pass/fail decisions and destinations. An evaluator can refuse a request
+or return a label outside the allowed set. Both are valid observations to record.
 
 | An `.asse` report records | Why |
 |---|---|
 | `"$schema"` (`https://evidence-cli.github.io/schemas/v1/asse.schema.json`) | declares the format contract |
 | `subject` (when not using the standard `<subject>.asse` sidecar layout) | locates the evaluated subject |
 | `snapshot` and `definition` (`sha256:...`) | binds the exact evaluated subject version and normalized `.evid` declaration (excluding `[meta]`) |
-| `[coverage]`: `matched`, `suspect`, `stale`, `broken`, `uncovered`, `narrow_matched`, `uncovered_lines`, `broad`, and non-default thresholds | records how completely and narrowly evidence covered the subject, deterministically checkable from the snapshots |
-| `[decision]` / `[[decision]]`: `kind`, `provider`, `model`, `timestamp`, and non-default `questions_per_request` | specifies the exact protocol, rubric, model, and batching needed to reconstruct the evaluator requests |
+| `[coverage]`: `matched`, `suspect`, `stale`, `broken`, `uncovered`, `narrow_matched`, `uncovered_lines`, `broad`, and non-default thresholds | records the observed line counts and broad selections under the effective thresholds |
+| `[decision]` / `[[decision]]`: `kind`, `provider`, `model`, `timestamp`, and non-default `questions_per_request` | identifies the rubric, evaluator and grouping used for the questions |
 | `[[decision.evidence]]`: `id`, `at`, `definition`, `fragment`, `from` (`{ ref = "...@sha256:...", fragment = "sha256:..." }`), and outcome (`assessed` with `label`, `probabilities`, optional `confidence`, or `refused`) | binds the exact statement and cited excerpts by content digest and records the observed probability distribution or refusal |
 
 The `fragment` digest covers the exact extracted text sent to the evaluator, whitespace included,
@@ -264,11 +265,33 @@ and every `from` reference fixes `@sha256:<snapshot>`. Because the texts are det
 recoverable from the snapshots, `.asse` never copies confidential prose. Its bytes are identical
 whether snapshots are stored in plaintext or encrypted.
 
-When `evidence assess verify --record` writes `<subject>.asse`, Core stages the file atomically
-through the project journal and retains the evaluated subject and cited snapshots in the local
-object store without adding synthetic `define` records to the subject's Ledger history.
-Transport failures or malformed evaluator responses exit before any `.asse` file is written, so
-transient execution errors never enter an evaluation report.
+`verify --record` and `ReadReport` use the same path for a given subject.
+
+| Definition source | Project report | How to locate the subject |
+|---|---|---|
+| `notes.md.evid` beside its subject | `notes.md.asse` | remove `.asse` |
+| `defs/summary.evid` declaring `subject = "../out.md"` | `defs/summary.asse` | follow the report's `subject` |
+| Template producing `pages/a.md` and `pages/b.md` | `pages/a.md.asse` and `pages/b.md.asse` | remove `.asse` from each path |
+
+A template owns no report. Assess never infers which member an old shared report belonged
+to. Conflicting destinations and an existing report for another subject stop recording.
+An owner needs a stable identity. For a new anonymous definition or template, run
+`evidence update` first. Assess checks this before contacting the evaluator for `--record`.
+
+Assess captures the subject and citations before contacting the evaluator. At recording time it
+rechecks the owner, definition and subject version. It retains that version and the **fixed**
+snapshots named by Decision citations and broad findings. If a cited source advances from A to
+B while the evaluator works, Assess must still be able to retain A. If it cannot, the previous
+reports and retentions remain in place. Core commits all local sidecars and retentions in one
+journal transaction. No synthetic `define` record is added to the owner's history.
+
+`--output` exports a file for a single subject, or mirrors project report paths under a
+directory. It adjusts `subject` relative to the exported file. Project report paths are
+reserved for `--record`. An export cannot overwrite a definition, a subject, a file inside a
+directory subject, or an unrelated file. Assess checks again after evaluation. Export alone retains no
+snapshots. When both options are used, exports follow the project transaction and commit
+individually. A later export failure cannot undo that transaction. Invalid evaluator responses
+and transport failures stop verification before either kind of write.
 
 An assessment report is a record of an evaluation, never a certificate guaranteeing correctness.
 Having `supported` on declared entries says nothing if most of the subject is `uncovered` or
@@ -281,8 +304,16 @@ and never pins anything.
 `evidence assess decision` runs citation evaluation on its own without writing files, and
 `evidence assess verify` runs both structural coverage and citation evaluation according to
 `[extensions.assess]` (in `config.toml` / `config.local.toml`) and per-subject `[meta.assess]`
-(in `<subject>.evid`). In `decision`, targets are evidence IDs, paths, or directories, optionally
-narrowed to a single entry with `#` (`summary#alice`); `verify` operates on whole pieces of knowledge.
+(in `<subject>.evid`). A target is tried whole first, including any `#` in its path. Only `decision`
+accepts a single claim such as `summary#alice`. Try a split only if the key exists on all
+selected subjects, as for `--pin`. For `decision` a claim must name one subject. To evaluate
+one claim on a template member, use that member's ID or path. If multiple splits are valid,
+give the claim an explicit `id`.
+
+A claim with only queries participates in freshness and structural coverage. A Decision
+question requires direct citations. For mixed claims the evaluator receives only the
+cited text. Standalone `decision` distinguishes an empty set of claims from claims with
+no text to evaluate. `verify` can still measure coverage in either case.
 
 ```mermaid
 sequenceDiagram
@@ -352,23 +383,21 @@ ok    summary  backed 57.1% (narrow 57.1%, broad 0)
 
 ## External Re-examination
 
-Re-examining (追試) an `.asse` evaluation report is intentionally outside `evidence assess`'s own
-command set: `evidence assess` issues `.asse` reports so independent external tools, auditors, or
-harnesses can verify and re-evaluate them without trusting `evidence assess`.
+The v1 report supports independent checks. The required inputs depend on the question.
 
-An `.asse` report supports three levels of external re-examination by anyone holding the
-referenced snapshots:
+| Question | Material needed in addition to the report |
+|---|---|
+| Do the probabilities form a distribution, and would a given policy accept the observations? | Only the policy for the acceptance check. `AssessPolicy::failures` applies thresholds and label rules to existing observations without calling the evaluator. |
+| Which text did the evaluator see? | The subject and referenced snapshots. Extract `at` and each fixed `from` selection, preserve whitespace and compare their SHA-256 digests with `fragment`. |
+| Does the declaration match? | The corresponding normalized definition, including the rendered member definition for a template. `definition` excludes `[meta]`. |
+| Can I recompute historical coverage? | The corresponding definitions, pins, query selections and graph, resolved versions and ranges, and effective breadth settings. Coverage can change after a pin while all subject bytes stay identical. The v1 report omits that history. |
+| Would another evaluation agree? | The verified texts and the evaluation protocol. Use the recorded provider, model and grouping for a repeat, or choose another evaluator for comparison. The caller chooses the endpoint. Results can vary. |
 
-1. **Deterministic offline verification**: recompute `snapshot` and `definition`, extract each
-   `at` and `from` selector from its `@sha256:...` snapshot to check `sha256(text) == fragment`,
-   recompute `[coverage]` counts and `broad` ranges, and check probability distribution axioms.
-2. **Same-evaluator reproduction**: reconstruct the exact `citation-correctness` request payload
-   from the verified statement and citation texts together with `provider`, `model`, and
-   `questions_per_request`, and send it to an endpoint for that provider to check consistency or
-   model drift over time. Because `.asse` records no network URL, an untrusted `.asse` file can
-   never redirect credentials to another host.
-3. **Cross-evaluator examination**: pass the same verified `(statement, citations)` pairs to a
-   different evaluator to obtain an independent second opinion.
+For example, take a one-line claim that cites a source and watches for other claims citing
+it. Its line is `stale` before pinning and `matched` immediately after pinning. Record a report
+then. When a new claim enters the watched set, the line becomes `suspect` with the same
+`snapshot` and `definition`. The saved report still counts one matched line. Reading it leaves
+the pin and current state unchanged.
 
 ## Evaluators and Credentials
 
@@ -412,36 +441,24 @@ possession).
 
 ## Exit Statuses
 
-Every command of `evidence assess` distinguishes three outcomes, so that a check can tell a
-failed verification from a misuse:
+Each subcommand distinguishes a completed check, a policy failure and an execution error.
 
 | Status | `coverage` | `decision` and `verify` |
 |---|---|---|
 | 0 | the report was produced and no check failed | every evaluated entry was assessed and all active policy gates passed |
 | 1 | a threshold or the breadth check failed | at least one entry was refused or a coverage/decision policy gate failed (after `.asse` was written when `--record` or `--output` was given) |
-| 2 | the targets, options, or project could not be read | the input, configuration, credential, network transport, or evaluator response is invalid and nothing was written |
+| 2 | the targets, options, or project could not be read | invalid input, configuration, credential or evaluator response, or a transport or write error |
 
 Problems with input, configuration, transport, or malformed distributions exit with status 2
 without writing `.asse`. By default, status 1 on `decision` or `verify` means an entry was
 refused or a configured coverage/label policy gate failed; without `allow_labels` configured,
-any valid assessed label (including `contradicted`) exits with 0.
+any valid assessed label (including `contradicted`) satisfies the label check. If neither
+coverage nor Decision produced an observation, `verify` prints `skip` and treats the absence
+of failed checks as success. The report has neither a coverage section nor a decision.
 
 ## What Verification Guarantees
 
-Coverage guarantees that text without evidence is visible. Every counted non-blank line is
-either backed by a matched evidence entry, covered by an entry that has to be judged again or
-repaired, or reported as uncovered, and a citation or entry too coarse to say what rests on
-what is reported as broad. Because coverage is computed from the Evidence Graph and the same
-states that decide currency, it falls whenever a source changes, and it rises only through a
-new judgment or a new citation.
-
-Assessment guarantees that an evaluation can be examined independently. An `.asse` report states
-exactly what subject version and evidence definitions were evaluated, how completely and narrowly
-evidence covered the subject, which provider and model judged each citation, which exact fragment
-digests were shown, and what probability distribution came back. Anyone holding the snapshots can
-verify every digest and coverage count offline and put the exact same excerpts to the same or a
-different evaluator.
-
-Neither guarantees that knowledge is correct. Coverage shows where evidence is, not whether it
-supports anything, and an assessment shows what an evaluator said, not whether the evaluator was
-right.
+Coverage classifies each counted line of a measurable subject under the observed claim
+states. A change outside a cited range can leave those states unchanged. Decision records
+how an evaluator judged the excerpts it received. A passing policy can coexist with
+uncovered lines or a `contradicted` label. None of these observations proves correctness.

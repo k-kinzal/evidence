@@ -34,7 +34,7 @@ at = "heading:## Records Never Change"
 from = [
   "spec.ledger#heading:## Immutability",
   "code.evidence-ledger.fs#lines:32-55",
-  "code.evidence.distributed.worktree#lines:2631-2653",
+  "code.evidence.distributed.worktree#lines:2638-2660",
   "code.evidence-ledger.tests.record#lines:89-131",
   "test.evidence-cli.distributed#lines:245-307",
 ]
@@ -47,7 +47,7 @@ from = [
   "agents#heading:#### History",
   "spec.ledger#heading:## History",
   "code.evidence.distributed.store#lines:1182-1207",
-  "code.evidence.distributed.worktree#lines:2737-2767",
+  "code.evidence.distributed.worktree#lines:2744-2774",
 ]
 note = "Parents are previous records of the same ID while dependencies on other IDs are named inside the record, parents are part of the hashed bytes, and time and author are self-reported, as History specifies."
 

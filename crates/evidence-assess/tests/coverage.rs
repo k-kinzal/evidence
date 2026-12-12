@@ -108,6 +108,87 @@ fn coverage_and_minimum() {
     );
 }
 
+#[test]
+fn lines_of_unpinned_work_are_read_from_the_measured_version() {
+    let p = Project::new();
+    p.pipeline();
+    for targets in [&["report"][..], &["report", "high"]] {
+        let mut args = vec!["coverage", "--lines"];
+        args.extend_from_slice(targets);
+        p.cmd(&args)
+            .assert()
+            .success()
+            .stdout(predicate::str::contains("CVE-1 is high."));
+    }
+}
+
+#[test]
+fn subject_coverage_and_verification_use_the_same_measurement_policy() {
+    use evidence::Extension as _;
+    use evidence_assess::{Assess, AssessReport, AssessRequest};
+    let p = Project::new();
+    let schema = evidence::format::EVID_SCHEMA_URL;
+    for (name, policy) in [("one", "1"), ("two", "40")] {
+        p.write(&format!("{name}.txt"), "one\n\nthree\n");
+        p.write(&format!("{name}.txt.evid"), &format!(
+            "\"$schema\" = '{schema}'\nid = '{name}'\n[meta.assess.coverage]\nbroad_min_lines = {policy}\n[evidence]\nid = 'whole'\nfrom = ['proof#lines:1', 'proof#lines:2']\n"
+        ));
+    }
+    p.write("proof.txt", "one\nthree\n");
+    p.write("proof.txt.evid", &format!("\"$schema\" = '{schema}'\nid = 'proof'\n[meta.assess.coverage]\nbroad_min_lines = 1\nbroad_share = 0.0\n"));
+    p.pin(&["one", "two"]);
+    let report = p.json(&["coverage", "one", "two"]);
+    let checks = p.json(&["verify", "one", "two", "--no-decision"]);
+    for (index, name, narrow) in [(0, "one", 0.0), (1, "two", 1.0)] {
+        let cli = &report["coverage"]["reports"][index];
+        let saved = &checks["knowledge"][index]["report"]["coverage"];
+        assert_eq!(cli["id"], name);
+        assert_eq!(cli["counts"]["matched"], 2);
+        assert_eq!(cli["narrow_ratio"], narrow);
+        assert_eq!(saved["matched"], 2);
+        assert_eq!(saved["narrow_matched"], 2 * index);
+        assert_eq!(cli["claims"].as_array().unwrap().len(), 1);
+        assert_eq!(cli["claims"][0]["references"].as_array().unwrap().len(), 2);
+        let AssessReport::Coverage { subject, .. } = Assess::default()
+            .call(
+                p.dir.path(),
+                AssessRequest::Coverage {
+                    target: name.to_owned(),
+                },
+            )
+            .unwrap()
+        else {
+            panic!("expected coverage report");
+        };
+        let coverage = subject.unwrap();
+        assert!((coverage.narrow_ratio - narrow).abs() < f64::EPSILON);
+        assert_eq!(coverage.broad.len(), 1 - index);
+    }
+    assert_eq!(report["coverage"]["narrow_ratio"], 0.5);
+    // Usage is measured on proof with proof's policy. Each source selected two ranges.
+    let used = p.json(&["coverage", "--used", "proof"]);
+    assert_eq!(
+        used["usage"]["reports"][0]["broad"]
+            .as_array()
+            .unwrap()
+            .len(),
+        4
+    );
+    let broad = p.json(&["coverage", "--broad", "one", "two", "proof"]);
+    assert_eq!(broad["broad"]["broad"].as_array().unwrap().len(), 5);
+    assert_eq!(broad["broad"]["overrides"]["one"]["broad_min_lines"], 1);
+    assert_eq!(broad["broad"]["overrides"]["proof"]["broad_share"], 0.0);
+}
+
+#[test]
+fn verify_reports_when_no_checks_were_performed() {
+    let p = Project::new();
+    p.pipeline();
+    let text = p.stdout(&["verify", "report", "--no-decision", "--no-coverage"]);
+    assert!(text.contains("no checks performed"), "{text}");
+    assert!(text.starts_with("skip"));
+}
+
 /// A source of 40 numbered lines, a directory subject, and a page whose entries cite them.
 fn usage_project() -> Project {
     let p = Project::new();
@@ -387,4 +468,69 @@ from = "wide"
     .assert()
     .code(1)
     .stdout(predicate::str::contains("75.0%"));
+}
+
+#[test]
+fn overlapping_claims_count_lines_once_and_checks_use_unrounded_shares() {
+    let p = Project::new();
+    let schema = evidence::format::EVID_SCHEMA_URL;
+    p.write("proof.txt", "a\nb\nc\n");
+    p.write(
+        "proof.txt.evid",
+        &format!("\"$schema\" = '{schema}'\nid = 'proof'\n"),
+    );
+    p.write("note.txt", "a\n \nb\nc\n");
+    p.write(
+        "note.txt.evid",
+        &format!(
+            r#""$schema" = "{schema}"
+id = "note"
+
+[meta.assess.coverage]
+broad_min_lines = 3
+
+[[evidence]]
+id = "broad"
+at = "lines:1-3"
+from = "proof"
+
+[[evidence]]
+id = "narrow"
+at = "lines:1"
+from = "proof#lines:1"
+
+[[evidence]]
+id = "last"
+at = "lines:4"
+from = "proof#lines:3"
+"#
+        ),
+    );
+    p.pin(&["note#narrow", "note#last"]);
+    let cli = p.json(&["coverage", "note"]);
+    let coverage = &cli["coverage"];
+    assert_eq!(
+        coverage["counts"],
+        serde_json::json!({"matched": 1, "suspect": 0, "stale": 2, "broken": 0, "uncovered": 0})
+    );
+    assert_eq!(
+        coverage["segments"][0]["claims"],
+        serde_json::json!(["broad", "narrow"])
+    );
+    assert_eq!(coverage["segments"][1]["start"], 2);
+    assert_eq!(coverage["segments"][1]["end"], 3);
+    assert_eq!(coverage["narrow_ratio"], 2.0 / 3.0);
+    let saved = p.json(&["verify", "note", "--no-decision"]);
+    let observed = &saved["knowledge"][0]["report"]["coverage"];
+    assert_eq!(observed["matched"], 1);
+    assert_eq!(observed["narrow_matched"], 2);
+    assert_eq!(observed["stale"], 2);
+    for (threshold, exit) in [("33.333333333333336", 0), ("33.34", 1)] {
+        p.cmd(&["coverage", "note", "--min", threshold])
+            .assert()
+            .code(exit);
+        p.cmd(&["verify", "note", "--no-decision", "--min", threshold])
+            .assert()
+            .code(exit);
+    }
 }

@@ -4,7 +4,7 @@
 use evidence::{Error, Knowledge, Project, Result};
 use serde::{Deserialize, Serialize};
 
-use crate::{DecisionLabel, Provider};
+use crate::{AssessmentFile, DecisionLabel, DecisionStatus, EvaluatedEvidence, Provider};
 
 /// Toggle or detailed table for an evaluation facet in `[meta.assess]`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -162,12 +162,33 @@ pub struct DecisionPolicy {
     /// Per-request HTTP deadline in seconds (`>= 1`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timeout: Option<u32>,
-    /// Optional set of labels accepted without failing `verify` (when omitted, any assessed label passes).
+    /// Labels allowed in `decision` and `verify`. By default any assessed label passes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub allow_labels: Option<Vec<DecisionLabel>>,
 }
 
 impl DecisionPolicy {
+    pub(crate) fn rejection(&self, claim: &EvaluatedEvidence) -> Option<String> {
+        match (claim.status, claim.label) {
+            (DecisionStatus::Refused, _) => Some(format!("entry `{}` was refused", claim.key())),
+            (DecisionStatus::Assessed, Some(label))
+                if self
+                    .allow_labels
+                    .as_ref()
+                    .is_some_and(|allowed| !allowed.contains(&label)) =>
+            {
+                Some(format!(
+                    "entry `{}` received disallowed label `{label}`",
+                    claim.key()
+                ))
+            }
+            (DecisionStatus::Assessed, None) => {
+                Some(format!("entry `{}` has no label", claim.key()))
+            }
+            (DecisionStatus::Assessed, Some(_)) => None,
+        }
+    }
+
     fn validate(&self, origin: &str) -> Result<()> {
         if self
             .questions_per_request
@@ -267,4 +288,42 @@ pub fn load_for_knowledge(base: &AssessPolicy, knowledge: &Knowledge) -> Result<
         }
     }
     Ok(effective)
+}
+
+impl AssessPolicy {
+    /// Applies the configured thresholds and allowed labels to the checks in a report.
+    /// This reads the recorded observations without calling the evaluator or changing any pin.
+    pub fn failures(&self, file: &AssessmentFile) -> Vec<String> {
+        let mut reasons = Vec::new();
+        if let Some(cov) = &file.coverage {
+            for (name, share, minimum) in [
+                ("coverage", cov.ratio(), self.coverage.min),
+                (
+                    "narrow coverage",
+                    cov.narrow_ratio(),
+                    self.coverage.narrow_min,
+                ),
+            ] {
+                if let Some(min) = minimum.filter(|&min| below_minimum(share, min)) {
+                    let pct = share * 100.0;
+                    reasons.push(format!("{name} {pct:.1}% is below minimum {min:.1}%"));
+                }
+            }
+            if self.coverage.allow_broad == Some(false) && !cov.broad.is_empty() {
+                reasons.push(format!("{} broad range(s) detected", cov.broad.len()));
+            }
+        }
+        reasons.extend(
+            file.decision
+                .iter()
+                .flat_map(|decision| &decision.evidence)
+                .filter_map(|entry| self.decision.rejection(entry)),
+        );
+        reasons
+    }
+}
+
+/// Compare a measured share (0–1) to a minimum percentage (0–100) before rounding.
+pub fn below_minimum(share: f64, minimum: f64) -> bool {
+    share * 100.0 + 1e-9 < minimum
 }

@@ -148,7 +148,7 @@ fn validate_knowledge(
             );
         }
     }
-    for entry in knowledge.definition.citations() {
+    for entry in knowledge.definition.claims() {
         for query in entry.from.queries() {
             if resolver.select(query).is_ok_and(|found| found.is_empty()) {
                 out.push(

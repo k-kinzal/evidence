@@ -138,7 +138,7 @@
     },
     "EvidenceEntry": {
       "additionalProperties": false,
-      "description": "One evidence declaration: manual citation (`from`) or automated production/acquisition (`by`).",
+      "description": "One claim or a method for generating the subject (`by`).",
       "properties": {
         "at": {
           "$ref": "#/$defs/Selector",
@@ -151,7 +151,7 @@
         },
         "from": {
           "$ref": "#/$defs/FromRefs",
-          "description": "Knowledge this entry rests on: citations for manual entries, inputs for automated ones."
+          "description": "Direct citations and queries for a claim, or inputs for a generation method."
         },
         "id": {
           "description": "Optional explicit identifier for this entry.",
@@ -763,7 +763,7 @@
     },
     "TemplateEvidenceEntry": {
       "additionalProperties": false,
-      "description": "One evidence declaration: manual citation (`from`) or automated production/acquisition (`by`).",
+      "description": "One claim or a method for generating the subject (`by`).",
       "properties": {
         "at": {
           "$ref": "#/$defs/TemplateSelector",
@@ -783,7 +783,7 @@
         },
         "from": {
           "$ref": "#/$defs/TemplateFromRefs",
-          "description": "Knowledge this entry rests on: citations for manual entries, inputs for automated ones."
+          "description": "Direct citations and queries for a claim, or inputs for a generation method."
         },
         "id": {
           "anyOf": [

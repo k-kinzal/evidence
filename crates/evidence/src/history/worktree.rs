@@ -1511,7 +1511,7 @@ impl<'a> Worktree<'a> {
                 let allowed = if let Some((entry, cmd_name, Some(cmd))) = producer {
                     crate::status::command_reasons(ws, knowledge, entry, cmd_name, cmd, now)
                         .iter()
-                        .all(|r| r.code != "storage-changed")
+                        .all(|r| !r.storage_changed())
                         && !matches!(
                             knowledge.definition.visibility,
                             Some(
@@ -2021,6 +2021,7 @@ pub(super) fn targets(
     layout: &Layout,
     cwd: &Path,
     targets: &[String],
+    pin: bool,
 ) -> Result<Option<BTreeSet<String>>> {
     if targets.is_empty() {
         return Ok(None);
@@ -2028,14 +2029,20 @@ pub(super) fn targets(
     let ws = Workspace::load(layout)?;
     let mut ids = BTreeSet::new();
     for target in targets {
-        match ws.select(layout, cwd, std::slice::from_ref(target)) {
+        let selected = if pin {
+            crate::pin::select(&ws, layout, cwd, target).map(|(subjects, _)| subjects)
+        } else {
+            ws.select(layout, cwd, std::slice::from_ref(target))
+        };
+        match selected {
             Ok(knowledge) => {
                 ids.extend(knowledge.iter().map(|p| p.id.clone()));
                 ids.extend(knowledge.iter().flat_map(|p| p.dependencies()));
             }
             Err(Error::NotFound(_)) => {
                 ids.insert(target.clone());
-                if let Some((id, _)) = target.rsplit_once('#') {
+                // A peer may know an ID we have yet to discover. IDs cannot contain `#`.
+                if pin && let Some((id, _)) = target.split_once('#') {
                     ids.insert(id.to_owned());
                 }
             }

@@ -36,7 +36,7 @@ from = [
   "spec.interfaces#heading:### Claims and Citations",
   "spec.interfaces#heading:### Durations",
   "spec.extensions.assess#heading:## Claim Coverage",
-  "code.evidence.format.evid#lines:1136-1192",
+  "code.evidence.format.evid#lines:1141-1197",
   "code.evidence.format.template#lines:1-23",
 ]
 note = "The evidence file beside its subject; a command with `run`, a refresh interval, and the `{output}` and `{input}` placeholders; and entries citing a whole piece of knowledge, a part, or a fixed revision."
@@ -60,9 +60,9 @@ at = "heading:## Ways to Refer to Evidence"
 from = [
   "spec.interfaces#heading:### Targets",
   "code.evidence.workspace#lines:1296-1342",
-  "code.evidence.pin#lines:202-216",
+  "code.evidence.pin#lines:202-236",
   "code.evidence.distributed.inspect#lines:145-159",
-  "code.evidence.distributed.worktree#lines:2714-2735",
+  "code.evidence.distributed.worktree#lines:2721-2742",
 ]
 note = "Targets are tried as IDs, then subject or evidence file paths or directories; `ID#CLAIM` selects one claim for pinning and assessment; Ledger commands take `ID@VERSION` with a prefix of the version's identity."
 
@@ -74,12 +74,12 @@ from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "spec.updating#heading:## Updating and Pinning",
-  "code.evidence-cli.cli#lines:114-139",
+  "code.evidence-cli.cli#lines:115-140",
   "code.evidence-cli.commands#lines:228-278",
   "code.evidence-cli.commands#lines:279-292",
-  "code.evidence.update#lines:255-273",
-  "code.evidence.update#lines:525-608",
-  "test.evidence-cli.cli#lines:463-511",
+  "code.evidence.update#lines:245-263",
+  "code.evidence.update#lines:515-593",
+  "test.evidence-cli.cli#lines:550-598",
 ]
 note = "`status`, a plain `update` running productions with a reason in dependency order, named targets running unconditionally, `--dry-run`, `--force --isolated`, `--jobs`, and `--pin` for an evidence ID or `ID#CLAIM`."
 
@@ -101,10 +101,10 @@ at = "heading:## Look at History"
 from = [
   "spec.ledger#heading:## History",
   "spec.interfaces#heading:### Commands",
-  "code.evidence-cli.cli#lines:75-95",
+  "code.evidence-cli.cli#lines:75-96",
   "code.evidence.distributed.inspect#lines:43-71",
   "code.evidence.distributed.inspect#lines:73-143",
-  "code.evidence-cli.commands#lines:480-522",
+  "code.evidence-cli.commands#lines:490-531",
   "test.evidence-cli.distributed#lines:1534-1600",
 ]
 note = "Shows branch and revision history, differences between recorded versions, and the worktree comparison when no version is supplied."
@@ -115,8 +115,8 @@ at = "heading:## Undo Things"
 from = [
   "spec.ledger#heading:## Immutability",
   "spec.updating#heading:## Choosing What Runs",
-  "code.evidence.distributed.worktree#lines:2631-2653",
-  "code.evidence.distributed.worktree#lines:2655-2712",
+  "code.evidence.distributed.worktree#lines:2638-2660",
+  "code.evidence.distributed.worktree#lines:2662-2719",
   "test.evidence-cli.distributed#lines:1534-1600",
 ]
 note = "`revert ID@VERSION` records a new version repeating an earlier one, and an update reruns a production whose subject was modified outside Evidence."
@@ -128,7 +128,7 @@ from = [
   "spec.ledger#heading:### Branches",
   "code.evidence-cli.cli#lines:58-74",
   "code.evidence.distributed.mod#lines:367-390",
-  "code.evidence.distributed.worktree#lines:2313-2320",
+  "code.evidence.distributed.worktree#lines:2320-2327",
   "test.evidence-cli.distributed#lines:1098-1139",
 ]
 note = "`branch` lists, `branch NAME` creates, `branch -d NAME` deletes a branch from the participant's list, and `switch NAME` shows another branch."
@@ -163,7 +163,7 @@ id = "push-your-changes"
 at = "heading:## Push Your Changes"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "test.evidence-cli.distributed#lines:385-446",
 ]
 note = "`push NAME` sends the current branch's records to that remote, and `push` without a name uses the remote when exactly one is configured."
@@ -205,7 +205,7 @@ from = [
   "code.evidence-assess.main#lines:15-50",
   "code.evidence-assess.main#lines:52-94",
   "test.evidence-assess.coverage#lines:90-109",
-  "test.evidence-assess.coverage#lines:151-177",
+  "test.evidence-assess.coverage#lines:232-258",
 ]
 note = "`assess coverage` with `--lines`, `--used --from`, and `--broad`, `assess decision` for `ID#ENTRY`, and `assess verify --record`."
 
@@ -230,11 +230,11 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.interfaces#heading:### Writing Configuration",
   "code.evidence.layout#lines:309-374",
-  "code.evidence-cli.commands#lines:526-547",
-  "code.evidence-cli.commands#lines:548-561",
-  "code.evidence-cli.commands#lines:562-583",
+  "code.evidence-cli.commands#lines:535-556",
+  "code.evidence-cli.commands#lines:557-570",
+  "code.evidence-cli.commands#lines:571-592",
   "code.evidence.format.config#lines:53-63",
-  "test.evidence-cli.cli#lines:597-638",
+  "test.evidence-cli.cli#lines:684-725",
 ]
 note = "`config set` to the global, project, or local layer with values read as TOML or as strings, `config list --show-origin`, and `config get`."
 

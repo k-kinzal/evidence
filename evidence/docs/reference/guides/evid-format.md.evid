@@ -64,8 +64,8 @@ from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.freshness#heading:## The Present Version",
   "code.evidence.format.evid#lines:122-148",
-  "code.evidence.format.evid#lines:573-622",
-  "test.evidence.acceptance#lines:137-163",
+  "code.evidence.format.evid#lines:573-627",
+  "test.evidence.acceptance#lines:205-231",
   "test.evidence.project#lines:1369-1384",
 ]
 note = "A subject is produced when a production writes it, its present version being the adopted one, and editable otherwise; a hand-edited produced subject is `modified` and replaced, which the content mode code and the acceptance tests show."
@@ -114,7 +114,7 @@ at = "heading:### format"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.model#heading:## Parts of Knowledge",
-  "code.evidence.format.evid#lines:1074-1134",
+  "code.evidence.format.evid#lines:1079-1139",
   "code.evidence.workspace#lines:185-190",
   "test.evidence.format#lines:60-88",
 ]
@@ -149,9 +149,9 @@ from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence.pin#lines:31-122",
-  "code.evidence.status#lines:710-922",
-  "test.evidence.acceptance#lines:261-390",
-  "test.evidence.acceptance#lines:392-410",
+  "code.evidence.status#lines:726-938",
+  "test.evidence.acceptance#lines:329-458",
+  "test.evidence.acceptance#lines:460-478",
 ]
 note = "A pin records the subject, claimed part, and cited versions; a claim is stale when never pinned or when its definition, claimed part, or selected cited part changed, and broken when something cannot be resolved, per The State of a Claim and the claim evaluation."
 
@@ -170,7 +170,7 @@ from = [
   "code.span-select.lines#lines:51-53",
   "test.span-select.serde#lines:94-131",
   "test.span-select.boundaries#lines:5-41",
-  "test.evidence.acceptance#lines:412-435",
+  "test.evidence.acceptance#lines:480-503",
 ]
 note = "Line ranges are written as an integer or `N`/`START-END`, 1-based, with zero and reversed ranges rejected and ranges past the end unresolvable, as the line range type and resolver define and the tests check."
 
@@ -213,8 +213,8 @@ id = "durations"
 at = "heading:## Durations"
 from = [
   "spec.interfaces#heading:### Durations",
-  "code.evidence.format.evid#lines:1136-1192",
-  "code.evidence.format.evid#lines:1194-1237",
+  "code.evidence.format.evid#lines:1141-1197",
+  "code.evidence.format.evid#lines:1199-1242",
 ]
 note = "Durations use fixed units with a day of 24 hours and reject months, years, zero, and negatives, as the spec and the interval parser define."
 
@@ -230,7 +230,7 @@ from = [
   "code.evidence.validate#lines:84-189",
   "code.evidence.workspace#lines:833-1001",
   "test.evidence.format",
-  "test.evidence-cli.cli#lines:301-349",
+  "test.evidence-cli.cli#lines:388-436",
 ]
 note = "Diagnostics carry severity, code, file, line, and pointer, errors make a file unusable and warnings do not; the codes listed are those raised by the document, workspace, validate, and status code."
 

@@ -4,6 +4,7 @@ mod adapter;
 mod line_coverage;
 /// Assessment policy configuration (`[extensions.assess]` and `[meta.assess]`).
 pub mod policy;
+mod recording;
 mod records;
 /// Coverage of evidence ranges and inbound citations.
 pub mod report;
@@ -23,17 +24,15 @@ use std::time::Duration;
 use anyhow::{Context, Result, bail, ensure};
 use evidence::format::{EvidenceEntry, ObjectId, RefVersion};
 use evidence::state::SnapshotStorage;
-use evidence::{Error, Extension, Inspection, Knowledge, Project, SnapshotRef};
+use evidence::{Error, Extension, Inspection, Knowledge, Project};
 use serde::Serialize;
 use serde_json::Value;
 
 use adapter::{Adapter, Connection, DecisionAnswer};
-use policy::{AssessPolicy, CoveragePolicy, DecisionPolicy};
-use report::LineStatus;
+use policy::DecisionPolicy;
 
 /// Built-in semantic evaluation kind for citation support.
 pub const CITATION_CORRECTNESS: &str = "citation-correctness";
-const NAMESPACE: &str = "assess";
 
 /// Caller overrides for the assessment extension. Credentials are read from the environment.
 #[derive(Debug, Clone, Default)]
@@ -61,7 +60,7 @@ pub enum AssessRequest {
     Verify {
         /// Evidence IDs, paths, or directories (empty selects all knowledge in the project).
         targets: Vec<String>,
-        /// Write `<subject>.asse` sidecars in the project and retain evaluated snapshots.
+        /// Record a sidecar for each subject and retain the snapshots named in it.
         record: bool,
         /// Write `.asse` output to an explicit file (single target) or directory.
         output: Option<PathBuf>,
@@ -78,7 +77,7 @@ pub enum AssessRequest {
         /// Override maximum entries sharing identical citations per request (`1..=64`).
         questions_per_request: Option<u16>,
     },
-    /// Evaluate selected manual citations with a Decision API without writing `.asse` files.
+    /// Evaluate claims with direct citations through a Decision API without writing files.
     Decision {
         /// Evidence IDs, paths, or directories, optionally narrowed with `#<entry>`.
         targets: Vec<String>,
@@ -90,21 +89,21 @@ pub enum AssessRequest {
         /// Evidence ID or path selecting one subject.
         target: String,
     },
-    /// Read the recorded `<subject>.asse` evaluation report for one target, if present.
+    /// Read the recorded evaluation report for one subject, if present.
     ReadReport {
         /// Evidence ID or path selecting one subject.
         target: String,
     },
 }
 
-/// Verification outcome and generated evaluation report for one subject.
+/// Verification and policy checks for one subject.
 #[derive(Debug, Clone, Serialize)]
 pub struct VerifiedKnowledge {
     /// Evidence ID of the verified knowledge.
     pub id: String,
     /// Project-relative subject path.
     pub subject: String,
-    /// Sidecar `<subject>.asse` path written when `--record` was set.
+    /// Sidecar path written when `--record` was set. See [`AssessmentFile::sidecar_path`].
     #[serde(skip_serializing_if = "Option::is_none")]
     pub recorded: Option<PathBuf>,
     /// Explicit output `.asse` path written when `--output` was set.
@@ -119,7 +118,7 @@ pub struct VerifiedKnowledge {
     pub report: AssessmentFile,
 }
 
-/// Outcome of a standalone `decision` check on one manual citation entry.
+/// One claim evaluated by a standalone `decision` check.
 #[derive(Debug, Clone, Serialize)]
 pub struct DecisionResult {
     /// Evidence ID owning this entry.
@@ -128,7 +127,7 @@ pub struct DecisionResult {
     pub provider: Provider,
     /// Model identifier evaluated.
     pub model: String,
-    /// Evaluated entry target, grounds, and outcome.
+    /// The claim, its grounds, and the evaluator’s answer.
     #[serde(flatten)]
     pub entry: EvaluatedEvidence,
 }
@@ -146,7 +145,7 @@ pub enum AssessReport {
     },
     /// Standalone Decision results (no `.asse` written).
     Decision {
-        /// Whether every evaluated entry was assessed without refusal.
+        /// Whether every claim received a label allowed by its policy.
         passed: bool,
         /// Per-entry evaluation results.
         results: Vec<DecisionResult>,
@@ -162,30 +161,56 @@ pub enum AssessReport {
     Report(Option<Box<AssessmentFile>>),
 }
 
-struct CapturedEntry {
+struct CapturedClaim {
     id: Option<String>,
     at: Option<evidence::format::Selector>,
     definition: ObjectId,
     statement_fragment: ObjectId,
     statement_text: String,
-    statement_plain: bool,
     grounds: Vec<CitedFragment>,
     citation_texts: Vec<String>,
-    citations_plain: bool,
-    cited_refs: Vec<(
-        String,
-        RefVersion,
-        Option<String>,
-        Option<evidence::format::Selector>,
-    )>,
+    plain: bool,
+}
+
+/// All claims sent to one evaluator for one piece of knowledge, after preflight.
+struct DecisionBatch {
+    adapter: Adapter,
+    questions_per_request: u16,
+    jobs: usize,
+    claims: Vec<CapturedClaim>,
+}
+
+impl DecisionBatch {
+    fn evaluate(self, timestamp: jiff::Timestamp) -> Result<DecisionAssessment> {
+        let evidence = evaluate_claims(
+            &self.adapter,
+            self.claims,
+            self.questions_per_request,
+            self.jobs,
+        )?;
+        let questions_per_request = (evidence.len() > 1
+            && self.questions_per_request != DEFAULT_QUESTIONS_PER_REQUEST)
+            .then_some(self.questions_per_request);
+        Ok(DecisionAssessment {
+            kind: CITATION_CORRECTNESS.into(),
+            provider: self.adapter.connection.provider,
+            model: self.adapter.connection.model,
+            timestamp,
+            questions_per_request,
+            evidence,
+        })
+    }
 }
 
 impl Assess {
-    fn resolve_decision(
+    fn prepare_decision(
         &self,
+        inspect: &Inspection<'_>,
+        knowledge: &Knowledge,
+        claims: &[&EvidenceEntry],
         cfg: &DecisionPolicy,
         qpr_override: Option<u16>,
-    ) -> Result<(Adapter, u16, usize)> {
+    ) -> Result<DecisionBatch> {
         let provider = self.provider.or(cfg.provider).unwrap_or(Provider::Jev);
         let endpoint = self
             .endpoint
@@ -232,7 +257,14 @@ impl Assess {
             api_key_env,
             Duration::from_secs(u64::from(timeout)),
         )?;
-        Ok((adapter, qpr, usize::from(jobs)))
+        let claims = capture_claims(inspect, knowledge, claims)?;
+        check_confidentiality(self.allow_confidential, &adapter, &claims)?;
+        Ok(DecisionBatch {
+            adapter,
+            questions_per_request: qpr,
+            jobs: usize::from(jobs),
+            claims,
+        })
     }
 }
 
@@ -242,7 +274,7 @@ impl Extension for Assess {
     type Error = anyhow::Error;
 
     fn call(&self, directory: &Path, request: AssessRequest) -> Result<AssessReport> {
-        let mut project = Project::open(directory)?;
+        let project = Project::open(directory)?;
         match request {
             AssessRequest::Verify {
                 targets,
@@ -255,7 +287,7 @@ impl Extension for Assess {
                 disallow_broad,
                 questions_per_request,
             } => self.run_verify(
-                &mut project,
+                &project,
                 VerifyParams {
                     targets: &targets,
                     record,
@@ -274,10 +306,13 @@ impl Extension for Assess {
             } => self.run_decision(&project, &targets, questions_per_request),
             AssessRequest::Coverage { target } => {
                 let knowledge = project.find(&target)?;
-                let subject = report::coverage(&project, knowledge)
+                let coverage = report::Coverage::new(&project)?;
+                let subject = coverage
+                    .subject(knowledge)
                     .map(Box::new)
                     .map_err(|e| e.to_string());
-                let usage = report::usage(&project, &[(knowledge, None)], None)?
+                let usage = coverage
+                    .usage(&[(knowledge, None)], None)?
                     .into_iter()
                     .next()
                     .context("no usage report")?
@@ -289,7 +324,9 @@ impl Extension for Assess {
             AssessRequest::ReadReport { target } => {
                 let knowledge = project.find(&target)?;
                 Ok(AssessReport::Report(
-                    AssessmentFile::read_knowledge(knowledge)?.map(Box::new),
+                    recording::Destinations::new(project.knowledge())
+                        .sidecar(knowledge)?
+                        .map(Box::new),
                 ))
             }
         }
@@ -309,47 +346,83 @@ struct VerifyParams<'a> {
     questions_per_request: Option<u16>,
 }
 
+impl VerifyParams<'_> {
+    fn policy(
+        &self,
+        base: &policy::AssessPolicy,
+        knowledge: &Knowledge,
+    ) -> Result<policy::AssessPolicy> {
+        let mut cfg = policy::load_for_knowledge(base, knowledge)?;
+        cfg.coverage.min = self.min_coverage.or(cfg.coverage.min);
+        cfg.coverage.narrow_min = self.narrow_min.or(cfg.coverage.narrow_min);
+        if self.disallow_broad {
+            cfg.coverage.allow_broad = Some(false);
+        }
+        Ok(cfg)
+    }
+}
+
+/// All local observations and the questions still to be asked about one subject.
+struct Verification<'a> {
+    knowledge: &'a Knowledge,
+    policy: policy::AssessPolicy,
+    file: AssessmentFile,
+    decision: Option<DecisionBatch>,
+    recorded: Option<PathBuf>,
+    output: Option<PathBuf>,
+}
+
+impl Verification<'_> {
+    fn evaluate(mut self, now: jiff::Timestamp) -> Result<VerifiedKnowledge> {
+        if let Some(batch) = self.decision {
+            self.file.decision = DecisionSet(vec![batch.evaluate(now)?]);
+        }
+        self.file.validate()?;
+        let reasons = self.policy.failures(&self.file);
+        Ok(VerifiedKnowledge {
+            id: self.knowledge.id.clone(),
+            subject: self.knowledge.subject_rel.clone(),
+            recorded: self.recorded,
+            output: self.output,
+            passed: reasons.is_empty(),
+            reasons,
+            report: self.file,
+        })
+    }
+}
+
 impl Assess {
-    fn run_verify(&self, project: &mut Project, params: VerifyParams<'_>) -> Result<AssessReport> {
+    fn run_verify(&self, project: &Project, params: VerifyParams<'_>) -> Result<AssessReport> {
+        for (flag, value) in [
+            ("--min", params.min_coverage),
+            ("--narrow-min", params.narrow_min),
+        ] {
+            ensure!(
+                value.is_none_or(|n| (0.0..=100.0).contains(&n)),
+                "{flag} must be between 0 and 100"
+            );
+        }
         let VerifyParams {
             targets,
             record,
             output,
-            no_coverage,
-            no_decision,
-            min_coverage,
-            narrow_min,
-            disallow_broad,
-            questions_per_request,
+            ..
         } = params;
-        for target in targets {
-            ensure!(
-                !target.contains('#') || project.select(std::slice::from_ref(target)).is_ok(),
-                "verify operates on whole subjects; use `evidence assess decision {target}` for a single entry"
-            );
-        }
-        if let Some(m) = min_coverage {
-            ensure!(
-                (0.0..=100.0).contains(&m),
-                "--min must be between 0 and 100"
-            );
-        }
-        if let Some(m) = narrow_min {
-            ensure!(
-                (0.0..=100.0).contains(&m),
-                "--narrow-min must be between 0 and 100"
-            );
-        }
-
         let base_cfg = policy::load_assess(project)?;
-        let selected_ids: Vec<String> = project
-            .select(targets)?
-            .into_iter()
-            .map(|p| p.id.clone())
-            .collect();
-        ensure!(!selected_ids.is_empty(), "no evidence matched");
+        let selected = match project.select(targets) {
+            Err(Error::NotFound(target))
+                if target.contains('#') && claim_target(project, &target).is_ok() =>
+            {
+                bail!(
+                    "verify operates on whole subjects; use `evidence assess decision {target}` for a single entry"
+                );
+            }
+            result => result?,
+        };
+        ensure!(!selected.is_empty(), "no evidence matched");
+        let single_file = selected.len() == 1 && output.is_some_and(|out| !out.is_dir());
         if let Some(out) = output
-            && selected_ids.len() > 1
+            && !single_file
         {
             ensure!(
                 !out.is_file(),
@@ -357,234 +430,90 @@ impl Assess {
             );
         }
 
-        // Phase 1: Validate all per-knowledge policies, adapters, excerpts, and confidentiality guards
-        // BEFORE sending any network request.
-        let mut prepared = Vec::with_capacity(selected_ids.len());
+        // Preflight all destinations, policies, excerpts and confidentiality checks
+        // before contacting any evaluator.
+        let mut prepared = Vec::with_capacity(selected.len());
         {
             let inspect = project.inspect();
-            for knowledge_id in &selected_ids {
-                let knowledge = project
-                    .get(knowledge_id)
-                    .ok_or_else(|| Error::NotFound(knowledge_id.clone()))?;
-                let mut cfg = policy::load_for_knowledge(&base_cfg, knowledge)?;
-                if no_coverage {
-                    cfg.coverage.enabled = Some(false);
+            let mut paths = recording::Destinations::new(project.knowledge());
+            for knowledge in selected {
+                let sidecar = AssessmentFile::sidecar_path(knowledge);
+                let recorded = record.then(|| sidecar.clone());
+                let export = match output {
+                    None => None,
+                    Some(path) if single_file => Some(path.to_owned()),
+                    Some(dir) => Some(dir.join(sidecar.strip_prefix(project.root())?)),
+                };
+                if record {
+                    paths.check_owner(project, knowledge)?;
+                    paths.sidecar(knowledge)?;
                 }
-                if no_decision {
-                    cfg.decision.enabled = Some(false);
+                if let Some(path) = &export {
+                    paths.export(path, knowledge)?;
                 }
-                if min_coverage.is_some() {
-                    cfg.coverage.min = min_coverage;
-                }
-                if narrow_min.is_some() {
-                    cfg.coverage.narrow_min = narrow_min;
-                }
-                if disallow_broad {
-                    cfg.coverage.allow_broad = Some(false);
-                }
-
+                let cfg = params.policy(&base_cfg, knowledge)?;
                 let subject_ver = inspect.subject(&knowledge.id, RefVersion::Current)?;
                 let snapshot = subject_ver.snapshot();
                 let definition = knowledge.definition.definition_fingerprint();
 
-                let coverage = if cfg.coverage.enabled.unwrap_or(true) {
-                    compute_coverage_assessment(project, &inspect, knowledge, &cfg.coverage)?
+                let coverage = if !params.no_coverage && cfg.coverage.enabled.unwrap_or(true) {
+                    report::assessment(&inspect, knowledge, &cfg.coverage)?
                 } else {
                     None
                 };
 
-                let citations = assessable(knowledge);
-                let decision_plan = if cfg.decision.enabled.unwrap_or(true) && !citations.is_empty()
+                let mut claims = knowledge.definition.claims();
+                claims.retain(|claim| cites_text(claim));
+                let decision = if !params.no_decision
+                    && cfg.decision.enabled.unwrap_or(true)
+                    && !claims.is_empty()
                 {
-                    let (adapter, qpr, jobs) =
-                        self.resolve_decision(&cfg.decision, questions_per_request)?;
-                    let entries = capture_entries(&inspect, knowledge, &citations)?;
-                    check_confidentiality(self.allow_confidential, &adapter, &entries)?;
-                    Some((adapter, qpr, jobs, entries))
+                    Some(self.prepare_decision(
+                        &inspect,
+                        knowledge,
+                        &claims,
+                        &cfg.decision,
+                        params.questions_per_request,
+                    )?)
                 } else {
                     None
                 };
 
-                prepared.push((
-                    knowledge.clone(),
-                    cfg,
+                let file = AssessmentFile {
+                    schema_url: ASSE_SCHEMA_URL.into(),
+                    subject: knowledge
+                        .definition_path()
+                        .and_then(|_| knowledge.definition.subject.clone()),
                     snapshot,
                     definition,
                     coverage,
-                    decision_plan,
-                ));
+                    decision: DecisionSet::default(),
+                };
+                prepared.push(Verification {
+                    knowledge,
+                    policy: cfg,
+                    file,
+                    decision,
+                    recorded,
+                    output: export,
+                });
             }
         }
 
-        // Phase 2: Execute Decision API evaluations per piece of knowledge (never batching across them).
         let now = project.timestamp();
         let mut evaluated = Vec::with_capacity(prepared.len());
-        for (knowledge, cfg, snapshot, definition, coverage, decision_plan) in prepared {
-            let (decision_set, captured_refs) = if let Some((adapter, qpr, jobs, entries)) =
-                decision_plan
-            {
-                let refs: Vec<_> = entries
-                    .iter()
-                    .flat_map(|e| e.cited_refs.iter().cloned())
-                    .collect();
-                let evaluated_entries = evaluate_knowledge_entries(&adapter, entries, qpr, jobs)?;
-                let effective_qpr = (evaluated_entries.len() > 1
-                    && qpr != DEFAULT_QUESTIONS_PER_REQUEST)
-                    .then_some(qpr);
-                let dec = DecisionAssessment {
-                    kind: CITATION_CORRECTNESS.into(),
-                    provider: adapter.connection.provider,
-                    model: adapter.connection.model,
-                    timestamp: now,
-                    questions_per_request: effective_qpr,
-                    evidence: evaluated_entries,
-                };
-                (DecisionSet(vec![dec]), refs)
-            } else {
-                (DecisionSet::default(), Vec::new())
-            };
-
-            let file = AssessmentFile {
-                schema_url: ASSE_SCHEMA_URL.into(),
-                subject: knowledge.definition.subject.clone(),
-                snapshot,
-                definition,
-                coverage,
-                decision: decision_set,
-            };
-            let toml_text = file.to_toml()?;
-            let reasons = policy_failures(&cfg, &file);
-            evaluated.push((knowledge, file, toml_text, reasons, captured_refs));
+        for plan in prepared {
+            evaluated.push((plan.knowledge, plan.evaluate(now)?));
         }
-
-        // Phase 3: Write sidecar `<subject>.asse` (when `--record`) and/or `--output <PATH>`.
-        let mut recorded_paths: BTreeMap<String, PathBuf> = BTreeMap::new();
-        if record {
-            project.record(|tx| {
-                for (knowledge, file, toml_text, _, captured_refs) in &evaluated {
-                    let current = tx
-                        .get(&knowledge.id)
-                        .ok_or_else(|| Error::NotFound(knowledge.id.clone()))?;
-                    if current.definition.definition_fingerprint() != file.definition {
-                        return Err(Error::Conflict(format!(
-                            "{}: evidence definition changed during verification",
-                            knowledge.id
-                        )));
-                    }
-                    let subject_ref = tx.freeze_subject(&knowledge.id)?;
-                    if subject_ref.snapshot != file.snapshot {
-                        return Err(Error::Conflict(format!(
-                            "{}: subject changed during verification",
-                            knowledge.id
-                        )));
-                    }
-                    let mut retained: Vec<SnapshotRef> = vec![subject_ref];
-                    for (target, version, path, selector) in captured_refs {
-                        let (span, _) =
-                            tx.select_span(target, *version, path.as_deref(), selector.as_ref())?;
-                        retained.push(span.version());
-                    }
-                    // Also retain any snapshots cited by broad-range findings when decision was off.
-                    if let Some(cov) = &file.coverage {
-                        for finding in &cov.broad {
-                            if let Some(reference) = &finding.from
-                                && let Some(rev) = reference.revision()
-                            {
-                                let target = current
-                                    .resolve_target(reference.target())
-                                    .unwrap_or_else(|| reference.target());
-                                let select = |version| {
-                                    tx.select_span(
-                                        target,
-                                        version,
-                                        reference.path(),
-                                        reference.selector(),
-                                    )
-                                };
-                                let (span, _) =
-                                    select(RefVersion::Revision(rev)).or_else(|error| {
-                                        let current = select(RefVersion::Current)?;
-                                        if current.0.snapshot == rev {
-                                            Ok(current)
-                                        } else {
-                                            Err(error)
-                                        }
-                                    })?;
-                                retained.push(span.version());
-                            }
-                        }
-                    }
-                    let sidecar = AssessmentFile::sidecar_path(current);
-                    tx.retain_snapshots(NAMESPACE, &knowledge.id, retained)?;
-                    tx.stage_file(&sidecar, toml_text.as_bytes().to_vec())?;
-                    recorded_paths.insert(knowledge.id.clone(), sidecar);
-                }
-                Ok(())
-            })?;
-        }
-
-        let mut output_paths: BTreeMap<String, PathBuf> = BTreeMap::new();
-        if let Some(out) = output {
-            let single_file = evaluated.len() == 1 && !out.is_dir();
-            for (knowledge, report, _, _, _) in &evaluated {
-                let dest = if single_file {
-                    out.to_path_buf()
-                } else {
-                    let rel_asse = Path::new(&knowledge.evid_rel).with_extension("asse");
-                    out.join(rel_asse)
-                };
-                let mut exported = report.clone();
-                let absolute = std::path::absolute(&dest)?;
-                let parent = absolute.parent().context("missing assessment directory")?;
-                std::fs::create_dir_all(parent)?;
-                let parent = parent.canonicalize()?;
-                let subject = &knowledge.subject_path;
-                exported.subject = if parent
-                    .join(absolute.file_stem().context("missing report name")?)
-                    == *subject
-                    && absolute.extension().is_some_and(|ext| ext == "asse")
-                {
-                    None
-                } else {
-                    let relative = parent
-                        .ancestors()
-                        .find_map(|base| {
-                            let tail = subject.strip_prefix(base).ok()?;
-                            let mut path: PathBuf = parent
-                                .strip_prefix(base)
-                                .ok()?
-                                .components()
-                                .map(|_| "..")
-                                .collect();
-                            path.push(tail);
-                            Some(path)
-                        })
-                        .unwrap_or_else(|| subject.clone());
-                    Some(relative.to_string_lossy().into_owned())
-                };
-                write_atomic(&dest, exported.to_toml()?.as_bytes())?;
-                output_paths.insert(knowledge.id.clone(), dest);
-            }
-        }
-
-        let mut all_passed = true;
-        let mut verified = Vec::with_capacity(evaluated.len());
-        for (knowledge, file, _, reasons, _) in evaluated {
-            let passed = reasons.is_empty();
-            all_passed &= passed;
-            verified.push(VerifiedKnowledge {
-                recorded: recorded_paths.remove(&knowledge.id),
-                output: output_paths.remove(&knowledge.id),
-                id: knowledge.id,
-                subject: knowledge.subject_rel,
-                passed,
-                reasons,
-                report: file,
-            });
+        if record || output.is_some() {
+            recording::issue(project.root(), &evaluated)?;
         }
         Ok(AssessReport::Verify {
-            passed: all_passed,
-            knowledge: verified,
+            passed: evaluated.iter().all(|(_, verified)| verified.passed),
+            knowledge: evaluated
+                .into_iter()
+                .map(|(_, verified)| verified)
+                .collect(),
         })
     }
 
@@ -599,7 +528,7 @@ impl Assess {
             "at least one assessment target is required"
         );
         let base_cfg = policy::load_assess(project)?;
-        let selected = select_entries(project, targets)?;
+        let selected = select_claims(project, targets)?;
         let inspect = project.inspect();
 
         let mut per_knowledge_plans = Vec::new();
@@ -608,34 +537,32 @@ impl Assess {
                 .get(&knowledge_id)
                 .ok_or_else(|| Error::NotFound(knowledge_id.clone()))?;
             let cfg = policy::load_for_knowledge(&base_cfg, knowledge)?;
-            let (adapter, qpr, jobs) =
-                self.resolve_decision(&cfg.decision, questions_per_request)?;
-            let entries_in_order: Vec<_> = assessable(knowledge)
+            let claims: Vec<_> = knowledge
+                .definition
+                .claims()
                 .into_iter()
-                .filter(|e| entry_keys.contains(&e.key()))
+                .filter(|entry| entry_keys.contains(&entry.key()))
                 .collect();
-            let captured = capture_entries(&inspect, knowledge, &entries_in_order)?;
-            check_confidentiality(self.allow_confidential, &adapter, &captured)?;
-            per_knowledge_plans.push((knowledge_id, cfg, adapter, qpr, jobs, captured));
+            let batch = self.prepare_decision(
+                &inspect,
+                knowledge,
+                &claims,
+                &cfg.decision,
+                questions_per_request,
+            )?;
+            per_knowledge_plans.push((knowledge_id, cfg.decision, batch));
         }
 
         let mut all_passed = true;
         let mut results = Vec::new();
-        for (knowledge_id, cfg, adapter, qpr, jobs, captured) in per_knowledge_plans {
-            let provider = adapter.connection.provider;
-            let model = adapter.connection.model.clone();
-            let evaluated = evaluate_knowledge_entries(&adapter, captured, qpr, jobs)?;
-            for entry in evaluated {
-                let ok =
-                    entry.status == DecisionStatus::Assessed
-                        && cfg.decision.allow_labels.as_ref().is_none_or(|allowed| {
-                            entry.label.is_some_and(|l| allowed.contains(&l))
-                        });
-                all_passed &= ok;
+        for (knowledge_id, policy, batch) in per_knowledge_plans {
+            let decision = batch.evaluate(project.timestamp())?;
+            for entry in decision.evidence {
+                all_passed &= policy.rejection(&entry).is_none();
                 results.push(DecisionResult {
                     evidence_id: knowledge_id.clone(),
-                    provider,
-                    model: model.clone(),
+                    provider: decision.provider,
+                    model: decision.model.clone(),
                     entry,
                 });
             }
@@ -647,51 +574,103 @@ impl Assess {
     }
 }
 
-fn select_entries(
+/// A whole path wins over a fragment. Both paths and derived selector keys may contain
+/// `#`. A fragment has to identify exactly one declared claim.
+fn claim_target<'a>(
+    project: &'a Project,
+    target: &str,
+) -> Result<(&'a Knowledge, &'a EvidenceEntry)> {
+    let mut found = None;
+    let mut known_subject = false;
+    for (index, _) in target.rmatch_indices('#') {
+        let key = &target[index + 1..];
+        if key.is_empty() || index == 0 {
+            continue;
+        }
+        let subjects = match project.select(&[target[..index].to_owned()]) {
+            Ok(subjects) => subjects,
+            Err(Error::NotFound(_)) => continue,
+            Err(other) => return Err(other.into()),
+        };
+        known_subject = true;
+        // As in pinning, a split is valid only when every selected subject has
+        // the key. Only then does Decision require a single subject.
+        let [subject] = subjects.as_slice() else {
+            if subjects
+                .iter()
+                .all(|item| item.definition.claim(key).is_some())
+            {
+                bail!(
+                    "claim `{target}` matches {} subjects. Name one ID",
+                    subjects.len()
+                );
+            }
+            continue;
+        };
+        let Some(claim) = subject.definition.claim(key) else {
+            continue;
+        };
+        ensure!(
+            found.is_none(),
+            "ambiguous claim `{target}`; use an explicit claim ID"
+        );
+        found = Some((*subject, claim));
+    }
+    if let Some(pair) = found {
+        return Ok(pair);
+    }
+    if known_subject {
+        bail!("unknown claim {target}");
+    }
+    Err(Error::NotFound(target.to_owned()).into())
+}
+
+fn select_claims(
     project: &Project,
     targets: &[String],
 ) -> Result<BTreeMap<String, BTreeSet<String>>> {
-    let mut by_knowledge: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut selected: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut has_claims = false;
     for target in targets {
-        if let Some((knowledge_target, entry_key)) = target.split_once('#') {
-            let knowledge = project.find(knowledge_target)?;
-            ensure!(
-                knowledge.definition.citation(entry_key).is_some(),
-                "unknown claim {}#{entry_key}",
-                knowledge.id
-            );
-            ensure!(
-                assessable(knowledge).iter().any(|e| e.key() == entry_key),
-                "claim {}#{entry_key} cites no text to assess",
-                knowledge.id
-            );
-            by_knowledge
-                .entry(knowledge.id.clone())
-                .or_default()
-                .insert(entry_key.to_owned());
-        } else {
-            for knowledge in project.select(std::slice::from_ref(target))? {
-                for entry in assessable(knowledge) {
-                    by_knowledge
-                        .entry(knowledge.id.clone())
-                        .or_default()
-                        .insert(entry.key());
+        match project.select(std::slice::from_ref(target)) {
+            Ok(whole) => {
+                for knowledge in whole {
+                    for claim in knowledge.definition.claims() {
+                        has_claims = true;
+                        if cites_text(claim) {
+                            selected
+                                .entry(knowledge.id.clone())
+                                .or_default()
+                                .insert(claim.key());
+                        }
+                    }
                 }
             }
+            Err(Error::NotFound(_)) if target.contains('#') => {
+                let (knowledge, claim) = claim_target(project, target)?;
+                ensure!(cites_text(claim), "claim {target} cites no text to assess");
+                has_claims = true;
+                selected
+                    .entry(knowledge.id.clone())
+                    .or_default()
+                    .insert(claim.key());
+            }
+            Err(error) => return Err(error.into()),
         }
     }
+    ensure!(has_claims, "the selected evidence has no claims");
     ensure!(
-        !by_knowledge.is_empty(),
-        "the selected evidence has no claims"
+        !selected.is_empty(),
+        "the selected claims cite no text to assess"
     );
-    Ok(by_knowledge)
+    Ok(selected)
 }
 
-fn capture_entries(
+fn capture_claims(
     inspect: &Inspection<'_>,
     knowledge: &Knowledge,
     entries: &[&EvidenceEntry],
-) -> Result<Vec<CapturedEntry>> {
+) -> Result<Vec<CapturedClaim>> {
     let subject_ver = inspect.subject(&knowledge.id, RefVersion::Current)?;
     let subject_text = subject_ver
         .text(None)
@@ -713,7 +692,6 @@ fn capture_entries(
         let refs = entry.from.refs();
         let mut grounds = Vec::with_capacity(refs.len());
         let mut citation_texts = Vec::with_capacity(refs.len());
-        let mut cited_refs = Vec::with_capacity(refs.len());
         let mut citations_plain = true;
         for reference in refs {
             let resolved_target = knowledge
@@ -740,145 +718,103 @@ fn capture_entries(
                 fragment,
             });
             citation_texts.push(excerpt);
-            cited_refs.push((
-                resolved_target,
-                reference.version(),
-                reference.path().map(str::to_owned),
-                reference.selector().cloned(),
-            ));
         }
-        out.push(CapturedEntry {
+        out.push(CapturedClaim {
             id: entry.id.clone(),
             at: entry.at.clone(),
             definition,
             statement_fragment,
             statement_text,
-            statement_plain,
             grounds,
             citation_texts,
-            citations_plain,
-            cited_refs,
+            plain: statement_plain && citations_plain,
         });
     }
     Ok(out)
 }
 
-/// The entries whose statement can be compared with cited text. A query cites no text.
-fn assessable(knowledge: &Knowledge) -> Vec<&EvidenceEntry> {
-    let mut entries = knowledge.definition.citations();
-    entries.retain(|entry| !entry.from.refs().is_empty());
-    entries
+/// Queries participate in freshness and coverage, but only direct citations supply text.
+fn cites_text(claim: &EvidenceEntry) -> bool {
+    !claim.from.refs().is_empty()
 }
 
 fn check_confidentiality(
     allow_confidential: bool,
     adapter: &Adapter,
-    entries: &[CapturedEntry],
+    entries: &[CapturedClaim],
 ) -> Result<()> {
     ensure!(
-        allow_confidential
-            || adapter.connection.is_loopback()
-            || entries
-                .iter()
-                .all(|e| e.statement_plain && e.citations_plain),
+        allow_confidential || adapter.connection.is_loopback() || entries.iter().all(|e| e.plain),
         "this evaluation would send confidential excerpts to {}; pass --allow-confidential to authorize it",
         adapter.connection.endpoint
     );
     Ok(())
 }
 
-fn evaluate_knowledge_entries(
+fn evaluate_claims(
     adapter: &Adapter,
-    entries: Vec<CapturedEntry>,
+    mut claims: Vec<CapturedClaim>,
     batch_size: u16,
     jobs: usize,
 ) -> Result<Vec<EvaluatedEvidence>> {
-    let batch_size = usize::from(batch_size);
-    // Group entries sharing identical citation text excerpts while preserving each entry's
-    // original index so `.asse` keeps `.evid` declaration order.
-    let mut groups: BTreeMap<Vec<String>, Vec<(usize, CapturedEntry)>> = BTreeMap::new();
-    for (idx, entry) in entries.into_iter().enumerate() {
+    // Only the prompts are grouped. Keep claims, their fixed grounds and their
+    // answers in declaration order, even if the HTTP requests finish out of order.
+    let mut groups: BTreeMap<Vec<String>, Vec<usize>> = BTreeMap::new();
+    for (index, claim) in claims.iter_mut().enumerate() {
         groups
-            .entry(entry.citation_texts.clone())
+            .entry(std::mem::take(&mut claim.citation_texts))
             .or_default()
-            .push((idx, entry));
+            .push(index);
     }
-
     let mut requests = Vec::new();
-    let mut bindings: Vec<(usize, CapturedEntry, usize, String)> = Vec::new();
+    let mut questions = vec![(0, 0); claims.len()];
     for (citations, group) in groups {
-        for chunk in group.chunks(batch_size) {
-            let req_idx = requests.len();
-            let statements: Vec<String> = chunk
-                .iter()
-                .map(|(_, e)| e.statement_text.clone())
-                .collect();
-            requests.push(adapter.request(&citations, &statements));
-            for (q_idx, (orig_idx, entry)) in chunk.iter().enumerate() {
-                bindings.push((
-                    *orig_idx,
-                    entry_without_texts(entry),
-                    req_idx,
-                    format!("q{q_idx}"),
-                ));
+        for chunk in group.chunks(usize::from(batch_size)) {
+            let mut statements = Vec::with_capacity(chunk.len());
+            for &index in chunk {
+                questions[index] = (requests.len(), statements.len());
+                statements.push(std::mem::take(&mut claims[index].statement_text));
             }
+            requests.push(adapter.request(&citations, &statements));
         }
     }
 
     let responses = send_requests(adapter, &requests, jobs)?;
-    let mut indexed_results = Vec::with_capacity(bindings.len());
-    for (orig_idx, entry, req_idx, question) in bindings {
-        let response = responses
-            .get(req_idx)
-            .context("missing response for an evaluation request")?;
-        let answer = adapter.outcome(response, &question)?;
-        let evaluated = match answer {
-            DecisionAnswer::Assessed {
+    claims
+        .into_iter()
+        .enumerate()
+        .map(|(index, claim)| {
+            let (request, question) = questions[index];
+            let response = responses
+                .get(request)
+                .context("missing response for an evaluation request")?;
+            let (status, label, probabilities, confidence) =
+                match adapter.answer(response, &format!("q{question}"))? {
+                    DecisionAnswer::Assessed {
+                        label,
+                        probabilities,
+                        confidence,
+                    } => (
+                        DecisionStatus::Assessed,
+                        Some(label),
+                        Some(probabilities),
+                        confidence,
+                    ),
+                    DecisionAnswer::Refused => (DecisionStatus::Refused, None, None, None),
+                };
+            Ok(EvaluatedEvidence {
+                id: claim.id,
+                at: claim.at,
+                definition: claim.definition,
+                fragment: claim.statement_fragment,
+                status,
                 label,
+                confidence,
                 probabilities,
-                confidence,
-            } => EvaluatedEvidence {
-                id: entry.id,
-                at: entry.at,
-                definition: entry.definition,
-                fragment: entry.statement_fragment,
-                status: DecisionStatus::Assessed,
-                label: Some(label),
-                confidence,
-                probabilities: Some(probabilities),
-                from: entry.grounds,
-            },
-            DecisionAnswer::Refused => EvaluatedEvidence {
-                id: entry.id,
-                at: entry.at,
-                definition: entry.definition,
-                fragment: entry.statement_fragment,
-                status: DecisionStatus::Refused,
-                label: None,
-                confidence: None,
-                probabilities: None,
-                from: entry.grounds,
-            },
-        };
-        indexed_results.push((orig_idx, evaluated));
-    }
-    indexed_results.sort_unstable_by_key(|(idx, _)| *idx);
-    Ok(indexed_results.into_iter().map(|(_, e)| e).collect())
-}
-
-fn entry_without_texts(entry: &CapturedEntry) -> CapturedEntry {
-    CapturedEntry {
-        id: entry.id.clone(),
-        at: entry.at.clone(),
-        definition: entry.definition,
-        statement_fragment: entry.statement_fragment,
-        statement_text: String::new(),
-        statement_plain: entry.statement_plain,
-        grounds: entry.grounds.clone(),
-        citation_texts: Vec::new(),
-        citations_plain: entry.citations_plain,
-        cited_refs: Vec::new(),
-    }
+                from: claim.grounds,
+            })
+        })
+        .collect()
 }
 
 fn send_requests(adapter: &Adapter, requests: &[Value], jobs: usize) -> Result<Vec<Value>> {
@@ -912,216 +848,4 @@ fn send_requests(adapter: &Adapter, requests: &[Value], jobs: usize) -> Result<V
         .into_iter()
         .map(|(_, response)| response)
         .collect::<Result<Vec<_>>>()
-}
-
-fn compute_coverage_assessment(
-    project: &Project,
-    inspect: &Inspection<'_>,
-    knowledge: &Knowledge,
-    config: &CoveragePolicy,
-) -> Result<Option<CoverageAssessment>> {
-    let cov = match report::coverage_with_config(project, knowledge, config) {
-        Ok(report) => report,
-        Err(Error::NonTextSubject(_)) => return Ok(None),
-        Err(other) => return Err(other.into()),
-    };
-    let subject_ver = inspect.subject(&knowledge.id, RefVersion::Current)?;
-    let text = subject_ver.text(None)?;
-    let blank: Vec<bool> = text.lines().map(|l| l.trim().is_empty()).collect();
-
-    let uncovered_lines: Vec<String> = cov
-        .segments
-        .iter()
-        .filter(|seg| {
-            seg.status == LineStatus::Uncovered
-                && (seg.start..=seg.end).any(|l| !blank.get(l - 1).copied().unwrap_or(true))
-        })
-        .map(|seg| format_line_range(seg.start, seg.end))
-        .collect();
-
-    let evals = report::claim_selections(inspect, knowledge);
-    let citations = knowledge.definition.citations();
-    let mut broad_findings = Vec::new();
-    let mut narrow_spans = Vec::new();
-    let subject_total = cov.counts.total();
-
-    for (entry, eval) in citations.iter().zip(&evals) {
-        if let Some(span) = &eval.span {
-            let selected = (span.lines.clone())
-                .filter(|l| !blank.get(l - 1).copied().unwrap_or(true))
-                .count();
-            if config.is_broad(selected, subject_total) {
-                broad_findings.push(BroadFinding {
-                    id: entry.id.clone(),
-                    at: entry.at.clone(),
-                    from: None,
-                    lines: format_line_range(*span.lines.start(), *span.lines.end()),
-                    selected,
-                    total: subject_total,
-                });
-            } else {
-                narrow_spans.push((span.clone(), LineStatus::from(eval.status.state)));
-            }
-        }
-        // Also detect broad `from` references made by this entry.
-        for r in entry.from.refs() {
-            let target = knowledge
-                .resolve_target(r.target())
-                .unwrap_or_else(|| r.target());
-            let Ok(cited_ver) = inspect.subject(target, r.version()) else {
-                continue;
-            };
-            let Ok(files) = cited_ver.files() else {
-                continue;
-            };
-            for file in files {
-                if !path_matches(r.path(), file.as_deref()) {
-                    continue;
-                }
-                let Ok(file_text) = cited_ver.text(file.as_deref()) else {
-                    continue;
-                };
-                let n = file_text.lines().count();
-                let span = match r.selector() {
-                    None => evidence::format::Span {
-                        bytes: 0..file_text.len(),
-                        lines: 1..=n.max(1),
-                    },
-                    Some(sel) => {
-                        let Ok(s) = sel.resolve(&file_text) else {
-                            continue;
-                        };
-                        s
-                    }
-                };
-                let file_blank: Vec<bool> =
-                    file_text.lines().map(|l| l.trim().is_empty()).collect();
-                let file_total = file_blank.iter().filter(|&&b| !b).count();
-                let selected = (span.lines.clone())
-                    .filter(|l| !file_blank.get(l - 1).copied().unwrap_or(true))
-                    .count();
-                if config.is_broad(selected, file_total) {
-                    let mut fixed_ref = r.clone();
-                    if let Some(inner) = file {
-                        fixed_ref.path = Some(inner);
-                    }
-                    fixed_ref.revision = Some(cited_ver.snapshot());
-                    broad_findings.push(BroadFinding {
-                        id: entry.id.clone(),
-                        at: entry.at.clone(),
-                        from: Some(fixed_ref),
-                        lines: format_line_range(*span.lines.start(), *span.lines.end()),
-                        selected,
-                        total: file_total,
-                    });
-                }
-            }
-        }
-    }
-
-    let ncov = crate::line_coverage::LineCoverage::new(&text, narrow_spans);
-    let narrow_matched = ncov
-        .lines()
-        .iter()
-        .filter(|l| !l.blank && l.status == Some(LineStatus::Matched))
-        .count();
-
-    Ok(Some(CoverageAssessment {
-        broad_share: config.effective_broad_share(),
-        broad_min_lines: config.effective_broad_min_lines(),
-        matched: cov.counts.matched,
-        suspect: cov.counts.suspect,
-        stale: cov.counts.stale,
-        broken: cov.counts.broken,
-        uncovered: cov.counts.uncovered,
-        narrow_matched,
-        uncovered_lines,
-        broad: broad_findings,
-    }))
-}
-
-fn path_matches(filter: Option<&str>, file: Option<&str>) -> bool {
-    match (
-        filter
-            .map(|p| p.trim_matches('/'))
-            .filter(|p| !p.is_empty()),
-        file,
-    ) {
-        (None, _) => true,
-        (Some(_), None) => false,
-        (Some(p), Some(f)) => f == p || f.starts_with(&format!("{p}/")),
-    }
-}
-
-fn format_line_range(start: usize, end: usize) -> String {
-    if start == end {
-        start.to_string()
-    } else {
-        format!("{start}-{end}")
-    }
-}
-
-fn policy_failures(cfg: &AssessPolicy, file: &AssessmentFile) -> Vec<String> {
-    let mut reasons = Vec::new();
-    if let Some(cov) = &file.coverage {
-        if let Some(min) = cfg.coverage.min {
-            let pct = cov.ratio() * 100.0;
-            if pct + 1e-9 < min {
-                reasons.push(format!("coverage {pct:.1}% is below minimum {min:.1}%"));
-            }
-        }
-        if let Some(narrow_min) = cfg.coverage.narrow_min {
-            let pct = cov.narrow_ratio() * 100.0;
-            if pct + 1e-9 < narrow_min {
-                reasons.push(format!(
-                    "narrow coverage {pct:.1}% is below minimum {narrow_min:.1}%"
-                ));
-            }
-        }
-        if cfg.coverage.allow_broad == Some(false) && !cov.broad.is_empty() {
-            reasons.push(format!("{} broad range(s) detected", cov.broad.len()));
-        }
-    }
-    for dec in &file.decision {
-        for entry in &dec.evidence {
-            match entry.status {
-                DecisionStatus::Refused => {
-                    reasons.push(format!("entry `{}` was refused", entry.key()));
-                }
-                DecisionStatus::Assessed => {
-                    if let (Some(allowed), Some(label)) = (&cfg.decision.allow_labels, entry.label)
-                        && !allowed.contains(&label)
-                    {
-                        reasons.push(format!(
-                            "entry `{}` received disallowed label `{label}`",
-                            entry.key()
-                        ));
-                    }
-                }
-            }
-        }
-    }
-    reasons
-}
-
-fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
-    let parent = path
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or_else(|| Path::new("."));
-    std::fs::create_dir_all(parent)
-        .with_context(|| format!("creating directory {}", parent.display()))?;
-    if let Ok(meta) = std::fs::symlink_metadata(path)
-        && !meta.is_file()
-    {
-        bail!("{} is not a regular file", path.display());
-    }
-    let mut tmp = tempfile::NamedTempFile::new_in(parent)
-        .with_context(|| format!("staging {}", path.display()))?;
-    std::io::Write::write_all(&mut tmp, bytes)
-        .with_context(|| format!("writing {}", path.display()))?;
-    tmp.persist(path)
-        .map_err(|e| e.error)
-        .with_context(|| format!("persisting {}", path.display()))?;
-    Ok(())
 }

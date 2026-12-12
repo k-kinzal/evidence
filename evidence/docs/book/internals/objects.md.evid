@@ -49,7 +49,7 @@ from = [
   "code.evidence.adoption#lines:34-174",
   "code.evidence.adoption#lines:236-316",
   "code.evidence.plain#lines:58-64",
-  "test.evidence-cli.cli#lines:1038-1123",
+  "test.evidence-cli.cli#lines:1125-1210",
 ]
 note = "The accepted Ledger record identifies the shared manifest used to restore a public snapshot."
 
@@ -76,7 +76,7 @@ from = [
   "code.evidence-ledger.objects.chunks#lines:390-426",
   "code.evidence-ledger.objects.chunks#lines:428-447",
   "test.evidence-ledger.objects.chunks#lines:14-60",
-  "test.evidence-cli.cli#lines:1125-1129",
+  "test.evidence-cli.cli#lines:1212-1216",
 ]
 note = "Shared content is split into 4 MiB parts plus a terminal part listed in order in a manifest recording the whole digest, while the local blob stays whole under the file's identity."
 

@@ -16,8 +16,8 @@ from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.commands#lines:68-121",
-  "code.evidence-cli.commands#lines:439-448",
-  "code.evidence.distributed.worktree#lines:2530-2629",
+  "code.evidence-cli.commands#lines:449-458",
+  "code.evidence.distributed.worktree#lines:2537-2636",
   "code.evidence.distributed.worktree#lines:731-743",
   "code.evidence.distributed.merge#lines:606-629",
   "test.evidence-cli.distributed#lines:1602-1699",
@@ -35,8 +35,8 @@ from = [
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence.distributed.inspect#lines:403-501",
   "code.evidence.distributed.inspect#lines:535-569",
-  "code.evidence-cli.commands#lines:480-522",
-  "code.evidence.distributed.worktree#lines:2272-2311",
+  "code.evidence-cli.commands#lines:490-531",
+  "code.evidence.distributed.worktree#lines:2279-2318",
   "test.evidence-cli.distributed#lines:1602-1699",
 ]
 note = "A conflict keeps the working files, appears in `status` as `unresolved concurrent versions` and in `log` as a `conflict` record with both sides as parents, `diff` of a conflict compares each side with the base, and creating a branch is refused until it is resolved, as the conflict record, diff of a conflict and branch creation implement."
@@ -47,7 +47,7 @@ at = "heading:### Resolving with Conflict Markers"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence-cli.commands#lines:68-121",
-  "code.evidence.distributed.worktree#lines:2777-2864",
+  "code.evidence.distributed.worktree#lines:2784-2871",
   "code.span-select.markdown#lines:67-69",
   "code.evidence.distributed.mod#lines:285-318",
   "test.evidence-cli.distributed#lines:1602-1699",
@@ -72,7 +72,7 @@ at = "heading:### Taking One Side"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.mod#lines:396-425",
-  "code.evidence.distributed.worktree#lines:2655-2712",
+  "code.evidence.distributed.worktree#lines:2662-2719",
   "code.evidence-cli.commands#lines:68-121",
   "test.evidence-cli.distributed#lines:946-1003",
 ]
@@ -83,7 +83,7 @@ id = "combining-by-hand"
 at = "lines:244-319"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:2777-2864",
+  "code.evidence.distributed.worktree#lines:2784-2871",
   "code.evidence.distributed.inspect#lines:218-286",
   "test.evidence-cli.distributed#lines:1742-1792",
 ]
@@ -95,7 +95,7 @@ at = "lines:321-327"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.mod#lines:396-425",
-  "code.evidence.distributed.worktree#lines:2777-2864",
+  "code.evidence.distributed.worktree#lines:2784-2871",
 ]
 note = "Summarizes the three ways to settle a conflict, markers then pin for a subject, markers then update for a definition, or taking one side, as the spec's conflict resolution describes."
 

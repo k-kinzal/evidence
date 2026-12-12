@@ -323,7 +323,11 @@ fn show_update(ctx: &Ctx, report: &UpdateReport) -> Result<i32> {
         && report.diagnostics.is_empty()
         && report.fetched == 0
     {
-        say!("Everything is up to date.");
+        if report.dry_run {
+            say!("No commands would run.");
+        } else {
+            say!("No commands were run.");
+        }
     }
     for run in &report.runs {
         let status = match run.status {
@@ -388,8 +392,14 @@ fn show_status(ctx: &Ctx) -> Result<i32> {
             status.id,
             status.subject
         );
+        // The individual claim reasons below include the claim key and each cause.
         for reason in &status.reasons {
-            say!("  {}", reason.message);
+            if !matches!(
+                reason.code,
+                "claim-broken" | "claim-stale" | "claim-suspect"
+            ) {
+                say!("  {}", reason.message);
+            }
         }
         for claim in status
             .claims
@@ -479,20 +489,18 @@ fn show_log(ctx: &Ctx, id: &str, branch: Option<&str>, all: bool) -> Result<i32>
 
 fn show_diff(ctx: &Ctx, a: &str, b: Option<&str>, filter: DiffFilter) -> Result<i32> {
     let mut diff = ctx.client.version_diff(a, b)?;
+    diff.changes.retain(|field| {
+        (!filter.definition || field == "derivation" || diff.definition.contains(field))
+            && (!filter.subject || field == "subject")
+    });
     if filter.definition || filter.stat {
         diff.subject = None;
-        diff.claims.clear();
     }
     if filter.subject || filter.stat {
         diff.definition.clear();
     }
-    if filter.definition {
-        diff.changes
-            .retain(|field| field.starts_with(['+', '-', '~']));
-    }
-    if filter.subject {
+    if filter.definition || filter.subject || filter.stat {
         diff.claims.clear();
-        diff.changes.retain(|field| field == "subject");
     }
     if ctx.out.json {
         ctx.out.emit("diff", &diff)?;
@@ -501,21 +509,22 @@ fn show_diff(ctx: &Ctx, a: &str, b: Option<&str>, filter: DiffFilter) -> Result<
             say!("{changed}");
         }
     } else {
-        for line in diff.definition {
+        for line in &diff.definition {
             say!("{line}");
         }
-        if let Some(subject) = diff.subject {
+        if let Some(subject) = &diff.subject {
             say!("{}", subject.trim_end_matches('\n'));
         }
-        for line in diff.claims {
+        for line in &diff.claims {
             say!("{line}");
         }
-        for change in diff
-            .changes
-            .iter()
-            .filter(|c| c.starts_with("pin") || *c == "locator")
-        {
-            say!("{change}");
+        // Every change without a detailed rendering keeps its summary, including
+        // derivation, encrypted pins, locators and future kinds of changes.
+        for change in &diff.changes {
+            if !(diff.definition.contains(change) || change == "subject" && diff.subject.is_some())
+            {
+                say!("{change}");
+            }
         }
     }
     Ok(0)

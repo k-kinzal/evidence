@@ -39,8 +39,8 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.distributed.mod#lines:79-86",
   "code.evidence.distributed.mod#lines:186-269",
-  "code.evidence.distributed.worktree#lines:2193-2203",
-  "code.evidence.distributed.worktree#lines:2737-2767",
+  "code.evidence.distributed.worktree#lines:2200-2210",
+  "code.evidence.distributed.worktree#lines:2744-2774",
   "test.evidence-cli.distributed#lines:448-529",
 ]
 note = "`update --branch NAME` stores another branch's records and lists the branch without changing the working copy, and `log --branch` shows its versions on top of the current head, as the sync options and log implement and the fetch-another-branch test verifies."
@@ -52,7 +52,7 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.distributed.inspect#lines:161-216",
   "code.evidence.distributed.inspect#lines:218-286",
-  "code.evidence-cli.commands#lines:450-478",
+  "code.evidence-cli.commands#lines:460-488",
   "test.evidence-cli.distributed#lines:1388-1449",
 ]
 note = "A log line lists the parts a record changed, `subject` for a content change and definition values key by key, as the log's changed parts implement."
@@ -64,12 +64,12 @@ from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.distributed.worktree#lines:2530-2629",
+  "code.evidence.distributed.worktree#lines:2537-2636",
   "code.evidence.distributed.worktree#lines:986-988",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "code.evidence.distributed.worktree#lines:744-784",
-  "code.evidence.distributed.worktree#lines:2313-2320",
-  "code.evidence.status#lines:902-922",
+  "code.evidence.distributed.worktree#lines:2320-2327",
+  "code.evidence.status#lines:918-938",
   "test.evidence-cli.distributed#lines:1005-1096",
 ]
 note = "Merging the fetched branch fetches its objects, writes the table and records a `merge` on main that exists only locally until pushed; stale citing claims show in status, the push sends only what the peer lacks, a contributor adopts the merge on update, and deleting the branch only hides it, as merge, push and branch deletion implement."
@@ -82,7 +82,7 @@ from = [
   "code.evidence.distributed.worktree#lines:495-510",
   "code.evidence.distributed.worktree#lines:565-604",
   "code.evidence.distributed.store#lines:838-854",
-  "code.evidence.distributed.worktree#lines:2737-2767",
+  "code.evidence.distributed.worktree#lines:2744-2774",
   "code.evidence.format.config#lines:94-108",
   "test.evidence-cli.distributed#lines:385-446",
 ]

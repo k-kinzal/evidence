@@ -28,15 +28,11 @@ happens either completely or not at all. A run that fails, violates `schema`, or
 
 ## Assessment record
 
-The TOML evaluation report (`<subject>.asse`, validated by `schemas/asse.schema.json`) that
-`evidence assess verify --record` (or `--output`) issues: the evaluated subject `snapshot` and
-`.evid` `definition` digests, structural `[coverage]`, and `[decision]` evaluations binding
-each evidence entry and its fixed `@sha256:...` citations by `fragment` digest to the observed
-probability distribution or refusal. It omits raw HTTP payloads and prose excerpts so external
-tools holding the snapshots can verify digests and re-examine the evaluation independently. An
-assessment record is neither a certificate nor a proof that knowledge is correct; it is only a
-record of the evaluation. See
-[Citation Assessment](../../book/tools/citation-assessment.md).
+A TOML report (`.asse`) of an evaluation of one subject version. It identifies the subject
+snapshot and definition, records any measured coverage, and links evaluator answers to exact
+statement and citation excerpts by digest. You can check those excerpts using the named
+snapshots. Recomputing coverage also takes the historical definitions, pins and query results.
+See [Citation Assessment](../../book/tools/citation-assessment.md).
 
 ## Bare peer
 
@@ -65,13 +61,11 @@ supports what, so it is reported separately and excluded from narrow coverage. S
 
 ## Claim
 
-A manual citation entry in an [evidence file](#evidence-file) (`[evidence]` or
-`[[evidence]]` without `by`) stating that a range of the [subject](#subject), named by
-`at` (a [selector](#selector), or the whole subject when omitted), rests on one or more
-[references](#reference) in `from`. For written knowledge, citations are the evidence:
-they cite the sources on which the text is based. A claim is current while its [pin](#pin)
-matches, [stale](#stale) when something it was pinned against changes, and broken when it
-cannot be resolved. See [Citing Knowledge](../../book/basics/citing-knowledge.md).
+One `[evidence]` or `[[evidence]]` entry without `by`. It identifies a range of the
+[subject](#subject) with `at`, or the whole subject when omitted. Its `from` holds direct
+[references](#reference), queries, or both. A direct citation selects content. A query
+watches for newly selected knowledge. A generated subject can also have claims, each with
+its own [pin](#pin). See [Citing Knowledge](../../book/basics/citing-knowledge.md).
 
 ## Conflict
 
@@ -136,25 +130,26 @@ claims. Contrast [produced subject](#produced-subject).
 
 ## Evidence file
 
-A TOML file whose name ends in `.evid` that binds one [subject](#subject) to its
-`"$schema"`, optional `id`, `format`, `schema`, `visibility`, `[evidence]` / `[[evidence]]`
-declarations, `[commands.<name>]` lifecycles, and `[meta]`. It is usually a sidecar,
-`<subject>.evid`. It supplies the definition of a piece of [knowledge](#knowledge). See
+A TOML document ending in `.evid`. An ordinary document defines one piece of
+[knowledge](#knowledge), usually beside its [subject](#subject) as `<subject>.evid`.
+A template with `[each]` renders a definition per input item and can have zero or many
+members. The template has its own history and no subject. See
 [Evidence File Format](evid-format.md).
 
 ## Evidence ID
 
-The identifier of a piece of knowledge or a template: either an explicit `id` declared in the evidence file (lowercase
-letters, digits, `.`, `_`, and `-`, unique within the project) or an opaque `ev_<32hex>`
-identifier issued by Ledger when `id` is omitted. References can address knowledge by ID or
-by path; each evidence ID has its own history of [records](#record).
+The identifier of a piece of knowledge or template in [history](#record). An ordinary
+definition can supply an explicit `id`. Ledger issues an opaque ID when it is omitted.
+For a template member the template's identity and item key determine its history ID.
+An alias can name the member independently of that ID. A path names its current location.
 
 ## Extension
 
-A program named `evidence-<name>` on `PATH`, invoked by `evidence <name>` with the
-remaining arguments. Extensions such as `evidence-assess`, `evidence-wiki`,
-`evidence-daemon`, and `evidence-completions` add features on top of the core rather than
-inside it. See [Writing Extensions](../../book/customizing/extensions.md).
+An implementation of Core's `Extension` interface. A Rust application registers an
+implementation on a client and calls it with a typed request. The CLI dispatches
+`evidence <name>` to a program named `evidence-<name>` on `PATH` through a process adapter.
+Extensions own the rules and reports for features such as assessment or wiki publishing.
+See [Writing Extensions](../../book/customizing/extensions.md).
 
 ## Fixed revision
 
@@ -263,10 +258,11 @@ other peer's records. A peer is addressed through a [remote](#remote). See
 
 ## Pin
 
-The record of the versions against which a [claim](#claim) was confirmed: the subject
-version, a hash of the claimed range, and the version and selected part of each reference.
-`evidence update --pin` records it; an update never pins a claim. A claim that was never
-pinned, or whose pinned parts changed, is [stale](#stale). See [Citing Knowledge](../../book/basics/citing-knowledge.md).
+The comparison point for one [claim](#claim). A pin records the claim definition digest,
+the subject version and selected part, each cited version and selected part, and each
+query's selection set. `evidence update --pin` records it after review. An ordinary update
+leaves it in place. A new query match can make a claim `suspect` even when every cited
+excerpt still matches. See [Citing Knowledge](../../book/basics/citing-knowledge.md).
 
 ## Placeholder
 

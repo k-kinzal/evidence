@@ -20,7 +20,7 @@ from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.worktree#lines:512-550",
-  "code.evidence.distributed.worktree#lines:2737-2767",
+  "code.evidence.distributed.worktree#lines:2744-2774",
 ]
 note = "A conflict covering more concurrent edits supersedes an earlier one as head, keeps the base, and its resolution becomes the single head; the log of the branch contains every version except the superseded conflict, which only `--all` shows."
 
@@ -36,7 +36,7 @@ at = "lines:146-196"
 from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## History",
-  "code.evidence.distributed.worktree#lines:2714-2775",
+  "code.evidence.distributed.worktree#lines:2721-2782",
 ]
 note = "Version prefixes are scoped to the evidence ID, case-insensitive with or without `sha256:`, refused when ambiguous or not hexadecimal; the default version is refused while concurrent versions exist."
 
@@ -47,7 +47,7 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Structure Without Content",
   "code.evidence.distributed.worktree#lines:1874-1918",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
 ]
 note = "A private hand-written root is reported local-only with its reason, and pushing to the participant's own store sends nothing and changes neither records, view, nor files."
 
@@ -67,8 +67,8 @@ id = "test-switch-refusals"
 at = "lines:552-614"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.worktree#lines:2205-2270",
-  "code.evidence.distributed.worktree#lines:2413-2528",
+  "code.evidence.distributed.worktree#lines:2212-2277",
+  "code.evidence.distributed.worktree#lines:2420-2535",
 ]
 note = "Switching to a missing branch, a name that belongs to two lines, or a branch with unresolved concurrent versions is refused and leaves the branch, view, and working files unchanged."
 

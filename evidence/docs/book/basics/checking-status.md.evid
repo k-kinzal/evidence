@@ -9,7 +9,7 @@ at = "lines:1-6"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Commands",
-  "code.evidence-cli.commands#lines:372-415",
+  "code.evidence-cli.commands#lines:376-425",
 ]
 note = "Top-anchored: `status` answers what is no longer current and why, as the state of knowledge defines and the `status` command reports."
 
@@ -19,9 +19,9 @@ at = "heading:## What Status Compares"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## The State of Knowledge",
-  "code.evidence.status#lines:1-21",
-  "code.evidence.status#lines:372-407",
-  "code.evidence-cli.commands#lines:407-414",
+  "code.evidence.status#lines:1-23",
+  "code.evidence.status#lines:378-413",
+  "code.evidence-cli.commands#lines:417-424",
   "test.evidence-cli.cli#lines:285-299",
 ]
 note = "Status writes nothing and compares the files and evidence files with the records, folding production and claim states into the knowledge and printing `Everything is up to date.` when nothing needs attention; the read-only test shows it writes nothing."
@@ -32,12 +32,12 @@ at = "heading:## Reading the Output"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Output",
-  "code.evidence.status#lines:23-67",
-  "code.evidence.status#lines:450-551",
-  "code.evidence.status#lines:555-570",
-  "code.evidence-cli.commands#lines:384-403",
+  "code.evidence.status#lines:25-69",
+  "code.evidence.status#lines:543-610",
+  "code.evidence.status#lines:576-610",
+  "code.evidence-cli.commands#lines:388-413",
   "code.evidence-cli.output#lines:61-70",
-  "test.evidence-cli.cli#lines:463-511",
+  "test.evidence-cli.cli#lines:550-598",
   "test.evidence.project#lines:1369-1384",
 ]
 note = "Each unhealthy piece of knowledge is printed as its state word, ID, and subject with indented reasons and `#CLAIM` lines; the states and their order come from the state of knowledge and the `Currency` type, and the tests show stale, modified, and missing knowledge and how they return to ok."
@@ -53,7 +53,7 @@ from = [
   "code.evidence.workspace#lines:833-871",
   "code.evidence.workspace#lines:873-1001",
   "code.evidence.format.template#lines:42-68",
-  "test.evidence-cli.cli#lines:301-349",
+  "test.evidence-cli.cli#lines:388-436",
 ]
 note = "Diagnostics with severity, stable code, file, line, and pointer are printed below the knowledge; the example codes (`schema`, `duplicate-id`, `unknown-ref`, `placeholder`, `claim-broken`, `missing-subject`) come from validation, and the published schema `schemas/evid.schema.json` is the one editors use."
 
@@ -63,7 +63,7 @@ at = "heading:## Sharing Problems"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:407-414",
+  "code.evidence-cli.commands#lines:417-424",
   "code.evidence.distributed.worktree#lines:1778-1818",
   "code.evidence.distributed.worktree#lines:1874-1918",
   "code.evidence.distributed.worktree#lines:1891-1904",
@@ -79,10 +79,10 @@ from = [
   "spec.freshness#heading:## What Is Guaranteed",
   "spec.verification#heading:## What Currency Leaves Open",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.status#lines:103-137",
-  "code.evidence.status#lines:613-681",
+  "code.evidence.status#lines:105-139",
+  "code.evidence.status#lines:639-697",
   "code.evidence.distributed.inspect#lines:73-143",
-  "test.evidence.acceptance#lines:283-390",
+  "test.evidence.acceptance#lines:351-458",
 ]
 note = "Status judges an editable subject only through the claims and inputs that rest on it, reads only local records, and does not establish correctness; `diff ID` shows the working changes."
 
@@ -92,14 +92,14 @@ at = "heading:## Status in Scripts"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:372-415",
-  "code.evidence.status#lines:69-101",
-  "code.evidence.status#lines:176-223",
-  "code.evidence.status#lines:240-279",
+  "code.evidence-cli.commands#lines:376-425",
+  "code.evidence.status#lines:71-103",
+  "code.evidence.status#lines:178-225",
+  "code.evidence.status#lines:242-281",
   "code.evidence-cli.output#lines:72-82",
   "code.evidence-cli.commands#lines:228-278",
-  "code.evidence-cli.commands#lines:295-365",
-  "test.evidence-cli.cli#lines:570-595",
+  "code.evidence-cli.commands#lines:295-369",
+  "test.evidence-cli.cli#lines:657-682",
 ]
 note = "`status` exits 0 whatever it finds and emits one JSON envelope with knowledge, diagnostics, distributed issues, and pending adoptions, each reason with a stable code; `update` exits 1 when a run fails or a pin is refused."
 

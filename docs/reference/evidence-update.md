@@ -110,13 +110,15 @@ each target, `update --pin`:
 
 1. Records the subject as it currently exists on disk (for knowledge without productions,
    this is how an edited subject receives a new version).
-2. Pins every selected claim by resolving each claim's selector against the subject and
-   each reference against the current version of the cited knowledge, recording those versions
-   along with `user.name` and the timestamp.
+2. Pins each selected claim against its subject range, the current or fixed version and
+   selected part of each citation, and the set selected by its queries. The pin also
+   records `user.name` and the timestamp.
 
 These versions are recorded as a `pin` version on the current branch. A target is an
 evidence ID or path, optionally followed by `#CLAIM` to pin a single claim; `ID#CLAIM`
-can be repeated. A target without claims records only its subject.
+can be repeated. A complete path wins even when it contains `#`. A claim key can also
+contain `#`, as in `'summary#heading:## Total'`. If two splits would name existing claims,
+use an explicit claim ID. A target without claims records only its subject.
 
 Pinning is atomic across targets. If a subject fails its declared schema or if any selected claim cannot be pinned (for example,
 because its selector no longer matches the subject), nothing is recorded for any target,
@@ -214,7 +216,8 @@ Lines are printed in this order:
 - `note      MESSAGE` for selected knowledge that was not run (nothing to run, or a locked
   snapshot requiring its inputs).
 - `restored  ID` for each subject restored from a snapshot.
-- `Everything is up to date.` if none of the above occurred and nothing ran.
+- `No commands were run.` if nothing ran and there were no other results, or
+  `No commands would run.` in a dry run. Use `evidence status` to inspect outstanding claims.
 - One line per production: status, `ID/PRODUCTION`, details, and reasons. The status is
   `changed` (a new subject was adopted), `unchanged` (the run produced the same bytes as
   the adopted version), `failed`, or `would run`. Details show
@@ -274,7 +277,7 @@ $ evidence update
 changed   decisions/extract  subject changed sha256:96ce9582bf86  input `notes` changed (sha256:6cde02bc29ce -> sha256:c730e91c1e10)
 Affected: summary
 $ evidence update
-Everything is up to date.
+No commands were run.
 ```
 
 Run a single target and leave its dependents for later. Because `upper` reads `decisions`,
@@ -376,7 +379,7 @@ An unreachable peer stops the update. Pass `--offline` to work without contactin
 $ evidence update
 error: TCP peer: Connection refused (os error 61): Connection refused (os error 61)
 $ evidence update --offline
-Everything is up to date.
+No commands were run.
 ```
 
 ## See Also

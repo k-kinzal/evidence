@@ -15,7 +15,7 @@ note = "Presents claim references, file content, coverage, immutable history, an
 
 [[evidence]]
 id = "citation-requirement-label"
-at = "lines:499-690"
+at = "lines:511-702"
 from = "design.evidence-gui#heading:## Reviewing claims and coverage"
 note = "Shows each claim with its state, selector, pin, and reasons, and each citation with its selector, fixed revision, and pinned snapshot, labeled separately."
 

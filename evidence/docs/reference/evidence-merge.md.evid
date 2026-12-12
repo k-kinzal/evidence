@@ -31,8 +31,8 @@ from = [
   "code.evidence.distributed.mod#lines:367-370",
   "code.evidence.distributed.mod#lines:417-425",
   "code.evidence.distributed.worktree#lines:552-563",
-  "code.evidence.distributed.worktree#lines:2064-2088",
-  "code.evidence.distributed.worktree#lines:2193-2270",
+  "code.evidence.distributed.worktree#lines:2071-2095",
+  "code.evidence.distributed.worktree#lines:2200-2277",
   "test.evidence-cli.distributed#lines:1005-1096",
   "test.evidence-cli.distributed#lines:1250-1297",
 ]
@@ -54,7 +54,7 @@ from = [
   "code.evidence.distributed.merge#lines:554-604",
   "code.evidence.distributed.worktree#lines:836-956",
   "code.evidence.distributed.worktree#lines:1978-2007",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "test.evidence-cli.distributed#lines:1250-1297",
   "test.evidence-cli.distributed#lines:1602-1699",
   "test.evidence-cli.distributed#lines:1701-1740",
@@ -70,7 +70,7 @@ at = "lines:65-67"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.distributed.mod#lines:79-86",
-  "code.evidence.distributed.worktree#lines:2530-2629",
+  "code.evidence.distributed.worktree#lines:2537-2636",
   "test.evidence-cli.distributed#lines:448-529",
 ]
 note = "`merge` works on records already held and runs no production; fetching another branch is done by `update --branch`."
@@ -81,7 +81,7 @@ at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Global Options",
   "code.evidence-cli.cli#lines:58-74",
-  "code.evidence.distributed.worktree#lines:2530-2629",
+  "code.evidence.distributed.worktree#lines:2537-2636",
   "test.evidence-cli.distributed#lines:1250-1297",
   "doc.reference.setup#heading:## Global Options",
 ]
@@ -93,7 +93,7 @@ at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.commands#lines:68-121",
-  "code.evidence-cli.commands#lines:439-448",
+  "code.evidence-cli.commands#lines:449-458",
   "code.evidence.distributed.worktree#lines:731-743",
   "test.evidence-cli.distributed#lines:1250-1297",
   "test.evidence-cli.distributed#lines:1602-1699",
@@ -118,8 +118,8 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:439-478",
-  "code.evidence.distributed.worktree#lines:2530-2629",
+  "code.evidence-cli.commands#lines:449-488",
+  "code.evidence.distributed.worktree#lines:2537-2636",
   "code.evidence.distributed.worktree#lines:1892-1933",
   "code.evidence.distributed.merge#lines:554-629",
   "test.evidence-cli.distributed#lines:1250-1297",

@@ -68,7 +68,7 @@ from = [
   "code.evidence.storage_policy#lines:14-64",
   "code.evidence.storage_policy#lines:29-63",
   "code.evidence.storage_policy#lines:66-85",
-  "code.evidence.update#lines:757-1037",
+  "code.evidence.update#lines:742-1022",
 ]
 note = "A production that reads its own previous subject depends on it, so after it was encrypted a later plaintext request fails, nothing is adopted, and no plaintext copy is written."
 
@@ -115,7 +115,7 @@ from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Conditions for Adoption",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence.status#lines:613-681",
+  "code.evidence.status#lines:639-697",
   "code.evidence.storage_policy#lines:14-64",
   "code.evidence.storage_policy#lines:29-63",
   "code.evidence.storage_policy#lines:66-85",
@@ -131,7 +131,7 @@ from = [
   "spec.updating#heading:## Propagation",
   "spec.freshness#heading:## Sameness of Content",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.update#lines:504-523",
+  "code.evidence.update#lines:494-513",
   "code.evidence.workspace#lines:1254-1294",
 ]
 note = "The first update runs the pipeline in dependency order, records the locator and version history outside the evidence file, and a second has nothing to do; the unpinned report is stale until pinned; an irrelevant upstream change stays ok through an unchanged run, while a relevant one runs the target and its dependent and reports the report affected and stale."
@@ -142,7 +142,7 @@ at = "lines:1232-1269"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.status#lines:710-922",
+  "code.evidence.status#lines:726-938",
 ]
 note = "A claim fixed to a revision stays ok through upstream changes and forced updates, but editing its claimed heading away breaks it."
 
@@ -152,7 +152,7 @@ at = "lines:1271-1316"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
-  "code.evidence.update#lines:757-1037",
+  "code.evidence.update#lines:742-1022",
 ]
 note = "A result that violates `schema` or fails `verify` fails the run, keeps the previous content, does not cascade, and a later valid result clears the failure."
 
@@ -162,7 +162,7 @@ at = "lines:1318-1367"
 from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
-  "code.evidence.update#lines:504-608",
+  "code.evidence.update#lines:494-593",
 ]
 note = "After its interval a source is due and a dry run plans it and its dependent without running; an isolated update runs only the target and reports its dependents as affected; the next plain update catches up the stale dependent."
 
@@ -278,7 +278,7 @@ id = "inspection-reflects-edits"
 at = "lines:2369-2404"
 from = [
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.status#lines:284-287",
+  "code.evidence.status#lines:286-289",
   "code.evidence.snapshot#lines:340-461",
 ]
 note = "Verifies that two reports see the same cited snapshot in an inspection, and that a subsequent inspection of the same open project sees an intervening edit."

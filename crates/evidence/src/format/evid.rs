@@ -261,7 +261,7 @@ impl JsonSchema for EvidenceSet {
     }
 }
 
-/// One evidence declaration: manual citation (`from`) or automated production/acquisition (`by`).
+/// One claim or a method for generating the subject (`by`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EvidenceEntry {
@@ -272,7 +272,7 @@ pub struct EvidenceEntry {
     /// Range of the subject this evidence applies to. Omitted means the whole subject.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub at: Option<Selector>,
-    /// Knowledge this entry rests on: citations for manual entries, inputs for automated ones.
+    /// Direct citations and queries for a claim, or inputs for a generation method.
     #[serde(default, skip_serializing_if = "FromRefs::is_empty")]
     pub from: FromRefs,
     /// Name of the `[commands.<name>]` lifecycle that produces or acquires the subject.
@@ -284,18 +284,17 @@ pub struct EvidenceEntry {
     pub note: Option<String>,
 }
 
-/// Typed domain classification of an [`EvidenceEntry`], matching the two kinds of knowledge
-/// in `AGENTS.md`: automatically generated knowledge and manually written knowledge.
+/// The role of one declaration. A generated subject can also have claims.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Evidence<'a> {
-    /// Automatically generated knowledge backed by a `[commands.<name>]` lifecycle.
+    /// The method that generates the subject.
     Generation {
         /// The underlying syntactic entry.
         entry: &'a EvidenceEntry,
         /// Command name declared in `by`.
         command: &'a str,
     },
-    /// Manually written knowledge backed by citations (`from`).
+    /// A claim on the subject, grounded in direct citations, queries, or both.
     Claim(&'a EvidenceEntry),
 }
 
@@ -316,14 +315,15 @@ impl EvidenceEntry {
         matches!(self.classify(), Evidence::Generation { .. })
     }
 
-    /// Whether this entry declares manual citations.
-    pub fn is_citation(&self) -> bool {
+    /// Whether this is a claim. A query-only claim has no direct citations.
+    pub fn is_claim(&self) -> bool {
         matches!(self.classify(), Evidence::Claim(_))
     }
 
-    /// SHA-256 fingerprint of this entry's normalized definition.
+    /// Fingerprint of a claim for pinning and assessment. A producer's method
+    /// also depends on its command and has a separate fingerprint.
     pub fn definition_fingerprint(&self) -> ObjectId {
-        crate::fingerprint::evidence_entry(self)
+        crate::fingerprint::claim(self)
     }
 
     /// Stable key identifying this entry within its file: explicit `id`, else `by:<name>`
@@ -597,22 +597,27 @@ impl Definition {
     /// The automated evidence entry that produces/acquires the subject, its command name,
     /// and the resolved [`Command`] definition (if present).
     pub fn subject_producer(&self) -> Option<(&EvidenceEntry, &str, Option<&Command>)> {
-        self.evidence.iter().find_map(|entry| {
-            let name = entry.by.as_deref()?;
-            Some((entry, name, self.commands.get(name)))
-        })
-    }
-
-    /// Manual citation entries (entries without `by`).
-    pub fn citations(&self) -> Vec<&EvidenceEntry> {
-        self.evidence.iter().filter(|e| e.is_citation()).collect()
-    }
-
-    /// Finds a manual citation entry by its key (explicit `id` or derived selector key).
-    pub fn citation(&self, key: &str) -> Option<&EvidenceEntry> {
         self.evidence
             .iter()
-            .find(|e| e.is_citation() && e.key() == key)
+            .find_map(|entry| match entry.classify() {
+                Evidence::Generation { entry, command } => {
+                    Some((entry, command, self.commands.get(command)))
+                }
+                Evidence::Claim(_) => None,
+            })
+    }
+
+    /// Claims in declaration order, including claims grounded solely in queries.
+    /// [`FromRefs::refs`] gives the direct citations of one claim.
+    pub fn claims(&self) -> Vec<&EvidenceEntry> {
+        self.evidence.iter().filter(|e| e.is_claim()).collect()
+    }
+
+    /// Finds one claim by its explicit `id` or derived selector key.
+    pub fn claim(&self, key: &str) -> Option<&EvidenceEntry> {
+        self.evidence
+            .iter()
+            .find(|e| e.is_claim() && e.key() == key)
     }
 
     /// Whether this subject's snapshots are restricted to the local worktree.

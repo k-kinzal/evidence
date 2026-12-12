@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "update-and-review-definition-diagnostics"
 at = "lines:101-138"
-from = ["code.evidence-gui.model#lines:695-734", "design.evidence-gui#heading:## Updating and reproducing"]
+from = ["code.evidence-gui.model#lines:710-749", "design.evidence-gui#heading:## Updating and reproducing"]
 note = "Checks that an invalid definition needs attention in the plan and update, and remains visible in Review."
 
 [[evidence]]
@@ -25,9 +25,37 @@ note = "After a source changed, the Workbench shows the claim as stale with its 
 
 [[evidence]]
 id = "empty-history"
-at = "lines:346-354"
-from = ["code.evidence-gui.model#lines:290-380", "design.evidence-gui#heading:## History and synchronization"]
+at = "lines:412-420"
+from = ["code.evidence-gui.model#lines:290-388", "design.evidence-gui#heading:## History and synchronization"]
 note = "Checks that a working definition is inspectable before any immutable versions have been recorded."
+
+[[evidence]]
+id = "rendered-definition"
+at = "lines:332-374"
+from = [
+  "code.evidence-gui.model#lines:313-332",
+  "spec.interfaces#heading:### One Subject per File",
+]
+note = "Inspect one rendered definition without losing the path to the template."
+
+[[evidence]]
+id = "review"
+at = "lines:376-396"
+from = [
+  "code.evidence-gui.model#lines:136-162",
+  "code.evidence-client.lib#lines:173-211",
+]
+note = "A missing or moved subject cannot inherit a healthy status from a different listing."
+
+[[evidence]]
+id = "skipped"
+at = "lines:422-447"
+from = [
+  "spec.extensions.assess#heading:## Exit Statuses",
+  "code.evidence-gui.model#lines:860-886",
+  "code.evidence.assessment#lines:52-57",
+]
+note = "Show an assessment with no observations as skipped."
 
 [meta]
 title = "Workbench integration scenarios"

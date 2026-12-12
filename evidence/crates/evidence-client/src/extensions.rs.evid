@@ -4,22 +4,31 @@ subject = "../../../../crates/evidence-client/src/extensions.rs"
 visibility = "public"
 
 [[evidence]]
+id = "registration-identity"
+at = "lines:1-69"
+from = [
+  "spec.interfaces#heading:## The Rust Client",
+  "code.evidence.extension#lines:4-20",
+]
+note = "Issue a distinct handle for each registration. The issuing client alone owns the implementations and a dropped client's handles cannot identify later registrations."
+
+[[evidence]]
 id = "registry-and-errors"
-at = "lines:203-223"
+at = "lines:146-172"
 from = ["spec.interfaces#heading:## The Rust Client", "code.evidence.extension#lines:4-20"]
-note = "Registration reports an invalid or duplicate name; a named call reports a missing registration, which includes one whose types do not match, or the implementation's own failure."
+note = "Distinguish a foreign handle, an unknown name, a mismatched interface and an implementation failure. Reject invalid and duplicate names at registration."
 
 [[evidence]]
 id = "registration"
-at = "lines:92-129"
+at = "lines:71-109"
 from = ["spec.interfaces#heading:## The Rust Client", "spec.interfaces#heading:## Extensions"]
 note = "Reject an empty name, a path separator, or a duplicate registration. A duplicate keeps the earlier instance."
 
 [[evidence]]
 id = "named-registry"
-at = "lines:149-201"
+at = "lines:71-144"
 from = "spec.interfaces#heading:## The Rust Client"
-note = "A client registers extensions behind typed handles or under unique names, and calls either kind in its selected directory; a named call selects the registration by name and its request, response, and error types."
+note = "Typed and named dispatch share one registered instance. Both supply the issuing client's selected directory after checking the handle or interface."
 
 [meta]
 title = "crates/evidence-client/src/extensions.rs"

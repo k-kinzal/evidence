@@ -4,18 +4,66 @@ subject = "../../../../crates/evidence-assess/tests/records.rs"
 visibility = "public"
 
 [[evidence]]
-id = "schema-and-invariants"
-at = "lines:1-227"
+id = "fixtures"
+at = "lines:1-117"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
-  "code.evidence.assessment#lines:21-722",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
+]
+note = "Build verification requests, mock evaluator responses, stored snapshots and template members."
+
+[[evidence]]
+id = "member-reports"
+at = "lines:119-216"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "code.evidence.assessment#lines:59-70",
+  "code.evidence-assess.recording#lines:1-79",
+]
+note = "Check separate reports and stable export paths for template members across adoption. Leave legacy shared reports untouched."
+
+[[evidence]]
+id = "destinations"
+at = "lines:218-325"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "code.evidence-assess.recording#lines:1-141",
+]
+note = "Reject colliding destinations, exports into project reports or directory subjects and existing files belonging to someone else."
+
+[[evidence]]
+id = "retained-revision"
+at = "lines:327-385"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions#heading:### Derived Records",
+  "code.evidence-assess.recording#lines:165-266",
+]
+note = "Advance a cited source during evaluation. Retain the evaluated revision when available or preserve the earlier report and its snapshots on failure."
+
+[[evidence]]
+id = "claim-targets"
+at = "lines:387-492"
+from = [
+  "spec.interfaces#heading:### Targets",
+  "code.evidence-assess.lib#lines:577-667",
+  "code.evidence.pin#lines:202-236",
+]
+note = "Resolve paths containing a hash and reject ambiguous target and claim combinations in both pin and decision."
+
+[[evidence]]
+id = "schema-and-invariants"
+at = "lines:494-644"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "code.evidence.assessment#lines:21-748",
   "schema.asse",
 ]
 note = "Validates `.asse` v1 TOML serialization, single `[decision]` vs. multiple `[[decision]]` round-trips against `schemas/asse.schema.json`, and parser rejection of broken invariants or unfixed references."
 
 [[evidence]]
 id = "external-re-examination-and-retention"
-at = "lines:229-402"
+at = "lines:646-819"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
@@ -26,15 +74,67 @@ note = "Verifies that `<subject>.asse` recorded by `verify --record` retains eva
 
 [[evidence]]
 id = "storage-independence-and-policy"
-at = "lines:404-573"
+at = "lines:821-1003"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "agents#heading:#### Identity",
   "agents#heading:#### Security",
-  "code.evidence-assess.coverage-config#lines:9-270",
+  "code.evidence-assess.coverage-config#lines:9-329",
 ]
-note = "Verifies that `.asse` content is identical across encrypted and plaintext object stores and that `verify` honors `[extensions.assess]` and `[meta.assess]` policies."
+note = "Verify storage independence and policy precedence. Reapply acceptance rules to the same observations with no change to the report or pin."
+
+[[evidence]]
+id = "export-after-evaluation"
+at = "lines:1005-1043"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "code.evidence-assess.recording#lines:143-163",
+]
+note = "An unrelated file created during evaluation must survive an export attempt."
+
+[[evidence]]
+id = "anonymous-owner"
+at = "lines:1045-1077"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "code.evidence-assess.recording#lines:35-64",
+  "code.evidence-assess.lib#lines:394-518",
+]
+note = "Recording needs an adopted identity for an anonymous document. Reject a new anonymous owner before calling the evaluator."
+
+[[evidence]]
+id = "broad-source"
+at = "lines:1079-1121"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions.assess#heading:## Broad Ranges",
+  "code.evidence-assess.recording#lines:165-266",
+  "code.evidence.coverage#lines:349-461",
+]
+note = "Even a coverage-only report retains cited broad sources at the evaluated revision after edits and garbage collection."
+
+[[evidence]]
+id = "historical-coverage"
+at = "lines:1123-1186"
+from = [
+  "spec.extensions.assess#heading:## External Re-examination",
+  "spec.freshness#heading:## The State of a Claim",
+  "code.evidence.coverage#lines:349-461",
+  "code.evidence.assessment#lines:141-171",
+]
+note = "The same statement and definition can have stale, matched and suspect coverage as pins and query selections change. Reading the saved report leaves the pin, currency and history intact."
+
+[[evidence]]
+id = "template-and-claim-targets"
+at = "lines:1188-1268"
+from = [
+  "spec.interfaces#heading:### Targets",
+  "spec.extensions.assess#heading:## Evaluating Citation Correctness",
+  "code.evidence.pin#lines:202-236",
+  "code.evidence-assess.lib#lines:577-667",
+]
+note = "Ignore a template prefix that cannot name the claim. Pinning can confirm a common key across members while Decision needs one subject for an individual claim."
 
 [meta]
 title = "crates/evidence-assess/tests/records.rs"

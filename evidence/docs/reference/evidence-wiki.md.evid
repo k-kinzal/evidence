@@ -56,8 +56,8 @@ from = [
   "code.evidence-wiki.html#lines:602-659",
   "code.evidence-wiki.html#lines:968-1011",
   "code.evidence-wiki.html#lines:1083-1137",
-  "code.evidence-wiki.check#lines:324-347",
-  "code.evidence-wiki.check#lines:481-515",
+  "code.evidence-wiki.check#lines:325-348",
+  "code.evidence-wiki.check#lines:482-516",
   "test.evidence-wiki.wiki#lines:100-142",
   "test.evidence-wiki.wiki#lines:363-451",
   "test.evidence-wiki.wiki#lines:1195-1298",
@@ -92,10 +92,10 @@ id = "commands-check"
 at = "lines:92-102"
 from = [
   "spec.extensions.wiki#heading:### The Maintenance Report",
-  "code.evidence-wiki.check#lines:80-177",
-  "code.evidence-wiki.check#lines:249-282",
-  "code.evidence-wiki.check#lines:349-379",
-  "code.evidence-wiki.check#lines:388-479",
+  "code.evidence-wiki.check#lines:81-178",
+  "code.evidence-wiki.check#lines:250-283",
+  "code.evidence-wiki.check#lines:350-380",
+  "code.evidence-wiki.check#lines:389-480",
   "test.evidence-wiki.wiki#lines:176-361",
 ]
 note = "Lists maintenance findings from the wiki check, including actionable stale pages, uncategorized orphans, and pages without claims."
@@ -337,8 +337,8 @@ from = [
   "code.evidence-wiki.main#lines:480-508",
   "code.evidence-wiki.main#lines:509-532",
   "code.evidence-wiki.scaffold#lines:170-204",
-  "code.evidence-wiki.check#lines:15-48",
-  "code.evidence-wiki.check#lines:50-78",
+  "code.evidence-wiki.check#lines:15-49",
+  "code.evidence-wiki.check#lines:51-79",
   "code.evidence-wiki.search#lines:63-83",
   "code.evidence-wiki.mcp#lines:503-616",
   "test.evidence-wiki.cli#lines:35-160",
@@ -392,10 +392,10 @@ at = "lines:471-485"
 from = [
   "spec.extensions.wiki#heading:### The Maintenance Report",
   "code.evidence-wiki.main#lines:291-315",
-  "code.evidence-wiki.check#lines:284-322",
-  "code.evidence-wiki.check#lines:324-347",
-  "code.evidence-wiki.check#lines:349-379",
-  "code.evidence-wiki.check#lines:388-479",
+  "code.evidence-wiki.check#lines:285-323",
+  "code.evidence-wiki.check#lines:325-348",
+  "code.evidence-wiki.check#lines:350-380",
+  "code.evidence-wiki.check#lines:389-480",
   "test.evidence-wiki.wiki#lines:176-361",
 ]
 note = "The summary line and the action lines in report order, with the skills and explanations the report assigns, follow from the category, mention, orphan, and uncategorized checks."

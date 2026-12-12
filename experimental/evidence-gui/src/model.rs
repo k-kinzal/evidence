@@ -133,17 +133,32 @@ impl Workspace {
         Ok(workspace)
     }
 
-    pub fn apply_review(&mut self, review: Review) {
-        for (id, health) in review.health {
-            if let Some(row) = self.rows.get_mut(&id) {
-                row.health = Some(health);
+    pub fn apply_review(&mut self, review: evidence_client::StatusReport) {
+        self.pending = review.pending_adoptions;
+        self.issues = review.distributed;
+        if self.pending != 0 {
+            self.review_complete = false;
+            for row in self.rows.values_mut() {
+                row.health = None;
             }
+            return;
         }
-        self.diagnostics
-            .retain(|diagnostic| diagnostic.code == "config" && diagnostic.file.is_none());
-        self.diagnostics.extend(review.diagnostics);
-        self.issues = review.issues;
-        self.review_complete = true;
+
+        let mut health: BTreeMap<_, _> = review
+            .knowledge
+            .into_iter()
+            .map(|status| (status.id, (status.subject, status.currency)))
+            .collect();
+        for row in self.rows.values_mut() {
+            row.health = health
+                .remove(&row.id)
+                .filter(|(path, _)| *path == row.subject)
+                .map(|(_, currency)| currency);
+        }
+        // A moved, added or removed subject requires a refreshed listing.
+        self.review_complete =
+            health.is_empty() && self.rows.values().all(|row| row.health.is_some());
+        self.diagnostics = review.diagnostics;
     }
 
     #[cfg(test)]
@@ -186,24 +201,8 @@ impl Workspace {
     }
 }
 
-pub(crate) struct Review {
-    health: Vec<(String, Currency)>,
-    diagnostics: Vec<Diagnostic>,
-    issues: Vec<SyncIssue>,
-}
-
-pub(crate) fn inspect_review(root: &Path) -> Result<Review> {
-    let client = Client::new(root);
-    let health = client
-        .all_statuses()?
-        .into_iter()
-        .map(|status| (status.id, status.currency))
-        .collect();
-    Ok(Review {
-        health,
-        diagnostics: client.validate(&[])?,
-        issues: client.distributed_status()?,
-    })
+pub(crate) fn inspect_review(root: &Path) -> Result<evidence_client::StatusReport> {
+    Ok(Client::new(root).checked_statuses()?)
 }
 
 pub(crate) fn display_endpoint(value: &str) -> String {
@@ -274,7 +273,8 @@ pub(crate) enum Detail {
     },
     Files {
         subject_path: PathBuf,
-        definition_path: PathBuf,
+        source_path: PathBuf,
+        rendered: bool,
         subject: Result<Preview>,
         definition: Result<Preview>,
     },
@@ -319,9 +319,16 @@ pub(crate) fn inspect_knowledge(
     Ok(match tab {
         Tab::Content => Detail::Files {
             subject_path: knowledge.subject_path.clone(),
-            definition_path: knowledge.evid_path.clone(),
+            source_path: knowledge.evid_path.clone(),
+            rendered: knowledge.definition_path().is_none(),
             subject: preview(&knowledge.subject_path),
-            definition: preview(&knowledge.evid_path),
+            definition: match knowledge.definition_path() {
+                Some(path) => preview(path),
+                None => knowledge
+                    .definition_text()
+                    .map(|text| text_preview(&text, text.len() > 64 * 1024))
+                    .map_err(Into::into),
+            },
         },
         Tab::Coverage => {
             let assess = client.register(Assess::default());
@@ -348,6 +355,7 @@ pub(crate) fn inspect_knowledge(
                         target: id.to_owned(),
                     },
                 )
+                .map_err(anyhow::Error::from)
                 .and_then(|report| match report {
                     AssessReport::Report(file) => Ok(file.map(|f| *f)),
                     _ => bail!("unexpected assess report response"),
@@ -469,11 +477,15 @@ fn preview(path: &Path) -> Result<Preview> {
     if text.contains('\0') {
         bail!("This file is binary.");
     }
+    Ok(text_preview(text, truncated))
+}
+
+fn text_preview(text: &str, truncated: bool) -> Preview {
     let mut end = text.len().min(64 * 1024);
     while !text.is_char_boundary(end) {
         end -= 1;
     }
-    Ok(Preview::Text(text[..end].to_owned(), truncated))
+    Preview::Text(text[..end].to_owned(), truncated)
 }
 
 #[derive(Debug, Clone)]
@@ -507,12 +519,15 @@ pub(crate) fn diff(root: &Path, left: &str, right: Option<&str>) -> Result<Diffe
 pub(crate) fn query(root: &Path, query: &str) -> Result<GraphReport> {
     let mut client = Client::new(root);
     let graph = client.register(Graph);
-    client.call(
-        graph,
-        GraphRequest {
-            query: Some(query.to_owned()),
-        },
-    )
+    client
+        .call(
+            graph,
+            GraphRequest {
+                query: Some(query.to_owned()),
+            },
+        )
+        .map(|result| result.report)
+        .map_err(Into::into)
 }
 
 #[derive(Debug, Clone)]
@@ -713,7 +728,7 @@ impl Operation {
                 )?;
                 let attention = report.needs_attention();
                 let mut summary = format!(
-                    "{} · {} {} · {} to review · {} fetched · {} restored",
+                    "{} · {} {} · {} affected · {} fetched · {} restored",
                     if dry_run { "Plan" } else { "Update" },
                     report.runs.len(),
                     if dry_run { "planned" } else { "runs" },
@@ -741,7 +756,13 @@ impl Operation {
                     },
                     true,
                 )?;
-                let summary = if dry_run { "Pin plan" } else { "Pin recorded" };
+                let summary = if dry_run {
+                    "Pin plan"
+                } else if report.recorded {
+                    "Pin recorded"
+                } else {
+                    "Pin not recorded"
+                };
                 let attention = report.has_failures();
                 Ok(ActionReport::new(
                     summary,
@@ -841,10 +862,18 @@ fn assess(mut client: Client, settings: Assess, request: AssessRequest) -> Resul
     let report = client.call(handle, request)?;
     let (summary, attention) = match &report {
         AssessReport::Verify { passed, knowledge } => {
-            (format!("Verified {} subject(s)", knowledge.len()), !passed)
+            let checked = knowledge
+                .iter()
+                .filter(|item| item.report.has_observations())
+                .count();
+            let skipped = knowledge.len() - checked;
+            (
+                format!("Assessed {checked} subject(s) · {skipped} skipped"),
+                !passed,
+            )
         }
         AssessReport::Decision { passed, results } => {
-            (format!("Evaluated {} citation(s)", results.len()), !passed)
+            (format!("Evaluated {} claim(s)", results.len()), !passed)
         }
         AssessReport::Coverage { .. } | AssessReport::Report(_) => {
             ("Assessment loaded".to_owned(), false)

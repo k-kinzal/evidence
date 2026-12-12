@@ -23,7 +23,7 @@ note = "A temporary project whose commands are isolated from the user's global c
 [[evidence]]
 id = "harness-pin"
 at = "lines:73-85"
-from = ["spec.updating#heading:## Updating and Pinning", "code.evidence.pin#lines:231-457"]
+from = ["spec.updating#heading:## Updating and Pinning", "code.evidence.pin#lines:251-471"]
 note = "Pins targets offline through the Rust client and asserts the pin was recorded."
 
 [[evidence]]
@@ -50,7 +50,7 @@ note = "Executable `evidence-*` programs on PATH are listed and non-executable o
 [[evidence]]
 id = "harness-redact"
 at = "lines:232-245"
-from = ["spec.interfaces#heading:### Output", "code.evidence-cli.commands#lines:295-365"]
+from = ["spec.interfaces#heading:### Output", "code.evidence-cli.commands#lines:295-369"]
 note = "Replaces snapshot IDs in human-readable update output so it can be compared with the snapshot file."
 
 [[evidence]]
@@ -59,8 +59,8 @@ at = "lines:247-283"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.updating#heading:## Updating and Pinning",
-  "code.evidence-cli.cli#lines:41-112",
-  "code.evidence-cli.cli#lines:114-139",
+  "code.evidence-cli.cli#lines:41-113",
+  "code.evidence-cli.cli#lines:115-140",
 ]
 note = "The help lists exactly the built-in commands of the spec's table, and `update --help` shows `--pin`."
 
@@ -71,7 +71,7 @@ from = [
   "spec.interfaces#heading:### Commands",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "code.evidence-cli.commands#lines:175-184",
-  "code.evidence-cli.commands#lines:372-415",
+  "code.evidence-cli.commands#lines:376-425",
   "code.evidence-graph.main",
   "code.evidence.project#lines:108-112",
   "code.evidence.distributed.mod#lines:186-229",
@@ -81,14 +81,14 @@ note = "After `init`, `status`, `graph`, and `update --dry-run` succeed and writ
 
 [[evidence]]
 id = "test-status-combines-pairs-and-diagnostics"
-at = "lines:301-349"
+at = "lines:388-436"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:## Validation",
   "spec.interfaces#heading:### Strict Validation",
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Global Options",
-  "code.evidence-cli.commands#lines:372-415",
+  "code.evidence-cli.commands#lines:376-425",
   "code.evidence-cli.output#lines:35-83",
   "code.evidence.project#lines:82-106",
   "code.evidence.validate#lines:13-82",
@@ -97,19 +97,19 @@ note = "`status` reports the unhealthy knowledge, diagnostics of unreadable and 
 
 [[evidence]]
 id = "test-update-reports-invalid-definitions"
-at = "lines:351-399"
+at = "lines:438-486"
 from = [
   "spec.updating#heading:### Definition Diagnostics",
-  "code.evidence.update#lines:195-252",
-  "code.evidence.update#lines:464-494",
+  "code.evidence.update#lines:185-242",
+  "code.evidence.update#lines:454-484",
   "code.evidence-cli.commands#lines:295-308",
-  "code.evidence-cli.commands#lines:309-327",
+  "code.evidence-cli.commands#lines:309-331",
 ]
 note = "Checks that definition errors remain visible in live and dry-run updates, and that a valid production can still adopt its output."
 
 [[evidence]]
 id = "test-timeout-stops-descendants"
-at = "lines:401-449"
+at = "lines:488-536"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.updating#heading:## When a Run Fails",
@@ -120,7 +120,7 @@ note = "Checks that a timeout stops a shell's background child whether the shell
 
 [[evidence]]
 id = "test-outside-a-project-is-a-usage-error"
-at = "lines:451-461"
+at = "lines:538-548"
 from = [
   "spec.interfaces#heading:### Global Options",
   "spec.interfaces#heading:### Exit Status",
@@ -132,7 +132,7 @@ note = "Outside a project `status` exits 2 and suggests `evidence init`."
 
 [[evidence]]
 id = "test-update-status-and-impact"
-at = "lines:463-511"
+at = "lines:550-598"
 from = [
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "spec.updating#heading:## Choosing What Runs",
@@ -141,48 +141,48 @@ from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.interfaces#heading:### Commands",
   "code.evidence-cli.commands#lines:279-292",
-  "code.evidence-cli.commands#lines:295-365",
-  "code.evidence-cli.commands#lines:372-415",
+  "code.evidence-cli.commands#lines:295-369",
+  "code.evidence-cli.commands#lines:376-425",
   "code.evidence-graph.lib",
   "code.evidence.graph",
   "code.evidence-graph.main",
-  "code.evidence.update#lines:504-523",
-  "code.evidence.status#lines:298-301",
+  "code.evidence.update#lines:494-513",
+  "code.evidence.status#lines:300-303",
   "code.evidence.distributed.worktree#lines:1778-1818",
 ]
 note = "A dry run lists the runs in dependency order without running them; the first update matches the snapshot file; the report claim is stale until pinned; the acquisition is reported local-only; GQL queries select subgraphs and project columns; a mutating query exits 2; updating a target reports the citing report as affected."
 
 [[evidence]]
 id = "test-verbosity-and-log-filter-use-stderr"
-at = "lines:513-568"
+at = "lines:600-655"
 from = [
   "spec.interfaces#heading:### Global Options",
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.main#lines:38-51",
-  "code.evidence.update#lines:723-748",
+  "code.evidence.update#lines:708-733",
 ]
 note = "`-v`, `-vv`, `-vvv`, and `EVIDENCE_LOG` choose the log level, logging goes only to standard error, and the JSON output stays intact."
 
 [[evidence]]
 id = "test-failed-runs-exit-1-and-keep-last-good-subject"
-at = "lines:570-595"
+at = "lines:657-682"
 from = [
   "spec.updating#heading:## When a Run Fails",
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:295-365",
-  "code.evidence.update#lines:195-638",
+  "code.evidence-cli.commands#lines:295-369",
+  "code.evidence.update#lines:185-623",
   "code.evidence.update",
 ]
 note = "A failed run exits 1, keeps the adopted subject, and records the failed attempt; the dependent re-runs on the last good input unchanged."
 
 [[evidence]]
 id = "test-config-layers-show-their-origin"
-at = "lines:597-638"
+at = "lines:684-725"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Writing Configuration",
   "spec.interfaces#heading:### Strict Validation",
-  "code.evidence-cli.commands#lines:524-606",
+  "code.evidence-cli.commands#lines:533-615",
   "code.evidence.layout#lines:74-125",
   "code.evidence.layout#lines:145-154",
   "code.evidence.layout#lines:169-213",
@@ -192,14 +192,14 @@ note = "Project overrides global, local values show their origin, the environmen
 
 [[evidence]]
 id = "test-config-paths-follow-directory-and-layer"
-at = "lines:640-720"
+at = "lines:727-807"
 from = [
   "spec.interfaces#heading:### Writing Configuration",
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Global Options",
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.commands#lines:30-39",
-  "code.evidence-cli.commands#lines:524-606",
+  "code.evidence-cli.commands#lines:533-615",
   "code.evidence.layout#lines:69-72",
   "code.evidence.layout#lines:164-167",
   "code.evidence.layout#lines:296-307",
@@ -208,11 +208,11 @@ note = "Outside a project only `--global` can be set; `config get` of an unset k
 
 [[evidence]]
 id = "test-interrupted-adoptions-recover"
-at = "lines:779-834"
+at = "lines:866-921"
 from = [
   "spec.ledger#heading:## Atomicity",
   "spec.updating#heading:## Adopting Atomically",
-  "code.evidence-cli.commands#lines:372-415",
+  "code.evidence-cli.commands#lines:376-425",
   "code.evidence.journal#lines:28-32",
   "code.evidence.journal#lines:201-284",
   "code.evidence.project#lines:409-413",
@@ -221,7 +221,7 @@ note = "An adoption stopped before the commit marker changes nothing and one sto
 
 [[evidence]]
 id = "test-encrypted-objects-and-replay-restore"
-at = "lines:836-973"
+at = "lines:923-1060"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Identity",
@@ -229,7 +229,7 @@ from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## Waiting for Content",
   "code.evidence-cli.commands#lines:279-292",
-  "code.evidence-cli.commands#lines:295-365",
+  "code.evidence-cli.commands#lines:295-369",
   "code.evidence.replay#lines:316-381",
   "code.evidence.replay#lines:532-541",
   "code.evidence.storage_policy#lines:29-63",
@@ -240,19 +240,19 @@ note = "Shared encrypted objects protect the accepted content. A checkout with a
 
 [[evidence]]
 id = "harness-run-git"
-at = "lines:975-997"
+at = "lines:1062-1084"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "Runs git without hooks, signing, or compression, as a transport for the project's shared files."
 
 [[evidence]]
 id = "harness-commit-and-clone"
-at = "lines:999-1036"
+at = "lines:1086-1123"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "Commits `.evidence/` and the evidence files and clones the repository into a fresh checkout."
 
 [[evidence]]
 id = "test-git-clone-restores-public-directory"
-at = "lines:1038-1129"
+at = "lines:1125-1216"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Identity",
@@ -269,7 +269,7 @@ note = "A plaintext directory is published in parts of at most the chunk size, p
 
 [[evidence]]
 id = "test-large-replay-stream-survives-git-clone"
-at = "lines:1137-1188"
+at = "lines:1224-1275"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
@@ -282,7 +282,7 @@ note = "A large encrypted result is published as a replay stream of bounded part
 
 [[evidence]]
 id = "test-replay-restores-directory-from-mixed-inputs"
-at = "lines:1196-1237"
+at = "lines:1283-1324"
 from = [
   "spec.reproduction#heading:## Replay",
   "code.evidence.replay#lines:316-381",
@@ -292,7 +292,7 @@ note = "A directory result whose inputs are a directory and a file is restored b
 
 [[evidence]]
 id = "test-git-keeps-line-endings-of-shared-chunks"
-at = "lines:1270-1291"
+at = "lines:1357-1378"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Identity",
@@ -303,23 +303,42 @@ note = "With `core.autocrlf` the shared parts are not converted, so a clone rest
 
 [[evidence]]
 id = "test-git-shares-pins-without-exposing-private-fragments"
-at = "lines:1293-1382"
+at = "lines:1380-1469"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.reproduction#heading:## What a Record Offers",
   "spec.reproduction#heading:## Reproduction and Confidentiality",
   "code.evidence.adoption#lines:610-665",
-  "code.evidence.pin#lines:231-457",
+  "code.evidence.pin#lines:251-471",
   "code.evidence.remove#lines:94-134",
 ]
 note = "Pins of a public subject are published in plaintext and those resting on confidential content sealed, definitions are not rewritten, a clone matches both claims after restoring the input, and removing one piece of knowledge leaves the other's adopted record."
 
 [[evidence]]
 id = "test-reproduce"
-at = "lines:1239-1268"
+at = "lines:1326-1355"
 from = "spec.interfaces#heading:### Commands"
 note = "`reproduce` reports a reproduced, a non-reproducible, and a mismatched result, exits 1 on a mismatch, and leaves the subject as it was."
+
+[[evidence]]
+id = "empty-update"
+at = "lines:301-344"
+from = [
+  "spec.interfaces#heading:### Output",
+  "code.evidence-cli.commands#lines:295-369",
+  "code.evidence-cli.commands#lines:376-425",
+]
+note = "An empty update reports only the absence of runs. Status still explains the unpinned claim once."
+
+[[evidence]]
+id = "rendered-definition-diff"
+at = "lines:346-386"
+from = [
+  "spec.interfaces#heading:### Output",
+  "code.evidence-cli.commands#lines:490-531",
+]
+note = "Definition-only output includes the change in a template member's derivation."
 
 [meta]
 title = "crates/evidence-cli/tests/cli.rs"

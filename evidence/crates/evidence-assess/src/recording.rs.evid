@@ -1,0 +1,67 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.evidence-assess.recording"
+subject = "../../../../crates/evidence-assess/src/recording.rs"
+visibility = "public"
+
+[[evidence]]
+id = "destinations"
+at = "lines:1-141"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "code.evidence.assessment#lines:59-70",
+  "code.evidence.assessment#lines:114-171",
+]
+note = "Reserve subjects, definitions and project report paths across the whole project. Reject collisions in a batch and validate any existing report before reuse."
+
+[[evidence]]
+id = "owner"
+at = "lines:35-64"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "code.evidence.project#lines:529-536",
+  "code.evidence.derivation#lines:61-84",
+]
+note = "Before evaluation, require a stable owner for each report to be recorded. For rendered members this also depends on the template's identity."
+
+[[evidence]]
+id = "issuing"
+at = "lines:143-163"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions#heading:### Derived Records",
+]
+note = "Check the current project after evaluation. Commit project records first, then export each requested copy independently."
+
+[[evidence]]
+id = "retention"
+at = "lines:165-219"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.extensions#heading:### Derived Records",
+  "code.evidence.attachments#lines:274-325",
+  "code.evidence.attachments#lines:327-416",
+]
+note = "Recheck the owner, declaration and subject. Retain the evaluated subject version and fixed sources in the same transaction as the report."
+
+[[evidence]]
+id = "cited-revision"
+at = "lines:221-266"
+from = [
+  "spec.extensions#heading:### Derived Records",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "code.evidence.attachments#lines:327-416",
+]
+note = "Resolve the source as observed. Accept a current selection only if its snapshot matches the evaluation, and check the excerpt digest when present."
+
+[[evidence]]
+id = "exports"
+at = "lines:268-316"
+from = [
+  "spec.extensions.assess#heading:## Assessment Records",
+  "code.evidence.assessment#lines:29-50",
+]
+note = "Resolve the subject relative to each export and stage the file beside its destination before replacement."
+
+[meta]
+title = "crates/evidence-assess/src/recording.rs"
+tags = ["code"]

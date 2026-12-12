@@ -147,6 +147,27 @@ impl ConfidentialSnapshot {
 }
 
 impl State {
+    /// The success that produced the adopted subject. Restored records can omit local run IDs.
+    /// Other successes remain useful for command-specific context such as previous locators.
+    pub(crate) fn adopted_run(&self, name: &str) -> Option<&RunRecord> {
+        let content = self.content.as_ref()?;
+        let run = self.runs.get(name)?;
+        if content
+            .command
+            .as_deref()
+            .is_some_and(|writer| writer != name)
+            || content
+                .run
+                .as_ref()
+                .zip(run.run.as_ref())
+                .is_some_and(|(a, b)| a != b)
+            || run.subject.is_some_and(|id| id != content.snapshot)
+        {
+            return None;
+        }
+        Some(run)
+    }
+
     /// Whether nothing has been recorded yet.
     pub fn is_empty(&self) -> bool {
         self == &Self::default()

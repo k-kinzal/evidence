@@ -66,9 +66,9 @@ id = "checking-what-the-wiki-lacks"
 at = "heading:## Checking What the Wiki Lacks"
 from = [
   "spec.extensions.wiki#heading:### The Maintenance Report",
-  "code.evidence-wiki.check#lines:15-48",
-  "code.evidence-wiki.check#lines:249-282",
-  "code.evidence-wiki.check#lines:388-479",
+  "code.evidence-wiki.check#lines:15-49",
+  "code.evidence-wiki.check#lines:250-283",
+  "code.evidence-wiki.check#lines:389-480",
   "code.evidence-wiki.main#lines:291-315",
   "test.evidence-wiki.wiki#lines:176-361",
 ]

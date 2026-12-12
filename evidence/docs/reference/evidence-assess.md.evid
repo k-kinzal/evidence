@@ -28,36 +28,40 @@ from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.main#lines:15-94",
-  "code.evidence-assess.coverage#lines:22-45",
+  "code.evidence-assess.coverage#lines:25-48",
 ]
 note = "The three subcommands (`verify`, `coverage`, `decision`) and global options match the clap declarations."
 
 [[evidence]]
 id = "description-overview-and-verify"
-at = "lines:27-64"
+at = "lines:27-71"
 from = [
   "agents#heading:### Verification of Evidence Correctness",
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence-assess.lib#lines:239-589",
-  "code.evidence.assessment#lines:15-156",
+  "code.evidence-assess.lib#lines:394-518",
+  "code.evidence.assessment#lines:15-194",
   "schema.asse",
+  "code.evidence-assess.recording#lines:1-266",
+  "code.evidence-assess.coverage-config#lines:293-329",
 ]
-note = "Describes the three-part model (`verify`, `coverage`, `decision`), `<subject>.asse` as a minimal evaluation report without HTTP logs or prose, snapshot retention without mutating Subject Ledger history, and external re-examination outside `evidence-assess`."
+note = "Describe the observations, acceptance rules and writes for verification, including the location of each report and the snapshots retained for project records."
 
 [[evidence]]
 id = "description-coverage-and-decision"
-at = "lines:66-87"
+at = "lines:73-97"
 from = [
   "spec.extensions.assess#heading:## Counted Lines",
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.coverage#lines:47-78",
-  "code.evidence-assess.lib#lines:591-647",
+  "code.evidence-assess.coverage#lines:50-82",
+  "code.evidence-assess.lib#lines:520-575",
+  "code.evidence-assess.lib#lines:577-667",
+  "code.evidence.coverage#lines:179-246",
 ]
-note = "Stateless `coverage` (claim, `--used`, `--broad`) and stateless `decision` (including `<id>#<entry>`) never write `.asse` files."
+note = "Stateless measurements and decision checks never write reports. A decision evaluates claims with direct citations."
 
 [[evidence]]
 id = "description-providers"
@@ -72,13 +76,13 @@ note = "The provider table of default models, endpoints, and header-only credent
 
 [[evidence]]
 id = "options"
-at = "lines:108-152"
+at = "lines:118-162"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## Evaluators and Credentials",
   "code.evidence-assess.main#lines:21-93",
-  "code.evidence-assess.lib#lines:183-237",
+  "code.evidence-assess.lib#lines:205-269",
 ]
 note = "Global options (`-C`, `--provider`, `--endpoint`, `--model`, `--api-key-env`, `--jobs`, `--timeout`, `--json`, `--allow-confidential`) and `verify` flags (`--record`, `--output`, `--no-coverage`, `--no-decision`, `--min`, `--narrow-min`, `--disallow-broad`, `--questions-per-request`)."
 
@@ -89,8 +93,8 @@ from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence-assess.coverage-config#lines:9-270",
-  "test.evidence-assess.records#lines:476-573",
+  "code.evidence-assess.coverage-config#lines:9-329",
+  "test.evidence-assess.records#lines:893-1003",
 ]
 note = "`[extensions.assess.coverage]`, `[extensions.assess.decision]`, and per-subject `[meta.assess]` overrides."
 
@@ -101,8 +105,9 @@ from = [
   "spec.extensions.assess#heading:## Exit Statuses",
   "code.evidence-assess.main#lines:96-105",
   "test.evidence-assess.cli#lines:144-377",
+  "code.evidence-assess.main#lines:170-271",
 ]
-note = "`0` when all checks pass, `1` when thresholds/broadness/verdicts/refusals fail, and `2` on invalid input, configuration, confidentiality, or transport errors."
+note = "Report failures of active checks separately from input and transport errors. Skipping all checks leaves no policy failure."
 
 [[evidence]]
 id = "see-also"

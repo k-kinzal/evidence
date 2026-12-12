@@ -11,19 +11,39 @@ note = "Typed test extensions implement the Core contract. Root resolves a proje
 
 [[evidence]]
 id = "registration-and-dispatch"
-at = "lines:45-112"
+at = "lines:45-162"
 from = [
   "spec.interfaces#heading:## The Rust Client",
-  "code.evidence-client.extensions#lines:149-201",
-  "code.evidence-client.lib#lines:59-106",
+  "code.evidence-client.extensions#lines:71-144",
+  "code.evidence-client.lib#lines:61-109",
+  "code.evidence-client.extensions#lines:33-69",
 ]
-note = "Exercise directory-relative invocation of typed and named registrations, client isolation, name validation, duplicate rejection, and propagation of extension errors."
+note = "Check registration identity across clients, calls after drop, named interface mismatches, registration errors and the extension's working directory."
+
+[[evidence]]
+id = "snapshot"
+at = "lines:164-198"
+from = [
+  "spec.interfaces#heading:## The Rust Client",
+  "code.evidence-client.lib#lines:27-152",
+  "code.evidence-client.lib#lines:173-211",
+]
+note = "An empty template appears in the project listing. A complete review includes healthy subjects even when the attention view is empty."
 
 [[evidence]]
 id = "test-client-operations"
-at = "lines:114-272"
+at = "lines:200-358"
 from = "spec.interfaces#heading:## The Rust Client"
 note = "The client initializes, adds, pins, inspects, compares, reverts, and configures a project through typed methods."
+
+[[evidence]]
+id = "shared-instance"
+at = "lines:360-390"
+from = [
+  "spec.interfaces#heading:## The Rust Client",
+  "code.evidence-client.extensions#lines:71-144",
+]
+note = "Typed and named calls share one registered instance. A foreign handle fails before invoking the extension."
 
 [meta]
 title = "crates/evidence-client/tests/client.rs"

@@ -23,7 +23,7 @@ from = [
   "code.evidence-ledger.record#lines:70-142",
   "code.evidence.distributed.store#lines:1182-1207",
   "code.evidence-ledger.shared#lines:368-682",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "test.evidence.distributed.record#lines:16-70",
   "test.evidence-cli.distributed#lines:191-243",
 ]
@@ -46,7 +46,7 @@ id = "local-paths-pros-and-cons"
 at = "lines:74-82"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:2048-2065",
+  "code.evidence.distributed.worktree#lines:2055-2072",
   "code.evidence.distributed.store#lines:194-200",
   "code.evidence-ledger.fs#lines:9-30",
 ]

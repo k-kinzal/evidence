@@ -34,7 +34,7 @@ from = [
   "spec.ledger#heading:## Immutability",
   "spec.extensions.daemon#heading:## Pushing Records",
   "spec.extensions.daemon#heading:## Resource Limits",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "code.evidence.distributed.worktree#lines:1778-1818",
   "code.evidence.project#lines:481-489",
   "code.evidence-ledger.transport.mod",
@@ -49,7 +49,7 @@ at = "heading:## Options"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-cli.cli#lines:51-57",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "test.evidence-cli.distributed#lines:385-446",
   "doc.reference.setup#heading:## Global Options",
 ]
@@ -83,7 +83,7 @@ at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.commands#lines:40-67",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "test.evidence-cli.distributed#lines:385-446",
   "test.evidence-daemon.cli#lines:215-240",
 ]
@@ -96,7 +96,7 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-cli.commands#lines:40-67",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "code.evidence-ledger.transport.mod",
   "test.evidence-cli.distributed#lines:385-446",
   "test.evidence-cli.distributed#lines:1141-1195",

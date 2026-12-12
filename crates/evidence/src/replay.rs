@@ -131,7 +131,7 @@ fn plan_input_wrap(
     }
     if knowledge
         .definition
-        .citations()
+        .claims()
         .into_iter()
         .flat_map(|entry| entry.from.refs())
         .any(|r| knowledge.resolve_target(&r.target) == Some(knowledge.id.as_str()) && r.is_fixed())
@@ -148,7 +148,7 @@ fn plan_input_wrap(
     }
     for reference in knowledge
         .definition
-        .citations()
+        .claims()
         .into_iter()
         .flat_map(|entry| entry.from.refs())
     {

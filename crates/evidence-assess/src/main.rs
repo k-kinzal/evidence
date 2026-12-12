@@ -8,8 +8,8 @@ use anyhow::Result;
 use clap::{Parser, Subcommand, value_parser};
 use evidence::{Extension, Project};
 use evidence_assess::{
-    Assess, AssessReport, AssessRequest, DecisionResult, DecisionStatus, Provider,
-    VerifiedKnowledge,
+    Assess, AssessReport, AssessRequest, DecisionResult, DecisionStatus, EvaluatedEvidence,
+    Provider, VerifiedKnowledge,
 };
 
 #[derive(Debug, Parser)]
@@ -55,7 +55,7 @@ enum Command {
     Verify {
         /// Evidence IDs, paths, or directories (omit to verify all knowledge in the project).
         targets: Vec<String>,
-        /// Issue `<subject>.asse` sidecar evaluation reports in the project.
+        /// Record one `.asse` sidecar per subject and retain its named snapshots.
         #[arg(long)]
         record: bool,
         /// Write `.asse` output to a file (single target) or directory.
@@ -82,7 +82,7 @@ enum Command {
     },
     /// Report subject, usage, or broad-range coverage without writing `.asse` files.
     Coverage(coverage::CoverageArgs),
-    /// Evaluate manual citations with a Decision API without writing `.asse` files.
+    /// Evaluate claims with direct citations without writing `.asse` files.
     Decision {
         /// Evidence IDs, paths, or directories, optionally narrowed to `#<entry>`.
         #[arg(required = true)]
@@ -179,9 +179,23 @@ fn print_verify(
         return Ok(());
     }
     for knowledge in knowledge {
-        let status = if knowledge.passed { "ok" } else { "fail" };
+        let unchecked = !knowledge.report.has_observations();
+        let status = if unchecked {
+            "skip"
+        } else if knowledge.passed {
+            "ok"
+        } else {
+            "fail"
+        };
         let cov_summary = knowledge.report.coverage.as_ref().map_or_else(
-            || "coverage n/a".into(),
+            || {
+                if unchecked {
+                    "no checks performed"
+                } else {
+                    "coverage n/a"
+                }
+                .into()
+            },
             |c| {
                 format!(
                     "backed {:.1}% (narrow {:.1}%, broad {})",
@@ -194,12 +208,7 @@ fn print_verify(
         writeln!(stdout, "{status:<4}  {}  {cov_summary}", knowledge.id)?;
         for dec in &knowledge.report.decision {
             for entry in &dec.evidence {
-                let verdict = match (entry.status, entry.label, entry.probabilities) {
-                    (DecisionStatus::Assessed, Some(label), Some(probs)) => {
-                        format!("{label}  P(supported)={}", probs.supported)
-                    }
-                    _ => "refused".into(),
-                };
+                let verdict = answer_text(entry);
                 writeln!(stdout, "      {}#{}  {verdict}", knowledge.id, entry.key())?;
             }
         }
@@ -216,6 +225,15 @@ fn print_verify(
     Ok(())
 }
 
+fn answer_text(claim: &EvaluatedEvidence) -> String {
+    match (claim.status, claim.label, claim.probabilities) {
+        (DecisionStatus::Assessed, Some(label), Some(probs)) => {
+            format!("{label}  P(supported)={}", probs.supported)
+        }
+        _ => "refused".into(),
+    }
+}
+
 fn print_decision(
     report: &AssessReport,
     results: &[DecisionResult],
@@ -228,12 +246,7 @@ fn print_decision(
         return Ok(());
     }
     for res in results {
-        let answer = match (res.entry.status, res.entry.label, res.entry.probabilities) {
-            (DecisionStatus::Assessed, Some(label), Some(probs)) => {
-                format!("{label}  P(supported)={}", probs.supported)
-            }
-            _ => "refused".into(),
-        };
+        let answer = answer_text(&res.entry);
         writeln!(stdout, "{}#{}  {answer}", res.evidence_id, res.entry.key())?;
     }
     Ok(())

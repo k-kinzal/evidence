@@ -13,6 +13,10 @@ presents the result. It only reads, so it never changes the project.
 | a query that returns nodes, edges, or paths, or has no `RETURN` | the selected nodes and edges in Graphviz DOT |
 | a query that returns only scalar values | a tab-separated table with a header, whose cells are JSON values |
 
+Rust callers receive a `GraphView`. Its `report` contains Core's nodes, edges, table and
+warnings. Its `render_text` method uses the original query when there are no rows. Two
+queries with the same column name can still mean an empty graph and a header-only table.
+
 With `--json`, or when the CLI passes `EVIDENCE_JSON`, the Extension writes one document holding
 `version` and the complete result under `graph`. Warnings go to standard error.
 

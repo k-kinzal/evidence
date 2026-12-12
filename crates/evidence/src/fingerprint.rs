@@ -80,8 +80,8 @@ pub(crate) fn evidence_file(file: &EvidenceFile) -> ObjectId {
     digest(DEFINITION_TAG, &value)
 }
 
-/// Fingerprint of a manual evidence entry's normalized definition.
-pub(crate) fn evidence_entry(entry: &EvidenceEntry) -> ObjectId {
+/// Fingerprint of a claim's normalized definition.
+pub(crate) fn claim(entry: &EvidenceEntry) -> ObjectId {
     let value = json!({
         "id": entry.id,
         "at": entry.at.as_ref().map(ToString::to_string),
@@ -179,20 +179,20 @@ mod tests {
     }
 
     #[test]
-    fn evidence_entry_fingerprints_normalize_shorthand_and_object_refs() {
+    fn claim_fingerprints_normalize_shorthand_and_object_refs() {
         let a = parse("[[evidence]]\nid = \"c\"\nat = \"lines:1\"\nfrom = [\"a\"]\n");
         let b = parse(
             "# comment\n[[evidence]]\nid = \"c\"\nat = { lines = \"1\" }\nfrom = [{ ref = \"a\" }]\n",
         );
         assert_eq!(
-            evidence_entry(&a.evidence.as_slice()[0]),
-            evidence_entry(&b.evidence.as_slice()[0])
+            claim(&a.evidence.as_slice()[0]),
+            claim(&b.evidence.as_slice()[0])
         );
         let noted =
             parse("[[evidence]]\nid = \"c\"\nat = \"lines:1\"\nfrom = [\"a\"]\nnote = \"n\"\n");
         assert_ne!(
-            evidence_entry(&a.evidence.as_slice()[0]),
-            evidence_entry(&noted.evidence.as_slice()[0])
+            claim(&a.evidence.as_slice()[0]),
+            claim(&noted.evidence.as_slice()[0])
         );
     }
 

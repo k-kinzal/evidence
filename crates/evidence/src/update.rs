@@ -182,16 +182,6 @@ impl UpdateReport {
     }
 }
 
-const RUN_CODES: &[&str] = &[
-    "due",
-    "never-run",
-    "command-changed",
-    "input-changed",
-    "storage-changed",
-    "output-missing",
-    "modified",
-];
-
 /// Updates evidence. See [`UpdateOptions`] for selection and propagation rules.
 pub(crate) fn execute_plan(
     layout: &Layout,
@@ -582,18 +572,13 @@ fn decide(
                     cmd_name,
                     cmd,
                 ))
-            && !cmd.interval().is_some_and(|interval| {
-                jiff::SignedDuration::try_from(interval.0)
-                    .ok()
-                    .and_then(|step| failure.at.checked_add(step).ok())
-                    .is_some_and(|next| next <= now)
-            })
+            && crate::status::elapsed_interval(cmd, failure.at, now).is_none()
         {
             return upstream;
         }
         let mut reasons: Vec<RunReason> = command_reasons(ws, knowledge, entry, cmd_name, cmd, now)
             .into_iter()
-            .filter(|r| RUN_CODES.contains(&r.code))
+            .filter_map(crate::status::CommandReason::for_update)
             .map(|r| RunReason::new(r.code, r.message))
             .collect();
         if reasons.is_empty() && !upstream.is_empty() {
@@ -1236,15 +1221,9 @@ fn adopt_staged(
     {
         use crate::state::SubjectObservation;
         let prev_run = previous_state
-            .runs
-            .get(cmd_name)
+            .adopted_run(cmd_name)
             .filter(|run| run.fingerprint == fp && run.inputs == staged.inputs)
-            .and_then(|run| {
-                previous_state
-                    .content
-                    .as_ref()
-                    .filter(|c| run.subject == Some(c.snapshot))
-            });
+            .and(previous_state.content.as_ref());
         state.observation = Some(match prev_run {
             _ if staged.reacquired => SubjectObservation::Reacquired,
             Some(old) => {

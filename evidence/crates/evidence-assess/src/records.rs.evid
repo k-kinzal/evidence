@@ -5,17 +5,18 @@ visibility = "public"
 
 [[evidence]]
 id = "assessment-file"
-at = "lines:1-156"
+at = "lines:1-194"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
   "spec.ledger#heading:## Identity",
+  "spec.extensions.assess#heading:## External Re-examination",
 ]
-note = "Defines `AssessmentFile` (`$schema`, optional `subject`, `snapshot`, `definition`, `coverage`, `decision`), `<subject>.asse` sidecar path resolution, canonical TOML rendering, and strict invariant validation."
+note = "Validate and read a report for one subject. Use the dedicated definition's sibling path or each template member's own sidecar, and reject reports naming a different subject."
 
 [[evidence]]
 id = "coverage-assessment"
-at = "lines:158-301"
+at = "lines:196-327"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Claim Coverage",
@@ -25,7 +26,7 @@ note = "Defines `[coverage]` non-blank line counts (`matched`, `suspect`, `stale
 
 [[evidence]]
 id = "decision-assessment"
-at = "lines:303-668"
+at = "lines:329-694"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
@@ -35,7 +36,7 @@ note = "Defines `[decision]` / `[[decision]]` (`DecisionSet`, `DecisionAssessmen
 
 [[evidence]]
 id = "asse-schema"
-at = "lines:670-722"
+at = "lines:696-748"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.interfaces#heading:## Validation",

@@ -306,7 +306,7 @@ Then record it with a plain update:
 
 ```console
 $ evidence update
-Everything is up to date.
+No commands were run.
 $ evidence status
 Everything is up to date.
 $ evidence log summary

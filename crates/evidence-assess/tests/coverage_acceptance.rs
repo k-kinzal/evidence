@@ -7,7 +7,7 @@ use evidence::{
     ClaimState, ClaimStatus, Currency, KnowledgeStatus, PinOptions, PinReport, Project,
     UpdateOptions, UpdateReport,
 };
-use evidence_assess::report::{UsageStatus, claim_selections, usage};
+use evidence_assess::report::{UsageStatus, usage};
 use std::path::PathBuf;
 
 struct Fx {
@@ -61,7 +61,8 @@ impl Fx {
     fn claim(&self, id: &str, claim: &str) -> ClaimStatus {
         let project = self.project();
         let inspect = project.inspect();
-        claim_selections(&inspect, project.get(id).unwrap())
+        inspect
+            .claims(project.get(id).unwrap())
             .into_iter()
             .map(|selection| selection.status)
             .find(|c| c.id == claim)

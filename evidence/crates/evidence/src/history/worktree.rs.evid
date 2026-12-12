@@ -330,13 +330,13 @@ note = "A bare peer is marked in `.evidence/` and holds only records and shared 
 
 [[evidence]]
 id = "targets"
-at = "lines:2020-2046"
+at = "lines:2020-2053"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "Named targets select those evidence IDs and what they depend on; targets unknown locally are kept as IDs so they can be fetched."
 
 [[evidence]]
 id = "push"
-at = "lines:2067-2127"
+at = "lines:2074-2134"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Structure Without Content",
@@ -346,7 +346,7 @@ note = "`evidence push [REMOTE]` offers the current branch's records (all record
 
 [[evidence]]
 id = "local-snapshots"
-at = "lines:2130-2191"
+at = "lines:2137-2198"
 from = "spec.ledger#heading:## The Object Store"
 note = "The snapshots collection retains for the worktree's records: the private content of versions that cannot be transferred, their shared plaintext and run snapshots, and the input snapshot a rendered definition was read from; dropping history keeps only branch starting versions and unapplied heads."
 
@@ -361,43 +361,43 @@ note = "Recreates the content of a version from its local copy, its shared plain
 
 [[evidence]]
 id = "branch-list"
-at = "lines:2193-2203"
+at = "lines:2200-2210"
 from = "spec.ledger#heading:### Branches"
 note = "The participant's branches: its own, those named by records, and main, without deleted ones."
 
 [[evidence]]
 id = "branch-spec"
-at = "lines:2205-2270"
+at = "lines:2212-2277"
 from = "spec.ledger#heading:### Branches"
 note = "Resolves a branch name to its line, preferring the participant's own branch of that name; a name that still belongs to more than one line is refused rather than guessed."
 
 [[evidence]]
 id = "create-branch"
-at = "lines:2272-2311"
+at = "lines:2279-2318"
 from = "spec.ledger#heading:### Branches"
 note = "`evidence branch NAME` starts from the current version of every evidence ID, only when nothing is forked or in conflict, with a line derived from the name, the starting versions, and random bytes."
 
 [[evidence]]
 id = "delete-branch"
-at = "lines:2313-2320"
+at = "lines:2320-2327"
 from = ["spec.ledger#heading:### Branches", "spec.ledger#heading:## Immutability"]
 note = "`evidence branch -d NAME` removes a branch from the participant's own list; its records remain."
 
 [[evidence]]
 id = "record-unresolved"
-at = "lines:2322-2345"
+at = "lines:2329-2352"
 from = "spec.ledger#heading:### Merging and Conflicts"
 note = "Before resolving, joins forked heads of the ID into a merge or conflict record."
 
 [[evidence]]
 id = "find-conflict"
-at = "lines:2364-2375"
+at = "lines:2371-2382"
 from = "spec.ledger#heading:### Merging and Conflicts"
 note = "The recorded conflict that is the single head of an ID."
 
 [[evidence]]
 id = "check-clean"
-at = "lines:2377-2411"
+at = "lines:2384-2418"
 from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -406,55 +406,55 @@ note = "Refuses when a working file holds an edit that has not been recorded."
 
 [[evidence]]
 id = "switch"
-at = "lines:2413-2528"
+at = "lines:2420-2535"
 from = ["spec.ledger#heading:### Branches", "spec.ledger#heading:## Atomicity"]
 note = "`evidence switch NAME` is refused with unrecorded edits or unresolved versions on the target; it applies the target's versions, removes the evidence files of knowledge absent on the target (leaving their subjects), and restores available content."
 
 [[evidence]]
 id = "merge-branch"
-at = "lines:2530-2629"
+at = "lines:2537-2636"
 from = ["spec.ledger#heading:### Branches", "spec.ledger#heading:### Merging and Conflicts"]
 note = "`evidence merge NAME` integrates the other branch evidence ID by evidence ID, joining versions not already contained with a merge or conflict, then adopts and restores what is not held back."
 
 [[evidence]]
 id = "revert"
-at = "lines:2631-2653"
+at = "lines:2638-2660"
 from = "spec.ledger#heading:## Immutability"
 note = "`evidence revert ID` takes back the version before the current one, or the base after a merge; `ID@VERSION` a named version."
 
 [[evidence]]
 id = "adopt-version"
-at = "lines:2655-2712"
+at = "lines:2662-2719"
 from = ["spec.ledger#heading:## Immutability", "spec.ledger#heading:### Merging and Conflicts"]
 note = "Records a `revert` or `resolve` that repeats the content of the chosen version with the replaced version as its parent, then applies and restores it."
 
 [[evidence]]
 id = "version-prefix"
-at = "lines:2714-2735"
+at = "lines:2721-2742"
 from = "spec.ledger#heading:## Immutability"
 note = "A version is named by an unambiguous prefix of its identity among the versions of that ID."
 
 [[evidence]]
 id = "log-order"
-at = "lines:2737-2767"
+at = "lines:2744-2774"
 from = "spec.ledger#heading:## History"
 note = "The versions of an ID reachable on a branch (or all of them), from the newest, ordered by the chain of parents only."
 
 [[evidence]]
 id = "default-version"
-at = "lines:2769-2775"
+at = "lines:2776-2782"
 from = "spec.ledger#heading:## History"
 note = "The single head of an ID; refused when it has concurrent versions."
 
 [[evidence]]
 id = "resolve-markers"
-at = "lines:2777-2864"
+at = "lines:2784-2871"
 from = ["spec.ledger#heading:### Merging and Conflicts", "spec.ledger#heading:## Atomicity"]
 note = "`evidence resolve ID` writes both sides between conflict markers, definitions as comments and plaintext subjects as text, in one transaction; locked, binary or directory subjects, and a conflicting rendered definition, require `--take`."
 
 [[evidence]]
 id = "unit-tests-module"
-at = "lines:2867-2869"
+at = "lines:2874-2876"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "Includes the unit tests kept in `tests/worktree.rs`."
 

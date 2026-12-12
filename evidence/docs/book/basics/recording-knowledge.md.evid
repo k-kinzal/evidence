@@ -23,7 +23,7 @@ from = [
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "code.evidence.format.evid#lines:122-148",
-  "code.evidence.format.evid#lines:573-622",
+  "code.evidence.format.evid#lines:573-627",
   "code.evidence.update",
 ]
 note = "A piece of knowledge is editable when no production writes its subject and is recorded by pinning, or produced when a production writes it, whose method is the evidence and whose adopted results are recorded with the exact input versions; the comparison with Make is the document's own framing."
@@ -40,16 +40,16 @@ from = [
   "spec.ledger#heading:## Identity",
   "code.evidence.format.template#lines:42-68",
   "code.evidence.format.template#lines:88-120",
-  "code.evidence.status#lines:450-551",
-  "code.evidence.update#lines:195-486",
-  "code.evidence-cli.cli#lines:114-139",
-  "code.evidence-cli.commands#lines:309-327",
-  "code.evidence-cli.commands#lines:328-356",
-  "code.evidence-cli.commands#lines:384-403",
+  "code.evidence.status#lines:543-610",
+  "code.evidence.update#lines:185-476",
+  "code.evidence-cli.cli#lines:115-140",
+  "code.evidence-cli.commands#lines:309-331",
+  "code.evidence-cli.commands#lines:332-360",
+  "code.evidence-cli.commands#lines:388-413",
   "code.evidence.format.template#lines:138-152",
   "code.evidence.exec#lines:508-532",
   "test.evidence.format",
-  "test.evidence-cli.cli#lines:463-511",
+  "test.evidence-cli.cli#lines:550-598",
 ]
 note = "An entry naming its command in `by` and its input in `from`, and `[commands.sum]` with `run` and `stdout`; unescaped braces in `run` are a placeholder diagnostic until doubled, a never-run production makes the knowledge missing, and `update` (or `--dry-run`/`-n`) reports each run as `ID/NAME` with its status, the content-derived subject ID, and its reason, then nothing when up to date."
 
@@ -59,7 +59,7 @@ at = "heading:### What Was Recorded"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## History",
-  "code.evidence-cli.commands#lines:450-478",
+  "code.evidence-cli.commands#lines:460-488",
   "test.evidence-cli.distributed#lines:1534-1600",
 ]
 note = "The first update records a `define` version for the new evidence file and a `run` version for the adopted result whose parent is the `define`; every definition edit and every adopted run is a new record, shown by `evidence log`."
@@ -72,11 +72,11 @@ from = [
   "spec.freshness#heading:## The Present Version",
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## Updating and Pinning",
-  "code.evidence.status#lines:613-681",
-  "code.evidence.status#lines:298-301",
-  "code.evidence.update#lines:525-608",
-  "test.evidence.acceptance#lines:549-578",
-  "test.evidence-cli.cli#lines:463-511",
+  "code.evidence.status#lines:639-697",
+  "code.evidence.status#lines:300-303",
+  "code.evidence.update#lines:515-593",
+  "test.evidence.acceptance#lines:617-646",
+  "test.evidence-cli.cli#lines:550-598",
 ]
 note = "An edited input makes the production stale with the old and new input IDs as reason and the update reruns it, while the edited editable table is not itself recorded or reported until it is pinned."
 
@@ -92,8 +92,8 @@ from = [
   "code.evidence.exec#lines:86-101",
   "code.evidence.workspace#lines:1154-1199",
   "code.evidence.workspace#lines:1254-1294",
-  "code.evidence.update#lines:195-486",
-  "code.evidence.update#lines:525-608",
+  "code.evidence.update#lines:185-476",
+  "code.evidence.update#lines:515-593",
   "code.evidence.graph_props#lines:67-105",
   "test.evidence.project#lines:1059-1139",
 ]
@@ -111,10 +111,10 @@ from = [
   "code.evidence.exec#lines:103-148",
   "code.evidence.exec#lines:154-170",
   "code.evidence.exec#lines:323-385",
-  "code.evidence.update#lines:954-1054",
+  "code.evidence.update#lines:939-1039",
   "code.evidence.update",
   "test.evidence.project#lines:2062-2137",
-  "test.evidence.acceptance#lines:549-578",
+  "test.evidence.acceptance#lines:617-646",
 ]
 note = "Commands run without a shell with the listed placeholders and `EVIDENCE_*` variables, write to a temporary `{output}` moved into place only after success, and see only declared inputs, which alone decide what runs."
 
@@ -125,11 +125,11 @@ from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Choosing What Runs",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
-  "code.evidence.update#lines:195-486",
-  "code.evidence.update#lines:308-350",
-  "code.evidence-cli.commands#lines:309-327",
+  "code.evidence.update#lines:185-476",
+  "code.evidence.update#lines:298-340",
+  "code.evidence-cli.commands#lines:309-331",
   "test.evidence.project#lines:1346-1361",
-  "test.evidence.acceptance#lines:137-163",
+  "test.evidence.acceptance#lines:205-231",
 ]
 note = "A hand-edited produced subject is `modified` and the next update reruns and replaces it; a deleted one is `missing` and is restored from the stored adopted version without running."
 
@@ -141,15 +141,15 @@ from = [
   "spec.updating#heading:## When a Run Fails",
   "spec.interfaces#heading:### Keys by Concept",
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence.update#lines:921-946",
-  "code.evidence.update#lines:1225-1257",
+  "code.evidence.update#lines:906-931",
+  "code.evidence.update#lines:1210-1236",
   "code.evidence.update",
   "code.evidence-cli.main#lines:38-51",
-  "code.evidence-cli.commands#lines:295-365",
-  "code.evidence-cli.commands#lines:328-356",
-  "test.evidence.acceptance#lines:527-547",
+  "code.evidence-cli.commands#lines:295-369",
+  "code.evidence-cli.commands#lines:332-360",
+  "test.evidence.acceptance#lines:595-615",
   "test.evidence.project#lines:1271-1316",
-  "test.evidence-cli.cli#lines:570-595",
+  "test.evidence-cli.cli#lines:657-682",
 ]
 note = "`verify` runs on the candidate as `{output}` and a rejection fails the run with a warning log and exit status 1 while the last good subject stays; `schema` checks JSON subjects the same way."
 
@@ -162,16 +162,16 @@ from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.updating#heading:## Propagation",
   "spec.interfaces#heading:### Targets",
-  "code.evidence-cli.cli#lines:114-139",
+  "code.evidence-cli.cli#lines:115-140",
   "code.evidence.workspace#lines:1296-1342",
-  "code.evidence.update#lines:255-273",
-  "code.evidence.update#lines:433-485",
-  "code.evidence.update#lines:525-608",
-  "code.evidence.update#lines:668-709",
-  "code.evidence-cli.commands#lines:357-364",
+  "code.evidence.update#lines:245-263",
+  "code.evidence.update#lines:423-475",
+  "code.evidence.update#lines:515-593",
+  "code.evidence.update#lines:653-694",
+  "code.evidence-cli.commands#lines:361-368",
   "test.evidence.project#lines:1318-1367",
   "test.evidence.acceptance",
-  "test.evidence-cli.cli#lines:463-511",
+  "test.evidence-cli.cli#lines:550-598",
 ]
 note = "Targets (IDs, paths, directories) always run as `requested` and their dependents run only when a target's result changes (early cutoff); `--isolated` reports dependents as `Affected:`, `--force` runs regardless, and `-j`/`--jobs` defaults to `execution.jobs` or the CPU count."
 
@@ -182,10 +182,10 @@ from = [
   "spec.interfaces#heading:### Productions",
   "spec.interfaces#heading:### Durations",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
-  "code.evidence.format.evid#lines:1136-1192",
+  "code.evidence.format.evid#lines:1141-1197",
   "code.evidence.exec#lines:173-219",
   "code.evidence.exec#lines:387-412",
-  "code.evidence.status#lines:541-558",
+  "code.evidence.status#lines:576-587",
   "code.evidence.exec#lines:534-544",
   "test.evidence.project#lines:2021-2060",
   "test.evidence.project#lines:2062-2137",

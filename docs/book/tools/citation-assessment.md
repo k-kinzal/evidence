@@ -4,7 +4,7 @@ A pinned citation records that someone checked a passage against particular vers
 sources. Coverage tells you which parts of a document have such citations and whether they are
 narrow enough to say what rests on what. Neither tells you whether the cited excerpts actually
 *support* the statements. `evidence assess` combines structural coverage with semantic
-*Decision* evaluation and, when asked, issues a self-contained `.asse` evaluation report so
+*Decision* evaluation and, when asked, issues an `.asse` evaluation report for each subject so
 anyone outside can re-examine how the knowledge was evaluated.
 
 ## Stateless Checks vs. Evaluation Reports
@@ -95,11 +95,16 @@ raw HTTP responses, prose excerpts, storage classes, or endpoint URLs. Instead, 
   fixed with `@sha256:...` and `fragment` digests, plus `label` and `probabilities` or
   `refused`)
 
-Because the statement and citation texts are deterministically recoverable from the referenced
-snapshots, an external auditor or independent tool holding those snapshots can verify every
-`fragment` digest and coverage count offline, reconstruct the exact Decision payload, or test
-the same excerpts against a different model—without `evidence assess` itself needing a `replay`
-command.
+With the referenced snapshots you can extract the selections, check each `fragment`
+digest and send the same excerpts to another evaluator. To recompute historical coverage,
+you also need the definitions, pins and query selection state from that time. For example,
+pinning a previously unpinned claim can change its lines from `stale` to `matched` while
+the document and its sources stay byte for byte the same.
+
+A dedicated `defs/summary.evid` gets a sibling `defs/summary.asse` that uses the same
+`subject` path. If a template renders `alice.md` and `bob.md`, each member gets its own
+report, `alice.md.asse` and `bob.md.asse`. A project recording keeps the subject version
+and fixed snapshots named in those reports. An exported copy alone keeps no snapshots.
 
 ## Exit Status
 

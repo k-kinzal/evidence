@@ -299,6 +299,93 @@ fn init_and_read_only_commands_need_only_the_project_marker() {
 }
 
 #[test]
+fn an_empty_update_does_not_certify_unchecked_claims() {
+    let p = Project::new();
+    p.write("source.txt", "first\n");
+    p.write(
+        "source.txt.evid",
+        &format!("\"$schema\" = {SCHEMA:?}\nid = 'source'\n"),
+    );
+    p.write("note.txt", "Claim.\n");
+    p.write(
+        "note.txt.evid",
+        &format!(
+            "\"$schema\" = {SCHEMA:?}\nid = 'note'\n[evidence]\nid = 'claim'\nfrom = 'source'\n"
+        ),
+    );
+    for step in 0..2 {
+        if step == 1 {
+            p.pin(&["note"]);
+            p.write("source.txt", "second\n");
+        }
+        p.cmd(&["update", "--offline", "--dry-run"])
+            .assert()
+            .success()
+            .stdout("No commands would run.\n");
+        p.cmd(&["update", "--offline"])
+            .assert()
+            .success()
+            .stdout("No commands were run.\n");
+        let status = p.stdout(&["status"]);
+        assert!(
+            status.contains("stale") && status.contains("#claim "),
+            "{status}"
+        );
+        let saved = p.json(&["status"]);
+        let reason = saved["status"]["knowledge"][0]["claims"][0]["reasons"][0]["message"]
+            .as_str()
+            .unwrap();
+        assert_eq!(status.matches(reason).count(), 1, "{status}");
+        assert_eq!(
+            saved["status"]["knowledge"][0]["reasons"][0]["code"],
+            "claim-stale"
+        );
+    }
+}
+
+#[test]
+fn changes_to_a_rendered_definitions_origin_are_visible_in_the_diff() {
+    let p = Project::new();
+    p.write("items.json", r#"[{"key":"a"},{"key":"b"}]"#);
+    p.write(
+        "items.json.evid",
+        &format!("\"$schema\" = {SCHEMA:?}\nid = 'items'\nvisibility = 'public'\n"),
+    );
+    p.write(
+        "notes.evid",
+        &format!(
+            r#""$schema" = {SCHEMA:?}
+id = "note-${{/key}}"
+subject = "${{/key}}.txt"
+visibility = "public"
+[each]
+id = "notes"
+from = "./items.json"
+key = "/key"
+"#
+        ),
+    );
+    p.write("a.txt", "A\n");
+    p.write("b.txt", "B\n");
+    p.cmd(&["update", "--offline"]).assert().success();
+    p.write("items.json", r#"[{"key":"a"},{"key":"c"}]"#);
+    for args in [
+        vec!["diff", "note-a"],
+        vec!["diff", "note-a", "--stat"],
+        vec!["diff", "note-a", "--definition"],
+    ] {
+        p.cmd(&args)
+            .assert()
+            .success()
+            .stdout(predicate::str::contains("derivation\n").count(1));
+    }
+    p.cmd(&["diff", "note-a", "--subject"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("derivation").not());
+}
+
+#[test]
 fn status_combines_unhealthy_knowledge_and_definition_diagnostics() {
     let p = Project::new();
     p.write(

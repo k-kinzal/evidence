@@ -505,7 +505,7 @@ fn claim_changes(record: &Record, old: &str, new: &str) -> Vec<String> {
     parsed
         .file
         .iter()
-        .flat_map(format::EvidenceFile::citations)
+        .flat_map(format::EvidenceFile::claims)
         .filter_map(|entry| {
             let key = entry.key();
             match &entry.at {

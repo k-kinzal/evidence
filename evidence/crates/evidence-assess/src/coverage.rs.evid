@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-20"
+at = "lines:1-23"
 from = "spec.extensions.assess#heading:## Coverage as a Check"
 note = "Module doc, imports of the assessment report types, the exit status of a failed check, and the context shared by the reports."
 
 [[evidence]]
 id = "coverage-options"
-at = "lines:22-45"
+at = "lines:25-48"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Usage Coverage",
@@ -20,13 +20,13 @@ note = "Targets and the options --used, --from, --files, --broad, --min, and --l
 
 [[evidence]]
 id = "choose-report"
-at = "lines:47-78"
+at = "lines:50-82"
 from = "spec.extensions.assess#heading:## Coverage as a Check"
 note = "Rejects a --min outside 0 to 100, then chooses the report: broad ranges, usage coverage, coverage in detail for a target that selects one piece of knowledge, and otherwise one row per piece of knowledge with a total."
 
 [[evidence]]
 id = "claim-coverage-detail"
-at = "lines:80-162"
+at = "lines:84-161"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
@@ -36,39 +36,43 @@ note = "Coverage of one piece of knowledge: the matched share with and without b
 
 [[evidence]]
 id = "percent-format"
-at = "lines:164-166"
+at = "lines:163-165"
 from = "spec.extensions.assess#heading:## Coverage as a Check"
 note = "Formats a share as a percentage for the report rows."
 
 [[evidence]]
 id = "print-broad"
-at = "lines:168-183"
+at = "lines:167-182"
 from = "spec.extensions.assess#heading:## Broad Ranges"
 note = "Prints one broad range: the entry, the selected file and lines, and the share of counted lines."
 
 [[evidence]]
 id = "several-pairs"
-at = "lines:190-299"
+at = "lines:189-286"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
+  "code.evidence.coverage#lines:73-117",
+  "code.evidence-assess.coverage-config#lines:326-329",
 ]
-note = "Claim coverage of several pieces of knowledge as one row each, with every line under --lines, and a total over all counted lines with narrow shares. Subjects that are not text are skipped and counted; any other error is reported and fails the check, as does a matched share below --min."
+note = "Combine counts across text subjects for the overall matched and narrow shares. Report non-text subjects separately. Fail on other errors or a matched share below the minimum."
 
 [[evidence]]
 id = "usage-report"
-at = "lines:301-464"
+at = "lines:288-436"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
+  "code.evidence.coverage#lines:495-547",
+  "code.evidence-assess.coverage-config#lines:326-329",
 ]
-note = "Usage coverage of the targets, optionally restricted to the claims of the --from knowledge: rows per piece of knowledge and per file, the total, broad citations, skipped non-text files with the claims citing them, unresolved citations, citations of other revisions, every line of a single file, and failure when a named target cannot be counted or the matched share over all targets is below --min."
+note = "Show usage per file and in total, including narrow usage and reasons for skipping citations. Filter citations by origin when requested. Check the matched share against the minimum before rounding."
 
 [[evidence]]
 id = "broad-report"
-at = "lines:466-545"
+at = "lines:438-536"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
@@ -77,13 +81,13 @@ note = "Lists the broad ranges of the targets and broad citations of them with t
 
 [[evidence]]
 id = "short-id"
-at = "lines:547-550"
+at = "lines:538-541"
 from = "spec.extensions.assess#heading:## Claim Coverage"
 note = "Shortens a version ID for the report headers."
 
 [[evidence]]
 id = "color-styles"
-at = "lines:552-636"
+at = "lines:543-627"
 from = "spec.interfaces#heading:### Global Options"
 note = "Styles and the output context: colors only on a terminal and never when NO_COLOR is set. The Extension has no --color option."
 

@@ -115,8 +115,9 @@ fn update(root: &Path, sync: bool) -> evidence::Result<ReconcileCycle> {
             ..SyncOptions::default()
         },
     )?;
-    let attention: BTreeMap<_, _> = project
-        .statuses()
+    let statuses = project.statuses();
+    let failed = report.has_failures() || statuses.iter().any(|s| s.currency == Currency::Failed);
+    let attention: BTreeMap<_, _> = statuses
         .into_iter()
         .filter(|knowledge| knowledge.currency != Currency::Ok)
         .map(|knowledge| {
@@ -143,11 +144,7 @@ fn update(root: &Path, sync: bool) -> evidence::Result<ReconcileCycle> {
         .iter()
         .filter(|problem| problem.severity == Severity::Error)
         .count();
-    let state = if report.has_failures()
-        || attention
-            .values()
-            .any(|item| item.currency == Currency::Failed.as_str())
-    {
+    let state = if failed {
         ReconcileState::Failed
     } else if definition_errors != 0 || !attention.is_empty() {
         ReconcileState::NeedsAttention

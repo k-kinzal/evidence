@@ -8,7 +8,7 @@ id = "test-header"
 at = "lines:1-1"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
-  "code.evidence-assess.coverage#lines:5-20",
+  "code.evidence-assess.coverage#lines:6-23",
 ]
 note = "Imports the coverage module under test."
 
@@ -18,7 +18,7 @@ at = "lines:3-25"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.interfaces#heading:### Global Options",
-  "code.evidence-assess.coverage#lines:605-613",
+  "code.evidence-assess.coverage#lines:596-604",
   "code.evidence-assess.coverage",
 ]
 note = "Each line status of claim coverage has the same fixed-width word with and without color."

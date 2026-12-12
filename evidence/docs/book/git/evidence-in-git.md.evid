@@ -47,8 +47,8 @@ from = [
   "code.evidence-ledger.shared#lines:65-212",
   "code.evidence-ledger.objects.chunks#lines:1-11",
   "code.evidence-ledger.objects.chunks#lines:428-447",
-  "test.evidence-cli.cli#lines:1038-1123",
-  "test.evidence-cli.cli#lines:1125-1182",
+  "test.evidence-cli.cli#lines:1125-1210",
+  "test.evidence-cli.cli#lines:1212-1269",
 ]
 note = "A portable checkout includes definitions intended for publication, branch heads, the records they name, shared objects, configuration and Git rules."
 
@@ -70,11 +70,11 @@ at = "heading:## Restoring a Fresh Checkout"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
-  "code.evidence-cli.commands#lines:372-437",
+  "code.evidence-cli.commands#lines:376-447",
   "code.evidence.distributed.worktree#lines:1820-1872",
   "code.evidence.adoption#lines:381-383",
-  "test.evidence-cli.cli#lines:1038-1123",
-  "test.evidence-cli.cli#lines:999-1036",
+  "test.evidence-cli.cli#lines:1125-1210",
+  "test.evidence-cli.cli#lines:1086-1123",
 ]
 note = "An offline update follows each selected record, verifies its objects and restores accessible versions. Confidential versions require the appropriate grant."
 

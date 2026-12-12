@@ -27,7 +27,7 @@ from = [
   "code.evidence-cli.extensions#lines:89-157",
   "code.evidence-cli.extensions#lines:159-182",
   "code.evidence-cli.extensions#lines:184-200",
-  "code.evidence-cli.cli#lines:96-111",
+  "code.evidence-cli.cli#lines:97-112",
   "test.evidence-cli.cli#lines:122-230",
   "test.evidence-cli.cli#lines:247-283",
 ]
@@ -50,7 +50,7 @@ from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.output#lines:72-82",
-  "code.evidence.status#lines:240-279",
+  "code.evidence.status#lines:242-281",
   "manifest.evidence-assess#lines:11-23",
   "manifest.evidence-wiki#lines:21-36",
 ]

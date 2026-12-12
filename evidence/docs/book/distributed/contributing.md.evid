@@ -31,7 +31,7 @@ from = [
   "spec.interfaces#heading:### Claims and Citations",
   "code.evidence.storage_policy#lines:29-63",
   "code.evidence.distributed.mod#lines:95-161",
-  "code.evidence-cli.commands#lines:295-365",
+  "code.evidence-cli.commands#lines:295-369",
   "test.evidence-cli.distributed#lines:84-91",
 ]
 note = "The example's evidence files request plaintext storage so that the content can be shared, and `clone` reports the received records and restored knowledge, as the storage policy and clone implement and the public-knowledge harness uses."
@@ -42,7 +42,7 @@ at = "heading:## Two Edits at Once"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.distributed.mod#lines:285-318",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "code.evidence-ledger.transport.mod",
   "code.evidence.distributed.inspect#lines:43-71",
   "test.evidence-cli.distributed#lines:836-944",
@@ -69,8 +69,8 @@ at = "heading:## Knowledge That Depends on the Change"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.status#lines:902-922",
-  "code.evidence-cli.commands#lines:384-403",
+  "code.evidence.status#lines:918-938",
+  "code.evidence-cli.commands#lines:388-413",
   "code.evidence.distributed.worktree#lines:744-784",
   "test.evidence-cli.distributed#lines:836-944",
 ]
@@ -86,7 +86,7 @@ from = [
   "code.evidence.distributed.worktree#lines:786-811",
   "code.evidence.distributed.worktree#lines:1891-1904",
   "code.evidence.distributed.merge#lines:120-154",
-  "code.evidence-cli.commands#lines:295-365",
+  "code.evidence-cli.commands#lines:295-369",
   "test.evidence-cli.distributed#lines:1602-1699",
   "test.evidence-cli.distributed#lines:946-1003",
 ]
@@ -98,7 +98,7 @@ at = "heading:## Resolving the Conflict"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.mod#lines:396-425",
-  "code.evidence.distributed.worktree#lines:2777-2864",
+  "code.evidence.distributed.worktree#lines:2784-2871",
   "code.evidence.distributed.mod#lines:285-318",
   "code.evidence-ledger.shared#lines:368-682",
   "test.evidence-cli.distributed#lines:946-1003",
@@ -112,7 +112,7 @@ at = "heading:## Contributing to a Project That Reviews Changes"
 from = [
   "spec.extensions.daemon#heading:## Pushing Records",
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "code.evidence.distributed.store#lines:1161-1179",
   "code.evidence-ledger.transport.mod",
   "test.evidence-daemon.cli#lines:215-240",

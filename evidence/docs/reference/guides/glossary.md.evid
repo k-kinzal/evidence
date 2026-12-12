@@ -44,7 +44,7 @@ from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
   "code.evidence.update",
-  "code.evidence.update#lines:1225-1257",
+  "code.evidence.update#lines:1210-1236",
   "doc.reference.guides.glossary#heading:## Journal",
 ]
 note = "Adoption commits subject and run record in one journal transaction, and a failed run or a result rejected by `verify` or `schema` adopts nothing, as Updating defines and the update's adopt and failure paths implement."
@@ -56,12 +56,13 @@ from = [
   "agents#heading:### Verification of Evidence Correctness",
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence.assessment#lines:15-156",
-  "code.evidence-assess.lib#lines:239-587",
+  "code.evidence.assessment#lines:15-194",
+  "code.evidence-assess.lib#lines:365-518",
   "schema.asse",
   "doc.book.tools.citation-assessment#lines:1",
+  "code.evidence-assess.recording#lines:165-266",
 ]
-note = "An `.asse` sidecar evaluation report issued by `evidence assess verify --record` (`--output`), recording what was evaluated and the minimal digests and parameters needed for external re-examination without certifying truth."
+note = "An evaluation records observations about one subject version. Verifying the excerpts needs the named snapshots. Recomputing coverage also needs historical project state."
 
 [[evidence]]
 id = "bare-peer"
@@ -81,7 +82,7 @@ from = [
   "spec.ledger#heading:### Branches",
   "code.evidence.distributed.record#lines:1-17",
   "code.evidence.distributed.worktree#lines:47-82",
-  "code.evidence.distributed.worktree#lines:2193-2203",
+  "code.evidence.distributed.worktree#lines:2200-2210",
   "doc.reference.evidence-switch#lines:1",
   "doc.book.branching.nutshell#lines:1",
 ]
@@ -93,8 +94,8 @@ at = "heading:## Broad range"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.format.config#lines:18-42",
-  "code.evidence.coverage#lines:126-144",
-  "code.evidence.coverage#lines:169-284",
+  "code.evidence.coverage#lines:150-168",
+  "code.evidence.coverage#lines:262-347",
   "doc.reference.guides.config-file#lines:1",
   "doc.book.tools.coverage#lines:1",
 ]
@@ -107,10 +108,11 @@ from = [
   "spec.model#heading:## Claims and Citations",
   "spec.interfaces#heading:### Claims and Citations",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.status#lines:103-137",
+  "code.evidence.status#lines:105-139",
   "doc.book.basics.citing-knowledge#lines:1",
+  "code.evidence.format.evid#lines:610-621",
 ]
-note = "A claim relates a selected part of the subject to the references it rests on and is written by hand, as the model and the freshness chapter define and the entry type and claim states implement."
+note = "A claim concerns a selected part or the entire subject. It can refer to direct citations, query selections or both."
 
 [[evidence]]
 id = "conflict"
@@ -120,7 +122,7 @@ from = [
   "code.evidence.distributed.merge#lines:120-154",
   "code.evidence.distributed.worktree#lines:1892-1933",
   "code.evidence.distributed.mod#lines:396-425",
-  "code.evidence.distributed.worktree#lines:2777-2864",
+  "code.evidence.distributed.worktree#lines:2784-2871",
   "doc.book.branching.resolving-conflicts#lines:1",
 ]
 note = "Concurrent versions that cannot be combined become a `conflict` record with both sides as parents, listed by status, written as markers or taken with `resolve --take`, as Merging and Conflicts defines and the merge, status and resolve code implement."
@@ -132,12 +134,13 @@ from = [
   "spec.extensions.assess#heading:## Counted Lines",
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Usage Coverage",
-  "code.evidence.coverage#lines:146-161",
-  "code.evidence.coverage#lines:269-283",
-  "code.evidence-assess.coverage#lines:47-78",
+  "code.evidence.coverage#lines:170-177",
+  "code.evidence.coverage#lines:333-347",
+  "code.evidence-assess.coverage#lines:50-82",
   "doc.book.tools.coverage#lines:1",
+  "code.evidence.coverage#lines:179-246",
 ]
-note = "Coverage counts non-blank lines backed by matched claims, with usage coverage and broad ranges alongside, and measures citation rather than support, as the assess specification defines and the coverage reports implement."
+note = "Coverage counts non-blank lines of the subject or lines selected by incoming citations. Semantic support is a separate assessment."
 
 [[evidence]]
 id = "daemon"
@@ -200,7 +203,7 @@ from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.updating#heading:## Updating and Pinning",
   "code.evidence.format.evid#lines:122-148",
-  "code.evidence.pin#lines:459-521",
+  "code.evidence.pin#lines:473-535",
 ]
 note = "A subject no production writes is edited by hand, its present version is the file, and `update --pin` records it and pins its claims, as Two Kinds of Knowledge defines and the content mode and pin subject implement."
 
@@ -213,8 +216,9 @@ from = [
   "code.evidence.format.document#lines:17-35",
   "code.evidence.format.evid#lines:21-96",
   "doc.reference.guides.evid-format#lines:1",
+  "code.evidence.derivation#lines:1-59",
 ]
-note = "An evidence file is a TOML `.evid` file defining one subject, usually its sidecar, and forming a piece of knowledge with it, as One Subject per File defines and the sidecar paths and definition type implement."
+note = "A dedicated evidence file defines a piece of knowledge. A template can render any number of member definitions from its items."
 
 [[evidence]]
 id = "evidence-id"
@@ -226,8 +230,9 @@ from = [
   "code.evidence.format.document#lines:714-725",
   "code.evidence.workspace#lines:873-1001",
   "code.evidence-ledger.record#lines:174-177",
+  "code.evidence.derivation#lines:53-59",
 ]
-note = "The evidence ID is lowercase letters, digits, `.`, `_` and `-`, unique in the project, and keys references, targets and per-ID history, as the interfaces and history sections define and the ID checks implement."
+note = "Distinguish the history ID of an ordinary definition or template from an alias or path. A template member has a history ID derived from template identity and key."
 
 [[evidence]]
 id = "extension"
@@ -239,8 +244,10 @@ from = [
   "code.evidence-cli.main#lines:13-37",
   "code.evidence-cli.extensions#lines:15-28",
   "doc.book.customizing.extensions#lines:1",
+  "spec.interfaces#heading:## The Rust Client",
+  "code.evidence-client.extensions#lines:71-144",
 ]
-note = "An Extension is an `evidence-NAME` program on PATH run by `evidence NAME` with the remaining arguments, adding features outside the Core, as AGENTS.md and the Extensions sections define and the CLI dispatch implements."
+note = "An implementation of Core's Extension interface has its own rules and reports. A client registers it, and the CLI provides an adapter for executable extensions."
 
 [[evidence]]
 id = "fixed-revision"
@@ -248,7 +255,7 @@ at = "heading:## Fixed revision"
 from = [
   "spec.interfaces#heading:### Claims and Citations",
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.format.evid#lines:1064-1072",
+  "code.evidence.format.evid#lines:1069-1077",
   "code.evidence.snapshot#lines:488-540",
 ]
 note = "A citation with `revision = \"sha256:…\"` names one snapshot permanently, so later changes to the cited subject do not make it stale, as the citations section defines and the fixed citation resolution implements."
@@ -259,8 +266,8 @@ at = "heading:## Health"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.status#lines:23-67",
-  "code.evidence-cli.commands#lines:372-415",
+  "code.evidence.status#lines:25-69",
+  "code.evidence-cli.commands#lines:376-425",
   "doc.book.basics.checking-status#lines:1",
 ]
 note = "The knowledge states `due`, `suspect`, `stale`, `modified`, `failed`, `missing` and `broken`, with `ok` knowledge not listed by status, are the states The State of Knowledge defines and the health type and status command implement."
@@ -271,8 +278,8 @@ at = "heading:## Input"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
-  "code.evidence.update#lines:757-851",
-  "code.evidence.status#lines:613-681",
+  "code.evidence.update#lines:742-836",
+  "code.evidence.status#lines:639-697",
   "code.evidence.storage_policy#lines:66-85",
 ]
 note = "An input is a citation the command reads as a copy of the recorded version through `{input.NAME}`, its selected part decides staleness, and it is a dependency of storage, as What a Run Sees defines and input staging, input reasons and the storage policy implement."
@@ -283,8 +290,8 @@ at = "heading:## Interval"
 from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.interfaces#heading:### Durations",
-  "code.evidence.status#lines:555-570",
-  "code.evidence.format.evid#lines:1136-1192",
+  "code.evidence.status#lines:576-610",
+  "code.evidence.format.evid#lines:1141-1197",
 ]
 note = "A production's `interval` makes its knowledge `due` once it has elapsed since the last run, and without one a production runs only on change or request, as Choosing What Runs defines and the due reason and duration type implement."
 
@@ -331,7 +338,7 @@ at = "heading:## Locator"
 from = [
   "spec.reproduction#heading:## Reconstruction",
   "spec.interfaces#heading:### Productions",
-  "code.evidence.format.evid#lines:818-826",
+  "code.evidence.format.evid#lines:823-831",
   "code.evidence.exec#lines:246-272",
 ]
 note = "Locator values, fixed or computed after a successful run, are published in the record of an acquisition with `reproduce` and expanded as `{locate.KEY}`, as Reconstruction defines and the locator evaluation and acquisition record implement."
@@ -353,7 +360,7 @@ at = "heading:## Merge"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.merge#lines:21-66",
-  "code.evidence.distributed.worktree#lines:2530-2629",
+  "code.evidence.distributed.worktree#lines:2537-2636",
   "doc.book.branching.basic-branching-and-merging#lines:1",
 ]
 note = "`evidence merge BRANCH` records a `merge` with both sides as parents and turns what cannot be combined into a conflict, as Merging and Conflicts defines and the merge record and branch merge implement."
@@ -406,7 +413,7 @@ from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2074-2134",
   "doc.book.basics.working-with-peers#lines:1",
 ]
 note = "A peer is a worktree or bare peer holding records, exchanged by push, clone and update through a remote, where transfer only adds, as AGENTS.md and the participants section define and the transport and push implement."
@@ -417,11 +424,12 @@ at = "heading:## Pin"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.updating#heading:## Updating and Pinning",
-  "code.evidence.format.state#lines:268-295",
-  "code.evidence.pin#lines:231-279",
+  "code.evidence.format.state#lines:289-316",
+  "code.evidence.pin#lines:251-293",
   "doc.book.basics.citing-knowledge#lines:1",
+  "code.evidence.pin#lines:31-122",
 ]
-note = "A pin records the subject version, the identity of the claimed part and each citation's version and part; only `update --pin` records one, as Remembering a Judgment defines and explicit pinning implements."
+note = "A pin preserves a claim's definition, subject selection, citation selections and query matches as a comparison point. Only an explicit pin request advances it."
 
 [[evidence]]
 id = "placeholder"
@@ -450,7 +458,7 @@ at = "heading:## Production"
 from = [
   "agents#heading:### Knowledge Reproducibility Through Evidence",
   "spec.interfaces#heading:### Productions",
-  "code.evidence.format.state#lines:198-224",
+  "code.evidence.format.state#lines:219-245",
   "doc.book.basics.recording-knowledge#lines:1",
 ]
 note = "A production, named by `by` and defined in `[commands.<name>]`, writes the subject, and its command, input versions and locator values are recorded with each run as the evidence of generated knowledge, as AGENTS.md and Productions define and the production and run record types implement."
@@ -525,9 +533,9 @@ at = "heading:## Run"
 from = [
   "spec.updating#heading:## The Life of a Run",
   "spec.updating#heading:## When a Run Fails",
-  "code.evidence.format.state#lines:198-224",
-  "code.evidence.format.state#lines:250-266",
-  "code.evidence.format.state#lines:352-379",
+  "code.evidence.format.state#lines:219-245",
+  "code.evidence.format.state#lines:271-287",
+  "code.evidence.format.state#lines:373-400",
   "code.evidence.update",
 ]
 note = "A run is one execution of a production; a success records method, input versions and locator values and is adopted, a failure is kept as a failed attempt only, and an identical result is `unchanged`, as The Life of a Run and When a Run Fails define and the run record, failed attempt and run status implement."
@@ -563,10 +571,10 @@ at = "heading:## Stale"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
-  "code.evidence.status#lines:555-570",
-  "code.evidence.status#lines:845-877",
-  "code.evidence.status#lines:880-897",
-  "code.evidence.status#lines:902-922",
+  "code.evidence.status#lines:576-610",
+  "code.evidence.status#lines:861-893",
+  "code.evidence.status#lines:896-913",
+  "code.evidence.status#lines:918-938",
   "doc.book.basics.checking-status#lines:1",
 ]
 note = "A piece of knowledge is stale when an input, a definition, a claimed or cited part, its storage, or an unpinned claim has changed; update runs stale productions while stale hand-written claims wait for a new pin, as the freshness chapter defines and the status reasons implement."
@@ -617,9 +625,9 @@ at = "heading:## Version"
 from = [
   "spec.ledger#heading:## History",
   "spec.interfaces#heading:### Targets",
-  "code.evidence-cli.commands#lines:450-478",
+  "code.evidence-cli.commands#lines:460-488",
   "code.evidence.distributed.inspect#lines:145-159",
-  "code.evidence.distributed.worktree#lines:2714-2735",
+  "code.evidence.distributed.worktree#lines:2721-2742",
   "test.evidence-cli.distributed#lines:1534-1600",
   "doc.book.basics.viewing-history#lines:1",
 ]

@@ -36,7 +36,7 @@ from = [
   "spec.interfaces#heading:### Commands",
   "manifest.workspace#lines:19-25",
   "code.evidence-cli.cli#lines:8-28",
-  "code.evidence-cli.cli#lines:96-111",
+  "code.evidence-cli.cli#lines:97-112",
   "test.evidence-cli.cli#lines:247-283",
 ]
 note = "`--version` prints the workspace version 0.1.0, and `--help` lists the built-in commands, with help on every subcommand."

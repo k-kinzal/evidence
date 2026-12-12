@@ -1,12 +1,14 @@
 //! Coverage reports for Evidence subjects and inbound citations.
 
+use std::collections::BTreeMap;
 use std::io::Write as _;
 
 use anyhow::Result;
 use clap::Args;
 use evidence::format::ObjectId;
 use evidence::{ClaimState, Project};
-use evidence_assess::report::{LineStatus, UsageStatus};
+use evidence_assess::policy::below_minimum;
+use evidence_assess::report::{Coverage, LineStatus, UsageStatus};
 use serde::Serialize;
 
 use crate::{say, warn_line};
@@ -14,8 +16,9 @@ use crate::{say, warn_line};
 const EXIT_PROBLEMS: i32 = 1;
 const JSON_VERSION: u32 = 1;
 
-struct Coverage<'a> {
+struct Display<'a> {
     project: &'a Project,
+    coverage: Coverage<'a>,
     out: Out,
 }
 
@@ -60,8 +63,9 @@ pub(crate) fn run(project: &Project, args: &CoverageArgs, json: bool) -> Result<
             "--min must be between 0 and 100"
         );
     }
-    let ctx = &Coverage {
+    let ctx = &Display {
         project,
+        coverage: Coverage::new(project)?,
         out: Out::new(json),
     };
     if *broad {
@@ -77,11 +81,11 @@ pub(crate) fn run(project: &Project, args: &CoverageArgs, json: bool) -> Result<
     }
 }
 
-fn run_coverage(ctx: &Coverage<'_>, target: &str, min: Option<f64>, lines: bool) -> Result<i32> {
+fn run_coverage(ctx: &Display<'_>, target: &str, min: Option<f64>, lines: bool) -> Result<i32> {
     let project = ctx.project;
     let knowledge = project.find(target)?;
-    let report = evidence_assess::report::coverage(project, knowledge)?;
-    let below = below_minimum(report.counts.matched, report.counts.total(), min);
+    let report = ctx.coverage.subject(knowledge)?;
+    let below = min.is_some_and(|m| below_minimum(report.ratio, m));
     if ctx.out.json {
         ctx.out.emit("coverage", &report)?;
         return Ok(if below { EXIT_PROBLEMS } else { 0 });
@@ -112,7 +116,7 @@ fn run_coverage(ctx: &Coverage<'_>, target: &str, min: Option<f64>, lines: bool)
         print_broad(*o, b);
     }
     if lines {
-        let text = project.snapshot_text(&report.snapshot)?;
+        let text = ctx.coverage.text(&report.id, &report.snapshot, None)?;
         for (i, (line, status)) in text.lines().zip(&report.lines).enumerate() {
             say!("{} {:>5} | {line}", o.line_status(*status), i + 1);
         }
@@ -156,11 +160,6 @@ fn run_coverage(ctx: &Coverage<'_>, target: &str, min: Option<f64>, lines: bool)
     Ok(if below { EXIT_PROBLEMS } else { 0 })
 }
 
-#[allow(clippy::cast_precision_loss)]
-fn below_minimum(matched: usize, total: usize, min: Option<f64>) -> bool {
-    min.is_some_and(|m| (matched as f64 * 100.0) / (total.max(1) as f64) < m)
-}
-
 fn pct(x: f64) -> String {
     format!("{:5.1}%", x * 100.0)
 }
@@ -189,7 +188,7 @@ fn slice_empty(slice: &&[serde_json::Value]) -> bool {
 
 /// Subject coverage of several subjects: one row each and the total.
 fn run_coverages(
-    ctx: &Coverage<'_>,
+    ctx: &Display<'_>,
     targets: &[String],
     min: Option<f64>,
     lines: bool,
@@ -199,7 +198,7 @@ fn run_coverages(
     let mut skipped = Vec::new();
     let mut errors = Vec::new();
     for knowledge in project.select(targets)? {
-        match evidence_assess::report::coverage(project, knowledge) {
+        match ctx.coverage.subject(knowledge) {
             Ok(report) => reports.push(report),
             Err(e) => {
                 let item = serde_json::json!({ "id": knowledge.id, "reason": e.to_string() });
@@ -212,24 +211,12 @@ fn run_coverages(
         }
     }
     let mut total = evidence_assess::report::CoverageCounts::default();
-    let mut n_matched = 0.0;
     for r in &reports {
-        let c = &r.counts;
-        total.matched += c.matched;
-        total.suspect += c.suspect;
-        total.stale += c.stale;
-        total.broken += c.broken;
-        total.uncovered += c.uncovered;
-        #[allow(clippy::cast_precision_loss)]
-        let t = c.total() as f64;
-        n_matched += r.narrow_ratio * t;
+        total += &r.counts;
     }
-    #[allow(clippy::cast_precision_loss)]
-    let all = total.total() as f64;
-    let ratio = |n: f64| if all == 0.0 { 0.0 } else { n / all };
-    #[allow(clippy::cast_precision_loss)]
-    let matched = ratio(total.matched as f64);
-    let below = below_minimum(total.matched, total.total(), min) || !errors.is_empty();
+    let matched = total.ratio();
+    let narrow_ratio = total.narrow_ratio();
+    let below = min.is_some_and(|m| below_minimum(matched, m)) || !errors.is_empty();
     let broad: usize = reports.iter().map(|r| r.broad.len()).sum();
     if ctx.out.json {
         #[derive(serde::Serialize)]
@@ -251,7 +238,7 @@ fn run_coverages(
                 errors: &errors,
                 counts: &total,
                 ratio: matched,
-                narrow_ratio: ratio(n_matched),
+                narrow_ratio,
                 broad,
             },
         )?;
@@ -272,7 +259,7 @@ fn run_coverages(
             r.id
         );
         if lines {
-            let text = project.snapshot_text(&r.snapshot)?;
+            let text = ctx.coverage.text(&r.id, &r.snapshot, None)?;
             for (i, (line, status)) in text.lines().zip(&r.lines).enumerate() {
                 say!("{} {:>5} | {line}", o.line_status(*status), i + 1);
             }
@@ -281,7 +268,7 @@ fn run_coverages(
     say!(
         "{}   {}  {:>6}  {:>5}  {}",
         pct(matched),
-        pct(ratio(n_matched)),
+        pct(narrow_ratio),
         total.total(),
         broad,
         o.paint(format!("total ({} subjects)", reports.len()), Style::Bold)
@@ -300,7 +287,7 @@ fn run_coverages(
 
 /// Usage coverage of the targets.
 fn run_usage(
-    ctx: &Coverage<'_>,
+    ctx: &Display<'_>,
     targets: &[String],
     from: &[String],
     min: Option<f64>,
@@ -314,7 +301,7 @@ fn run_usage(
     } else {
         Some(project.select(from)?)
     };
-    let results = evidence_assess::report::usage(project, &located, from_knowledge.as_deref())?;
+    let results = ctx.coverage.usage(&located, from_knowledge.as_deref())?;
     let mut reports = Vec::new();
     let mut skipped = Vec::new();
     for (id, r) in results {
@@ -324,24 +311,12 @@ fn run_usage(
         }
     }
     let mut total = evidence_assess::report::UsageCounts::default();
-    let mut narrow = 0usize;
     for r in &reports {
-        let c = &r.counts;
-        total.matched += c.matched;
-        total.suspect += c.suspect;
-        total.stale += c.stale;
-        total.broken += c.broken;
-        total.unused += c.unused;
-        narrow += r.files.iter().map(|f| f.narrow).sum::<usize>();
+        total += &r.counts;
     }
-    #[allow(clippy::cast_precision_loss)]
-    let narrow_ratio = if total.total() == 0 {
-        0.0
-    } else {
-        narrow as f64 / total.total() as f64
-    };
+    let narrow_ratio = total.narrow_ratio();
     let below = (!targets.is_empty() && !skipped.is_empty())
-        || below_minimum(total.matched, total.total(), min);
+        || min.is_some_and(|m| below_minimum(total.matched_ratio(), m));
     let broad: usize = reports.iter().map(|r| r.broad.len()).sum();
     if ctx.out.json {
         #[derive(serde::Serialize)]
@@ -446,13 +421,10 @@ fn run_usage(
         say!("  {} {}", o.paint("skipped", Style::Dim), s);
     }
     if lines {
-        if let ([r], true) = (reports.as_slice(), true)
+        if let [r] = reports.as_slice()
             && let [f] = r.files.as_slice()
         {
-            let text = project
-                .inspect()
-                .subject(&r.id, evidence::format::RefVersion::Current)?
-                .text(f.path.as_deref())?;
+            let text = ctx.coverage.text(&r.id, &r.snapshot, f.path.as_deref())?;
             for (i, (line, status)) in text.lines().zip(&f.lines).enumerate() {
                 say!("{} {:>5} | {line}", o.usage_status(*status), i + 1);
             }
@@ -464,13 +436,18 @@ fn run_usage(
 }
 
 /// Broad ranges of the targets and broad references to them.
-fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
+fn run_broad(ctx: &Display<'_>, targets: &[String]) -> Result<i32> {
+    #[derive(Serialize, PartialEq)]
+    struct Thresholds {
+        broad_share: f64,
+        broad_min_lines: usize,
+    }
     let project = ctx.project;
     let knowledge = project.select(targets)?;
     let mut found: Vec<evidence_assess::report::BroadRange> = Vec::new();
     let mut errors = Vec::new();
     for knowledge in &knowledge {
-        match evidence_assess::report::coverage(project, knowledge) {
+        match ctx.coverage.subject(knowledge) {
             Ok(report) => found.extend(report.broad),
             Err(evidence::Error::NonTextSubject(_)) => {}
             Err(error) => {
@@ -479,19 +456,32 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
         }
     }
     let located: Vec<_> = knowledge.iter().map(|p| (*p, None)).collect();
-    for (id, result) in evidence_assess::report::usage(project, &located, None)? {
+    for (id, result) in ctx.coverage.usage(&located, None)? {
         match result {
             Ok(report) => found.extend(report.broad),
             Err(error) => errors.push(serde_json::json!({"id": id, "reason": error.to_string()})),
         }
     }
     let failed = !errors.is_empty();
-    let cfg = evidence_assess::policy::load(project)?;
+    let cfg = ctx.coverage.defaults();
+    let thresholds = |policy: &evidence_assess::policy::CoveragePolicy| Thresholds {
+        broad_share: policy.effective_broad_share(),
+        broad_min_lines: policy.effective_broad_min_lines(),
+    };
+    let mut overrides = BTreeMap::new();
+    for subject in &knowledge {
+        let effective = thresholds(&ctx.coverage.policy(subject)?);
+        if effective != thresholds(cfg) {
+            overrides.insert(subject.id.as_str(), effective);
+        }
+    }
     if ctx.out.json {
         #[derive(serde::Serialize)]
         struct BroadSummary<'a> {
             broad_share: f64,
             broad_min_lines: usize,
+            #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+            overrides: &'a BTreeMap<&'a str, Thresholds>,
             broad: &'a [evidence_assess::report::BroadRange],
             #[serde(skip_serializing_if = "slice_empty")]
             errors: &'a [serde_json::Value],
@@ -499,12 +489,9 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
         ctx.out.emit(
             "broad",
             &BroadSummary {
-                broad_share: cfg
-                    .broad_share
-                    .unwrap_or(evidence_assess::policy::CoveragePolicy::DEFAULT_BROAD_SHARE),
-                broad_min_lines: cfg
-                    .broad_min_lines
-                    .unwrap_or(evidence_assess::policy::CoveragePolicy::DEFAULT_BROAD_MIN_LINES),
+                broad_share: cfg.effective_broad_share(),
+                broad_min_lines: cfg.effective_broad_min_lines(),
+                overrides: &overrides,
                 broad: &found,
                 errors: &errors,
             },
@@ -521,15 +508,19 @@ fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
         o.paint(
             format!(
                 "broad: a range over {:.0}% of the counted lines of a file of at least {} lines",
-                cfg.broad_share
-                    .unwrap_or(evidence_assess::policy::CoveragePolicy::DEFAULT_BROAD_SHARE)
-                    * 100.0,
-                cfg.broad_min_lines
-                    .unwrap_or(evidence_assess::policy::CoveragePolicy::DEFAULT_BROAD_MIN_LINES)
+                cfg.effective_broad_share() * 100.0,
+                cfg.effective_broad_min_lines()
             ),
             Style::Dim
         )
     );
+    for (id, t) in &overrides {
+        say!(
+            "  {id} uses over {}% of at least {} counted lines",
+            t.broad_share * 100.0,
+            t.broad_min_lines
+        );
+    }
     for b in &found {
         print_broad(*o, b);
     }

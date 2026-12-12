@@ -14,20 +14,24 @@ evidence assess decision --provider ollama --model nimble 'notes#release-date'
 
 ## Subcommands
 
-- **`verify`**: Evaluates whole pieces of knowledge according to `[extensions.assess]` (in
-  `config.toml` / `config.local.toml`) and `[meta.assess]` (in `<subject>.evid`), combining
-  structural `[coverage]` and semantic `[decision]` checks. Writes nothing by default; pass
-  `--record` to issue `<subject>.asse` sidecars in the project (retaining the evaluated snapshots
-  in the store), or `--output <PATH>` to write `.asse` report(s) to a file or directory.
-- **`coverage`**: Stateless structural inspection of subject claim coverage, inbound usage
-  coverage (`--used`), and broad selections (`--broad`). Never writes `.asse` files.
-- **`decision`**: Stateless Decision API evaluation of knowledge, directories, or individual entries
-  (`<id>#<entry>`). Never writes `.asse` files.
+- **`verify`** evaluates whole subjects using `[extensions.assess]` and `[meta.assess]`.
+  It reports the observations and whether they satisfy the active policy. Use `--record`
+  to keep project reports and their named snapshots, or `--output PATH` to export files.
+- **`coverage`** measures claims on a subject, citations of it (`--used`), or broad
+  selections (`--broad`). The subject's breadth settings apply to each measurement.
+- **`decision`** evaluates claims with direct citations. A whole path wins over a possible
+  `#claim` suffix. Queries alone supply no text. Both standalone checks are read-only.
 
-`evidence-assess` does not include `replay` or `.asse` verification subcommands: `.asse` reports
-exist so external auditors and independent tools can verify fragment digests, recompute coverage,
-and re-examine evaluations without trusting `evidence-assess`. Rust callers can parse and
-serialize `.asse` files via `evidence_assess::AssessmentFile`.
+`AssessmentFile::sidecar_path` and `AssessmentFile::read_knowledge` use the same layout.
+A dedicated `defs/a.evid` declaring `subject = "../a.md"` has a `defs/a.asse` report
+with the same `subject`. A template that renders `a.md` and `b.md` has a separate report
+beside each member, `a.md.asse` and `b.md.asse`. A directory export mirrors these paths.
+
+With the referenced snapshots, external tools can verify fragment digests and evaluate the
+same excerpts again. Recomputing coverage also needs the matching definitions, pins,
+query selections and graph at evaluation time. Applying `AssessPolicy::failures` to a
+parsed `AssessmentFile` tests new acceptance rules against the recorded observations
+without another evaluator call.
 
 ## `.asse` Evaluation Reports
 

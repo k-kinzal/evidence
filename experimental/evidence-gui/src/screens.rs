@@ -558,13 +558,16 @@ impl Workbench {
         knowledge.sort_by(|a, b| b.health.cmp(&a.health).then(a.title.cmp(&b.title)));
         column()
             .gap_4()
-            .when(!workspace.review_complete, |body| {
-                body.child(surface().child(subtext(if self.reviewing {
-                    "Checking freshness and validation…"
-                } else {
-                    "Review is unavailable. Refresh the project to try again."
-                })))
-            })
+            .when(
+                !workspace.review_complete && workspace.pending == 0,
+                |body| {
+                    body.child(surface().child(subtext(if self.reviewing {
+                        "Checking freshness and validation…"
+                    } else {
+                        "Review is unavailable. Refresh the project to try again."
+                    })))
+                },
+            )
             .when(workspace.pending != 0, |item| {
                 item.child(
                     surface()

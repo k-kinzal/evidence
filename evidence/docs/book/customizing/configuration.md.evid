@@ -23,8 +23,8 @@ from = [
   "code.evidence.layout#lines:26-55",
   "code.evidence.layout#lines:127-143",
   "code.evidence.layout#lines:296-307",
-  "code.evidence-cli.commands#lines:524-606",
-  "test.evidence-cli.cli#lines:640-720",
+  "code.evidence-cli.commands#lines:533-615",
+  "test.evidence-cli.cli#lines:727-807",
 ]
 note = "The global path order, project and local files, environment on top, the local file being Git-ignored, and `config path` listing the three files match the layer spec, the layout code, and the config tests."
 
@@ -35,10 +35,10 @@ from = [
   "spec.interfaces#heading:### Writing Configuration",
   "spec.interfaces#heading:### Strict Validation",
   "code.evidence.layout#lines:309-374",
-  "code.evidence-cli.commands#lines:562-583",
-  "code.evidence-cli.cli#lines:141-169",
-  "test.evidence-cli.cli#lines:597-638",
-  "test.evidence-cli.cli#lines:640-720",
+  "code.evidence-cli.commands#lines:571-592",
+  "code.evidence-cli.cli#lines:142-170",
+  "test.evidence-cli.cli#lines:684-725",
+  "test.evidence-cli.cli#lines:727-807",
 ]
 note = "`config set` writes the project layer or `--global`/`--local`, reads the value as TOML or else a string, keeps formatting, validates before writing, and outside a project requires `--global`."
 
@@ -49,10 +49,10 @@ from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Exit Status",
   "code.evidence.layout#lines:169-204",
-  "code.evidence-cli.commands#lines:525-547",
-  "code.evidence-cli.commands#lines:549-561",
-  "test.evidence-cli.cli#lines:597-638",
-  "test.evidence-cli.cli#lines:640-720",
+  "code.evidence-cli.commands#lines:534-556",
+  "code.evidence-cli.commands#lines:558-570",
+  "test.evidence-cli.cli#lines:684-725",
+  "test.evidence-cli.cli#lines:727-807",
 ]
 note = "`config list --show-origin` prints every effective value with its layer, and `config get` prints one value or a section as JSON and exits 1 when the key is not set."
 
@@ -62,7 +62,7 @@ at = "heading:## Environment Variables"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "code.evidence.layout#lines:68-205",
-  "test.evidence-cli.cli#lines:597-638",
+  "test.evidence-cli.cli#lines:684-725",
 ]
 note = "`EVIDENCE_SECTION__KEY` variables form the strongest layer, only when the first segment names a section, as the layer spec and the loader define and the config test checks."
 

@@ -71,7 +71,7 @@ pub(crate) fn subject_dependencies(
     if let Some(source) = &knowledge.derivation() {
         deps.add(&source.input, Some(source.storage));
     }
-    for entry in knowledge.definition.citations() {
+    for entry in knowledge.definition.claims() {
         for reference in entry.from.refs() {
             let target_id = knowledge
                 .resolve_target(&reference.target)

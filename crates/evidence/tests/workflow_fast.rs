@@ -242,7 +242,7 @@ run = [\"sh\", \"-c\", \"cp \\\"$1\\\" \\\"$2\\\" && touch \\\"$3\\\"\", \"sh\",
         .open()
         .record(|tx| {
             let note = tx.get("note").unwrap();
-            let entry = note.definition.citations()[0];
+            let entry = note.definition.claims()[0];
             let (span, text) =
                 tx.select_span("note", RefVersion::Current, None, entry.at.as_ref())?;
             assert!(text.contains("Based on alpha"));

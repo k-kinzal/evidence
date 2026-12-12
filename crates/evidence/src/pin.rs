@@ -108,7 +108,7 @@ pub(crate) fn build(
         recorded_at: source.at,
         recorded_by: source.by.map(str::to_owned),
         run: source.run.map(str::to_owned),
-        definition: fingerprint::evidence_entry(entry),
+        definition: fingerprint::claim(entry),
         content: PinnedContent {
             directory: subject.object().kind == evidence_ledger::objects::ObjectKind::Tree,
             snapshot: subject.snapshot(),
@@ -199,20 +199,40 @@ impl PinReport {
     }
 }
 
-/// A target split into the evidence ID part and an optional entry key.
-fn split_target<'t>(
-    ws: &Workspace,
+/// A whole path wins. Both the path and the normalized selector key can contain `#`.
+/// Only one split may name a declared claim on every selected subject.
+pub(crate) fn select<'w, 't>(
+    ws: &'w Workspace,
     layout: &Layout,
     cwd: &Path,
-    target: &'t str,
-) -> (&'t str, Option<&'t str>) {
-    if ws.select(layout, cwd, &[target.to_owned()]).is_ok() {
-        return (target, None);
+    target: &'t String,
+) -> Result<(Vec<&'w Knowledge>, Option<&'t str>)> {
+    match ws.select(layout, cwd, std::slice::from_ref(target)) {
+        Ok(subjects) => return Ok((subjects, None)),
+        Err(Error::NotFound(_)) => {}
+        Err(error) => return Err(error),
     }
-    match target.rsplit_once('#') {
-        Some((knowledge, entry)) if !entry.is_empty() => (knowledge, Some(entry)),
-        _ => (target, None),
+    let mut found = None;
+    for (index, _) in target.rmatch_indices('#') {
+        let key = &target[index + 1..];
+        if key.is_empty() || index == 0 {
+            continue;
+        }
+        let subjects = match ws.select(layout, cwd, &[target[..index].to_owned()]) {
+            Ok(subjects) => subjects,
+            Err(Error::NotFound(_)) => continue,
+            Err(error) => return Err(error),
+        };
+        if subjects.iter().all(|k| k.definition.claim(key).is_some()) {
+            if found.is_some() {
+                return Err(Error::Invalid(format!(
+                    "ambiguous claim `{target}`; use an explicit claim ID"
+                )));
+            }
+            found = Some((subjects, Some(key)));
+        }
     }
+    found.ok_or_else(|| Error::NotFound(target.clone()))
 }
 
 struct Planned<'a> {
@@ -255,14 +275,8 @@ pub(crate) fn pin(
     // Evidence ID -> selected entry keys (None: all).
     let mut selection: Vec<(&Knowledge, Option<Vec<String>>)> = Vec::new();
     for target in &opts.targets {
-        let (knowledge_part, entry_key) = split_target(&ws, layout, cwd, target);
-        let knowledge = ws.select(layout, cwd, &[knowledge_part.to_owned()])?;
+        let (knowledge, entry_key) = select(&ws, layout, cwd, target)?;
         for knowledge in knowledge {
-            if let Some(key) = entry_key
-                && knowledge.definition.citation(key).is_none()
-            {
-                return Err(Error::NotFound(format!("{}#{key}", knowledge.id)));
-            }
             match selection.iter_mut().find(|(p, _)| p.id == knowledge.id) {
                 Some((_, sel)) => match (sel.as_mut(), entry_key) {
                     (Some(list), Some(k)) => list.push(k.to_owned()),
@@ -287,7 +301,7 @@ pub(crate) fn pin(
         let text = knowledge.definition_text()?;
         let entries: Vec<_> = knowledge
             .definition
-            .citations()
+            .claims()
             .into_iter()
             .filter(|entry| only.as_ref().is_none_or(|ids| ids.contains(&entry.key())))
             .collect();
@@ -684,7 +698,7 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
         })
     };
     let mut pins = BTreeMap::new();
-    for entry in knowledge.definition.citations() {
+    for entry in knowledge.definition.claims() {
         let record = build(
             &resolver,
             knowledge,

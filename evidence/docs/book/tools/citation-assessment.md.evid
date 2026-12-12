@@ -23,7 +23,7 @@ from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.main#lines:52-94",
   "code.evidence-assess.adapter#lines:14-31",
-  "code.evidence-assess.lib#lines:239-648",
+  "code.evidence-assess.lib#lines:394-575",
 ]
 note = "Distinguishes stateless spot checks (`coverage` and `decision`) from policy-driven `verify` (with `--record` / `--output`) and summarizes the four-class Decision probability distribution."
 
@@ -35,9 +35,9 @@ from = [
   "spec.extensions.assess#heading:## Evaluators and Credentials",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.main#lines:21-93",
-  "code.evidence-assess.coverage-config#lines:9-270",
+  "code.evidence-assess.coverage-config#lines:9-329",
   "code.evidence-assess.adapter#lines:33-255",
-  "test.evidence-assess.records#lines:476-573",
+  "test.evidence-assess.records#lines:893-1003",
 ]
 note = "Shows single-entry `decision`, directory `verify --record`, `[extensions.assess]` configuration in `config.toml`, per-subject `[meta.assess]` opt-out, and `--allow-confidential`."
 
@@ -47,11 +47,12 @@ at = "heading:## What .asse Records (and Leaves Out)"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence.assessment#lines:15-677",
+  "code.evidence.assessment#lines:15-703",
   "schema.asse",
-  "test.evidence-assess.records#lines:77-402",
+  "test.evidence-assess.records#lines:494-819",
+  "code.evidence-assess.recording#lines:165-266",
 ]
-note = "Explains that `.asse` is a minimal TOML evaluation report (`$schema`, `snapshot`, `definition`, `[coverage]`, `[decision]` with fixed `@sha256:...` snapshots and fragment digests) omitting HTTP logs, prose excerpts, storage classes, and endpoint URLs."
+note = "Check evaluated fragments with the referenced snapshots. Reconstructing coverage also requires the historical definitions, pins and query matches."
 
 [[evidence]]
 id = "exit-status"
@@ -59,7 +60,7 @@ at = "heading:## Exit Status"
 from = [
   "spec.extensions.assess#heading:## Exit Statuses",
   "code.evidence-assess.main#lines:96-105",
-  "code.evidence-assess.lib#lines:1064-1105",
+  "code.evidence-assess.coverage-config#lines:293-329",
   "test.evidence-assess.cli#lines:144-377",
 ]
 note = "`0` when all checks pass, `1` on refusals or policy gate failures (after writing `.asse` when requested), and `2` on invalid input, configuration, confidentiality, or transport errors without writing `.asse`."

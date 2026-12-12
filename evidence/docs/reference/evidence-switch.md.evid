@@ -30,8 +30,8 @@ from = [
   "code.evidence.distributed.mod#lines:388-390",
   "code.evidence.distributed.mod#lines:436-446",
   "code.evidence.distributed.worktree#lines:552-563",
-  "code.evidence.distributed.worktree#lines:2377-2411",
-  "code.evidence.distributed.worktree#lines:2413-2528",
+  "code.evidence.distributed.worktree#lines:2384-2418",
+  "code.evidence.distributed.worktree#lines:2420-2535",
   "code.evidence.distributed.worktree#lines:1066-1190",
   "test.evidence-cli.distributed#lines:448-529",
   "test.evidence-cli.distributed#lines:1197-1248",
@@ -45,7 +45,7 @@ at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Global Options",
   "code.evidence-cli.cli#lines:58-74",
-  "code.evidence.distributed.worktree#lines:2205-2270",
+  "code.evidence.distributed.worktree#lines:2212-2277",
   "doc.reference.setup#heading:## Global Options",
 ]
 note = "`BRANCH` names `main`, a local branch, or one known from fetched records, as branch resolution accepts; the global options are described in the setup reference."
@@ -73,7 +73,7 @@ at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.main#lines:52-67",
-  "code.evidence.distributed.worktree#lines:2413-2528",
+  "code.evidence.distributed.worktree#lines:2420-2535",
   "code.evidence.distributed.mod#lines:436-446",
   "test.evidence-cli.distributed#lines:1250-1297",
   "test.evidence-cli.distributed#lines:448-529",
@@ -86,7 +86,7 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:### Branches",
   "code.evidence-cli.commands#lines:68-121",
-  "code.evidence.distributed.worktree#lines:2413-2528",
+  "code.evidence.distributed.worktree#lines:2420-2535",
   "code.evidence.distributed.worktree#lines:1066-1190",
   "code.evidence.distributed.mod#lines:436-446",
   "test.evidence-cli.distributed#lines:1005-1096",

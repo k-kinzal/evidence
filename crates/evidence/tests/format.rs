@@ -92,9 +92,9 @@ fn evidence_entries_references_and_commands() {
     let file = parse(&fixture("authored.md.evid"), Path::new("a"))
         .file
         .unwrap();
-    let citations = file.citations();
-    assert_eq!(citations.len(), 2);
-    let second = citations[1];
+    let claims = file.claims();
+    assert_eq!(claims.len(), 2);
+    let second = claims[1];
     assert_eq!(second.at, Some(Selector::Lines("40-58".parse().unwrap())));
     let refs = second.from.refs();
     assert!(matches!(refs[0].version(), RefVersion::Revision(_)));
@@ -115,7 +115,7 @@ fn evidence_entries_references_and_commands() {
     let generated = parse(&fixture("generated.md.evid"), Path::new("g"))
         .file
         .unwrap();
-    assert_eq!(generated.citations().len(), 1);
+    assert_eq!(generated.claims().len(), 1);
     assert_eq!(generated.subject_producer().unwrap().1, "render");
 }
 
@@ -327,8 +327,8 @@ kind = \"term\"\n"
     let original = parse(&text, path).file.unwrap();
     let view = original.evidence_definition();
     assert!(view.meta.is_empty());
-    assert_eq!(view.citations().len(), 1);
-    assert_eq!(view.citations()[0].from.refs()[0].target, "source");
+    assert_eq!(view.claims().len(), 1);
+    assert_eq!(view.claims()[0].from.refs()[0].target, "source");
 
     let rendered = render(&original).unwrap();
     let again = parse(&rendered, path).file.unwrap();

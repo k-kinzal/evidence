@@ -59,11 +59,11 @@ from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.update#lines:525-608",
+  "code.evidence.update#lines:515-593",
   "code.evidence.workspace#lines:1254-1294",
-  "code.evidence.status#lines:845-920",
-  "code.evidence.pin#lines:404-457",
-  "test.evidence-cli.cli#lines:463-511",
+  "code.evidence.status#lines:861-936",
+  "code.evidence.pin#lines:418-471",
+  "test.evidence-cli.cli#lines:550-598",
 ]
 note = "`update` reruns affected productions in dependency order and skips unchanged ones, while written knowledge becomes stale per claim until it is pinned with `update --pin`."
 
@@ -115,11 +115,11 @@ from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.freshness#heading:## The State of a Claim",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.status#lines:23-67",
-  "code.evidence.status#lines:450-551",
-  "code.evidence.status#lines:555-570",
-  "code.evidence-cli.commands#lines:372-415",
-  "test.evidence-cli.cli#lines:463-511",
+  "code.evidence.status#lines:25-69",
+  "code.evidence.status#lines:543-610",
+  "code.evidence.status#lines:576-610",
+  "code.evidence-cli.commands#lines:376-425",
+  "test.evidence-cli.cli#lines:550-598",
 ]
 note = "The knowledge states and their meanings, `status` listing all knowledge not `ok`, and the edit-status-update-pin loop."
 

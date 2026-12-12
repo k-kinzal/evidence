@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "title"
 at = "lines:1"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-95"]
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-96"]
 note = "The page title names the built-in `log` command."
 
 [[evidence]]
@@ -15,14 +15,14 @@ at = "heading:## Name"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.ledger#heading:## History",
-  "code.evidence-cli.cli#lines:75-95",
+  "code.evidence-cli.cli#lines:75-96",
 ]
 note = "`log` shows the version history of an evidence ID, as the command table and its clap declaration say."
 
 [[evidence]]
 id = "synopsis"
 at = "heading:## Synopsis"
-from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-95"]
+from = ["spec.interfaces#heading:### Commands", "code.evidence-cli.cli#lines:75-96"]
 note = "`log` takes one ID and either `--branch BRANCH` or `--all`, which clap declares as conflicting."
 
 [[evidence]]
@@ -34,7 +34,7 @@ from = [
   "spec.ledger#heading:### Branches",
   "code.evidence.distributed.record#lines:19-37",
   "code.evidence.distributed.worktree#lines:512-550",
-  "code.evidence.distributed.worktree#lines:2737-2767",
+  "code.evidence.distributed.worktree#lines:2744-2774",
   "code.evidence.distributed.inspect#lines:43-71",
   "test.evidence-cli.distributed#lines:448-529",
 ]
@@ -46,9 +46,9 @@ at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Targets",
   "spec.ledger#heading:### Branches",
-  "code.evidence-cli.cli#lines:75-95",
-  "code.evidence.distributed.worktree#lines:2205-2270",
-  "code.evidence.distributed.worktree#lines:2737-2767",
+  "code.evidence-cli.cli#lines:75-96",
+  "code.evidence.distributed.worktree#lines:2212-2277",
+  "code.evidence.distributed.worktree#lines:2744-2774",
   "test.evidence-cli.distributed#lines:448-529",
   "test.evidence-cli.distributed#lines:1534-1600",
 ]
@@ -75,13 +75,13 @@ from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## History",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:450-478",
+  "code.evidence-cli.commands#lines:460-488",
   "code.evidence.distributed.inspect#lines:19-41",
   "code.evidence.distributed.inspect#lines:43-71",
   "code.evidence.distributed.inspect#lines:161-216",
   "code.evidence.distributed.inspect#lines:218-286",
   "code.evidence.distributed.record#lines:92-145",
-  "code.evidence.distributed.worktree#lines:2322-2357",
+  "code.evidence.distributed.worktree#lines:2329-2364",
   "test.evidence-cli.distributed#lines:245-307",
   "test.evidence-cli.distributed#lines:309-383",
   "test.evidence-cli.distributed#lines:1534-1600",
@@ -94,8 +94,8 @@ at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.main#lines:52-67",
-  "code.evidence.distributed.worktree#lines:2205-2270",
-  "code.evidence.distributed.worktree#lines:2737-2767",
+  "code.evidence.distributed.worktree#lines:2212-2277",
+  "code.evidence.distributed.worktree#lines:2744-2774",
 ]
 note = "An ID without versions on the branch or an unknown branch is an error, which the CLI maps to exit status 2."
 
@@ -105,8 +105,8 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:450-478",
-  "code.evidence.distributed.worktree#lines:2737-2767",
+  "code.evidence-cli.commands#lines:460-488",
+  "code.evidence.distributed.worktree#lines:2744-2774",
   "test.evidence-cli.distributed#lines:448-529",
   "test.evidence-cli.distributed#lines:946-1003",
   "test.evidence-cli.distributed#lines:1005-1096",
