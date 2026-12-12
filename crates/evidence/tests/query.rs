@@ -22,16 +22,16 @@ impl Fx {
         let root = std::fs::canonicalize(dir.path()).unwrap();
         Project::init(&root).unwrap();
         let fx = Self { _dir: dir, root };
-        fx.pair("a", "");
+        fx.knowledge("a", "");
         fx.query(query);
         fx
     }
 
-    fn pair(&self, id: &str, body: &str) {
-        self.pair_at("", id, body);
+    fn knowledge(&self, id: &str, body: &str) {
+        self.knowledge_at("", id, body);
     }
 
-    fn pair_at(&self, dir: &str, id: &str, body: &str) {
+    fn knowledge_at(&self, dir: &str, id: &str, body: &str) {
         let dir = self.root.join(dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(format!("{id}.md")), format!("About {id}.\n")).unwrap();
@@ -43,7 +43,7 @@ impl Fx {
     }
 
     fn query(&self, query: &str) {
-        self.pair(
+        self.knowledge(
             "b",
             &format!("[[evidence]]\nid = \"auth\"\nfrom = [\"a\", {{ query = \"{query}\" }}]\n"),
         );
@@ -65,7 +65,7 @@ impl Fx {
 
     fn auth(&self) -> ClaimStatus {
         let project = self.project();
-        project.status(project.pair("b").unwrap()).claims.remove(0)
+        project.status(project.get("b").unwrap()).claims.remove(0)
     }
 
     fn reasons(&self) -> Vec<(&'static str, String)> {
@@ -87,10 +87,10 @@ fn a_new_entry_in_the_space_makes_the_pinned_entry_suspect_until_it_is_pinned_ag
     assert!(fx.pin("b").recorded);
     assert_eq!(fx.auth().state, ClaimState::Matched);
 
-    fx.pair("unrelated", "");
+    fx.knowledge("unrelated", "");
     assert_eq!(fx.auth().state, ClaimState::Matched);
 
-    fx.pair("c", &citing("mfa", "a"));
+    fx.knowledge("c", &citing("mfa", "a"));
     assert_eq!(
         fx.reasons(),
         [(
@@ -101,12 +101,12 @@ fn a_new_entry_in_the_space_makes_the_pinned_entry_suspect_until_it_is_pinned_ag
     assert_eq!(fx.auth().state, ClaimState::Suspect);
     let project = fx.project();
     assert_eq!(
-        project.status(project.pair("b").unwrap()).currency,
+        project.status(project.get("b").unwrap()).currency,
         Currency::Suspect
     );
 
     let report = fx.pin("b");
-    let selected: Vec<_> = report.pairs[0].pinned[0].selected.iter().collect();
+    let selected: Vec<_> = report.knowledge[0].pinned[0].selected.iter().collect();
     assert_eq!(
         selected,
         [&PinnedTarget {
@@ -117,7 +117,7 @@ fn a_new_entry_in_the_space_makes_the_pinned_entry_suspect_until_it_is_pinned_ag
     assert_eq!(fx.auth().state, ClaimState::Matched);
 
     // An entry added to a file that is already in the space is new too.
-    fx.pair(
+    fx.knowledge(
         "c",
         &format!("{}{}", citing("mfa", "a"), citing("sso", "a")),
     );
@@ -130,12 +130,12 @@ fn a_new_entry_in_the_space_makes_the_pinned_entry_suspect_until_it_is_pinned_ag
 #[test]
 fn editing_or_removing_what_was_selected_changes_nothing() {
     let fx = Fx::new(CITES_A);
-    fx.pair("c", &citing("mfa", "a"));
+    fx.knowledge("c", &citing("mfa", "a"));
     fx.pin("b");
 
     std::fs::write(fx.root.join("c.md"), "Rewritten.\n").unwrap();
     assert_eq!(fx.auth().state, ClaimState::Matched);
-    fx.pair("c", "");
+    fx.knowledge("c", "");
     assert_eq!(fx.auth().state, ClaimState::Matched);
 }
 
@@ -164,9 +164,9 @@ fn files_are_selected_by_directory_and_metadata() {
         assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
         assert_eq!(diagnostics[0].code, "query-empty", "{query}");
         assert_eq!(fx.auth().state, ClaimState::Matched, "{query}");
-        fx.pair("other", "[meta]\ntopic = \"billing\"\n");
+        fx.knowledge("other", "[meta]\ntopic = \"billing\"\n");
         assert_eq!(fx.auth().state, ClaimState::Matched, "{query}");
-        fx.pair_at(dir, "c", body);
+        fx.knowledge_at(dir, "c", body);
         assert_eq!(fx.reasons()[0].0, "newly-selected", "{query}");
     }
 }
@@ -188,7 +188,7 @@ fn files_without_an_id_keep_their_identity_when_they_are_first_recorded() {
 #[test]
 fn changing_the_query_needs_a_new_pin() {
     let fx = Fx::new(CITES_A);
-    fx.pair("c", "");
+    fx.knowledge("c", "");
     fx.pin("b");
     fx.query("MATCH (e:Evidence) RETURN e");
     let reasons = fx.reasons();
@@ -207,7 +207,7 @@ fn a_query_that_selects_no_definite_space_is_broken_and_cannot_be_pinned() {
         "MATCH (p:Command) RETURN p",
     ] {
         let fx = Fx::new(query);
-        fx.pair(
+        fx.knowledge(
             "generated",
             "[evidence]\nby = \"make\"\n[commands.make]\nrun = [\"true\"]\n",
         );
@@ -220,7 +220,7 @@ fn a_query_that_selects_no_definite_space_is_broken_and_cannot_be_pinned() {
 #[test]
 fn a_command_cannot_take_a_query_as_input() {
     let fx = Fx::new(CITES_A);
-    fx.pair(
+    fx.knowledge(
         "index",
         "[evidence]\nby = \"make\"\nfrom = [{ query = \"MATCH (e:Evidence) RETURN e\" }]\n[commands.make]\nrun = [\"true\"]\n",
     );
@@ -238,9 +238,9 @@ fn a_command_cannot_take_a_query_as_input() {
 #[test]
 fn selections_are_edges_of_the_graph_but_not_dependencies() {
     let fx = Fx::new(CITES_A);
-    fx.pair("c", &citing("mfa", "a"));
+    fx.knowledge("c", &citing("mfa", "a"));
     // Queries see only what is declared, never the selections of another query.
-    fx.pair(
+    fx.knowledge(
         "d",
         "[[evidence]]\nid = \"weak\"\nfrom = [{ query = \"MATCH (c:Claim)-[:SELECTS]->(:Claim) RETURN c\" }]\n",
     );
@@ -254,7 +254,7 @@ fn selections_are_edges_of_the_graph_but_not_dependencies() {
         [["b#claim:auth".to_owned(), "c#claim:mfa".to_owned()]]
     );
 
-    let dependencies = project.show(project.pair("b").unwrap()).dependencies;
+    let dependencies = project.show(project.get("b").unwrap()).dependencies;
     let ids: Vec<_> = dependencies.iter().map(|e| e.id.as_str()).collect();
     assert_eq!(ids, ["a"]);
 }
@@ -263,9 +263,9 @@ fn selections_are_edges_of_the_graph_but_not_dependencies() {
 fn public_pins_are_encrypted_when_the_space_contains_a_sealed_definition() {
     for (visibility, storage) in [("public", "plain"), ("confidential", "encrypted")] {
         let fx = Fx::new(CITES_A);
-        fx.pair("a", "visibility = \"public\"\n");
-        fx.pair("c", &format!("visibility = \"{visibility}\"\n"));
-        fx.pair(
+        fx.knowledge("a", "visibility = \"public\"\n");
+        fx.knowledge("c", &format!("visibility = \"{visibility}\"\n"));
+        fx.knowledge(
             "b",
             "visibility = \"public\"\n[[evidence]]\nid = \"auth\"\nfrom = [\"a\", { query = \"MATCH (e:Evidence {id: 'c'}) RETURN e\" }]\n",
         );

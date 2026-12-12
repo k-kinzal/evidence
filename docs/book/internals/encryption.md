@@ -17,7 +17,7 @@ dependency snapshots.
 
 ## How the Storage Is Chosen
 
-| Pair `visibility` | Result in an encrypted project |
+| Knowledge `visibility` | Result in an encrypted project |
 | --- | --- |
 | Omitted or `"confidential"` | The snapshot is encrypted under a dual-wrapped DEK (project key + dependency-possession key). |
 | `"local"` | The snapshot is encrypted locally and never transferred to other peers (`local-only`). |
@@ -39,7 +39,7 @@ update refuses:
 
 ```console
 $ evidence update
-failed    bands/count    the production definition changed since the last run; input `salaries` changed (sha256:384d09538702 -> sha256:cc8d46417c0f)
+failed    bands/count    the command definition changed since the last run; input `salaries` changed (sha256:384d09538702 -> sha256:cc8d46417c0f)
           `bands` requests public snapshots (visibility = "public"), but `salaries` is encrypted
 ```
 

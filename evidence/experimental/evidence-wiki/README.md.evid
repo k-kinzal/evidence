@@ -18,7 +18,7 @@ from = [
   "code.evidence-wiki.main#lines:52-86",
   "code.evidence-wiki.scaffold#lines:85-168",
 ]
-note = "Introduces the wiki as an agent-maintained presentation of the project in which every pair is a page shown by its format, described by its evidence file and `[meta.wiki]`, with nothing stored outside the project, and shows init, serve, build and an agent run; the specification of the wiki defines this, and the crate docs, page model and commands implement it."
+note = "Introduces the wiki as an agent-maintained presentation of the project in which every piece of knowledge is a page shown by its format, described by its evidence file and `[meta.wiki]`, with nothing stored outside the project, and shows init, serve, build and an agent run; the specification of the wiki defines this, and the crate docs, page model and commands implement it."
 
 [[evidence]]
 id = "page-definition"
@@ -38,7 +38,7 @@ from = [
   "spec.extensions.wiki#heading:## Names and Links",
   "code.evidence-wiki.wiki#lines:160-164",
   "code.evidence-wiki.wiki#lines:323-373",
-  "code.evidence-wiki.wiki#lines:615-655",
+  "code.evidence-wiki.wiki#lines:614-654",
   "code.evidence-wiki.markdown#lines:524-588",
   "test.evidence-wiki.wiki#lines:100-142",
 ]
@@ -50,10 +50,10 @@ at = "lines:49-52"
 from = [
   "spec.extensions.wiki#heading:## Categories",
   "spec.extensions.wiki#heading:## Pages",
-  "code.evidence-wiki.wiki#lines:581-611",
-  "code.evidence-wiki.html#lines:1158-1211",
-  "code.evidence-wiki.html#lines:1213-1249",
-  "code.evidence-wiki.html#lines:1676-1705",
+  "code.evidence-wiki.wiki#lines:580-610",
+  "code.evidence-wiki.html#lines:1160-1213",
+  "code.evidence-wiki.html#lines:1215-1251",
+  "code.evidence-wiki.html#lines:1678-1707",
   "test.evidence-wiki.wiki#lines:453-554",
 ]
 note = "Categories declared by members and listed on the category page below its text, wanted categories, and tags from the evidence file listed on `tags.html`; the Categories and Pages sections define them, the category builder and the categories and tags pages implement them, and the category tree test checks them."
@@ -67,7 +67,7 @@ from = [
   "code.evidence-wiki.search#lines:114-138",
   "code.evidence-wiki.search#lines:221-256",
   "code.evidence-wiki.assets.wiki-js#lines:134-182",
-  "code.evidence-wiki.html#lines:1251-1260",
+  "code.evidence-wiki.html#lines:1253-1262",
   "test.evidence-wiki.wiki#lines:144-174",
 ]
 note = "The search box with suggestions and the results page, requiring every word and keeping quoted phrases together; the Search and Grep section defines this, the search module and client script implement it, and the search test checks it."
@@ -92,8 +92,8 @@ from = [
   "code.evidence-wiki.html#lines:602-659",
   "code.evidence-wiki.html#lines:968-1011",
   "code.evidence-wiki.html#lines:1013-1081",
-  "code.evidence-wiki.html#lines:1083-1135",
-  "code.evidence-wiki.html#lines:1566-1588",
+  "code.evidence-wiki.html#lines:1083-1137",
+  "code.evidence-wiki.html#lines:1568-1590",
   "code.evidence-wiki.assets.wiki-js#lines:569-598",
   "test.evidence-wiki.wiki#lines:799-854",
   "test.evidence-wiki.wiki#lines:1195-1298",
@@ -174,14 +174,14 @@ from = [
   "code.evidence-wiki.agents#lines:184-202",
   "code.evidence-wiki.agents#lines:320-377",
   "code.evidence-wiki.agents#lines:380-397",
-  "code.evidence-wiki.main#lines:425-477",
-  "code.evidence-wiki.html#lines:1467-1476",
+  "code.evidence-wiki.main#lines:425-479",
+  "code.evidence-wiki.html#lines:1469-1478",
   "test.evidence-wiki.agents#lines:22-70",
   "test.evidence-wiki.agents#lines:72-135",
   "test.evidence-wiki.agents#lines:137-198",
   "test.evidence-wiki.cli#lines:401-457",
 ]
-note = "Agents declared in `.evidence/wiki.toml`, run one at a time on a schedule in the project root, their keys and defaults, the environment they receive, logs (20 kept) and last runs, the agents page and `agents run`; the Scheduler section defines this, the agents module, agent configuration and command implement it, and the agent tests check timeouts, serialization, startup and exit status."
+note = "Agents declared in `.evidence-wiki/wiki.toml`, run one at a time on a schedule in the project root, their keys and defaults, the environment they receive, logs (20 kept) and last runs, the agents page and `agents run`; the Scheduler section defines this, the agents module, agent configuration and command implement it, and the agent tests check timeouts, serialization, startup and exit status."
 
 [[evidence]]
 id = "skills"
@@ -217,7 +217,7 @@ from = [
   "code.evidence-wiki.mcp#lines:93-145",
   "code.evidence-wiki.mcp#lines:149-212",
   "code.evidence-wiki.mcp#lines:406-422",
-  "code.evidence-wiki.main#lines:525-552",
+  "code.evidence-wiki.main#lines:527-554",
   "code.evidence-wiki.server#lines:477-489",
   "test.evidence-wiki.wiki#lines:897-979",
   "test.evidence-wiki.wiki#lines:1050-1148",
@@ -240,7 +240,7 @@ from = [
   "code.evidence-wiki.main#lines:168-219",
   "test.evidence-wiki.cli#lines:35-160",
 ]
-note = "The subcommands and their main options and `-C` for the project; the wiki sections on setup, pages, search, maintenance, scheduling and tools define them and the clap definition implements them, as the CLI tests check. The table is incomplete: `search --limit`, `grep --under/--limit/--json`, `new --json`, and the long form `--project` of `-C` are not listed."
+note = "The subcommands and their options, `-C`/`--project` for the project, and the `lang` key for the HTML language; the wiki sections on setup, pages, search, maintenance, scheduling and tools define them and the clap definition implements them, as the CLI tests check."
 
 [[evidence]]
 id = "configuration"
@@ -253,7 +253,7 @@ from = [
   "code.evidence-wiki.config#lines:144-164",
   "code.evidence-wiki.config#lines:263-317",
 ]
-note = "The keys of `.evidence/wiki.toml` with their defaults; the Setting Up a Wiki section defines the configuration and the WikiConfig types implement it, as the configuration tests check. The table omits the `lang` key (default `en`) that both define."
+note = "The keys of `.evidence-wiki/wiki.toml` with their defaults; the Setting Up a Wiki section defines the configuration and the WikiConfig types implement it, as the configuration tests check. The table omits the `lang` key (default `en`) that both define."
 
 [[evidence]]
 id = "structure"
@@ -272,9 +272,9 @@ from = [
   "code.evidence-wiki.mcp#lines:1-19",
   "code.evidence-wiki.agents#lines:1-19",
   "code.evidence-wiki.scaffold#lines:1-9",
-  "code.evidence-wiki.config#lines:1-8",
+  "code.evidence-wiki.config#lines:1-32",
   "code.evidence-wiki.assets#lines:1-5",
-  "manifest.workspace#lines:22",
+  "manifest.workspace#lines:23",
 ]
 note = "The modules of the crate and what each is responsible for, and the embedded assets and skills; the crate's module list and module headers state the same split, and the license comes from the workspace manifest."
 

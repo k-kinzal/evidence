@@ -10,8 +10,10 @@ from = [
   "spec.updating#heading:## Propagation",
   "spec.ledger#heading:## Confidentiality",
   "spec.reproduction#heading:## Reproduction and Confidentiality",
+  "spec.model#heading:## Pieces of Knowledge",
+  "spec.updating#heading:## Order and Parallelism",
 ]
-note = "Fast in-process integration test covering Core update, pinning, conflict resolution, reproduction, and possession-based confidential sync."
+note = "Fast in-process integration tests covering Core update, pinning, conflict resolution, reproduction, possession-based confidential sync, and templates: rendering from an adopted input, stable histories of rendered knowledge, retirement, synchronization, confidentiality, item readers, and checks of template documents and placeholders."
 
 [meta]
 title = "crates/evidence/tests/workflow_fast.rs"

@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header-and-labels"
-at = "lines:1-12"
+at = "lines:1-31"
 from = [
   "spec.extensions.assess#heading:## Evaluators and Credentials",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
@@ -14,7 +14,7 @@ note = "Imports for the HTTPS client and the four Decision labels (`supported`, 
 
 [[evidence]]
 id = "provider-and-protocol"
-at = "lines:33-76"
+at = "lines:33-77"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.extensions.assess#heading:## Evaluators and Credentials",
@@ -47,7 +47,7 @@ note = "Encodes quoted statement and citation arrays separately from question in
 
 [[evidence]]
 id = "parse-and-validate-outcomes"
-at = "lines:341-442"
+at = "lines:345-442"
 from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## Exit Statuses",

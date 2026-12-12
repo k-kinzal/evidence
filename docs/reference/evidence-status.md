@@ -20,10 +20,10 @@ run `evidence update --dry-run`.
 
 The report has four sections, printed in this order:
 
-**Pairs whose health is not `ok`.** Each pair is printed as `HEALTH  ID  SUBJECT`,
+**Knowledge whose health is not `ok`.** Each piece of knowledge is printed as `HEALTH  ID  SUBJECT`,
 followed by indented reasons. A reason belonging to a production starts with its name
 (`tick: ...`). A claim whose health is not `matched` adds indented lines naming the claim
-(`claim CLAIM: ...`, `#CLAIM ...`) along with its reasons. Health is evaluated as of the
+(`evidence CLAIM: ...`, `#CLAIM ...`) along with its reasons. Health is evaluated as of the
 current time; an elapsed `interval` makes a production `due` even without changes on disk.
 
 | Health | Meaning |
@@ -51,7 +51,7 @@ run even when other commands refuse to start.
 | Code | Meaning |
 |------|---------|
 | `conflict` | The ID has unresolved concurrent versions on the current branch; see [evidence resolve](evidence-resolve.md) |
-| `local-only` | The current version cannot be restored by a peer: a private editable subject without replay inputs, an acquisition without a reconstruction command, or a pair that replays from such a subject. [evidence push](evidence-push.md) sends the record without the subject |
+| `local-only` | The current version cannot be restored by a peer: a private editable subject without replay inputs, an acquisition without a reconstruction command, or knowledge that replays from such a subject. [evidence push](evidence-push.md) sends the record without the subject |
 | `corrupt-object` | The last [evidence gc](evidence-gc.md) found an object that failed verification |
 
 **Interrupted adoptions:** `N interrupted adoption(s) will be completed by the next
@@ -92,28 +92,29 @@ With `--json`, the result key is `status`:
   "status": {
     "diagnostics": [],
     "distributed": [],
-    "pairs": [],
+    "knowledge": [],
     "pending_adoptions": 0
   },
   "version": 1
 }
 ```
 
-`pairs` lists only pairs whose health is not `ok`. Each entry contains `id`, `subject`,
-`evid`, `content` (`editable` or `produced`), `health`, `snapshot`, `reasons` (`code`,
-`health`, `message`), and `claims`. Each claim contains `id`, `health`, `lines`,
-`evidence`, `references` (`key`, `id`, `snapshot`), `pinned_at`, `pinned_by`, and
-`reasons`. Reason codes are stable identifiers such as `never-run`, `due`,
+`knowledge` lists only the knowledge whose health is not `ok`. Each entry contains `id`, `subject`,
+`evid`, `origin` (`written` or `generated`), `currency` (its health), `snapshot`, `reasons`
+(`code`, `currency`, `message`), and `claims`. Each claim contains `id`, `state`, `lines`,
+`evidence`, `references` (`key`, `id`, `snapshot`, and the `pinned_snapshot` its pin
+confirmed), `pinned_subject`, `pinned_at`, `pinned_by`, and `reasons` (`code`, `state`,
+`message`). Reason codes are stable identifiers such as `never-run`, `due`,
 `input-changed`, `claim-stale`, `reference-changed`, `unknown-ref`, and `run-failed`.
 `diagnostics` entries contain `severity`, `code`, `file`, `line`, `pointer`, and
 `message`; `distributed` entries contain `id`, `code`, and `message`.
 
-`productions` entries contain `name`, `reasons`, and available `succeeded_at` and
-`failed_at` values. A claim can also carry `suggestion`, `note`, and `pinned_run`.
-Resolved reference entries can include `revision`. Pair and claim `notices` contain
-`code`, `message`, and optional `detail`. Notice codes include `reference-current-diff`
-for a fixed revision that differs from the current content, and `reference-pending` for a
-pending reference. Notices leave health unchanged.
+`commands` entries contain `name`, `reasons`, and available `succeeded_at` and
+`failed_at` values. Knowledge rendered by a template carries its `derivation`. A claim can
+also carry `suggestion`, `note`, and `pinned_run`. Resolved reference entries can include
+`revision`. Knowledge and claim `notices` contain `code`, `message`, and optional `detail`.
+Notice codes include `reference-current-diff` for a fixed revision that differs from the
+current content, and `reference-pending` for a pending reference. Notices leave health unchanged.
 
 ## Exit Status
 
@@ -129,7 +130,7 @@ The `local-only` lines indicate that these subjects are private to this worktree
 ```console
 $ evidence status
 stale    summary  summary.md
-  claim `language`: `decisions` changed since the pin
+  evidence `language`: `decisions` changed since the pin
   #language `decisions` changed since the pin
 local-only  notes  the private editable subject has no replay inputs
 local-only  decisions  replay needs the exact locally available bytes of notes
@@ -144,11 +145,11 @@ $ evidence status
 due      clock  clock.txt
   tick: interval 2s elapsed since 2026-11-28T07:27:33.262339Z
 broken   ghost  ghost.md
-  claim `c`: `nosuch`: unknown evidence `nosuch`; not pinned yet; run `evidence update --pin`
+  evidence `c`: `nosuch`: unknown evidence `nosuch`; not pinned yet; run `evidence update --pin`
   #c `nosuch`: unknown evidence `nosuch`
   #c not pinned yet; run `evidence update --pin`
 stale    summary  summary.md
-  claim `language`: `decisions` changed since the pin
+  evidence `language`: `decisions` changed since the pin
   #language `decisions` changed since the pin
 modified upper  upper.txt
   shout: subject differs from the adopted version sha256:2fe8565f0de3; `evidence update` replaces it

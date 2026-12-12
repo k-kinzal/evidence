@@ -1,10 +1,10 @@
 # Summary
 
 You now know how to handle everyday work in Evidence: creating or cloning a project,
-describing knowledge in evidence files (as editable pairs you pin or produced pairs Evidence
-builds), and writing documents whose claims cite other knowledge down to a single line or
-section. You can also read `evidence status` and act on what it reports, browse history,
-compare versions, revert to earlier ones, and exchange records with peers.
+describing knowledge in evidence files (as editable knowledge you pin or produced knowledge
+Evidence builds), and writing documents whose claims cite other knowledge down to a single
+line or section. You can also read `evidence status` and act on what it reports, browse
+history, compare versions, revert to earlier ones, and exchange records with peers.
 
 Along the way, you've met the ideas that the rest of the book builds on:
 

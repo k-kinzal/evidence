@@ -17,7 +17,7 @@ use serde_json::{Value, json};
 use crate::error::{Error, Result};
 use crate::format::Reference;
 use crate::state::PinnedTarget;
-use crate::workspace::{Pair, Workspace};
+use crate::workspace::{Knowledge, Workspace};
 
 /// A node in the graph of loaded evidence definitions.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -98,12 +98,12 @@ impl Graph {
 
     fn reference(
         &mut self,
-        pair: &Pair,
+        knowledge: &Knowledge,
         from: &str,
         reference: &Reference,
         label: &str,
     ) -> Result<()> {
-        let target = pair
+        let target = knowledge
             .resolve_target(reference.target())
             .unwrap_or_else(|| reference.target());
         if !self.by_id.contains_key(target) {
@@ -126,49 +126,67 @@ impl Graph {
 
     fn declared(ws: &Workspace) -> Result<Self> {
         let mut graph = Self::default();
-        // Register every pair before resolving any reference targets.
-        for pair in ws.pairs() {
-            graph.node(&pair.id, "Evidence", Value::Null);
+        // Register all knowledge before resolving any reference targets.
+        for knowledge in ws.knowledge() {
+            graph.node(&knowledge.id, "Evidence", Value::Null);
         }
-        for (index, pair) in ws.pairs().iter().enumerate() {
-            let definition = &pair.file;
+        for template in ws.templates() {
+            let mut props = to_json(&template.document)?;
+            props["id"] = json!(template.id);
+            props["evid"] = json!(template.rel);
+            graph.node(&template.id, "Template", props);
+        }
+        for template in ws.templates() {
+            let from = &template.each().from;
+            let target = template.input().unwrap_or(&from.target);
+            if !graph.by_id.contains_key(target) {
+                graph.node(target, "Unresolved", json!({ "id": target }));
+            }
+            graph.edge(&template.id, target, "READS", json!({ "ref": from }));
+        }
+        for (index, knowledge) in ws.knowledge().iter().enumerate() {
+            let definition = &knowledge.definition;
             let mut props = to_json(definition)?;
             if definition.id.is_none() {
-                props["id"] = json!(pair.id);
+                props["id"] = json!(knowledge.id);
             }
             if definition.subject.is_none() {
-                props["subject"] = json!(pair.subject_rel);
+                props["subject"] = json!(knowledge.subject_rel);
             }
-            props["resolved_subject"] = json!(pair.subject_rel);
-            props["dirs"] = json!(directories(&pair.subject_rel));
-            if let Some(source) = &pair.derivation {
-                graph.edge(&pair.id, &source.rule, "DEFINED_BY", to_json(source)?);
-            } else {
-                props["evid"] = json!(pair.evid_rel);
+            props["resolved_subject"] = json!(knowledge.subject_rel);
+            props["dirs"] = json!(directories(&knowledge.subject_rel));
+            props["evid"] = json!(knowledge.evid_rel);
+            if let Some(source) = &knowledge.derivation() {
+                graph.edge(
+                    &knowledge.id,
+                    &source.template,
+                    "DEFINED_BY",
+                    to_json(source)?,
+                );
             }
             props["origin"] = json!(definition.origin().as_str());
             graph.nodes[index].props = props;
             if let Some((entry, name, Some(command))) = definition.subject_producer() {
-                let id = format!("{}#command:{name}", pair.id);
+                let id = format!("{}#command:{name}", knowledge.id);
                 let mut properties = to_json(command)?;
                 properties["name"] = json!(name);
                 graph.node(&id, "Command", properties);
-                graph.edge(&pair.id, &id, "HAS_COMMAND", json!({}));
+                graph.edge(&knowledge.id, &id, "HAS_COMMAND", json!({}));
                 for input in entry.from.refs() {
-                    graph.reference(pair, &id, input, "INPUT")?;
+                    graph.reference(knowledge, &id, input, "INPUT")?;
                 }
             }
             for claim in definition.citations() {
                 let key = claim.key();
-                let id = claim_node(&pair.id, &key);
+                let id = claim_node(&knowledge.id, &key);
                 let mut properties = to_json(claim)?;
                 if claim.id.is_none() {
                     properties["id"] = json!(key);
                 }
                 graph.node(&id, "Claim", properties);
-                graph.edge(&pair.id, &id, "HAS_CLAIM", json!({}));
+                graph.edge(&knowledge.id, &id, "HAS_CLAIM", json!({}));
                 for reference in claim.from.refs() {
-                    graph.reference(pair, &id, reference, "CITES")?;
+                    graph.reference(knowledge, &id, reference, "CITES")?;
                 }
             }
         }
@@ -406,15 +424,15 @@ fn full(ws: &Workspace) -> Result<(Graph, Vec<String>)> {
     let declared = DeclaredGraph::load(ws)?;
     let mut selections = Vec::new();
     let mut warnings = Vec::new();
-    for pair in ws.pairs() {
-        for claim in pair.file.citations() {
-            let from = claim_node(&pair.id, &claim.key());
+    for knowledge in ws.knowledge() {
+        for claim in knowledge.definition.citations() {
+            let from = claim_node(&knowledge.id, &claim.key());
             for query in claim.from.queries() {
                 match declared.select(query) {
                     Ok(targets) => selections.extend(
                         targets
                             .into_iter()
-                            .filter(|target| target.id != pair.id)
+                            .filter(|target| target.id != knowledge.id)
                             .map(|target| (from.clone(), target, query)),
                     ),
                     Err(error) => warnings.push(format!("{from}: query `{query}`: {error}")),

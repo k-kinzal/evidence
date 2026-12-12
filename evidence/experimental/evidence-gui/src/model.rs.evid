@@ -14,15 +14,15 @@ note = "Maps typed Evidence APIs to workspace and inspector views and dispatches
 
 [[evidence]]
 id = "update-diagnostics"
-at = "lines:664-696"
+at = "lines:695-734"
 from = ["code.evidence.update#lines:133-183", "design.evidence-gui#heading:## Updating and reproducing"]
 note = "Uses Core's attention result and presents discovery diagnostics in the Workbench plan or update result."
 
 [[evidence]]
 id = "citation-annotations"
-at = "lines:326-349"
+at = "lines:360-378"
 from = ["design.evidence-gui#heading:## Reviewing claims and coverage", "code.evidence.update"]
-note = "Builds the detail of a pair: its Core view, its metadata, and the evidence each reference resolves to."
+note = "Builds the detail of a piece of knowledge: its Core view, its metadata, and the evidence each reference resolves to."
 
 [meta]
 title = "evidence-gui/src/model.rs"

@@ -14,8 +14,8 @@ id = "the-model"
 at = "heading:## The Model: Confidentiality Flows Downstream"
 from = [
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence.storage_policy#lines:65-81",
-  "code.evidence.storage_policy#lines:28-62",
+  "code.evidence.storage_policy#lines:66-85",
+  "code.evidence.storage_policy#lines:29-63",
   "spec.updating#heading:## What a Run Sees",
 ]
 note = "The storage classifier follows production inputs and citations, treating unknown inputs as confidential. Without a dependency, encryption is the default when enabled."
@@ -25,31 +25,31 @@ id = "how-the-storage-is-chosen"
 at = "heading:## How the Storage Is Chosen"
 from = [
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence.storage_policy#lines:28-62",
-  "code.evidence.storage_policy#lines:94-139",
-  "test.evidence.project#lines:592-704",
+  "code.evidence.storage_policy#lines:29-63",
+  "code.evidence.storage_policy#lines:98-147",
+  "test.evidence.project#lines:583-696",
 ]
-note = "The table is the decision of `Dependencies::decide`: omitted follows the dependencies, `true` encrypts, `false` yields plaintext only over plaintext dependencies and otherwise fails."
+note = "The table is the decision of `Dependencies::decide`: in an encrypted project an omitted, `confidential`, or `local` visibility encrypts, and `public` yields plaintext only over public dependencies and otherwise fails with a storage conflict."
 
 [[evidence]]
 id = "the-running-project"
 at = "heading:## The Running Project"
 from = [
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence.distributed.worktree#lines:1604-1646",
-  "code.evidence.distributed.worktree#lines:1701-1745",
-  "test.evidence.distributed.worktree#lines:199-243",
+  "code.evidence.distributed.worktree#lines:1778-1818",
+  "code.evidence.distributed.worktree#lines:1874-1918",
+  "test.evidence.distributed.worktree#lines:198-242",
 ]
-note = "The private root and its derived pairs are local-only with the reasons of Structure Without Content, the derived ones having replay objects that open only with the exact input bytes."
+note = "The private root and its derived knowledge is local-only with the reasons of Structure Without Content, the derived ones having replay objects that open only with the exact input bytes."
 
 [[evidence]]
 id = "asking-for-plaintext"
 at = "heading:## Asking for Plaintext"
 from = [
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence.storage_policy#lines:28-62",
-  "test.evidence.project#lines:481-590",
-  "test.evidence.project#lines:592-704",
+  "code.evidence.storage_policy#lines:29-63",
+  "test.evidence.project#lines:472-581",
+  "test.evidence.project#lines:583-696",
 ]
 note = "A plaintext request over an encrypted input fails the run with the quoted reason and adopts nothing."
 
@@ -58,8 +58,8 @@ id = "asking-for-encryption"
 at = "heading:## Asking for Encryption"
 from = [
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence.storage_policy#lines:28-62",
-  "test.evidence.project#lines:859-924",
+  "code.evidence.storage_policy#lines:29-63",
+  "test.evidence.project#lines:844-909",
 ]
 note = "`encryption = true` encrypts regardless of dependencies, which matters because only declared inputs and citations are followed."
 
@@ -69,8 +69,8 @@ at = "heading:## Turning Encryption Off for a Project"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.storage_policy#lines:28-62",
-  "code.evidence.plain#lines:16-50",
+  "code.evidence.storage_policy#lines:29-63",
+  "code.evidence.plain#lines:18-52",
 ]
 note = "With encryption disabled, eligible snapshots are public and shareable. Explicit encryption or confidential or unknown dependencies prevent publication."
 
@@ -80,9 +80,9 @@ at = "heading:## Where Encrypted Snapshots Live"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.layout#lines:568-591",
+  "code.evidence.layout#lines:590-613",
   "code.evidence-ledger.local#lines:69-94",
-  "code.evidence.layout#lines:434-454",
+  "code.evidence.layout#lines:456-493",
   "code.evidence-ledger.objects.store#lines:298-336",
   "code.evidence-ledger.objects.cipher#lines:151-159",
 ]
@@ -95,7 +95,7 @@ from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:### Structure Without Content",
   "spec.reproduction#heading:## Reconstruction",
-  "code.evidence.distributed.record#lines:84-138",
+  "code.evidence.distributed.record#lines:92-149",
 ]
 note = "Definition text, dependencies, the local-only reason, and acquisition locator values travel in the record in the clear."
 

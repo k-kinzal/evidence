@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 
 use crate::format::{Command, EvidenceEntry, EvidenceFile, FromRefs, Ground, Reference};
 use crate::subject_schema;
-use crate::workspace::Pair;
+use crate::workspace::Knowledge;
 
 const DEFINITION_TAG: &str = "evidence-definition-v1";
 const EVIDENCE_TAG: &str = "evidence-entry-v2";
@@ -67,7 +67,7 @@ pub(crate) fn evidence_file(file: &EvidenceFile) -> ObjectId {
             })
         })
         .collect();
-    let mut value = json!({
+    let value = json!({
         "$schema": file.schema_url,
         "id": file.id,
         "subject": file.subject,
@@ -77,9 +77,6 @@ pub(crate) fn evidence_file(file: &EvidenceFile) -> ObjectId {
         "evidence": entries,
         "commands": file.commands,
     });
-    if let Some(rule) = file.definition_rule {
-        value["definition_rule"] = json!(rule);
-    }
     digest(DEFINITION_TAG, &value)
 }
 
@@ -96,7 +93,7 @@ pub(crate) fn evidence_entry(entry: &EvidenceEntry) -> ObjectId {
 
 /// Fingerprint of a command definition, excluding schedule/timeout knobs.
 pub(crate) fn command(
-    pair: &Pair,
+    knowledge: &Knowledge,
     entry: &EvidenceEntry,
     name: &str,
     cmd: &Command,
@@ -141,13 +138,13 @@ pub(crate) fn command(
         "inputs": inputs,
         "verify": verify,
         "reproduce": reproduce,
-        "schema": subject_schema::command_signature(pair, project_root),
+        "schema": subject_schema::command_signature(knowledge, project_root),
     });
     if let Value::Object(map) = &mut value {
-        if let Some(format) = pair.file.format {
+        if let Some(format) = knowledge.definition.format {
             map.insert("format".into(), json!(format));
         }
-        if let Some(visibility) = pair.file.visibility {
+        if let Some(visibility) = knowledge.definition.visibility {
             map.insert("visibility".into(), json!(visibility));
         }
     }
@@ -165,15 +162,15 @@ mod tests {
         toml::from_str(&format!("\"$schema\" = \"{EVID_SCHEMA_URL}\"\n{text}")).unwrap()
     }
 
-    fn dummy_pair(file: EvidenceFile) -> Pair {
-        Pair {
+    fn dummy_knowledge(file: EvidenceFile) -> Knowledge {
+        Knowledge {
             id: "x".into(),
-            derivation: None,
+            source: crate::DefinitionSource::File,
             evid_path: PathBuf::from("/tmp/x.txt.evid"),
             subject_path: PathBuf::from("/tmp/x.txt"),
             evid_rel: "x.txt.evid".into(),
             subject_rel: "x.txt".into(),
-            file,
+            definition: file,
             state: None,
             outside_project: false,
             edges: Vec::new(),
@@ -201,67 +198,67 @@ mod tests {
 
     #[test]
     fn command_fingerprints_ignore_refresh_and_timeouts_but_track_visibility_and_format() {
-        let a = dummy_pair(parse(
+        let a = dummy_knowledge(parse(
             "[evidence]\nby = \"p\"\n[commands.p]\nrun = [\"true\"]\ntimeout = \"5s\"\n[commands.p.verify]\nrun = [\"true\"]\ntimeout = \"10s\"\n",
         ));
-        let b = dummy_pair(parse(
+        let b = dummy_knowledge(parse(
             "[evidence]\nby = \"p\"\n[commands.p]\nrun = [\"true\"]\ntimeout = \"30s\"\n[commands.p.verify]\nrun = [\"true\"]\ntimeout = \"60s\"\n[commands.p.refresh]\ninterval = \"1h\"\n",
         ));
-        let (_, name_a, cmd_a) = a.file.subject_producer().unwrap();
-        let (_, name_b, cmd_b) = b.file.subject_producer().unwrap();
+        let (_, name_a, cmd_a) = a.definition.subject_producer().unwrap();
+        let (_, name_b, cmd_b) = b.definition.subject_producer().unwrap();
         assert_eq!(
             command(
                 &a,
-                &a.file.evidence.as_slice()[0],
+                &a.definition.evidence.as_slice()[0],
                 name_a,
                 cmd_a.unwrap(),
                 Path::new("/tmp")
             ),
             command(
                 &b,
-                &b.file.evidence.as_slice()[0],
+                &b.definition.evidence.as_slice()[0],
                 name_b,
                 cmd_b.unwrap(),
                 Path::new("/tmp")
             ),
         );
 
-        let c = dummy_pair(parse(
+        let c = dummy_knowledge(parse(
             "format = \"json\"\n[evidence]\nby = \"p\"\n[commands.p]\nrun = [\"true\"]\n",
         ));
-        let (_, name_c, cmd_c) = c.file.subject_producer().unwrap();
+        let (_, name_c, cmd_c) = c.definition.subject_producer().unwrap();
         assert_ne!(
             command(
                 &a,
-                &a.file.evidence.as_slice()[0],
+                &a.definition.evidence.as_slice()[0],
                 name_a,
                 cmd_a.unwrap(),
                 Path::new("/tmp")
             ),
             command(
                 &c,
-                &c.file.evidence.as_slice()[0],
+                &c.definition.evidence.as_slice()[0],
                 name_c,
                 cmd_c.unwrap(),
                 Path::new("/tmp")
             ),
         );
 
-        let d = dummy_pair(parse(
+        let d = dummy_knowledge(parse(
             "visibility = \"local\"\n[evidence]\nby = \"p\"\n[commands.p]\nrun = [\"true\"]\n",
         ));
-        let (_, name_d, cmd_d) = d.file.subject_producer().unwrap();
+        let (_, name_d, cmd_d) = d.definition.subject_producer().unwrap();
         assert_ne!(
             command(
                 &a,
-                &a.file.evidence.as_slice()[0],
+                &a.definition.evidence.as_slice()[0],
                 name_a,
                 cmd_a.unwrap(),
                 Path::new("/tmp")
             ),
             command(
                 &d,
-                &d.file.evidence.as_slice()[0],
+                &d.definition.evidence.as_slice()[0],
                 name_d,
                 cmd_d.unwrap(),
                 Path::new("/tmp")

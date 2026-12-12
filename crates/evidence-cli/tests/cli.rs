@@ -299,7 +299,7 @@ fn init_and_read_only_commands_need_only_the_project_marker() {
 }
 
 #[test]
-fn status_combines_unhealthy_pairs_and_definition_diagnostics() {
+fn status_combines_unhealthy_knowledge_and_definition_diagnostics() {
     let p = Project::new();
     p.write(
         "invalid-version.md.evid",
@@ -321,8 +321,8 @@ fn status_combines_unhealthy_pairs_and_definition_diagnostics() {
     p.write(".evidence/config.toml", "[store]\nencryption = \"wrong\"\n");
     let status = p.json(&["status"]);
     assert_eq!(status["version"], 1);
-    assert_eq!(status["status"]["pairs"].as_array().unwrap().len(), 1);
-    assert_eq!(status["status"]["pairs"][0]["id"], "missing");
+    assert_eq!(status["status"]["knowledge"].as_array().unwrap().len(), 1);
+    assert_eq!(status["status"]["knowledge"][0]["id"], "missing");
     let diagnostics = status["status"]["diagnostics"].as_array().unwrap();
     for path in [
         "invalid-version.md.evid",
@@ -488,8 +488,8 @@ fn update_status_and_impact() {
     insta::assert_snapshot!("update_first_run", redact(&out));
 
     let status = p.json(&["status"]);
-    assert_eq!(status["status"]["pairs"][0]["id"], "report");
-    assert_eq!(status["status"]["pairs"][0]["currency"], "stale");
+    assert_eq!(status["status"]["knowledge"][0]["id"], "report");
+    assert_eq!(status["status"]["knowledge"][0]["currency"], "stale");
 
     p.pin(&["report"]);
     p.cmd(&["status"])
@@ -506,8 +506,8 @@ fn update_status_and_impact() {
     let report = p.json(&["update", "raw.json"]);
     assert_eq!(report["update"]["affected"], serde_json::json!(["report"]));
     let status = p.json(&["status"]);
-    assert_eq!(status["status"]["pairs"].as_array().unwrap().len(), 1);
-    assert_eq!(status["status"]["pairs"][0]["currency"], "stale");
+    assert_eq!(status["status"]["knowledge"].as_array().unwrap().len(), 1);
+    assert_eq!(status["status"]["knowledge"][0]["currency"], "stale");
 }
 
 #[test]
@@ -585,11 +585,11 @@ fn failed_runs_exit_non_zero_and_keep_the_last_good_subject() {
     // --force selects `high` too; it re-runs on the last good input and is unchanged.
     let client = p.client();
     assert_eq!(
-        client.pair_status("high").unwrap().currency,
+        client.knowledge_status("high").unwrap().currency,
         evidence_client::Currency::Ok
     );
     assert_eq!(
-        client.pair_status("raw").unwrap().currency,
+        client.knowledge_status("raw").unwrap().currency,
         evidence_client::Currency::Failed
     );
 }
@@ -811,7 +811,7 @@ fn interrupted_adoptions_recover() {
         } else {
             assert_eq!(newest["version"], old_head, "{point}");
         }
-        let raw = p.client().pair_status("raw").unwrap();
+        let raw = p.client().knowledge_status("raw").unwrap();
         if adopted {
             assert!(read(&p, "raw.json").contains("CVE-5"), "{point}");
         } else {
@@ -860,7 +860,10 @@ fn normal_update_encrypts_objects_and_metadata_and_recovers_accepted_file() {
     let evidence = std::fs::read_to_string(p.dir.path().join("article.md.evid")).unwrap();
     let lock_text = adoption_document(p.dir.path());
     let lock: Value = serde_json::from_str(&lock_text).unwrap();
-    assert_eq!(lock["evidence"]["article"]["content"]["kind"], "confidential");
+    assert_eq!(
+        lock["evidence"]["article"]["content"]["kind"],
+        "confidential"
+    );
     assert!(lock["evidence"]["article"]["content"]["inputs_wrap"].is_string());
     assert!(lock["evidence"]["article"]["content"]["project_key_wrap"].is_string());
     assert_eq!(
@@ -1215,7 +1218,10 @@ fn replay_restores_a_directory_from_directory_and_file_inputs() {
     );
     p.cmd(&["update"]).assert().success();
     let lock: Value = serde_json::from_str(&adoption_document(p.dir.path())).unwrap();
-    assert_eq!(lock["evidence"]["bundle"]["content"]["kind"], "confidential");
+    assert_eq!(
+        lock["evidence"]["bundle"]["content"]["kind"],
+        "confidential"
+    );
     assert!(lock["evidence"]["bundle"]["content"]["inputs_wrap"].is_string());
     assert_eq!(
         lock["evidence"]["bundle"]["content"]["inputs"],
@@ -1313,12 +1319,12 @@ fn git_shares_pins_without_rewriting_definitions_or_exposing_private_fragments()
     let plan = p.json(&["update", "--pin", "public", "--dry-run"]);
     assert_eq!(plan["pin"]["dry_run"], true);
     assert_eq!(plan["pin"]["recorded"], false);
-    assert_eq!(plan["pin"]["pairs"][0]["id"], "public");
+    assert_eq!(plan["pin"]["knowledge"][0]["id"], "public");
     let snapshot = evidence_client::ObjectId::of(public_text.as_bytes()).to_string();
     let fragment =
         evidence_client::ObjectId::of(public_text.trim_end_matches('\n').as_bytes()).to_string();
     assert_eq!(
-        plan["pin"]["pairs"][0]["pinned"],
+        plan["pin"]["knowledge"][0]["pinned"],
         serde_json::json!([{
             "claim": "summary",
             "subject": snapshot,
@@ -1327,14 +1333,7 @@ fn git_shares_pins_without_rewriting_definitions_or_exposing_private_fragments()
         }])
     );
     assert_eq!(read_lock(), before);
-    assert!(
-        p.client()
-            .show("public")
-            .unwrap()
-            .state()
-            .pins
-            .is_empty()
-    );
+    assert!(p.client().show("public").unwrap().state().pins.is_empty());
     p.pin(&["public", "private"]);
 
     let lock = read_lock();
@@ -1360,19 +1359,12 @@ fn git_shares_pins_without_rewriting_definitions_or_exposing_private_fragments()
 
     let clone = commit_and_clone(&p, &["raw.txt.evid", "public.txt.evid", "private.txt.evid"]);
     assert!(clone.client().verify_store().unwrap().corrupt.is_empty());
-    assert!(
-        clone
-            .client()
-            .show("private")
-            .unwrap()
-            .state()
-            .pins_locked
-    );
+    assert!(clone.client().show("private").unwrap().state().pins_locked);
 
     clone.cmd(&["update", "raw"]).assert().success();
     let loaded = clone.client();
     for id in ["public", "private"] {
-        let status = loaded.pair_status(id).unwrap();
+        let status = loaded.knowledge_status(id).unwrap();
         assert_eq!(
             status.claims[0].state,
             evidence_client::ClaimState::Matched,

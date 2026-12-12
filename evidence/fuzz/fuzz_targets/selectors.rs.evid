@@ -9,8 +9,8 @@ at = "lines:1-35"
 from = [
   "spec.interfaces#heading:## Selectors",
   "spec.model#heading:## Parts of Knowledge",
-  "code.span-select.lib#lines:497-559",
-  "code.span-select.lib#lines:561-599",
+  "code.span-select.lib#lines:494-556",
+  "code.span-select.lib#lines:558-599",
 ]
 note = "Resolves every kind of selector against arbitrary documents, which must yield a range inside the document on character boundaries or fail."
 

@@ -61,7 +61,7 @@ Each line has six columns:
 Every pin of `scores` changed only the subject—the evidence file hasn't changed since the
 first pin, when all of its fields were added.
 
-A produced pair's history looks different:
+The history of produced knowledge looks different:
 
 ```console
 $ evidence log total

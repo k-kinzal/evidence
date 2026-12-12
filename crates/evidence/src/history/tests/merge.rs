@@ -270,7 +270,8 @@ fn merging_a_new_method_discards_conflicting_observations_and_requests_a_run() {
     assert!(
         parents
             .iter()
-            .all(|id| merged.parents.contains(id) && history[id].adoption.public_snapshot().is_some())
+            .all(|id| merged.parents.contains(id)
+                && history[id].adoption.public_snapshot().is_some())
     );
 }
 

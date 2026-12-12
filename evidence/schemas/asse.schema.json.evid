@@ -21,7 +21,7 @@ from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
-  "code.evidence.assessment#lines:158-292",
+  "code.evidence.assessment#lines:158-301",
 ]
 note = "Deterministic structural coverage counts, uncovered line ranges, and `[[coverage.broad]]` findings."
 
@@ -32,8 +32,8 @@ from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence.assessment#lines:398-454",
-  "code.evidence.assessment#lines:551-606",
+  "code.evidence.assessment#lines:407-463",
+  "code.evidence.assessment#lines:560-615",
 ]
 note = "Semantic Decision evaluation metadata (`kind`, `provider`, `model`, `timestamp`, `questions_per_request`) and per-entry outcomes (`[[decision.evidence]]` with fixed `@sha256:...` citation snapshots and fragment digests)."
 

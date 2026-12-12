@@ -16,8 +16,8 @@ evidence-wiki new wiki/terms/sbom.md --title "SBOM" --kind term \
   --author ai:claude
 ```
 
-Every pair in the project is a page, also data files: `sources/vulns.json` shows as a
-table, an image as an image. Only Markdown pages are written by these skills.
+Every piece of knowledge in the project is a page, also data files: `sources/vulns.json` shows
+as a table, an image as an image. Only Markdown pages are written by these skills.
 
 Where pages go (relative to `pages` in `.evidence-wiki/wiki.toml`, usually `wiki/`):
 
@@ -58,7 +58,7 @@ categories = ["Supply chain"]                # category pages, by title, alias, 
 - `at` on a page: `"heading:## Name"` (the section up to the next heading of the same level),
   `"lines:12-18"`, `"marker:name"` (between `<!-- span:name -->` and `<!-- /span:name -->`),
   or omitted for the whole subject. Prefer headings: they survive edits.
-- `from` references other pairs by path or id, optionally narrowed with shorthand
+- `from` references other knowledge by path or id, optionally narrowed with shorthand
   (`"source#json:/findings/3"`, `"source#heading:## Section"`, `"source:file#lines:10-20"`) or
   object form (`{ ref = "source", path = "file", at = "json:/findings/3" }`).
 - Every factual section is covered by an `[[evidence]]` entry citing the source it comes from.

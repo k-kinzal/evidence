@@ -460,8 +460,7 @@ fn merge_lock(
     let versions: Vec<_> = sides.iter().map(|r| Some(subject(&r.adoption))).collect();
     let shared = if let Ok(Some(shared)) = choose(Some(&before), &versions) {
         shared
-    } else if let Some(plain) =
-        merge_plain(ancestor.public_snapshot(), sides, definition, objects)?
+    } else if let Some(plain) = merge_plain(ancestor.public_snapshot(), sides, definition, objects)?
     {
         (Some(plain), None)
     } else if let Some(record) = preferred {

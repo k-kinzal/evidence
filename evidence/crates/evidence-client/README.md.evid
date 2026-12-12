@@ -14,32 +14,33 @@ id = "work-with-a-project"
 at = "lines:7-21"
 from = [
   "spec.interfaces#heading:## The Rust Client",
-  "code.evidence-client.lib#lines:43-116",
-  "code.evidence.project#lines:423-426",
+  "code.evidence-client.lib#lines:58-374",
+  "code.evidence.project#lines:449-452",
 ]
 note = "Open the project and perform a typed update. The client also offers status, pinning, reproduction, branching, history, and configuration."
 
 [[evidence]]
 id = "register-and-call"
-at = "lines:23-51"
+at = "lines:23-52"
 from = [
   "spec.interfaces#heading:## The Rust Client",
   "code.evidence.extension#lines:4-20",
-  "code.evidence-client.extensions#lines:81-110",
-  "test.evidence-client.client#lines:43-45",
+  "code.evidence-client.extensions#lines:149-201",
+  "test.evidence-client.client#lines:33-43",
 ]
 note = "Implement, register, and call a custom extension using its Rust types and the client directory."
 
 [[evidence]]
 id = "shipped-extensions"
-at = "lines:53-59"
+at = "lines:54-60"
 from = [
-  "code.evidence-assess.lib#lines:55-86",
+  "code.evidence-assess.lib#lines:57-87",
+  "code.evidence-graph.lib#lines:16-37",
   "code.evidence-wiki.lib#lines:37-49",
   "code.evidence-daemon.lib#lines:8-39",
   "code.evidence-completions.lib#lines:9-36",
 ]
-note = "The shipped extensions expose assessment, wiki, daemon, and shell completion through the same Core interface."
+note = "The shipped extensions expose assessment, graph inspection, wiki, daemon, and shell completion through the same Core interface."
 
 [meta]
 title = "evidence-client"

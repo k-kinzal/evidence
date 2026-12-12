@@ -70,7 +70,8 @@ isn't a built-in command, Evidence looks for an executable named `evidence-<name
 | `evidence-reconcile` | `evidence reconcile` and `reconciled`: maintain registered working trees | `cargo install --git https://github.com/k-kinzal/evidence --locked evidence-reconcile` |
 | `evidence-completions` | `evidence completions`: shell completion scripts | `cargo install --git https://github.com/k-kinzal/evidence --locked evidence-completions` |
 
-From a local checkout, run `cargo install --path crates/<extension> --locked` instead.
+From a local checkout, run `cargo install --path crates/<extension> --locked` instead
+(`--path experimental/evidence-wiki` for the wiki).
 
 To list every available command—including extensions discovered on your `PATH`—run:
 

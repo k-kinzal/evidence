@@ -35,6 +35,8 @@ pub(crate) struct HeadMeta {
 pub(crate) struct AdoptedSubjects {
     entries: BTreeMap<String, AcceptedSubject>,
     heads: Vec<HeadMeta>,
+    /// Last adopted derived definitions grouped by template, available to read-only discovery.
+    pub(crate) members: BTreeMap<String, Vec<RecordedMember>>,
     /// Keep checkout contents opaque, including when membership ends and bytes remain on disk.
     pub(crate) member_directories: BTreeSet<std::path::PathBuf>,
     by_path: BTreeMap<String, String>,
@@ -42,6 +44,13 @@ pub(crate) struct AdoptedSubjects {
     /// Ids whose accepted definition is shared unsealed.
     public_definitions: BTreeSet<String>,
     pub(crate) staged_public: BTreeMap<String, ObjectId>,
+}
+
+#[derive(Debug)]
+pub(crate) struct RecordedMember {
+    pub(crate) path: String,
+    pub(crate) definition: String,
+    pub(crate) origin: crate::Derivation,
 }
 
 /// How an accepted subject's content is shared or restored across participants.
@@ -117,7 +126,9 @@ pub(crate) enum Pins {
 
 impl AcceptedSubject {
     pub(crate) fn public_snapshot(&self) -> Option<PublicSnapshot> {
-        self.content.as_ref().and_then(SharedContent::public_snapshot)
+        self.content
+            .as_ref()
+            .and_then(SharedContent::public_snapshot)
     }
 
     pub(crate) fn public_run(&self) -> Option<&RunRecord> {
@@ -235,7 +246,7 @@ impl AdoptedSubjects {
             if record.id != id {
                 return Err(Error::Invalid(format!("incorrect head for {id}")));
             }
-            if record.deleted && !id.starts_with("ev_d_") {
+            if record.deleted && !id.starts_with(crate::derivation::MEMBER_PREFIX) {
                 continue;
             }
             let record = record.opened(layout)?.unwrap_or(record);
@@ -260,8 +271,13 @@ impl AdoptedSubjects {
                 if record.derivation.is_none() {
                     let definition_hash = record.definition_revision();
                     let explicit_id = if definition_hash.is_some() {
-                        format::document::definition_in(&record.definition)
-                            .and_then(|doc| doc.get("id")?.as_str().map(str::to_owned))
+                        format::document::definition_in(&record.definition).and_then(|doc| {
+                            let declaring = match doc.get("each") {
+                                Some(each) => each.as_table()?,
+                                None => &doc,
+                            };
+                            declaring.get("id")?.as_str().map(str::to_owned)
+                        })
                     } else {
                         None
                     };
@@ -279,6 +295,17 @@ impl AdoptedSubjects {
                         definition_hash,
                         explicit_id,
                     });
+                }
+                if let Some(origin) = record.derivation {
+                    subjects
+                        .members
+                        .entry(origin.template.clone())
+                        .or_default()
+                        .push(RecordedMember {
+                            path: record.path,
+                            definition: record.definition,
+                            origin,
+                        });
                 }
                 if record.adoption != AcceptedSubject::default() {
                     subjects.entries.insert(id, record.adoption);

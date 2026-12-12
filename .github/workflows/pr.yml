@@ -51,12 +51,12 @@ jobs:
           import json, sys
           st = json.load(sys.stdin)["status"]
           diags = st.get("diagnostics", [])
-          pairs = st.get("pairs", [])
+          knowledge = st["knowledge"]
           bad = [
-              p for p in pairs
+              p for p in knowledge
               if p["currency"] in ("broken", "missing", "failed", "stale", "modified")
           ]
-          print(f"diagnostics={len(diags)} unhealthy_pairs={len(bad)} total_pairs={len(pairs)}")
+          print(f"diagnostics={len(diags)} unhealthy={len(bad)} total={len(knowledge)}")
           for d in diags: print("DIAG:", d)
           for p in bad: print("BAD:", p["currency"], p.get("id"), p.get("subject"))
           sys.exit(1 if (diags or bad) else 0)

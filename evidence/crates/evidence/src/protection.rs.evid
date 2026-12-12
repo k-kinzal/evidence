@@ -5,15 +5,15 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-16"
+at = "lines:1-17"
 from = "spec.ledger#heading:## Confidentiality"
 note = "The project key and the private state it seals."
 
 [[evidence]]
 id = "state-imports"
-at = "lines:15-16"
+at = "lines:13-17"
 from = ["spec.ledger#heading:## Confidentiality", "code.evidence.protection#lines:19-50"]
-note = "Imports for reading the private state of pairs from the selected Ledger record and local index."
+note = "Imports for reading the private state of knowledge from the selected Ledger record and local index."
 
 [[evidence]]
 id = "state-in"
@@ -26,7 +26,7 @@ note = "The private state of the given evidence ID, from the selected Ledger rec
 
 [[evidence]]
 id = "writable-state"
-at = "lines:25-37"
+at = "lines:25-38"
 from = [
   "spec.reproduction#heading:## Waiting for Content",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
@@ -35,12 +35,12 @@ note = "Refuses to replace an accepted version that is not yet restored: a plain
 
 [[evidence]]
 id = "shared-snapshots"
-at = "lines:26-36"
+at = "lines:27-35"
 from = [
   "spec.reproduction#heading:## What a Record Offers",
   "spec.ledger#heading:## Sharing Through Git and Peers",
 ]
-note = "The shared forms an accepted version can have: a replay object or a plaintext snapshot."
+note = "The shared forms a pending accepted version can have: a public plaintext snapshot or a confidential snapshot."
 
 [[evidence]]
 id = "open-state"
@@ -58,7 +58,7 @@ note = "Includes the unit tests kept in `tests/protection.rs`."
 id = "read-definition"
 at = "lines:52-84"
 from = "spec.model#heading:## Confidentiality"
-note = "Parses the definition and identifies the exact source bytes that were read."
+note = "Parses the definition and identifies the exact source bytes that were read; the private state of an evidence ID is loaded separately, a failure becoming a `protected-state` diagnostic."
 
 [meta]
 title = "crates/evidence/src/protection.rs"

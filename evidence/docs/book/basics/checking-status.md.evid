@@ -7,40 +7,40 @@ visibility = "public"
 id = "intro"
 at = "lines:1-6"
 from = [
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Commands",
-  "code.evidence-cli.commands#lines:361-404",
+  "code.evidence-cli.commands#lines:372-415",
 ]
-note = "Top-anchored: `status` answers what is no longer current and why, as the state of a pair defines and the `status` command reports."
+note = "Top-anchored: `status` answers what is no longer current and why, as the state of knowledge defines and the `status` command reports."
 
 [[evidence]]
 id = "what-status-compares"
 at = "heading:## What Status Compares"
 from = [
   "spec.freshness#heading:## The State of a Claim",
-  "spec.freshness#heading:## The State of a Pair",
-  "code.evidence.status#lines:1-23",
-  "code.evidence.status#lines:366-401",
-  "code.evidence-cli.commands#lines:396-403",
-  "test.evidence-cli.cli#lines:282-296",
+  "spec.freshness#heading:## The State of Knowledge",
+  "code.evidence.status#lines:1-21",
+  "code.evidence.status#lines:372-407",
+  "code.evidence-cli.commands#lines:407-414",
+  "test.evidence-cli.cli#lines:285-299",
 ]
-note = "Status writes nothing and compares the files and evidence files with the records, folding production and claim states into the pair and printing `Everything is up to date.` when nothing needs attention; the read-only test shows it writes nothing."
+note = "Status writes nothing and compares the files and evidence files with the records, folding production and claim states into the knowledge and printing `Everything is up to date.` when nothing needs attention; the read-only test shows it writes nothing."
 
 [[evidence]]
 id = "reading-the-output"
 at = "heading:## Reading the Output"
 from = [
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Output",
-  "code.evidence.status#lines:25-69",
-  "code.evidence.status#lines:419-494",
-  "code.evidence.status#lines:496-511",
-  "code.evidence-cli.commands#lines:373-392",
-  "code.evidence-cli.output#lines:61-68",
-  "test.evidence-cli.cli#lines:460-508",
-  "test.evidence.project#lines:1392-1407",
+  "code.evidence.status#lines:23-67",
+  "code.evidence.status#lines:450-551",
+  "code.evidence.status#lines:555-570",
+  "code.evidence-cli.commands#lines:384-403",
+  "code.evidence-cli.output#lines:61-70",
+  "test.evidence-cli.cli#lines:463-511",
+  "test.evidence.project#lines:1369-1384",
 ]
-note = "Each unhealthy pair is printed as its state word, ID, and subject with indented reasons and `#CLAIM` lines; the states and their order come from the state of a pair and the `Health` type, and the tests show stale, modified, and missing pairs and how they return to ok."
+note = "Each unhealthy piece of knowledge is printed as its state word, ID, and subject with indented reasons and `#CLAIM` lines; the states and their order come from the state of knowledge and the `Currency` type, and the tests show stale, modified, and missing knowledge and how they return to ok."
 
 [[evidence]]
 id = "diagnostics"
@@ -48,14 +48,14 @@ at = "heading:## Diagnostics"
 from = [
   "spec.interfaces#heading:## Validation",
   "code.evidence.format.diagnostic#lines:27-45",
-  "code.evidence.validate#lines:93-102",
-  "code.evidence.validate#lines:126-144",
-  "code.evidence.workspace#lines:512-550",
-  "code.evidence.workspace#lines:552-647",
+  "code.evidence.validate#lines:97-106",
+  "code.evidence.validate#lines:132-150",
+  "code.evidence.workspace#lines:833-871",
+  "code.evidence.workspace#lines:873-1001",
   "code.evidence.format.template#lines:42-68",
-  "test.evidence-cli.cli#lines:298-346",
+  "test.evidence-cli.cli#lines:301-349",
 ]
-note = "Diagnostics with severity, stable code, file, line, and pointer are printed below the pairs; the example codes (`schema`, `duplicate-id`, `unknown-ref`, `placeholder`, `claim-broken`, `missing-subject`) come from validation, and the published schema `schemas/evid.schema.json` is the one editors use."
+note = "Diagnostics with severity, stable code, file, line, and pointer are printed below the knowledge; the example codes (`schema`, `duplicate-id`, `unknown-ref`, `placeholder`, `claim-broken`, `missing-subject`) come from validation, and the published schema `schemas/evid.schema.json` is the one editors use."
 
 [[evidence]]
 id = "sharing-problems"
@@ -63,14 +63,14 @@ at = "heading:## Sharing Problems"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:396-403",
-  "code.evidence.distributed.worktree#lines:1604-1646",
-  "code.evidence.distributed.worktree#lines:1701-1745",
-  "code.evidence.distributed.worktree#lines:1719-1760",
-  "test.evidence.distributed.worktree#lines:199-243",
-  "test.evidence-cli.distributed#lines:308-382",
+  "code.evidence-cli.commands#lines:407-414",
+  "code.evidence.distributed.worktree#lines:1778-1818",
+  "code.evidence.distributed.worktree#lines:1874-1918",
+  "code.evidence.distributed.worktree#lines:1891-1904",
+  "test.evidence.distributed.worktree#lines:198-242",
+  "test.evidence-cli.distributed#lines:309-383",
 ]
-note = "After the pairs, status prints the Ledger's `local-only` notices with their reason and `conflict` notices for unresolved concurrent versions, as structure without content and merging define."
+note = "After the knowledge, status prints the Ledger's `local-only` notices with their reason and `conflict` notices for unresolved concurrent versions, as structure without content and merging define."
 
 [[evidence]]
 id = "what-status-does-not-show"
@@ -79,10 +79,10 @@ from = [
   "spec.freshness#heading:## What Is Guaranteed",
   "spec.verification#heading:## What Currency Leaves Open",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.status#lines:105-139",
-  "code.evidence.status#lines:554-608",
-  "code.evidence.distributed.inspect#lines:72-124",
-  "test.evidence.acceptance#lines:282-395",
+  "code.evidence.status#lines:103-137",
+  "code.evidence.status#lines:613-681",
+  "code.evidence.distributed.inspect#lines:73-143",
+  "test.evidence.acceptance#lines:283-390",
 ]
 note = "Status judges an editable subject only through the claims and inputs that rest on it, reads only local records, and does not establish correctness; `diff ID` shows the working changes."
 
@@ -92,16 +92,16 @@ at = "heading:## Status in Scripts"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:361-404",
-  "code.evidence.status#lines:71-103",
-  "code.evidence.status#lines:178-225",
-  "code.evidence.status#lines:242-278",
-  "code.evidence-cli.output#lines:70-80",
-  "code.evidence-cli.commands#lines:221-267",
-  "code.evidence-cli.commands#lines:284-354",
-  "test.evidence-cli.cli#lines:567-592",
+  "code.evidence-cli.commands#lines:372-415",
+  "code.evidence.status#lines:69-101",
+  "code.evidence.status#lines:176-223",
+  "code.evidence.status#lines:240-279",
+  "code.evidence-cli.output#lines:72-82",
+  "code.evidence-cli.commands#lines:228-278",
+  "code.evidence-cli.commands#lines:295-365",
+  "test.evidence-cli.cli#lines:570-595",
 ]
-note = "`status` exits 0 whatever it finds and emits one JSON envelope with pairs, diagnostics, distributed issues, and pending adoptions, each reason with a stable code; `update` exits 1 when a run fails or a pin is refused."
+note = "`status` exits 0 whatever it finds and emits one JSON envelope with knowledge, diagnostics, distributed issues, and pending adoptions, each reason with a stable code; `update` exits 1 when a run fails or a pin is refused."
 
 [meta]
 title = "Checking Status"

@@ -32,7 +32,7 @@ evidence wiki [-C <project>] tool (--list | <name> [<json>])
 `evidence wiki` presents an Evidence project as a wiki. It reads the project's evidence
 files, subjects, pins, and snapshots, and stores nothing of its own except its
 configuration (`.evidence-wiki/wiki.toml`) and the state and logs of scheduled agents
-(`.evidence-wiki/agents.json` and `.evidence-wiki/logs/`). Every pair in the project
+(`.evidence-wiki/agents.json` and `.evidence-wiki/logs/`). Every piece of knowledge in the project
 becomes a page:
 
 - A Markdown subject is rendered as an article.
@@ -55,7 +55,7 @@ ID, title, alias, path, and filename stem. Normalization ignores case and collap
 underscores and repeated spaces. Links to missing pages are marked as missing and navigate to
 search.
 
-Pages under the `pages` directory (default `wiki/`) are the wiki's own pages; pairs
+Pages under the `pages` directory (default `wiki/`) are the wiki's own pages; subjects
 elsewhere in the project serve as sources. The maintenance report (`check`) looks for
 Markdown files without an evidence file only inside the `pages` directory and reports
 sources that no page links to or cites.
@@ -66,8 +66,8 @@ sources that no page links to or cites.
 : Initialize a wiki in the project containing the `-C` directory, creating the Evidence
   project first if none exists. Writes `.evidence-wiki/wiki.toml`, creates a home page
   (`PAGES/home.md` and `PAGES/home.md.evid`)
-  unless an evidence ID `home` already exists, adds `wiki/agents.json` and `wiki/logs/`
-  to `.evidence/.gitignore`, and installs the bundled skills into `.claude/skills/`.
+  unless an evidence ID `home` already exists, writes `.evidence-wiki/.gitignore` ignoring
+  `agents.json` and `logs/`, and installs the bundled skills into `.claude/skills/`.
   Existing files are preserved and reported as `kept`, so `init` can be run again safely.
 
 `serve`
@@ -118,8 +118,9 @@ sources that no page links to or cites.
   along with its evidence file containing `[meta]` (`title`, `description`, `tags`,
   `author`) and `[meta.wiki]`. The ID defaults to the path within the `pages` directory with `/`
   replaced by `.` and the file extension removed (for example, `wiki/terms/sbom.md`
-  becomes `terms.sbom`). Refuses to proceed if the evidence file already exists, the ID
-  is already in use or invalid, or the path falls outside the project.
+  becomes `terms.sbom`). Refuses to proceed if the path already has an evidence definition,
+  the evidence file already exists, the ID is already in use or invalid, or the path falls
+  outside the project.
 
 `agents`
 : `list` (the default) prints each configured agent with its interval, last run, and
@@ -148,7 +149,7 @@ start—or, if it has never run, one interval after the server starts. With
 due. An agent without an `interval` runs only on demand: from `agents.html`, via
 `POST /api/agents/NAME/run`, or via `evidence wiki agents run NAME`. A run is terminated
 after its `timeout` (default one hour). Standard output and standard error are written to
-`.evidence-wiki/logs/NAME/TIME.log`, retaining the 20 most recent logs, and the last run
+`.evidence-wiki/logs/NAME/TIME-SEQ.log`, retaining the 20 most recent logs, and the last run
 timestamp is saved in `.evidence-wiki/agents.json` so restarting the server does not
 immediately re-run every agent.
 
@@ -340,7 +341,7 @@ Unknown keys cause an error.
 
 `pages`
 : The directory, relative to the project root, where wiki pages are stored. Defaults to
-  `wiki`. Pairs outside it are treated as sources.
+  `wiki`. Subjects outside it are treated as sources.
 
 `exclude`
 : A list of subject path prefixes excluded from the wiki. Defaults to empty.
@@ -373,7 +374,7 @@ Unknown keys cause an error.
     to `true`.
   - `env`: Table of additional environment variables.
 
-The project's Evidence configuration applies as usual to the pairs that `evidence wiki`
+The project's Evidence configuration applies as usual to the knowledge that `evidence wiki`
 reads.
 
 ## Output
@@ -425,11 +426,13 @@ $ evidence wiki init --no-skills
 wrote .evidence-wiki/wiki.toml
 wrote wiki/home.md
 wrote wiki/home.md.evid
-wrote .evidence/.gitignore
+wrote .evidence-wiki/.gitignore
 next: `evidence-wiki serve`, or `claude -p /evidence-wiki` to let an agent fill the wiki
 $ evidence wiki init --no-skills
 kept  .evidence-wiki/wiki.toml
 kept  wiki/home.md
+kept  wiki/home.md.evid
+kept  .evidence-wiki/.gitignore
 next: `evidence-wiki serve`, or `claude -p /evidence-wiki` to let an agent fill the wiki
 ```
 
@@ -569,7 +572,7 @@ evidence-wiki: 1 scheduled agent(s); see http://127.0.0.1:52931/agents.html
 ```
 
 ```console
-$ cat .evidence-wiki/logs/hello/20261128T070651Z.log
+$ cat .evidence-wiki/logs/hello/20261128T07065157601Z-0000.log
 # agent hello (start)
 # run: ["sh", "-c", "echo agent=$EVIDENCE_WIKI_AGENT url=$EVIDENCE_WIKI_URL mcp=$EVIDENCE_WIKI_MCP greeting=$GREETING"]
 # started: 2026-11-28T07:06:51.57601Z
@@ -590,9 +593,9 @@ Run agents manually, for example from `cron`:
 
 ```console
 $ evidence wiki agents run hello
-ok (exit 0); log: .evidence-wiki/logs/hello/20261128T070701Z.log
+ok (exit 0); log: .evidence-wiki/logs/hello/20261128T070701204118Z-0000.log
 $ evidence wiki agents run broken
-failed (exit 4); log: .evidence-wiki/logs/broken/20261128T070702Z.log
+failed (exit 4); log: .evidence-wiki/logs/broken/20261128T070702311907Z-0000.log
 $ evidence wiki agents
 hello            every 24h      last 2026-11-28 07:07 UTC (ok)  sh -c echo agent=$EVIDENCE_WIKI_AGENT url=$EVIDENCE_WIKI_URL mcp=$EVIDENCE_WIKI_MCP greeting=$GREETING
 broken           every -        last 2026-11-28 07:07 UTC (failed)  sh -c exit 4

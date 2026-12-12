@@ -1,4 +1,4 @@
-//! Status of pairs, commands, and manual evidence entries.
+//! Status of knowledge, commands, and manual evidence entries.
 //!
 //! Evaluation compares current versions with records without writing. Run success,
 //! matching pins, elapsed intervals, outside modifications, schema compliance, and
@@ -13,14 +13,14 @@ use jiff::Timestamp;
 use serde::Serialize;
 
 use crate::fingerprint;
-use crate::format::{Command, KnowledgeOrigin, EvidenceEntry, FromRefs, RefVersion, Reference};
-use crate::state::{RunRecord, SnapshotStorage};
+use crate::format::{Command, EvidenceEntry, FromRefs, KnowledgeOrigin, RefVersion, Reference};
 use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot};
+use crate::state::{RunRecord, SnapshotStorage};
 use crate::storage_policy;
 use crate::subject_schema;
-use crate::workspace::{Pair, Workspace};
+use crate::workspace::{Knowledge, Workspace};
 
-/// Overall health of a pair, ordered from best to worst.
+/// Overall health of a piece of knowledge, ordered from best to worst.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Currency {
@@ -237,9 +237,9 @@ pub struct CommandStatus {
     pub failed_at: Option<Timestamp>,
 }
 
-/// Status of a pair.
+/// Status of a piece of knowledge.
 #[derive(Debug, Clone, Serialize)]
-pub struct PairStatus {
+pub struct KnowledgeStatus {
     /// The latest local recovery or execution observation for the adopted subject.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub observation: Option<crate::state::SubjectObservation>,
@@ -256,11 +256,11 @@ pub struct PairStatus {
     pub notices: Vec<Notice>,
     /// Subject path relative to the project root.
     pub subject: String,
-    /// Project-relative definition address. Rule-derived addresses are logical.
+    /// Project-relative definition address. Addresses of template-rendered definitions are logical.
     pub evid: String,
-    /// Source of a rule-derived definition.
+    /// Grounds of a definition rendered by a template.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub derivation: Option<crate::DefinitionDerivation>,
+    pub derivation: Option<crate::Derivation>,
     /// The current version of the subject (adopted, or captured from the file).
     pub snapshot: Option<String>,
     /// Automated commands.
@@ -271,7 +271,7 @@ pub struct PairStatus {
     pub claims: Vec<ClaimStatus>,
 }
 
-impl PairStatus {
+impl KnowledgeStatus {
     fn push(&mut self, reason: Reason) {
         self.currency = self.currency.max(reason.currency);
         self.reasons.push(reason);
@@ -281,40 +281,40 @@ impl PairStatus {
 /// Maximum size of covered text kept as a re-anchoring hint.
 pub(crate) const ANCHOR_LIMIT: usize = 4096;
 
-/// Computes the status of every pair.
-pub(crate) fn statuses(ws: &Workspace, now: Timestamp) -> Vec<PairStatus> {
+/// Computes the status of all knowledge.
+pub(crate) fn statuses(ws: &Workspace, now: Timestamp) -> Vec<KnowledgeStatus> {
     statuses_with(&Resolver::for_inspection(ws), now)
 }
 
-pub(crate) fn statuses_with(resolver: &Resolver<'_>, now: Timestamp) -> Vec<PairStatus> {
+pub(crate) fn statuses_with(resolver: &Resolver<'_>, now: Timestamp) -> Vec<KnowledgeStatus> {
     resolver
         .ws
-        .pairs()
+        .knowledge()
         .iter()
         .map(|p| status_with(resolver, p, now))
         .collect()
 }
 
-/// Computes the status of one pair at time `now`.
-pub(crate) fn status(ws: &Workspace, pair: &Pair, now: Timestamp) -> PairStatus {
-    status_with(&Resolver::for_inspection(ws), pair, now)
+/// Computes the status of one piece of knowledge at time `now`.
+pub(crate) fn status(ws: &Workspace, knowledge: &Knowledge, now: Timestamp) -> KnowledgeStatus {
+    status_with(&Resolver::for_inspection(ws), knowledge, now)
 }
 
-fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStatus {
+fn status_with(resolver: &Resolver<'_>, knowledge: &Knowledge, now: Timestamp) -> KnowledgeStatus {
     let ws = resolver.ws;
-    let file = &pair.file;
-    let state = pair.state();
+    let file = &knowledge.definition;
+    let state = knowledge.state();
     let mode = file.origin();
-    let mut out = PairStatus {
+    let mut out = KnowledgeStatus {
         observation: state.observation,
-        id: pair.id.clone(),
+        id: knowledge.id.clone(),
         origin: mode,
         currency: Currency::Ok,
         reasons: Vec::new(),
         notices: Vec::new(),
-        subject: pair.subject_rel.clone(),
-        evid: pair.evid_rel.clone(),
-        derivation: pair.derivation.clone(),
+        subject: knowledge.subject_rel.clone(),
+        evid: knowledge.evid_rel.clone(),
+        derivation: knowledge.derivation().cloned(),
         snapshot: None,
         commands: Vec::new(),
         claims: Vec::new(),
@@ -322,7 +322,7 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
 
     if let Some((entry, cmd_name, cmd)) = file.subject_producer() {
         for r in entry.from.refs() {
-            if !r.is_fixed() && ws.resolve_ref(pair, r).is_none() {
+            if !r.is_fixed() && ws.resolve_ref(knowledge, r).is_none() {
                 out.push(Reason::new(
                     Currency::Broken,
                     "unknown-ref",
@@ -331,7 +331,7 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
             }
         }
         if let Some(cmd) = cmd {
-            let reasons = command_reasons_with(resolver, pair, entry, cmd_name, cmd, now);
+            let reasons = command_reasons_with(resolver, knowledge, entry, cmd_name, cmd, now);
             let record = state.runs.get(cmd_name);
             let failure = state.failures.get(cmd_name);
             for r in &reasons {
@@ -350,7 +350,7 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
         }
     }
 
-    if mode == KnowledgeOrigin::Written && !pair.subject_path.exists() {
+    if mode == KnowledgeOrigin::Written && !knowledge.subject_path.exists() {
         out.push(Reason::new(
             Currency::Missing,
             "subject-missing",
@@ -359,12 +359,16 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
     }
 
     if file.schema.is_some() {
-        for diag in subject_schema::check_pair(pair, ws.root()) {
-            out.push(Reason::new(Currency::Broken, "subject-schema", diag.message));
+        for diag in subject_schema::check_knowledge(knowledge, ws.root()) {
+            out.push(Reason::new(
+                Currency::Broken,
+                "subject-schema",
+                diag.message,
+            ));
         }
     }
 
-    let evals = evaluate_claims_at(resolver, pair, now);
+    let evals = evaluate_claims_at(resolver, knowledge, now);
     for eval in &evals {
         let c = &eval.status;
         let causes = || {
@@ -401,7 +405,7 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
         }
     }
     out.claims = evals.into_iter().map(|e| e.status).collect();
-    out.snapshot = resolver.current_snapshot(pair).map(|s| s.to_string());
+    out.snapshot = resolver.current_snapshot(knowledge).map(|s| s.to_string());
     out
 }
 
@@ -409,30 +413,30 @@ fn status_with(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> PairStat
 /// planner, so both see the same facts.
 pub(crate) fn command_reasons(
     ws: &Workspace,
-    pair: &Pair,
+    knowledge: &Knowledge,
     entry: &EvidenceEntry,
     cmd_name: &str,
     cmd: &Command,
     now: Timestamp,
 ) -> Vec<Reason> {
-    command_reasons_with(&Resolver::new(ws), pair, entry, cmd_name, cmd, now)
+    command_reasons_with(&Resolver::new(ws), knowledge, entry, cmd_name, cmd, now)
 }
 
 pub(crate) fn attempt_basis(
     resolver: &Resolver<'_>,
-    pair: &Pair,
+    knowledge: &Knowledge,
     entry: &EvidenceEntry,
     name: &str,
     command: &Command,
 ) -> ObjectId {
-    let method = fingerprint::command(pair, entry, name, command, resolver.ws.root());
+    let method = fingerprint::command(knowledge, entry, name, command, resolver.ws.root());
     let inputs: Vec<_> = entry
         .from
         .entries()
         .into_iter()
         .map(|(_, input)| {
             resolver
-                .version_of(pair, input)
+                .version_of(knowledge, input)
                 .and_then(|v| {
                     let fragment = resolver.fragment(&v, input.path(), input.selector())?;
                     Ok((fragment.unwrap_or(v.snapshot()), v.storage()))
@@ -445,13 +449,13 @@ pub(crate) fn attempt_basis(
 
 fn command_reasons_with(
     resolver: &Resolver<'_>,
-    pair: &Pair,
+    knowledge: &Knowledge,
     entry: &EvidenceEntry,
     cmd_name: &str,
     cmd: &Command,
     now: Timestamp,
 ) -> Vec<Reason> {
-    let state = pair.state();
+    let state = knowledge.state();
     let record = state.runs.get(cmd_name);
     let mut out = Vec::new();
     if let Some(failure) = state.failures.get(cmd_name)
@@ -465,7 +469,7 @@ fn command_reasons_with(
         if let Some(basis) = failure.basis
             && record.is_none()
         {
-            if basis != attempt_basis(resolver, pair, entry, cmd_name, cmd) {
+            if basis != attempt_basis(resolver, knowledge, entry, cmd_name, cmd) {
                 out.push(Reason::new(
                     Currency::Stale,
                     "input-changed",
@@ -499,7 +503,7 @@ fn command_reasons_with(
             return out;
         }
         if let Some(definition) = state.shared_baseline {
-            if crate::plain::definition_id(pair) != Some(definition) {
+            if crate::plain::definition_id(knowledge) != Some(definition) {
                 out.push(Reason::new(
                     Currency::Stale,
                     "command-changed",
@@ -513,14 +517,14 @@ fn command_reasons_with(
                 ));
             }
             let adopted = state.content.as_ref().map(|c| c.snapshot);
-            if !pair.subject_path.exists() {
+            if !knowledge.subject_path.exists() {
                 out.push(Reason::new(
                     Currency::Missing,
                     "output-missing",
                     "subject was deleted; `evidence update` restores it",
                 ));
             } else if let Some(adopted) = adopted
-                && disk_snapshot(&pair.subject_path) != Some(adopted)
+                && disk_snapshot(&knowledge.subject_path) != Some(adopted)
             {
                 out.push(Reason::new(
                     Currency::Modified,
@@ -533,7 +537,7 @@ fn command_reasons_with(
             }
             return out;
         }
-        let missing = !pair.subject_path.exists();
+        let missing = !knowledge.subject_path.exists();
         out.push(Reason::new(
             if missing {
                 Currency::Missing
@@ -545,7 +549,9 @@ fn command_reasons_with(
         ));
         return out;
     };
-    if record.fingerprint != fingerprint::command(pair, entry, cmd_name, cmd, resolver.ws.root()) {
+    if record.fingerprint
+        != fingerprint::command(knowledge, entry, cmd_name, cmd, resolver.ws.root())
+    {
         out.push(Reason::new(
             Currency::Stale,
             "command-changed",
@@ -562,19 +568,19 @@ fn command_reasons_with(
             ));
         }
     }
-    out.extend(input_reasons(resolver, pair, entry, record));
+    out.extend(input_reasons(resolver, knowledge, entry, record));
     if state
         .content
         .as_ref()
         .is_some_and(|c| c.storage == SnapshotStorage::Plain)
     {
-        let mut deps = storage_policy::subject_dependencies(pair, &mut |r| {
-            storage_policy::reference_storage(resolver, pair, r)
+        let mut deps = storage_policy::subject_dependencies(knowledge, &mut |r| {
+            storage_policy::reference_storage(resolver, knowledge, r)
         });
         for input in record.inputs.values() {
             deps.add(&input.id, input.storage);
         }
-        if deps.decide(resolver, pair) != Ok(SnapshotStorage::Plain) {
+        if deps.decide(resolver, knowledge) != Ok(SnapshotStorage::Plain) {
             out.push(Reason::new(
                 Currency::Stale,
                 "storage-changed",
@@ -583,14 +589,14 @@ fn command_reasons_with(
         }
     }
     let adopted = state.content.as_ref().map(|c| c.snapshot);
-    if !pair.subject_path.exists() {
+    if !knowledge.subject_path.exists() {
         out.push(Reason::new(
             Currency::Missing,
             "output-missing",
             "subject was deleted; `evidence update` restores it",
         ));
     } else if let Some(adopted) = adopted
-        && disk_snapshot(&pair.subject_path) != Some(adopted)
+        && disk_snapshot(&knowledge.subject_path) != Some(adopted)
     {
         out.push(Reason::new(
             Currency::Modified,
@@ -606,7 +612,7 @@ fn command_reasons_with(
 
 fn input_reasons(
     resolver: &Resolver<'_>,
-    pair: &Pair,
+    knowledge: &Knowledge,
     entry: &EvidenceEntry,
     record: &RunRecord,
 ) -> Vec<Reason> {
@@ -618,7 +624,7 @@ fn input_reasons(
             // A fixed input changes only when its definition does (a command change).
             continue;
         }
-        let Some(target) = resolver.ws.resolve_ref(pair, input) else {
+        let Some(target) = resolver.ws.resolve_ref(knowledge, input) else {
             out.push(Reason::new(
                 Currency::Stale,
                 "input-missing",
@@ -627,10 +633,14 @@ fn input_reasons(
             continue;
         };
         // Not produced yet: the upstream command is pending, not this one.
-        let now = match resolver.version_of(pair, input) {
+        let now = match resolver.version_of(knowledge, input) {
             Ok(version) => version,
             Err(e @ ResolveError::StorageConflict(_)) => {
-                out.push(Reason::new(Currency::Stale, "storage-changed", e.to_string()));
+                out.push(Reason::new(
+                    Currency::Stale,
+                    "storage-changed",
+                    e.to_string(),
+                ));
                 continue;
             }
             Err(e) => {
@@ -670,41 +680,41 @@ fn input_reasons(
     out
 }
 
-/// The current version of a pair's subject and its UTF-8 text (if text).
+/// The current version of a subject and its UTF-8 text (if text).
 pub(crate) fn subject_version_and_text(
     resolver: &Resolver<'_>,
-    pair: &Pair,
+    knowledge: &Knowledge,
 ) -> Result<(Version, Result<String, ResolveError>), ResolveError> {
-    let version = resolver.current(pair)?;
+    let version = resolver.current(knowledge)?;
     let text = resolver.text(&version, None);
     Ok((version, text))
 }
 
-/// Evaluates the current ranges and freshness of a pair's manual evidence entries.
+/// Evaluates the current ranges and freshness of the manual evidence entries of a piece of knowledge.
 pub(crate) fn evaluate_claims_at(
     resolver: &Resolver<'_>,
-    pair: &Pair,
+    knowledge: &Knowledge,
     now: Timestamp,
 ) -> Vec<crate::ClaimSelection> {
-    let citations = pair.file.citations();
+    let citations = knowledge.definition.citations();
     if citations.is_empty() {
         return Vec::new();
     }
-    let subject = subject_version_and_text(resolver, pair);
+    let subject = subject_version_and_text(resolver, knowledge);
     citations
         .into_iter()
-        .map(|entry| evaluate_entry(resolver, pair, entry, &subject, now))
+        .map(|entry| evaluate_entry(resolver, knowledge, entry, &subject, now))
         .collect()
 }
 
 fn evaluate_entry(
     resolver: &Resolver<'_>,
-    pair: &Pair,
+    knowledge: &Knowledge,
     entry: &EvidenceEntry,
     subject: &Result<(Version, Result<String, ResolveError>), ResolveError>,
     now: Timestamp,
 ) -> crate::ClaimSelection {
-    let state = pair.state();
+    let state = knowledge.state();
     let key = entry.key();
     let pin = state.pins.get(&key);
     let refs = entry.from.refs();
@@ -724,7 +734,7 @@ fn evaluate_entry(
         pinned_run: pin.and_then(|p| p.run.clone()),
     };
 
-    // The subject side: always the current version of this pair.
+    // The subject side: always the current version of this knowledge.
     let mut span = None;
     let mut claimed: Option<ObjectId> = None;
     match subject {
@@ -771,7 +781,7 @@ fn evaluate_entry(
     let pinned_reference = |index: usize, reference: &Reference| {
         let records = &pin?.evidence;
         let key = reference.key();
-        let target = pair.resolve_target(&reference.target);
+        let target = knowledge.resolve_target(&reference.target);
         // Older pins used the display form even for references containing delimiters.
         // The declaration order and resolved target recover their original association.
         let matches = |p: &crate::state::PinnedReference| {
@@ -785,10 +795,10 @@ fn evaluate_entry(
     };
     let mut resolved = Vec::new();
     for (index, reference) in refs.iter().enumerate() {
-        let r = resolver.resolve(pair, reference);
+        let r = resolver.resolve(knowledge, reference);
         let ref_key = reference.key();
         let pinned = pinned_reference(index, reference);
-        let resolved_id = pair
+        let resolved_id = knowledge
             .resolve_target(&reference.target)
             .unwrap_or(&reference.target)
             .to_owned();
@@ -811,10 +821,10 @@ fn evaluate_entry(
             Ok(found) => {
                 status
                     .notices
-                    .extend(current_difference(resolver, pair, reference, found));
+                    .extend(current_difference(resolver, knowledge, reference, found));
                 status
                     .notices
-                    .extend(pending_reference(resolver, pair, reference, now));
+                    .extend(pending_reference(resolver, knowledge, reference, now));
             }
         }
         resolved.push(r);
@@ -823,7 +833,7 @@ fn evaluate_entry(
     let mut selected = BTreeSet::new();
     for query in entry.from.queries() {
         match resolver.select(query) {
-            Ok(found) => selected.extend(found.into_iter().filter(|t| t.id != pair.id)),
+            Ok(found) => selected.extend(found.into_iter().filter(|t| t.id != knowledge.id)),
             Err(e) => status.push(
                 ClaimState::Broken,
                 "query-invalid",
@@ -914,7 +924,7 @@ fn evaluate_entry(
 /// For a fixed reference: how its revision differs from the target's current version.
 fn current_difference(
     resolver: &Resolver<'_>,
-    from_pair: &Pair,
+    from_knowledge: &Knowledge,
     reference: &Reference,
     fixed: &crate::snapshot::Resolved,
 ) -> Option<Notice> {
@@ -927,7 +937,7 @@ fn current_difference(
         message,
     };
     let key = reference.key();
-    let Some(target) = resolver.ws.resolve_ref(from_pair, reference) else {
+    let Some(target) = resolver.ws.resolve_ref(from_knowledge, reference) else {
         return Some(notice(
             "current-unavailable",
             format!(
@@ -971,18 +981,18 @@ fn current_difference(
     }
 }
 
-/// For a current reference: the referenced pair's own command is waiting to run.
+/// For a current reference: the referenced knowledge's own command is waiting to run.
 fn pending_reference(
     resolver: &Resolver<'_>,
-    from_pair: &Pair,
+    from_knowledge: &Knowledge,
     reference: &Reference,
     now: Timestamp,
 ) -> Option<Notice> {
     if reference.is_fixed() {
         return None;
     }
-    let target = resolver.ws.resolve_ref(from_pair, reference)?;
-    let (entry, cmd_name, cmd) = target.file.subject_producer()?;
+    let target = resolver.ws.resolve_ref(from_knowledge, reference)?;
+    let (entry, cmd_name, cmd) = target.definition.subject_producer()?;
     let cmd = cmd?;
     let reasons = command_reasons_with(resolver, target, entry, cmd_name, cmd, now);
     if reasons.iter().any(|reason| reason.code == "run-failed") {

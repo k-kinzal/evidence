@@ -72,5 +72,8 @@ fn main() -> Result<(), span_select::SelectError> {
 |---------|--------|
 | `serde` | `Serialize` / `Deserialize` for `Selector` and `LineRange`, in the TOML forms above |
 | `schemars` | JSON Schema for those types (implies `serde`) |
+| `yaml` | The `Yaml` selector; without it the selector fails as disabled |
+| `xml` | The `XPath` selector; without it the selector fails as disabled |
+| `html` | The `Css` selector; without it the selector fails as disabled |
 
 License: MIT OR Apache-2.0.

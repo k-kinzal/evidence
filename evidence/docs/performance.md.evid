@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "commands"
 at = "lines:1-11"
-from = ["bench.core-ledger", "manifest.evidence#lines:46-48"]
+from = ["bench.core-ledger", "manifest.evidence#lines:47-49"]
 
 [[evidence]]
 id = "workloads"

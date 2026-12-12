@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "test-header"
-at = "lines:1-7"
+at = "lines:1-1"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.coverage#lines:5-20",
@@ -18,7 +18,7 @@ at = "lines:3-25"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.interfaces#heading:### Global Options",
-  "code.evidence-assess.coverage#lines:615-640",
+  "code.evidence-assess.coverage#lines:605-613",
   "code.evidence-assess.coverage",
 ]
 note = "Each line status of claim coverage has the same fixed-width word with and without color."

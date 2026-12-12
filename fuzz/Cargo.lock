@@ -384,6 +384,7 @@ name = "evidence"
 version = "0.1.0"
 dependencies = [
  "evidence-ledger",
+ "evidence-template",
  "frogql",
  "ignore",
  "jiff",
@@ -436,6 +437,13 @@ dependencies = [
  "tracing",
  "url",
  "zeroize",
+]
+
+[[package]]
+name = "evidence-template"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]

@@ -16,7 +16,7 @@ from = [
   "spec.extensions.wiki#heading:## Pages",
   "spec.extensions.wiki#heading:## Categories",
   "code.evidence-wiki.wiki#lines:205-214",
-  "code.evidence-wiki.wiki#lines:692-793",
+  "code.evidence-wiki.wiki#lines:691-797",
 ]
 note = "Builds a project with a home page, a term with an alias, a category page, a page without an evidence file, a table source, an unused source, and an attachment, and opens it as a wiki."
 
@@ -30,8 +30,8 @@ from = [
   "code.evidence-wiki.wiki#lines:160-164",
   "code.evidence-wiki.wiki#lines:323-373",
   "code.evidence-wiki.wiki#lines:380-428",
-  "code.evidence-wiki.wiki#lines:496-655",
-  "code.evidence-wiki.wiki#lines:692-793",
+  "code.evidence-wiki.wiki#lines:495-654",
+  "code.evidence-wiki.wiki#lines:691-797",
 ]
 note = "Verifies name resolution by ID, alias, normalized title and subject path, missing names, titles from the first heading, backlinks, category membership declared by members, wanted categories, the home page, table views, and tags."
 
@@ -40,9 +40,9 @@ id = "test-search-and-grep"
 at = "lines:144-174"
 from = [
   "spec.extensions.wiki#heading:## Search and Grep",
-  "code.evidence-wiki.search#lines:25-58",
-  "code.evidence-wiki.search#lines:82-216",
-  "code.evidence-wiki.search#lines:264-316",
+  "code.evidence-wiki.search#lines:25-61",
+  "code.evidence-wiki.search#lines:85-219",
+  "code.evidence-wiki.search#lines:274-329",
 ]
 note = "Verifies that search ranks an alias match, narrows to a category, requires every term and quoted phrase, and that grep finds lines of a table page by case-insensitive regular expression."
 
@@ -51,11 +51,13 @@ id = "test-check-reports-what-is-missing"
 at = "lines:176-361"
 from = [
   "spec.extensions.wiki#heading:### The Maintenance Report",
+  "spec.extensions.wiki#heading:## Search and Grep",
+  "code.evidence-wiki.search#lines:140-219",
   "code.evidence-wiki.check#lines:179-379",
   "code.evidence-wiki.check#lines:388-515",
   "code.evidence-wiki.check#lines:532-654",
 ]
-note = "Verifies the maintenance report's wanted pages and categories, unpaired files, outdated categories, unused sources, term candidates, unlinked mentions, uncited pages, and that each finding names its skill."
+note = "Verifies search ranking by title, alias, metadata, and body; the maintenance report's wanted pages and categories, unpaired files, outdated categories, unused sources, term candidates, unlinked mentions, uncited pages, and that each finding names its skill; and that ambiguous links and an unreadable evidence file are reported while a hidden broken page is left out of the stale list."
 
 [[evidence]]
 id = "test-renders-pages"
@@ -68,8 +70,8 @@ from = [
   "code.evidence-wiki.html#lines:45-48",
   "code.evidence-wiki.html#lines:154-249",
   "code.evidence-wiki.html#lines:370-487",
-  "code.evidence-wiki.html#lines:602-1135",
-  "code.evidence-wiki.html#lines:1504-1532",
+  "code.evidence-wiki.html#lines:602-1137",
+  "code.evidence-wiki.html#lines:1506-1534",
 ]
 note = "Verifies rendered pages: wiki and missing links, embedded tables, locally served diagram libraries under a Content Security Policy, aliases, no file paths, categories, the Evidence and Evidence-for sections, history, attachments, category member lists, SQL only on the server, and the search index."
 
@@ -79,8 +81,8 @@ at = "lines:453-554"
 from = [
   "spec.extensions.wiki#heading:## Categories",
   "code.evidence-wiki.html#lines:602-803",
-  "code.evidence-wiki.html#lines:1158-1211",
-  "code.evidence-wiki.html#lines:1676-1705",
+  "code.evidence-wiki.html#lines:1160-1213",
+  "code.evidence-wiki.html#lines:1678-1707",
 ]
 note = "Verifies that a category page lists its subcategories, that an empty category says so and links to its parent, and that the categories page nests subcategories as a tree."
 
@@ -105,7 +107,7 @@ from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "code.evidence-wiki.markdown#lines:377-402",
   "code.evidence-wiki.markdown#lines:414-650",
-  "code.evidence-wiki.html#lines:1640-1648",
+  "code.evidence-wiki.html#lines:1642-1650",
 ]
 note = "Verifies that a claim's marker follows the last paragraph or list item inside its range, or the innermost block containing its last line, and that a claim whose range cannot be found is listed without a marker."
 
@@ -115,9 +117,9 @@ at = "lines:856-890"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## Rendering and Safety",
-  "code.evidence-wiki.export#lines:31-71",
-  "code.evidence-wiki.export#lines:72-86",
-  "code.evidence-wiki.export#lines:87-121",
+  "code.evidence-wiki.export#lines:31-79",
+  "code.evidence-wiki.export#lines:80-94",
+  "code.evidence-wiki.export#lines:95-180",
   "code.evidence-wiki.assets#lines:50-61",
   "code.evidence-wiki.assets#lines:50-69",
   "code.evidence-wiki.assets#lines:50-165",
@@ -137,7 +139,7 @@ from = [
   "spec.extensions.wiki#heading:### Tools for Agents",
   "code.evidence-wiki.mcp#lines:149-196",
   "code.evidence-wiki.mcp#lines:406-410",
-  "code.evidence-wiki.mcp#lines:424-449",
+  "code.evidence-wiki.mcp#lines:424-453",
 ]
 note = "The integration test checks MCP initialization, notifications, representative tools, and errors for unknown methods or targets."
 
@@ -147,8 +149,8 @@ at = "lines:981-1048"
 from = [
   "spec.extensions.wiki#heading:### Tools for Agents",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
-  "code.evidence-wiki.mcp#lines:499-612",
-  "code.evidence-wiki.mcp#lines:706-789",
+  "code.evidence-wiki.mcp#lines:503-616",
+  "code.evidence-wiki.mcp#lines:710-793",
 ]
 note = "Verifies that the evidence tool reports how a generated page is produced and its last successful run, and that read_page slices text by characters with a continuation offset."
 
@@ -161,7 +163,7 @@ from = [
   "code.evidence-wiki.mcp#lines:198-207",
   "code.evidence-wiki.mcp#lines:256-270",
   "code.evidence-wiki.mcp#lines:304-404",
-  "code.evidence-wiki.mcp#lines:632-704",
+  "code.evidence-wiki.mcp#lines:636-708",
 ]
 note = "Verifies list_pages paging and kind filters, browse of directories, links by direction with category members, resolve, the maintenance tool returning the report, and that a batch is answered in order without notifications."
 
@@ -172,10 +174,10 @@ from = [
   "spec.extensions.wiki#heading:### Tools for Agents",
   "spec.extensions.wiki#heading:## Search and Grep",
   "code.evidence-wiki.mcp#lines:272-287",
-  "code.evidence-wiki.mcp#lines:424-449",
-  "code.evidence-wiki.mcp#lines:499-630",
-  "code.evidence-wiki.search#lines:264-316",
-  "code.evidence-wiki.table#lines:271-352",
+  "code.evidence-wiki.mcp#lines:424-453",
+  "code.evidence-wiki.mcp#lines:503-634",
+  "code.evidence-wiki.search#lines:274-329",
+  "code.evidence-wiki.table#lines:280-376",
 ]
 note = "Verifies that read_page describes a table, query_table runs read-only SQL, grep returns lines with context filtered by kind, a missing section is reported, and an unknown page suggests similar ones."
 
@@ -185,9 +187,9 @@ at = "lines:1195-1298"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence-wiki.html#lines:895-1135",
-  "code.evidence-wiki.html#lines:1566-1588",
-  "code.evidence-wiki.html#lines:1590-1648",
+  "code.evidence-wiki.html#lines:895-1137",
+  "code.evidence-wiki.html#lines:1568-1590",
+  "code.evidence-wiki.html#lines:1592-1650",
 ]
 note = "Verifies that a claim's evidence quotes the cited passage as escaped plain text with its page and section, states matched, stale and broken claims in words, lists the citing statement under Evidence for, and shows the pin with its recorder in the history."
 
@@ -196,12 +198,12 @@ id = "test-due-production-and-hand-edited-subject"
 at = "lines:1300-1355"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "code.evidence-wiki.html#lines:602-803",
-  "code.evidence-wiki.html#lines:1650-1674",
+  "code.evidence-wiki.html#lines:1652-1676",
 ]
-note = "Verifies that the notice above a page names the pair's state, distinguishing a production that is due from a subject edited by hand after its production wrote it."
+note = "Verifies that the notice above a page names the state of the knowledge, distinguishing a production that is due from a subject edited by hand after its production wrote it."
 
 [[evidence]]
 id = "test-quotes-only-selected-passages"
@@ -210,7 +212,7 @@ from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.interfaces#heading:## Selectors",
   "code.evidence-wiki.html#lines:1013-1081",
-  "code.evidence-wiki.html#lines:1590-1638",
+  "code.evidence-wiki.html#lines:1592-1640",
 ]
 note = "Verifies that a quote contains only the passage the citation selects, by lines, marker, or JSON pointer, as plain text without tables, images, or code."
 
@@ -221,18 +223,18 @@ from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "code.evidence-wiki.html#lines:895-966",
 ]
-note = "Verifies that a page's history lists, newest first, changed, unchanged and failed runs of its production with their dates and the inputs they read."
+note = "Verifies that after changed, unchanged, and failed runs of a page's production, its history lists the recorded updates newest first with their dates, and the page shows the generated text and names its input."
 
 [[evidence]]
 id = "test-subject-formats-and-downloads"
 at = "lines:1502-1597"
 from = [
   "spec.extensions.wiki#heading:## Pages",
-  "code.evidence-wiki.wiki#lines:692-793",
+  "code.evidence-wiki.wiki#lines:691-797",
   "code.evidence-wiki.html#lines:357-367",
   "code.evidence-wiki.html#lines:509-803",
-  "code.evidence-wiki.html#lines:1721-1733",
-  "code.evidence-wiki.mcp#lines:499-612",
+  "code.evidence-wiki.html#lines:1723-1735",
+  "code.evidence-wiki.mcp#lines:503-616",
 ]
 note = "Verifies how a page shows its subject by format: text with escaping, a directory's files, binary files as downloads with their sizes, an absent subject, an unreadable table, the generated overview home, and the same cases through read_page."
 
@@ -246,7 +248,7 @@ from = [
   "code.evidence-wiki.scaffold#lines:11-45",
   "code.evidence-wiki.scaffold#lines:94-168",
   "code.evidence-wiki.scaffold#lines:206-223",
-  "code.evidence-wiki.scaffold#lines:284-403",
+  "code.evidence-wiki.scaffold#lines:284-407",
 ]
 note = "Verifies that init writes a home page and installs the skills, that new writes a page and its evidence file with an ID from its path and a `[meta.wiki]` table the Core accepts, and that an existing evidence file is not overwritten."
 

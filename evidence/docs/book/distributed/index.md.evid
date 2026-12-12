@@ -21,8 +21,8 @@ from = [
   "agents#heading:#### History",
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.fs#lines:32-55",
-  "code.evidence.distributed.worktree#lines:675-722",
-  "test.evidence-cli.distributed#lines:835-943",
+  "code.evidence.distributed.worktree#lines:683-730",
+  "test.evidence-cli.distributed#lines:836-944",
 ]
 note = "A transfer only adds records, the receiver decides what to adopt, and concurrent versions are joined by the next update with a `merge` or `conflict` record, as the Ledger states and the update's integration implements."
 

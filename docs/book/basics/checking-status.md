@@ -13,7 +13,7 @@ prints, and what it doesn't tell you.
 - The evidence files as they are on disk
 - The records in `.evidence/`
 
-It then compares them. For a produced pair, it checks whether the production's inputs and
+It then compares them. For produced knowledge, it checks whether the production's inputs and
 definition still match the adopted result, and whether the subject on disk still matches
 that result. For a claim, it checks whether everything the claim cites, the text it covers,
 and its definition still match what was pinned. Everything that passes is `ok` and omitted
@@ -31,7 +31,8 @@ shows how to check for that.
 
 ## Reading the Output
 
-Each pair that needs attention gets a heading line and one or more indented reasons:
+Each piece of knowledge that needs attention gets a heading line and one or more indented
+reasons:
 
 ```text
 stale    summary  reports/summary.md
@@ -41,7 +42,7 @@ stale    summary  reports/summary.md
   #leader `top` changed since the pin
 ```
 
-The heading gives the pair's *health*, its ID, and the path to its subject. Each reason
+The heading gives its *health*, its ID, and the path to its subject. Each reason
 starts with the name of the production (`sum:`) or the claim (``claim `total` ``) it refers
 to, while lines starting with `#` identify the claim by its address, `#CLAIM`.
 
@@ -77,14 +78,14 @@ stateDiagram-v2
     broken --> ok: fix the evidence file
 ```
 
-*Figure: How a pair's health moves between states. `due` and `suspect` are omitted;
-they work like `stale`, triggered by elapsed time and by new knowledge.*
+*Figure: How the health of a piece of knowledge moves between states. `due` and `suspect`
+are omitted; they work like `stale`, triggered by elapsed time and by new knowledge.*
 
 ## Diagnostics
 
-Below the pairs, `evidence status` prints *diagnostics*—problems with the evidence files
-themselves. Each has a severity, a stable code in brackets, the file path, and often a line
-number. Suppose you misspell a field in `card`'s command:
+Below the knowledge entries, `evidence status` prints *diagnostics*—problems with the
+evidence files themselves. Each has a severity, a stable code in brackets, the file path,
+and often a line number. Suppose you misspell a field in `card`'s command:
 
 ```toml
 [commands.render]
@@ -119,7 +120,8 @@ top of every evidence file).
 
 ## Sharing Problems
 
-Two more kinds of lines concern sharing rather than freshness, and appear after the pairs:
+Two more kinds of lines concern sharing rather than freshness, and appear after the
+knowledge entries:
 
 ```text
 local-only  scores  `visibility = "local"` keeps this subject on its worktree
@@ -131,9 +133,9 @@ content—for example when `visibility = "local"` is set or when an acquisition 
 `reproduce.run` command. [Storage Policy](../customizing/storage-policy.md) explains the
 choices.
 
-`conflict` means two versions of a pair were recorded concurrently—on different branches or
-by different people—and Evidence couldn't combine them automatically. That is the subject of
-[Resolving Conflicts](../branching/resolving-conflicts.md).
+`conflict` means two versions of a piece of knowledge were recorded concurrently—on
+different branches or by different people—and Evidence couldn't combine them automatically.
+That is the subject of [Resolving Conflicts](../branching/resolving-conflicts.md).
 
 ## What Status Does Not Show
 
@@ -161,17 +163,18 @@ $ evidence status --json
   "status": {
     "diagnostics": [],
     "distributed": [],
-    "pairs": [
+    "knowledge": [
       {
-        "content": "produced",
+        "commands": [ … ],
+        "currency": "stale",
         "evid": "reports/top.txt.evid",
-        "health": "stale",
         "id": "top",
-        "productions": [ … ],
+        "observation": "executed",
+        "origin": "generated",
         "reasons": [
           {
             "code": "input-changed",
-            "health": "stale",
+            "currency": "stale",
             "message": "rank: input `table` changed (sha256:b2e86e68b320 -> sha256:c3fbbfa0ce3b)"
           }
         ],

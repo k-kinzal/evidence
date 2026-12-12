@@ -180,25 +180,25 @@ fn browse_preview_update_pin_and_review_a_changed_citation() {
     assert_eq!(workspace.rows["brief"].title, "Rainfall summary");
     assert_eq!(workspace.rows["brief"].tags, vec!["weather"]);
     assert_eq!(workspace.rows["brief"].health, Some(Currency::Stale));
-    let Detail::Pair {
-        pair,
+    let Detail::Knowledge {
+        knowledge,
         description,
         author,
         tags,
         resolved_targets,
     } = detail(root, "brief", Tab::Claims, false).unwrap()
     else {
-        panic!("expected a pair");
+        panic!("expected knowledge");
     };
     assert_eq!(description.as_deref(), Some("Annual rainfall summary"));
     assert_eq!(author.as_deref(), Some("analyst"));
     assert_eq!(tags, vec!["weather"]);
-    assert_eq!(pair.status.claims[0].state, ClaimState::Stale);
-    let citation = pair.definition.citation("rainfall").unwrap();
+    assert_eq!(knowledge.status.claims[0].state, ClaimState::Stale);
+    let citation = knowledge.definition.citation("rainfall").unwrap();
     let refs = citation.from.refs();
     assert_eq!(resolved_targets[refs[0].target()], "source");
-    let pin = &pair.state().pins["rainfall"];
-    let current = pair.status.claims[0].references[0]
+    let pin = &knowledge.state().pins["rainfall"];
+    let current = knowledge.status.claims[0].references[0]
         .snapshot
         .as_deref()
         .unwrap();
@@ -213,15 +213,15 @@ fn browse_preview_update_pin_and_review_a_changed_citation() {
     assert_eq!(excerpt(root, request.clone()).unwrap().trim(), "2026: 21");
     request.revision = Some(pinned);
     assert_eq!(excerpt(root, request).unwrap().trim(), "2026: 18");
-    let Detail::Pair {
-        pair: total_pair,
+    let Detail::Knowledge {
+        knowledge: total_knowledge,
         resolved_targets: total_targets,
         ..
     } = detail(root, "total", Tab::Overview, false).unwrap()
     else {
-        panic!("expected total pair");
+        panic!("expected total knowledge");
     };
-    let (producer, cmd_name, cmd) = total_pair.definition.subject_producer().unwrap();
+    let (producer, cmd_name, cmd) = total_knowledge.definition.subject_producer().unwrap();
     assert_eq!(cmd_name, "calculate");
     assert!(cmd.is_some());
     assert_eq!(total_targets[producer.from.refs()[0].target()], "source");

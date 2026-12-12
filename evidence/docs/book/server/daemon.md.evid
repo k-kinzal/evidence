@@ -10,7 +10,7 @@ from = [
   "spec.extensions.daemon#lines:1-7",
   "spec.extensions#heading:## What Makes Something an Extension",
   "code.evidence-cli.main#lines:13-37",
-  "code.evidence-cli.extensions#lines:15-29",
+  "code.evidence-cli.extensions#lines:15-28",
   "manifest.evidence-daemon#lines:1-9",
 ]
 note = "The daemon is the separate Extension `evidence-daemon`, installable from its crate and invocable as `evidence daemon` because every other command name is passed to an Extension on PATH, as the extension spec, the CLI's dispatch and the daemon's manifest show."
@@ -34,7 +34,7 @@ from = [
   "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-daemon.main#lines:1-18",
   "code.evidence-daemon.main#lines:20-26",
-  "code.evidence-cli.extensions#lines:15-29",
+  "code.evidence-cli.extensions#lines:15-28",
   "code.evidence-ledger.transport.mod",
   "test.evidence-daemon.cli#lines:242-272",
 ]
@@ -45,8 +45,8 @@ id = "cloning-and-fetching"
 at = "heading:## Cloning and Fetching"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.mod#lines:83-131",
-  "code.evidence.distributed.mod#lines:67-74",
+  "code.evidence.distributed.mod#lines:95-161",
+  "code.evidence.distributed.mod#lines:79-86",
   "code.evidence-ledger.transport.mod",
   "test.evidence-daemon.cli#lines:187-213",
 ]
@@ -69,7 +69,7 @@ from = [
   "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-daemon.lib",
   "code.evidence-ledger.transport.mod",
-  "code.evidence-cli.commands#lines:536-557",
+  "code.evidence-cli.commands#lines:562-583",
   "test.evidence-ledger.transport",
   "test.evidence-daemon.cli#lines:215-240",
   "test.evidence-daemon.cli#lines:132-185",

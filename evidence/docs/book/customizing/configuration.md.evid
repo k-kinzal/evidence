@@ -8,7 +8,7 @@ id = "intro"
 at = "lines:1-5"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence.layout#lines:26-54",
+  "code.evidence.layout#lines:26-55",
   "doc.book.getting-started.first-time-setup#lines:1",
 ]
 note = "Introduces where settings live and which layer wins, following on from setting the name in First-Time Setup."
@@ -20,11 +20,11 @@ from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "code.evidence.layout#lines:13-18",
-  "code.evidence.layout#lines:26-54",
-  "code.evidence.layout#lines:124-139",
-  "code.evidence.layout#lines:289-300",
-  "code.evidence-cli.commands#lines:498-580",
-  "test.evidence-cli.cli#lines:637-717",
+  "code.evidence.layout#lines:26-55",
+  "code.evidence.layout#lines:127-143",
+  "code.evidence.layout#lines:296-307",
+  "code.evidence-cli.commands#lines:524-606",
+  "test.evidence-cli.cli#lines:640-720",
 ]
 note = "The global path order, project and local files, environment on top, the local file being Git-ignored, and `config path` listing the three files match the layer spec, the layout code, and the config tests."
 
@@ -34,11 +34,11 @@ at = "heading:## Setting Values"
 from = [
   "spec.interfaces#heading:### Writing Configuration",
   "spec.interfaces#heading:### Strict Validation",
-  "code.evidence.layout#lines:302-354",
-  "code.evidence-cli.commands#lines:536-557",
+  "code.evidence.layout#lines:309-374",
+  "code.evidence-cli.commands#lines:562-583",
   "code.evidence-cli.cli#lines:141-169",
-  "test.evidence-cli.cli#lines:594-635",
-  "test.evidence-cli.cli#lines:637-717",
+  "test.evidence-cli.cli#lines:597-638",
+  "test.evidence-cli.cli#lines:640-720",
 ]
 note = "`config set` writes the project layer or `--global`/`--local`, reads the value as TOML or else a string, keeps formatting, validates before writing, and outside a project requires `--global`."
 
@@ -48,11 +48,11 @@ at = "heading:## Reading Values"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence.layout#lines:165-198",
-  "code.evidence-cli.commands#lines:499-521",
-  "code.evidence-cli.commands#lines:523-535",
-  "test.evidence-cli.cli#lines:594-635",
-  "test.evidence-cli.cli#lines:637-717",
+  "code.evidence.layout#lines:169-204",
+  "code.evidence-cli.commands#lines:525-547",
+  "code.evidence-cli.commands#lines:549-561",
+  "test.evidence-cli.cli#lines:597-638",
+  "test.evidence-cli.cli#lines:640-720",
 ]
 note = "`config list --show-origin` prints every effective value with its layer, and `config get` prints one value or a section as JSON and exits 1 when the key is not set."
 
@@ -61,8 +61,8 @@ id = "environment-variables"
 at = "heading:## Environment Variables"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence.layout#lines:67-199",
-  "test.evidence-cli.cli#lines:594-635",
+  "code.evidence.layout#lines:68-205",
+  "test.evidence-cli.cli#lines:597-638",
 ]
 note = "`EVIDENCE_SECTION__KEY` variables form the strongest layer, only when the first segment names a section, as the layer spec and the loader define and the config test checks."
 
@@ -88,11 +88,11 @@ at = "heading:## Example: Keeping Drafts Out of the Project"
 from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence.workspace#lines:158-234",
-  "code.evidence.distributed.worktree#lines:1604-1646",
+  "code.evidence.workspace#lines:222-341",
+  "code.evidence.distributed.worktree#lines:1778-1818",
   "test.evidence.acceptance",
 ]
-note = "Discovery skips `discovery.ignore` and `.evidenceignore` patterns but not `.gitignore`, so the ignored pairs leave the project, as the configuration spec and the discovery code and test show."
+note = "Discovery skips `discovery.ignore` and `.evidenceignore` patterns but not `.gitignore`, so the ignored knowledge leaves the project, as the configuration spec and the discovery code and test show."
 
 [meta]
 title = "Evidence Configuration"

@@ -23,6 +23,7 @@ for health and [evidence log](evidence-log.md) for history.
 | Label | Node ID | Properties |
 |-------|---------|------------|
 | `Evidence` | the evidence ID | the definition fields (`$schema`, `id`, `subject`, `format`, `schema`, `visibility`, `evidence`, `commands`, `meta`), plus `evid` (the path of the evidence file), `resolved_subject` (the subject path), `dirs` (every directory containing the subject, outermost first), and `origin` (`written` or `generated`) |
+| `Template` | the template's evidence ID | the fields of the template document (`each` and the keys rendered for each item), plus `id` and `evid` (the path of the template document) |
 | `Command` | `ID#command:NAME` | the fields of `[commands.NAME]` (`name`, `run`, `stdout`, `verify`, `reproduce`, `refresh`, ...) |
 | `Claim` | `ID#claim:KEY` | the fields of the manual evidence entry (`id`, `at`, `from`, `note`) |
 | `Unresolved` | the referenced target | `id`; created for a reference whose target does not exist |
@@ -34,7 +35,8 @@ does not declare it, `subject` holds the derived subject path.
 
 | Label | From | To | Properties |
 |-------|------|----|------------|
-| `DEFINED_BY` | derived `Evidence` | the rule's `Evidence` | member key, rule ID and definition revision, collection snapshot and storage class |
+| `DEFINED_BY` | rendered `Evidence` | its `Template` | item key, template ID and revision, input ID, input snapshot and storage class |
+| `READS` | `Template` | the input's `Evidence`, or an `Unresolved` node | the `each.from` reference |
 | `HAS_COMMAND` | `Evidence` | its `Command` | none |
 | `HAS_CLAIM` | `Evidence` | its `Claim` | none |
 | `INPUT` | `Command` | `Evidence` or `Unresolved` node it reads | Reference fields: `ref`, and optional `path`, `revision`, `at` |
@@ -141,7 +143,7 @@ production	input
 "shout"	"decisions"
 ```
 
-Filter on a node property to list the editable pairs and their subject paths.
+Filter on a node property to list the editable knowledge and its subject paths.
 
 ```console
 $ evidence graph "MATCH (e:Evidence {origin: 'written'}) RETURN e.id, e.resolved_subject"

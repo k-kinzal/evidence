@@ -1,0 +1,20 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "manifest.evidence-template"
+subject = "../../../crates/evidence-template/Cargo.toml"
+visibility = "public"
+
+[[evidence]]
+id = "package"
+at = "lines:1-9"
+from = ["spec.overview#heading:## Components", "spec.model#heading:## Pieces of Knowledge"]
+note = "Declares evidence-template, the portable evaluation of templates that Core uses to render definitions."
+
+[[evidence]]
+id = "dependencies"
+at = "toml:/dependencies"
+from = "agents#heading:### Knowledge Reproducibility Through Evidence"
+note = "Depends only on JSON values, so evaluation needs no workspace, Ledger, or I/O."
+
+[meta]
+title = "crates/evidence-template/Cargo.toml"
+tags = ["manifest"]

@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "commands"
-at = "lines:1-18"
+at = "lines:1-19"
 from = [
   "spec.interfaces#heading:## The Rust Client",
   "agents#heading:## Architecture",
@@ -18,30 +18,30 @@ from = [
   "code.evidence-cli.cli#lines:96-103",
   "code.evidence-cli.cli#lines:96-111",
   "code.evidence-cli.cli#lines:141-169",
-  "code.evidence-cli.commands#lines:23-166",
-  "code.evidence-cli.extensions#lines:15-88",
+  "code.evidence-cli.commands#lines:30-173",
+  "code.evidence-cli.extensions#lines:15-87",
   "manifest.evidence-cli#lines:13-17",
-  "test.evidence-cli.cli#lines:244-280",
+  "test.evidence-cli.cli#lines:247-283",
 ]
 note = "The CLI command table and the Rust client entry point."
 
 [[evidence]]
 id = "update-targets"
-at = "lines:20-24"
+at = "lines:21-25"
 from = [
   "spec.interfaces#heading:### Targets",
   "spec.interfaces#heading:### Commands",
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "code.evidence-cli.cli#lines:114-139",
-  "code.evidence-cli.commands#lines:268-281",
-  "test.evidence-cli.cli#lines:460-508",
+  "code.evidence-cli.commands#lines:279-292",
+  "test.evidence-cli.cli#lines:463-511",
 ]
 note = "Target selection and the flags that control update, synchronization, and pinning."
 
 [[evidence]]
 id = "global-options"
-at = "lines:26-28"
+at = "lines:27-29"
 from = [
   "spec.interfaces#heading:### Global Options",
   "spec.interfaces#heading:## Extensions",
@@ -49,26 +49,26 @@ from = [
   "code.evidence-cli.cli#lines:30-39",
   "code.evidence-cli.main#lines:13-37",
   "code.evidence-cli.main#lines:38-51",
-  "code.evidence-cli.output#lines:35-81",
-  "code.evidence-cli.extensions#lines:15-29",
-  "test.evidence-cli.cli#lines:119-227",
-  "test.evidence-cli.cli#lines:510-565",
+  "code.evidence-cli.output#lines:35-83",
+  "code.evidence-cli.extensions#lines:15-28",
+  "test.evidence-cli.cli#lines:122-230",
+  "test.evidence-cli.cli#lines:513-568",
 ]
 note = "`-C`, `--json`, `--color` and `-v` with `EVIDENCE_LOG`, and that arguments after an extension name pass to the extension unchanged; the global option and extension specifications define this, the clap definition, dispatch and log filter implement it, and the CLI tests check directory and argument passing and logging."
 
 [[evidence]]
 id = "exit-status-and-status-output"
-at = "lines:30-34"
+at = "lines:31-35"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.main#lines:52-67",
-  "code.evidence-cli.commands#lines:361-372",
-  "code.evidence-cli.commands#lines:523-535",
-  "code.evidence-cli.output#lines:70-80",
-  "test.evidence-cli.cli#lines:298-346",
-  "test.evidence-cli.cli#lines:448-458",
-  "test.evidence-cli.cli#lines:567-592",
+  "code.evidence-cli.commands#lines:372-383",
+  "code.evidence-cli.commands#lines:548-561",
+  "code.evidence-cli.output#lines:72-82",
+  "test.evidence-cli.cli#lines:301-349",
+  "test.evidence-cli.cli#lines:451-461",
+  "test.evidence-cli.cli#lines:570-595",
 ]
 note = "Exit statuses and the JSON payload of a completed status inspection."
 
@@ -83,7 +83,7 @@ from = [
   "test.evidence-graph.cli",
   "code.evidence-graph.main",
 ]
-note = "The property graph that `evidence graph` shows and queries: node labels and properties, the HAS_*, INPUT, CITES and SELECTS edges, Unresolved targets, DOT or tab-separated output, and read-only froGQL queries in memory; the knowledge graph of the model and the graph command define it, Core's graph module implements it, and the graph tests check it."
+note = "The property graph that `evidence graph` shows and queries: node labels and properties, the HAS_*, INPUT, CITES and SELECTS edges, Template nodes with their READS and DEFINED_BY edges, Unresolved targets, DOT or tab-separated output, and read-only froGQL queries in memory; the knowledge graph of the model and the graph command define it, Core's graph module implements it, and the graph tests check it."
 
 [[evidence]]
 id = "shell-completion"
@@ -92,13 +92,13 @@ from = [
   "spec.extensions.completions",
   "code.evidence-completions.main#lines:9-15",
   "code.evidence-completions.main#lines:17-20",
-  "code.evidence-completions.evidence-bash#lines:15-20",
-  "code.evidence-completions.evidence-bash#lines:29-36",
+  "code.evidence-completions.evidence-bash#lines:20-25",
+  "code.evidence-completions.evidence-bash#lines:38-44",
   "code.evidence-completions._evidence#lines:17-21",
   "code.evidence-completions._evidence#lines:29-37",
   "code.evidence-completions.evidence-fish#lines:23-29",
   "code.evidence-completions.evidence-fish#lines:38-47",
-  "code.evidence-cli.extensions#lines:90-158",
+  "code.evidence-cli.extensions#lines:89-157",
   "test.evidence-completions.cli#lines:5-40",
 ]
 note = "How to install the completions extension and load its scripts, that the scripts ask `--list-cmds` and `--completion-helper`, and that `_evidence_<name>` functions complete an extension's arguments in each shell's way; the completions specification defines this, the extension, its scripts and the CLI's introspection implement it, and the completions test checks each shell."

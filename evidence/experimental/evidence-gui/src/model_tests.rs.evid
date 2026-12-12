@@ -5,8 +5,8 @@ visibility = "public"
 
 [[evidence]]
 id = "update-and-review-definition-diagnostics"
-at = "lines:101-135"
-from = ["code.evidence-gui.model#lines:664-696", "design.evidence-gui#heading:## Updating and reproducing"]
+at = "lines:101-138"
+from = ["code.evidence-gui.model#lines:695-734", "design.evidence-gui#heading:## Updating and reproducing"]
 note = "Checks that an invalid definition needs attention in the plan and update, and remains visible in Review."
 
 [[evidence]]
@@ -19,14 +19,14 @@ from = [
 
 [[evidence]]
 id = "citation-annotation-boundary"
-at = "lines:172-200"
+at = "lines:178-215"
 from = "design.evidence-gui#heading:## Reviewing claims and coverage"
 note = "After a source changed, the Workbench shows the claim as stale with its metadata, resolved citation, and both versions."
 
 [[evidence]]
 id = "empty-history"
-at = "lines:340-348"
-from = ["code.evidence-gui.model#lines:289-349", "design.evidence-gui#heading:## History and synchronization"]
+at = "lines:346-354"
+from = ["code.evidence-gui.model#lines:290-380", "design.evidence-gui#heading:## History and synchronization"]
 note = "Checks that a working definition is inspectable before any immutable versions have been recorded."
 
 [meta]

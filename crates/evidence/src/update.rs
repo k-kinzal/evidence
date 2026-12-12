@@ -17,14 +17,16 @@ use crate::adoption::AdoptedSubjects;
 use crate::error::{Error, Result};
 use crate::exec::{self, RunContext, RunInput};
 use crate::fingerprint;
-use crate::format::{Command, KnowledgeOrigin, Diagnostic, EvidenceEntry, FromRefs, document};
-use crate::state::{ContentRecord, FailedAttempt, InputVersion, RunRecord, RunStatus};
+use crate::format::{
+    Command, Diagnostic, EvidenceEntry, FromRefs, KnowledgeOrigin, RefVersion, document,
+};
 use crate::layout::Layout;
 use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot, snapshot_filter};
+use crate::state::{ContentRecord, FailedAttempt, InputVersion, RunRecord, RunStatus};
 use crate::status::command_reasons;
 use crate::storage_policy;
 use crate::subject_schema;
-use crate::workspace::{Node, Pair, Workspace};
+use crate::workspace::{Knowledge, Node, Workspace};
 
 /// Options of [`crate::Project::update`].
 #[derive(Debug, Clone, Default)]
@@ -46,7 +48,7 @@ pub struct UpdateOptions {
 /// A reason to run a command.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct RunReason {
-    /// Stable code: `requested`, `forced`, `due`, `never-run`, `production-changed`,
+    /// Stable code: `requested`, `forced`, `due`, `never-run`, `command-changed`,
     /// `input-changed`, `storage-changed`, `output-missing`, `modified`.
     pub code: String,
     /// Explanation.
@@ -117,7 +119,7 @@ pub struct RunReport {
     pub duration_ms: u64,
 }
 
-/// A selected pair that was not run, and why.
+/// Selected knowledge that was not run, and why.
 #[derive(Debug, Clone, Serialize)]
 pub struct Skipped {
     /// Evidence id.
@@ -135,10 +137,10 @@ pub struct UpdateReport {
     pub dry_run: bool,
     /// Runs in execution order.
     pub runs: Vec<RunReport>,
-    /// Pairs whose current inputs or references changed in this update but that did not run
+    /// Knowledge whose current inputs or references changed in this update but that did not run
     /// (their manual evidence entries may need a new pin).
     pub affected: Vec<String>,
-    /// Selected pairs that were not run.
+    /// Selected knowledge that was not run.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub skipped: Vec<Skipped>,
     /// Records received from configured peers.
@@ -213,8 +215,8 @@ pub(crate) fn execute_plan(
                 let path = cwd.join(target);
                 std::fs::canonicalize(&path).unwrap_or_else(|_| crate::workspace::normalize(&path))
             });
-            let pairs = match ws.select(layout, cwd, std::slice::from_ref(target)) {
-                Ok(pairs) => pairs,
+            let knowledge = match ws.select(layout, cwd, std::slice::from_ref(target)) {
+                Ok(knowledge) => knowledge,
                 Err(Error::NotFound(_))
                     if path.as_ref().is_some_and(|path| {
                         ws.diagnostics
@@ -226,19 +228,19 @@ pub(crate) fn execute_plan(
                 }
                 Err(error) => return Err(error),
             };
-            for pair in pairs {
-                if selected.insert(pair.id.clone())
-                    && pair.file.subject_producer().is_none()
-                    && pair.file.definition_rule.is_none()
-                    && !locked(pair)
+            for knowledge in knowledge {
+                if selected.insert(knowledge.id.clone())
+                    && knowledge.definition.subject_producer().is_none()
+                    && !ws.is_template_input(&knowledge.id)
+                    && !locked(knowledge)
                 {
                     report.skipped.push(Skipped {
-                        id: pair.id.clone(),
+                        id: knowledge.id.clone(),
                         code: "nothing-to-run".into(),
                         message: format!(
                             "nothing to run: `{}` has no automated command (its editable \
                              subject is maintained separately)",
-                            pair.id
+                            knowledge.id
                         ),
                     });
                 }
@@ -247,7 +249,7 @@ pub(crate) fn execute_plan(
         }
         selected
     } else {
-        ws.pairs().iter().map(|p| p.id.clone()).collect()
+        ws.knowledge().iter().map(|p| p.id.clone()).collect()
     };
 
     let jobs = opts
@@ -259,13 +261,13 @@ pub(crate) fn execute_plan(
     let scope = |workspace: &Workspace, selected: &HashSet<String>| {
         (!blocked.is_empty() || opts.isolated && explicit).then(|| {
             workspace
-                .pairs()
+                .knowledge()
                 .iter()
-                .filter(|pair| {
-                    !blocked.contains(&pair.id)
-                        && (!opts.isolated || !explicit || selected.contains(&pair.id))
+                .filter(|knowledge| {
+                    !blocked.contains(&knowledge.id)
+                        && (!opts.isolated || !explicit || selected.contains(&knowledge.id))
                 })
-                .map(|pair| pair.id.clone())
+                .map(|knowledge| knowledge.id.clone())
                 .collect::<HashSet<_>>()
         })
     };
@@ -286,10 +288,9 @@ pub(crate) fn execute_plan(
                 only.as_ref(),
                 &mut tried_replay,
             )?);
-            let expand = recovered.iter().any(|id| {
-                !restored.contains(id)
-                    && ws.get(id).is_some_and(|p| p.file.definition_rule.is_some())
-            });
+            let expand = recovered
+                .iter()
+                .any(|id| !restored.contains(id) && ws.is_template_input(id));
             restored.extend(recovered);
             if !expand {
                 return Ok(discovered);
@@ -319,16 +320,16 @@ pub(crate) fn execute_plan(
         visited.extend(level.iter().cloned());
         let mut planned: Vec<(Node, Vec<RunReason>, ExecutionPlan)> = Vec::new();
         for node in level {
-            let Some(pair) = ws.get(&node.pair) else {
+            let Some(knowledge) = ws.get(&node.knowledge) else {
                 continue;
             };
-            if blocked.contains(&pair.id) || locked(pair) {
+            if blocked.contains(&knowledge.id) || locked(knowledge) {
                 continue;
             }
-            if restored.contains(&pair.id) && !opts.force {
+            if restored.contains(&knowledge.id) && !opts.force {
                 continue;
             }
-            let Some((entry, cmd_name, Some(cmd))) = pair.file.subject_producer() else {
+            let Some((entry, cmd_name, Some(cmd))) = knowledge.definition.subject_producer() else {
                 continue;
             };
             if cmd_name != node.command {
@@ -340,24 +341,26 @@ pub(crate) fn execute_plan(
                 explicit,
                 changed: &changed,
             };
-            let reasons = decide(&ws, &node, pair, entry, cmd_name, cmd, &plan, opts, now);
+            let reasons = decide(
+                &ws, &node, knowledge, entry, cmd_name, cmd, &plan, opts, now,
+            );
             if reasons.is_empty() {
-                tracing::debug!(id = %pair.id, command = %cmd_name, "up to date");
+                tracing::debug!(id = %knowledge.id, command = %cmd_name, "up to date");
             } else {
-                tracing::info!(id = %pair.id, command = %cmd_name, "planned");
+                tracing::info!(id = %knowledge.id, command = %cmd_name, "planned");
                 planned.push((
                     node,
                     reasons,
                     ExecutionPlan {
                         basis: crate::status::attempt_basis(
                             &Resolver::for_inspection(&ws),
-                            pair,
+                            knowledge,
                             entry,
                             cmd_name,
                             cmd,
                         ),
                         definitions: ws
-                            .definition_revisions(pair)
+                            .definition_revisions(knowledge)
                             .map(|(p, id)| (p.clone(), *id))
                             .collect(),
                     },
@@ -367,7 +370,7 @@ pub(crate) fn execute_plan(
         if opts.dry_run {
             for (node, reasons, _) in planned {
                 report.runs.push(RunReport {
-                    id: node.pair.clone(),
+                    id: node.knowledge.clone(),
                     command: node.command.clone(),
                     reasons,
                     status: None,
@@ -389,13 +392,11 @@ pub(crate) fn execute_plan(
             ran.insert(node.clone());
             if run.status == Some(RunStatus::Changed) {
                 changed.insert(node.clone());
-                rules_changed |= ws
-                    .get(&node.pair)
-                    .is_some_and(|p| p.file.definition_rule.is_some());
+                rules_changed |= ws.is_template_input(&node.knowledge);
             }
             report.runs.push(run);
             // Later levels see what this run adopted.
-            ws.reload_pair(layout, &node.pair);
+            ws.reload_knowledge(layout, &node.knowledge);
         }
         let mut next = if rules_changed {
             work.discover_edits(now, blocked)?;
@@ -410,16 +411,16 @@ pub(crate) fn execute_plan(
             &mut restored,
         )?;
         if let Some(next) = next {
-            for member in next.pairs().iter().filter(|p| p.derivation.is_some()) {
+            for member in next.knowledge().iter().filter(|p| p.derivation().is_some()) {
                 if ws.get(&member.id).is_none_or(|old| {
-                    old.file != member.file || old.subject_path != member.subject_path
+                    old.definition != member.definition || old.subject_path != member.subject_path
                 }) {
                     changed_definitions.insert(member.id.clone());
                 }
             }
             for target in &opts.targets {
                 if let Ok(matches) = next.select(layout, cwd, std::slice::from_ref(target)) {
-                    selected.extend(matches.into_iter().map(|pair| pair.id.clone()));
+                    selected.extend(matches.into_iter().map(|knowledge| knowledge.id.clone()));
                 }
             }
             ws = next;
@@ -429,41 +430,41 @@ pub(crate) fn execute_plan(
         }
     }
 
-    let ran_pairs: HashSet<String> = ran.iter().map(|n| n.pair.clone()).collect();
-    let changed_pairs: HashSet<String> = changed.iter().map(|n| n.pair.clone()).collect();
-    report.affected = affected(&ws, &changed_pairs, &ran_pairs);
+    let ran_knowledge: HashSet<String> = ran.iter().map(|n| n.knowledge.clone()).collect();
+    let changed_knowledge: HashSet<String> = changed.iter().map(|n| n.knowledge.clone()).collect();
+    report.affected = affected(&ws, &changed_knowledge, &ran_knowledge);
     report.restored = restored.into_iter().collect();
     report.restored.sort();
     report
         .skipped
         .retain(|s| s.code != "nothing-to-run" || !report.restored.contains(&s.id));
-    for pair in ws
-        .pairs()
+    for knowledge in ws
+        .knowledge()
         .iter()
         .filter(|p| (!explicit || selected.contains(&p.id)) && locked(p))
     {
-        let shared_plain = pair
+        let shared_plain = knowledge
             .state
             .as_ref()
             .and_then(|s| s.pending.as_ref())
             .is_some_and(|p| matches!(p.source, crate::state::PendingSource::Public { .. }));
         report.skipped.push(Skipped {
-            id: pair.id.clone(),
+            id: knowledge.id.clone(),
             code: "locked-snapshot".into(),
             message: if shared_plain {
-                format!("{} needs its accepted plaintext snapshot", pair.id)
+                format!("{} needs its accepted plaintext snapshot", knowledge.id)
             } else {
                 format!(
                     "{} needs the project key or exact input versions for its accepted snapshot",
-                    pair.id
+                    knowledge.id
                 )
             },
         });
     }
     let active_files: HashSet<_> = ws
-        .pairs()
+        .knowledge()
         .iter()
-        .filter(|p| explicit && (selected.contains(&p.id) || ran_pairs.contains(&p.id)))
+        .filter(|p| explicit && (selected.contains(&p.id) || ran_knowledge.contains(&p.id)))
         .map(|p| Path::new(&p.evid_rel))
         .collect();
     report.diagnostics = ws
@@ -493,11 +494,14 @@ fn diagnostic_matches_path(layout: &Layout, diagnostic: &Diagnostic, target: &Pa
     })
 }
 
-fn locked(pair: &Pair) -> bool {
-    pair.state.as_ref().is_some_and(|s| s.pending.is_some())
+fn locked(knowledge: &Knowledge) -> bool {
+    knowledge
+        .state
+        .as_ref()
+        .is_some_and(|s| s.pending.is_some())
 }
 
-/// Pairs whose current version of a changed subject matters, that did not run.
+/// Knowledge to which the current version of a changed subject matters, that did not run.
 fn affected(ws: &Workspace, changed: &HashSet<String>, ran: &HashSet<String>) -> Vec<String> {
     if changed.is_empty() {
         return Vec::new();
@@ -530,7 +534,7 @@ struct Plan<'a> {
 fn decide(
     ws: &Workspace,
     node: &Node,
-    pair: &Pair,
+    knowledge: &Knowledge,
     entry: &EvidenceEntry,
     cmd_name: &str,
     cmd: &Command,
@@ -538,13 +542,12 @@ fn decide(
     opts: &UpdateOptions,
     now: Timestamp,
 ) -> Vec<RunReason> {
-    let named = plan.explicit && plan.selected.contains(&pair.id);
+    let named = plan.explicit && plan.selected.contains(&knowledge.id);
     let member_of_selection = plan.explicit
         && !opts.isolated
-        && pair
-            .derivation
-            .as_ref()
-            .is_some_and(|source| plan.selected.contains(&source.rule));
+        && knowledge
+            .derivation()
+            .is_some_and(|source| plan.selected.contains(&source.input));
     let upstream: Vec<RunReason> = ws
         .node_dependencies(node)
         .into_iter()
@@ -552,14 +555,14 @@ fn decide(
         .map(|d| {
             RunReason::new(
                 "input-changed",
-                format!("upstream `{}` changed in this run", d.pair),
+                format!("upstream `{}` changed in this run", d.knowledge),
             )
         })
         .collect();
     if !plan.explicit
         || named
         || member_of_selection
-        || !opts.isolated && plan.changed_definitions.contains(&pair.id)
+        || !opts.isolated && plan.changed_definitions.contains(&knowledge.id)
     {
         if opts.force && (!plan.explicit || named) {
             return vec![RunReason::new("forced", "forced")];
@@ -567,11 +570,14 @@ fn decide(
         if named {
             return vec![RunReason::new("requested", "requested")];
         }
-        if let Some(failure) = pair.state.as_ref().and_then(|s| s.failures.get(cmd_name))
+        if let Some(failure) = knowledge
+            .state
+            .as_ref()
+            .and_then(|s| s.failures.get(cmd_name))
             && failure.basis
                 == Some(crate::status::attempt_basis(
                     &Resolver::for_inspection(ws),
-                    pair,
+                    knowledge,
                     entry,
                     cmd_name,
                     cmd,
@@ -585,7 +591,7 @@ fn decide(
         {
             return upstream;
         }
-        let mut reasons: Vec<RunReason> = command_reasons(ws, pair, entry, cmd_name, cmd, now)
+        let mut reasons: Vec<RunReason> = command_reasons(ws, knowledge, entry, cmd_name, cmd, now)
             .into_iter()
             .filter(|r| RUN_CODES.contains(&r.code))
             .map(|r| RunReason::new(r.code, r.message))
@@ -620,29 +626,31 @@ struct ExecutionPlan {
 }
 
 impl ExecutionPlan {
-    fn definition(&self, path: &Path) -> Result<String, String> {
-        let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-        if self.definitions.get(path) != Some(&ObjectId::of(text.as_bytes())) {
+    fn checked_bytes(&self, path: &Path) -> Result<Vec<u8>, String> {
+        let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        if self.definitions.get(path) != Some(&ObjectId::of(&bytes)) {
             return Err(format!(
                 "{} changed during the run; nothing was adopted",
                 path.display()
             ));
         }
-        Ok(text)
+        Ok(bytes)
     }
 
-    fn validate(&self, pair: &Pair) -> Result<String, String> {
+    /// Checks that every source of the definition still has the revision it had when the
+    /// run was planned, and returns the definition text.
+    fn validate(&self, knowledge: &Knowledge) -> Result<String, String> {
+        let own = knowledge.definition_path();
         for path in self
             .definitions
             .keys()
-            .filter(|path| *path != &pair.evid_path)
+            .filter(|path| Some(path.as_path()) != own)
         {
-            self.definition(path)?;
+            self.checked_bytes(path)?;
         }
-        if pair.derivation.is_some() {
-            pair.definition_text().map_err(|e| e.to_string())
-        } else {
-            self.definition(&pair.evid_path)
+        match own {
+            Some(path) => String::from_utf8(self.checked_bytes(path)?).map_err(|e| e.to_string()),
+            None => knowledge.definition_text().map_err(|e| e.to_string()),
         }
     }
 }
@@ -703,7 +711,7 @@ fn run_level(
 fn run_id(node: &Node, now: Timestamp) -> String {
     let seed = format!(
         "{}\n{}\n{}\n{}",
-        node.pair,
+        node.knowledge,
         node.command,
         now.as_nanosecond(),
         std::process::id()
@@ -722,13 +730,13 @@ fn execute(
     let run = run_id(node, now);
     let tmp = layout.tmp_dir().join(&run);
     let mut inputs = BTreeMap::new();
-    tracing::info!(id = %node.pair, command = %node.command, run = %run, "running");
+    tracing::info!(id = %node.knowledge, command = %node.command, run = %run, "running");
     let result = stage(layout, ws, node, plan, &run, &tmp, &mut inputs);
     match result {
         Ok(staged) => Ok(staged),
         Err(message) => {
             let _ = std::fs::remove_dir_all(&tmp);
-            tracing::warn!(id = %node.pair, command = %node.command, error = %message, "failed");
+            tracing::warn!(id = %node.knowledge, command = %node.command, error = %message, "failed");
             Err(Failure {
                 basis: plan.basis,
                 run,
@@ -739,8 +747,9 @@ fn execute(
     }
 }
 
-fn file_name(pair: &Pair) -> std::ffi::OsString {
-    pair.subject_path
+fn file_name(knowledge: &Knowledge) -> std::ffi::OsString {
+    knowledge
+        .subject_path
         .file_name()
         .map_or_else(|| "subject".into(), std::ffi::OsStr::to_os_string)
 }
@@ -757,27 +766,36 @@ fn stage(
     tmp: &Path,
     used: &mut BTreeMap<String, InputVersion>,
 ) -> Result<Staged, String> {
-    let pair = ws
-        .get(&node.pair)
-        .ok_or_else(|| format!("unknown evidence `{}`", node.pair))?;
-    let (entry, cmd_name, Some(cmd)) = pair
-        .file
-        .subject_producer()
-        .ok_or_else(|| format!("`{}` has no automated command `{}`", pair.id, node.command))?
+    let knowledge = ws
+        .get(&node.knowledge)
+        .ok_or_else(|| format!("unknown evidence `{}`", node.knowledge))?;
+    let (entry, cmd_name, Some(cmd)) =
+        knowledge.definition.subject_producer().ok_or_else(|| {
+            format!(
+                "`{}` has no automated command `{}`",
+                knowledge.id, node.command
+            )
+        })?
     else {
-        return Err(format!("`{}` has no command `{}`", pair.id, node.command));
+        return Err(format!(
+            "`{}` has no command `{}`",
+            knowledge.id, node.command
+        ));
     };
     if cmd_name != node.command {
-        return Err(format!("`{}` has no command `{}`", pair.id, node.command));
+        return Err(format!(
+            "`{}` has no command `{}`",
+            knowledge.id, node.command
+        ));
     }
     let resolver = Resolver::new(ws);
     let store = ws.store();
     let io = |p: &Path, e: std::io::Error| format!("{}: {e}", p.display());
     std::fs::create_dir_all(tmp.join("out")).map_err(|e| io(tmp, e))?;
-    plan.validate(pair)?;
+    plan.validate(knowledge)?;
 
     let prepared_schema =
-        subject_schema::prepare(pair, layout.root()).map_err(|problem| problem.message)?;
+        subject_schema::prepare(knowledge, layout.root()).map_err(|problem| problem.message)?;
 
     // Store each resolved input version, then materialize that version for the command.
     let mut read_only = exec::ReadOnlyInputs::default();
@@ -786,7 +804,7 @@ fn stage(
     for (alias, input) in entry.from.entries() {
         let name = FromRefs::input_name(alias, input);
         let version = resolver
-            .version_of(pair, input)
+            .version_of(knowledge, input)
             .map_err(|e| format!("input `{name}`: {e}"))?;
         let stored = resolver
             .keep(&version)
@@ -796,8 +814,8 @@ fn stage(
         let fragment = resolver
             .fragment(&stored, input.path(), input.selector())
             .map_err(|e| format!("input `{name}`: {e}"))?;
-        let target_pair = ws.resolve_ref(pair, input);
-        let target_name = target_pair.map_or_else(|| "input".into(), file_name);
+        let target_knowledge = ws.resolve_ref(knowledge, input);
+        let target_name = target_knowledge.map_or_else(|| "input".into(), file_name);
         let dir = tmp.join("inputs").join(&name);
         std::fs::create_dir_all(&dir).map_err(|e| io(&dir, e))?;
         let path = dir.join(target_name);
@@ -810,7 +828,7 @@ fn stage(
             Some(inner) => path.join(inner),
             None => path,
         };
-        let resolved_id = target_pair.map_or_else(|| input.target.clone(), |p| p.id.clone());
+        let resolved_id = target_knowledge.map_or_else(|| input.target.clone(), |p| p.id.clone());
         used.insert(
             name.clone(),
             InputVersion {
@@ -834,31 +852,33 @@ fn stage(
         });
     }
 
-    let mut deps = storage_policy::subject_dependencies(pair, &mut |r| {
+    let mut deps = storage_policy::subject_dependencies(knowledge, &mut |r| {
         if !r.is_fixed()
-            && let Some(target_id) = pair.resolve_target(&r.target)
+            && let Some(target_id) = knowledge.resolve_target(&r.target)
             && let Some(found) = used.values().find(|u| u.id == target_id && !u.fixed)
         {
             return found.storage;
         }
-        storage_policy::reference_storage(&resolver, pair, r)
+        storage_policy::reference_storage(&resolver, knowledge, r)
     });
     for input in used.values() {
         deps.add(&input.id, input.storage);
     }
     if cmd.uses_previous_subject()
-        && let Some(content) = pair.state.as_ref().and_then(|s| s.content.as_ref())
+        && let Some(content) = knowledge.state.as_ref().and_then(|s| s.content.as_ref())
         && content.storage != crate::state::SnapshotStorage::Plain
     {
         deps.add("previous subject", Some(content.storage));
     }
-    let storage = deps.decide(&resolver, pair).map_err(|e| e.to_string())?;
+    let storage = deps
+        .decide(&resolver, knowledge)
+        .map_err(|e| e.to_string())?;
 
     // The current version of the subject, materialized for `{subject}`.
     let subject_dir = tmp.join("subject");
     std::fs::create_dir_all(&subject_dir).map_err(|e| io(&subject_dir, e))?;
-    let subject_copy = subject_dir.join(file_name(pair));
-    let current = match resolver.current(pair) {
+    let subject_copy = subject_dir.join(file_name(knowledge));
+    let current = match resolver.current(knowledge) {
         Ok(version) => {
             version
                 .read_store(store)
@@ -870,24 +890,24 @@ fn stage(
         Err(e) => return Err(format!("subject: {e}")),
     };
 
-    let state = pair.state();
-    let cache = layout.cache_dir(&pair.id);
+    let state = knowledge.state();
+    let cache = layout.cache_dir(&knowledge.id);
     std::fs::create_dir_all(&cache).map_err(|e| io(&cache, e))?;
-    let output = tmp.join("out").join(file_name(pair));
+    let output = tmp.join("out").join(file_name(knowledge));
     let reconstruction = if state.runs.contains_key(cmd_name) || !cmd.can_reacquire() {
         None
     } else {
-        AdoptedSubjects::for_id(layout, &pair.id)
+        AdoptedSubjects::for_id(layout, &knowledge.id)
             .map_err(|e| e.to_string())?
-            .entry(&pair.id)
+            .entry(&knowledge.id)
             .located()
             .filter(|a| a.command == cmd_name)
             .cloned()
     };
     let ctx = RunContext {
-        id: pair.id.clone(),
+        id: knowledge.id.clone(),
         root: layout.root().to_path_buf(),
-        dir: pair.evid_dir().to_path_buf(),
+        dir: knowledge.evid_dir().to_path_buf(),
         subject: subject_copy,
         output: output.clone(),
         cache,
@@ -900,7 +920,7 @@ fn stage(
     };
     write_context(
         &ctx,
-        pair,
+        knowledge,
         cmd_name,
         run,
         current.as_ref().map(Version::snapshot),
@@ -930,7 +950,7 @@ fn stage(
         evidence_ledger::objects::hash_path_filtered(&output, &snapshot_filter)
             .map_err(|e| e.to_string())
     };
-    if let Err(problem) = subject_schema::well_formed(&output, pair.format()) {
+    if let Err(problem) = subject_schema::well_formed(&output, knowledge.format()) {
         return Err(format!("output is not well-formed: {problem}"));
     }
     if let Some(schema) = &prepared_schema {
@@ -942,9 +962,21 @@ fn stage(
             ));
         }
     }
-    if let Some(rule) = pair.file.definition_rule {
-        let text = std::fs::read_to_string(&output).map_err(|e| io(&output, e))?;
-        rule.evaluate(&text, ws, pair, storage)?;
+    // A candidate that templates read must render valid definitions before it is adopted.
+    for template in ws.templates_reading(&knowledge.id) {
+        let each = template.each();
+        if each.from.version() != RefVersion::Current {
+            continue;
+        }
+        let file = each
+            .from
+            .path()
+            .map_or_else(|| output.clone(), |inner| output.join(inner));
+        let input = std::fs::read(&file).map_err(|e| io(&file, e))?;
+        let items = crate::derivation::items(each, &layout.readers, &input)
+            .map_err(|e| format!("{}: {e}", template.rel))?;
+        crate::derivation::evaluate(template, items, ws, knowledge, storage)
+            .map_err(|e| format!("{}: {e}", template.rel))?;
     }
     let before_verify = snapshot_fn()?;
     if let Some(verify) = &cmd.verify {
@@ -965,7 +997,7 @@ fn stage(
             if !proof
                 .verifies(
                     layout,
-                    &pair.id,
+                    &knowledge.id,
                     evidence_ledger::objects::ObjectRef {
                         digest: output_snapshot,
                         kind: if output.is_dir() {
@@ -1033,9 +1065,9 @@ fn adopt(
     started: Instant,
     now: Timestamp,
 ) -> RunReport {
-    let pair = ws.get(&node.pair);
+    let knowledge = ws.get(&node.knowledge);
     let mut report = RunReport {
-        id: node.pair.clone(),
+        id: node.knowledge.clone(),
         command: node.command.clone(),
         reasons,
         status: Some(RunStatus::Failed),
@@ -1045,7 +1077,7 @@ fn adopt(
         message: None,
         duration_ms: 0,
     };
-    let Some(pair) = pair else {
+    let Some(knowledge) = knowledge else {
         report.message = Some("the evidence disappeared during the run".into());
         return report;
     };
@@ -1058,7 +1090,8 @@ fn adopt(
             report.run = Some(staged.run.clone());
             report.inputs = inputs_used(&staged.inputs);
             let tmp = staged.tmp.clone();
-            let adopted = adopt_staged(work, layout, ws, pair, node, &staged, now, &mut report);
+            let adopted =
+                adopt_staged(work, layout, ws, knowledge, node, &staged, now, &mut report);
             let _ = std::fs::remove_dir_all(&tmp);
             adopted
         }
@@ -1078,14 +1111,14 @@ fn adopt(
             if let Err(e) = record_failure(
                 layout,
                 ws,
-                pair,
+                knowledge,
                 node,
                 basis,
                 report.run.as_deref(),
                 &message,
                 now,
             ) {
-                tracing::warn!(id = %pair.id, error = %e, "recording a failed attempt");
+                tracing::warn!(id = %knowledge.id, error = %e, "recording a failed attempt");
             }
         }
     }
@@ -1110,15 +1143,15 @@ fn adopt_staged(
     work: &mut crate::history::Worktree,
     layout: &Layout,
     ws: &Workspace,
-    pair: &Pair,
+    knowledge: &Knowledge,
     node: &Node,
     staged: &Staged,
     now: Timestamp,
     report: &mut RunReport,
 ) -> Result<RunStatus, String> {
-    let text = staged.plan.validate(pair)?;
-    let (entry, cmd_name, Some(cmd)) = pair
-        .file
+    let text = staged.plan.validate(knowledge)?;
+    let (entry, cmd_name, Some(cmd)) = knowledge
+        .definition
         .subject_producer()
         .ok_or("the command disappeared during the run")?
     else {
@@ -1127,14 +1160,14 @@ fn adopt_staged(
     if cmd_name != node.command {
         return Err("the command changed during the run".into());
     }
-    let mut lock = AdoptedSubjects::for_id(layout, &pair.id).map_err(|e| e.to_string())?;
+    let mut lock = AdoptedSubjects::for_id(layout, &knowledge.id).map_err(|e| e.to_string())?;
     let mut state = lock
-        .state(layout, &pair.id)
+        .state(layout, &knowledge.id)
         .and_then(crate::protection::writable)
-        .map_err(|e| format!("{}: {e}", pair.evid_rel))?;
-    let previous = lock.shared(&pair.id);
+        .map_err(|e| format!("{}: {e}", knowledge.evid_rel))?;
+    let previous = lock.shared(&knowledge.id);
     let previous_state = state.clone();
-    state.definition_source.clone_from(&pair.derivation);
+    state.definition_source = knowledge.derivation().cloned();
     let resolver = Resolver::new(ws);
 
     let mut tx = layout.journal().begin("run").map_err(|e| e.to_string())?;
@@ -1162,10 +1195,10 @@ fn adopt_staged(
             .as_ref()
             .is_some_and(|c| c.directory != directory);
     let changed = content_changed || state.content.as_ref().map(|c| c.storage) != Some(*storage);
-    if disk_snapshot(&pair.subject_path) != Some(*snapshot)
-        || pair.subject_path.is_dir() != directory
+    if disk_snapshot(&knowledge.subject_path) != Some(*snapshot)
+        || knowledge.subject_path.is_dir() != directory
     {
-        crate::snapshot::check_replaceable(&pair.subject_path).map_err(|e| e.to_string())?;
+        crate::snapshot::check_replaceable(&knowledge.subject_path).map_err(|e| e.to_string())?;
         // The command may produce a Git checkout. Only publish its captured subject.
         crate::snapshot::visit_excluded(output, |path| {
             let meta = std::fs::symlink_metadata(path).map_err(|e| Error::io(path, e))?;
@@ -1177,7 +1210,7 @@ fn adopt_staged(
             .map_err(|e| Error::io(path, e))
         })
         .map_err(|e| e.to_string())?;
-        tx.stage_path(&pair.subject_path, output)
+        tx.stage_path(&knowledge.subject_path, output)
             .map_err(|e| e.to_string())?;
     }
     state.content = Some(ContentRecord {
@@ -1199,7 +1232,7 @@ fn adopt_staged(
         previous: prev_snapshot.map(|p| p.to_string()),
     });
 
-    let fp = fingerprint::command(pair, entry, cmd_name, cmd, ws.root());
+    let fp = fingerprint::command(knowledge, entry, cmd_name, cmd, ws.root());
     {
         use crate::state::SubjectObservation;
         let prev_run = previous_state
@@ -1262,7 +1295,7 @@ fn adopt_staged(
             }
             _ => crate::replay::SnapshotProof::new(
                 layout,
-                pair,
+                knowledge,
                 published_subject.0,
                 state.content.as_ref().map(|c| c.storage),
             )
@@ -1276,7 +1309,7 @@ fn adopt_staged(
             },
         ))
     } else if let Some(snapshot) =
-        crate::plain::publish(layout, ws.store(), pair, published_subject)
+        crate::plain::publish(layout, ws.store(), knowledge, published_subject)
             .map_err(|e| e.to_string())?
     {
         Some(crate::adoption::SharedContent::Public {
@@ -1287,7 +1320,7 @@ fn adopt_staged(
         crate::replay::publish(
             layout,
             &resolver,
-            pair,
+            knowledge,
             &state,
             version,
             previous
@@ -1298,8 +1331,16 @@ fn adopt_staged(
         .map_err(|e| e.to_string())?
         .map(crate::adoption::SharedContent::Confidential)
     };
-    lock.stage_state(layout, &mut tx, &pair.id, &text, &state, shared, executable)
-        .map_err(|e| format!("{}: {e}", pair.evid_rel))?;
+    lock.stage_state(
+        layout,
+        &mut tx,
+        &knowledge.id,
+        &text,
+        &state,
+        shared,
+        executable,
+    )
+    .map_err(|e| format!("{}: {e}", knowledge.evid_rel))?;
     let status = if changed {
         RunStatus::Changed
     } else {
@@ -1307,11 +1348,11 @@ fn adopt_staged(
     };
     let transition = work
         .stage_subject(
-            pair,
+            knowledge,
             &text,
             state.content.as_ref().map(|c| c.snapshot),
             Some(published_subject.0),
-            lock.entry(&pair.id),
+            lock.entry(&knowledge.id),
             crate::history::RecordKind::Run,
             now,
             &mut tx,
@@ -1327,16 +1368,16 @@ fn adopt_staged(
 fn record_failure(
     layout: &Layout,
     ws: &Workspace,
-    pair: &Pair,
+    knowledge: &Knowledge,
     node: &Node,
     basis: ObjectId,
     run: Option<&str>,
     message: &str,
     now: Timestamp,
 ) -> Result<()> {
-    let text = pair.definition_text()?;
-    if ws.definition_revisions(pair).any(|(path, id)| {
-        if path == &pair.evid_path {
+    let text = knowledge.definition_text()?;
+    if ws.definition_revisions(knowledge).any(|(path, id)| {
+        if Some(path.as_path()) == knowledge.definition_path() {
             ObjectId::of(text.as_bytes()) != *id
         } else {
             std::fs::read(path).map_or(true, |b| ObjectId::of(&b) != *id)
@@ -1344,9 +1385,9 @@ fn record_failure(
     }) {
         return Ok(());
     }
-    let mut lock = AdoptedSubjects::for_id(layout, &pair.id)?;
+    let mut lock = AdoptedSubjects::for_id(layout, &knowledge.id)?;
     let mut state = lock
-        .state(layout, &pair.id)
+        .state(layout, &knowledge.id)
         .and_then(crate::protection::writable)
         .map_err(Error::Invalid)?;
     state.failures.insert(
@@ -1358,16 +1399,16 @@ fn record_failure(
             message: message.to_owned(),
         },
     );
-    let shared = lock.shared(&pair.id);
+    let shared = lock.shared(&knowledge.id);
     let mut tx = layout.journal().begin("failed-run")?;
-    lock.stage_state(layout, &mut tx, &pair.id, &text, &state, shared, None)?;
+    lock.stage_state(layout, &mut tx, &knowledge.id, &text, &state, shared, None)?;
     Ok(tx.commit()?)
 }
 
 /// Writes the `{context}` file with what a command needs to know about the run.
 pub(crate) fn write_context(
     ctx: &RunContext,
-    pair: &Pair,
+    knowledge: &Knowledge,
     cmd_name: &str,
     run: &str,
     current: Option<ObjectId>,
@@ -1397,25 +1438,28 @@ pub(crate) fn write_context(
         inputs: &'a [RunInput],
         previous: Previous<'a>,
     }
-    let title = pair
-        .file
+    let title = knowledge
+        .definition
         .meta
         .get("title")
         .and_then(serde_json::Value::as_str);
-    let evidence_file = if pair.derivation.is_some() {
+    let evidence_file = if knowledge.derivation().is_some() {
         let path = ctx.context_file.with_file_name("definition.evid");
-        std::fs::write(&path, pair.definition_text().map_err(|e| e.to_string())?)
-            .map_err(|e| e.to_string())?;
+        std::fs::write(
+            &path,
+            knowledge.definition_text().map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?;
         path
     } else {
-        ctx.root.join(&pair.evid_rel)
+        ctx.root.join(&knowledge.evid_rel)
     };
     let file = ContextFile {
         version: 2,
-        id: &pair.id,
+        id: &knowledge.id,
         run,
         command: cmd_name,
-        content: match pair.file.origin() {
+        content: match knowledge.definition.origin() {
             KnowledgeOrigin::Written => "editable",
             KnowledgeOrigin::Generated => "produced",
         },
@@ -1436,13 +1480,13 @@ pub(crate) fn write_context(
 }
 
 impl Workspace {
-    /// Re-reads one pair's evidence state (after an adoption changed its state).
-    pub(crate) fn reload_pair(&mut self, layout: &Layout, id: &str) {
+    /// Re-reads the evidence state of one piece of knowledge (after an adoption changed its state).
+    pub(crate) fn reload_knowledge(&mut self, layout: &Layout, id: &str) {
         let Ok(state) = crate::protection::state_in(layout, id) else {
             return;
         };
-        if let Some(pair) = self.get_mut(id) {
-            pair.state = (!state.is_empty()).then_some(state);
+        if let Some(knowledge) = self.get_mut(id) {
+            knowledge.state = (!state.is_empty()).then_some(state);
         }
     }
 }

@@ -15,8 +15,9 @@ maintains knowledge from what that knowledge rests on.
 ## Knowledge Carries Its Evidence
 
 In Evidence, every piece of knowledge is a file—called the *subject*—paired with an
-*evidence file* that records where the subject comes from. Knowledge is created in two
-ways, and the evidence file captures both:
+*evidence file* that records where the subject comes from (or with a definition that a
+template renders from data). Knowledge is created in two ways, and the evidence file
+captures both:
 
 - **Generated knowledge** is produced by a command. Its evidence file declares a
   *production*: the command to run, the inputs it reads, and the subject it writes.

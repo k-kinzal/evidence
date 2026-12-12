@@ -7,27 +7,27 @@ visibility = "public"
 id = "has-token"
 at = "lines:1-13"
 from = "spec.interfaces#heading:## Selectors"
-note = "Matches a marker name as a whole word, so `span:intro` does not match `span:intro-2`, whatever comment syntax surrounds it."
+note = "Matches a marker name as a whole word, so `span:intro` does not match `span:intro-2`, whatever comment syntax surrounds it, and counts how often it occurs on a line."
 
 [[evidence]]
 id = "resolve-scan"
 at = "lines:15-40"
 from = ["spec.interfaces#heading:## Selectors", "spec.model#heading:## Parts of Knowledge"]
-note = "Finds the line of the `span:NAME` marker and of the `/span:NAME` marker and fails when either occurs twice."
+note = "Finds the line of the `span:NAME` marker and of the `/span:NAME` marker and fails when either occurs twice, including twice on one line."
 
 [[evidence]]
 id = "resolve-range"
-at = "lines:41-57"
+at = "lines:41-58"
 from = "spec.interfaces#heading:## Selectors"
 note = "Fails when a marker is missing or the markers enclose no line, and otherwise selects the lines strictly between them."
 
 [[evidence]]
 id = "test-between-markers"
-at = "lines:60-83"
+at = "lines:60-70"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.marker#lines:15-40",
-  "code.span-select.marker#lines:41-57",
+  "code.span-select.marker#lines:41-58",
 ]
 note = "Checks that the lines strictly between the markers are selected."
 
@@ -40,7 +40,7 @@ note = "Checks that marker names do not match by prefix."
 [[evidence]]
 id = "test-missing-end"
 at = "lines:79-82"
-from = ["spec.interfaces#heading:## Selectors", "code.span-select.marker#lines:41-57"]
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.marker#lines:41-58"]
 note = "Checks that a missing end marker fails."
 
 [meta]

@@ -27,18 +27,18 @@ at = "heading:## Description"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.ledger#heading:## History",
-  "code.evidence.distributed.mod#lines:364-393",
-  "code.evidence.distributed.mod#lines:255-288",
-  "code.evidence.distributed.worktree#lines:2130-2153",
-  "code.evidence.distributed.worktree#lines:2170-2181",
-  "code.evidence.distributed.worktree#lines:2452-2513",
-  "code.evidence.distributed.worktree#lines:2578-2660",
-  "test.evidence-cli.distributed#lines:945-1002",
-  "test.evidence-cli.distributed#lines:1600-1697",
-  "test.evidence-cli.distributed#lines:1699-1738",
-  "test.evidence-cli.distributed#lines:1740-1790",
+  "code.evidence.distributed.mod#lines:396-425",
+  "code.evidence.distributed.mod#lines:285-318",
+  "code.evidence.distributed.worktree#lines:2322-2345",
+  "code.evidence.distributed.worktree#lines:2364-2375",
+  "code.evidence.distributed.worktree#lines:2655-2712",
+  "code.evidence.distributed.worktree#lines:2777-2864",
+  "test.evidence-cli.distributed#lines:946-1003",
+  "test.evidence-cli.distributed#lines:1602-1699",
+  "test.evidence-cli.distributed#lines:1701-1740",
+  "test.evidence-cli.distributed#lines:1742-1792",
 ]
-note = "How conflicts arise and are recorded, the joining of forked heads first, taking a side as a `resolve` record whose parent is the conflict, and writing definition markers as comments and subject markers as text for plaintext subjects only, refused with local edits, then pinning the result, follow the Merging and Conflicts section and the resolve code, and the tests show each path."
+note = "How conflicts arise and are recorded, the joining of forked heads first, taking a side as a `resolve` record whose parent is the conflict, and writing definition markers as comments and subject markers as text for plaintext subjects only, refused with local edits, then pinning the result, follow the Merging and Conflicts section and the resolve code, and the tests show each path. Template-rendered knowledge gets markers only when the subject alone conflicts."
 
 [[evidence]]
 id = "options"
@@ -46,9 +46,9 @@ at = "heading:## Options"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence-cli.cli#lines:58-74",
-  "code.evidence.distributed.mod#lines:364-393",
-  "code.evidence.distributed.worktree#lines:2515-2536",
-  "test.evidence-cli.distributed#lines:308-382",
+  "code.evidence.distributed.mod#lines:396-425",
+  "code.evidence.distributed.worktree#lines:2714-2735",
+  "test.evidence-cli.distributed#lines:309-383",
   "doc.reference.setup#heading:## Global Options",
 ]
 note = "`--take` accepts `ours` (the applied side), `theirs` (the other parent), or a version prefix of a parent, and anything else is an unknown side, as the resolve code decides and the deletion-conflict test shows."
@@ -60,8 +60,8 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:2452-2513",
-  "code.evidence.distributed.worktree#lines:544-555",
+  "code.evidence.distributed.worktree#lines:2655-2712",
+  "code.evidence.distributed.worktree#lines:552-563",
 ]
 note = "`user.name` is the author of the `resolve` record and configured remotes are opened for the sides' objects."
 
@@ -70,9 +70,9 @@ id = "output"
 at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:61-114",
-  "test.evidence-cli.distributed#lines:1600-1697",
-  "test.evidence-cli.distributed#lines:945-1002",
+  "code.evidence-cli.commands#lines:68-121",
+  "test.evidence-cli.distributed#lines:1602-1699",
+  "test.evidence-cli.distributed#lines:946-1003",
 ]
 note = "The CLI prints `Resolved ID at VERSION.` or `Wrote conflict markers for ID.`, and with `--json` the `resolve` key with `id` and `version` (null for markers); the tests read both."
 
@@ -82,10 +82,10 @@ at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.main#lines:52-67",
-  "code.evidence.distributed.mod#lines:364-414",
-  "code.evidence.distributed.worktree#lines:2170-2181",
-  "test.evidence-cli.distributed#lines:308-382",
-  "test.evidence-cli.distributed#lines:1699-1738",
+  "code.evidence.distributed.mod#lines:396-446",
+  "code.evidence.distributed.worktree#lines:2364-2375",
+  "test.evidence-cli.distributed#lines:309-383",
+  "test.evidence-cli.distributed#lines:1701-1740",
 ]
 note = "Every refusal of `resolve` is an error that exits 2, as the CLI error mapping and the resolve code show and the unknown-side and binary-marker tests verify."
 
@@ -94,14 +94,14 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:61-114",
-  "code.evidence-cli.commands#lines:439-496",
-  "code.evidence.distributed.mod#lines:255-288",
-  "code.evidence.distributed.mod#lines:364-393",
-  "code.evidence.distributed.worktree#lines:2578-2660",
-  "test.evidence-cli.distributed#lines:1600-1697",
-  "test.evidence-cli.distributed#lines:945-1002",
-  "test.evidence-cli.distributed#lines:308-382",
+  "code.evidence-cli.commands#lines:68-121",
+  "code.evidence-cli.commands#lines:450-522",
+  "code.evidence.distributed.mod#lines:285-318",
+  "code.evidence.distributed.mod#lines:396-425",
+  "code.evidence.distributed.worktree#lines:2777-2864",
+  "test.evidence-cli.distributed#lines:1602-1699",
+  "test.evidence-cli.distributed#lines:946-1003",
+  "test.evidence-cli.distributed#lines:309-383",
 ]
 note = "The transcripts show taking the other side, inspecting the sides with `diff` and taking one by prefix, writing markers that block pinning until removed, and the refusal once no conflict remains, as the resolve, diff, log, and pin code produce and the conflict tests verify."
 

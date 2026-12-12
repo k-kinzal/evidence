@@ -5,23 +5,23 @@ visibility = "public"
 
 [[evidence]]
 id = "journal-manifest-and-crash-points"
-at = "lines:1-44"
+at = "lines:1-47"
 from = "spec.ledger#heading:## Atomicity"
-note = "Declares journal manifest schema (`indexes`, `entries`, `deletions`, `final_entries`) and test-only crash injection points."
+note = "Declares journal manifest schema (`indexes`, `original_names`, `entries`, `deletions`, `final_entries`) and test-only crash injection points."
 
 [[evidence]]
 id = "transaction-staging-and-commit"
-at = "lines:46-307"
+at = "lines:49-334"
 from = [
   "spec.ledger#heading:## Atomicity",
   "formal.ledger.journal#lines:30-245",
   "formal.ledger.journal#lines:247-325",
 ]
-note = "Implements `Transaction` staging (`stage_bytes`, `stage_path`, `objects`, `stage_index`, `stage_move`, `stage_final_bytes`, `stage_delete`), hierarchical `DisjointKeys` target-path disjointness enforcement, and durable `COMMITTED` marker commit."
+note = "Implements `Transaction` staging (`stage_bytes`, `stage_path`, `objects`, `stage_index`, `stage_move`, `stage_final_bytes`, `stage_delete`), a case-only `stage_move` kept as one directory entry replacement, hierarchical `DisjointKeys` target-path disjointness enforcement, rejection of targets beneath an existing non-directory, and durable `COMMITTED` marker commit."
 
 [[evidence]]
 id = "apply-recover-and-locks"
-at = "lines:308-561"
+at = "lines:336-589"
 from = [
   "spec.ledger#heading:## Atomicity",
   "formal.ledger.journal#lines:247-325",
@@ -30,13 +30,13 @@ note = "Implements idempotent `apply`, `Journal::recover`, `pending`, and shared
 
 [[evidence]]
 id = "filesystem-placement-and-fsync"
-at = "lines:563-668"
+at = "lines:591-752"
 from = "spec.ledger#heading:## Atomicity"
-note = "Implements atomic directory replacement with `.previous` backup/restore (`place`), `remove_path`, cross-filesystem `move_path`, `copy_tree`, and component-normalized `normalize_target`."
+note = "Implements atomic directory replacement with `.previous` backup/restore (`place`), `remove_path`, cross-filesystem `move_path`, `copy_tree`, detection of two spellings of one directory entry (`same_directory_entry`), and component-normalized `normalize_target`."
 
 [[evidence]]
 id = "journal-unit-tests"
-at = "lines:669-743"
+at = "lines:754-826"
 from = [
   "spec.ledger#heading:## Atomicity",
   "formal.ledger.journal#lines:247-325",

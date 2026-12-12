@@ -1,0 +1,66 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.evidence.derivation"
+subject = "../../../../crates/evidence/src/derivation.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-18"
+from = "spec.model#heading:## Pieces of Knowledge"
+note = "A rendered definition is generated knowledge whose content is a definition; its evidence is the template, the input snapshot, and the item's key, and it is recorded in the Ledger, never written to the worktree."
+
+[[evidence]]
+id = "derivation"
+at = "lines:20-51"
+from = ["spec.model#heading:## Pieces of Knowledge", "agents#heading:#### Identity"]
+note = "The derivation records the template and its revision, the input and its snapshot and storage class, and the key; only the template, key, input, and storage identify a rendered definition, so a new template revision or input snapshot alone records nothing new."
+
+[[evidence]]
+id = "rendered-id"
+at = "lines:53-59"
+from = ["spec.model#heading:## Pieces of Knowledge", "agents#heading:#### Identity"]
+note = "The Ledger ID of rendered knowledge is computed from the template's Ledger ID and the key, so reordering items, moving the subject, or editing the template keeps it."
+
+[[evidence]]
+id = "template"
+at = "lines:61-94"
+from = [
+  "spec.model#heading:## Pieces of Knowledge",
+  "doc.reference.guides.evid-format#heading:## Templates ([each])",
+]
+note = "A template has a Ledger ID and the history of its document but no subject; it is not knowledge, and relative paths in what it renders resolve against its directory."
+
+[[evidence]]
+id = "item-readers"
+at = "lines:96-142"
+from = [
+  "spec.model#heading:## Pieces of Knowledge",
+  "doc.reference.guides.evid-format#heading:## Templates ([each])",
+]
+note = "An application supplies item readers by name for inputs that are not JSON arrays; a reader only lists keyed items of the exact input bytes, and the template still declares every definition."
+
+[[evidence]]
+id = "items"
+at = "lines:144-169"
+from = "doc.reference.guides.evid-format#heading:## Templates ([each])"
+note = "Reads the items with `each.key` from the selected JSON array of the input, or with the registered reader named by `each.by`."
+
+[[evidence]]
+id = "evaluate"
+at = "lines:171-283"
+from = [
+  "spec.model#heading:## Pieces of Knowledge",
+  "agents#heading:#### Security",
+  "agents#heading:#### Atomicity",
+]
+note = "Renders every item and rejects the whole evaluation on an empty or repeated key, an invalid definition, an unsafe or overlapping subject, a duplicate identifier, or a request for public visibility from a confidential input; rendered knowledge from a local input is local."
+
+[[evidence]]
+id = "render"
+at = "lines:285-323"
+from = "doc.reference.guides.evid-format#heading:## Templates ([each])"
+note = "Substitutes item values as text, gives a whole placeholder the item's boolean or number where the definition expects one, and keeps substituted command arguments literal."
+
+[meta]
+title = "crates/evidence/src/derivation.rs"
+tags = ["code"]

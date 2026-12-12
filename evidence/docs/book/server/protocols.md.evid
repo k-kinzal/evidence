@@ -22,10 +22,10 @@ from = [
   "code.evidence.distributed.store#lines:190-209",
   "code.evidence-ledger.record#lines:70-142",
   "code.evidence.distributed.store#lines:1182-1207",
-  "code.evidence-ledger.shared#lines:368-674",
-  "code.evidence.distributed.worktree#lines:1892-1952",
-  "test.evidence.distributed.record#lines:15-69",
-  "test.evidence-cli.distributed#lines:190-242",
+  "code.evidence-ledger.shared#lines:368-682",
+  "code.evidence.distributed.worktree#lines:2067-2127",
+  "test.evidence.distributed.record#lines:16-70",
+  "test.evidence-cli.distributed#lines:191-243",
 ]
 note = "A fetch asks for a branch's records, optionally limited to targets and their dependencies, a push offers records parents first with the objects the peer lacks, and every record and object is checked against its identity and its parents, as the fetch scope, the offers and the store's validation implement."
 
@@ -35,9 +35,9 @@ at = "lines:38-72"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.mod#lines:83-131",
+  "code.evidence.distributed.mod#lines:95-161",
   "code.evidence.error#lines:1-22",
-  "test.evidence-cli.distributed#lines:146-188",
+  "test.evidence-cli.distributed#lines:147-189",
 ]
 note = "A path remote is resolved against the project root, `clone` records the canonical absolute path as `origin`, and a path without `.evidence/` is refused with the no-project error, as opening a peer and cloning implement and the clone test verifies."
 
@@ -46,7 +46,7 @@ id = "local-paths-pros-and-cons"
 at = "lines:74-82"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:1875-1890",
+  "code.evidence.distributed.worktree#lines:2048-2065",
   "code.evidence.distributed.store#lines:194-200",
   "code.evidence-ledger.fs#lines:9-30",
 ]
@@ -58,8 +58,8 @@ at = "lines:84-100"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.worktree#lines:736-776",
-  "test.evidence.distributed.worktree#lines:199-243",
+  "code.evidence.distributed.worktree#lines:744-784",
+  "test.evidence.distributed.worktree#lines:198-242",
 ]
 note = "Pushing to a working copy stores the records in its store, and its next update adopts them like fetched ones, as the local offer and the update's adoption implement."
 
@@ -71,7 +71,7 @@ from = [
   "spec.extensions.daemon#heading:## Fetching Records",
   "spec.extensions.daemon#heading:## Transport Authentication",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.mod#lines:76-131",
+  "code.evidence.distributed.mod#lines:88-161",
   "test.evidence-daemon.cli#lines:187-213",
   "test.evidence-ledger.transport",
 ]

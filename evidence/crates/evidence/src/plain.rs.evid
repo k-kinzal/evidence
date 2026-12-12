@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-14"
+at = "lines:1-16"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## The Object Store",
@@ -14,7 +14,7 @@ note = "The Core publishes a shared plaintext snapshot alongside the evidence de
 
 [[evidence]]
 id = "publish"
-at = "lines:16-50"
+at = "lines:18-52"
 from = [
   "spec.reproduction#heading:## What a Record Offers",
   "spec.ledger#heading:## Sharing Through Git and Peers",
@@ -24,50 +24,50 @@ note = "Publishes a plaintext snapshot from a shareable subject inside the proje
 
 [[evidence]]
 id = "invalid-snapshot"
-at = "lines:52-54"
+at = "lines:54-56"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.shared#lines:614-680",
-  "code.evidence-ledger.shared#lines:679-691",
+  "code.evidence-ledger.shared#lines:609-674",
+  "code.evidence-ledger.shared#lines:684-699",
 ]
 note = "The error for a shared plaintext snapshot that fails its checks."
 
 [[evidence]]
 id = "definition-identity"
-at = "lines:56-62"
+at = "lines:58-64"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "The identity of the definition a snapshot was accepted with, as named in the selected record."
 
 [[evidence]]
 id = "snapshot-id"
-at = "lines:72-76"
+at = "lines:74-78"
 from = "spec.ledger#heading:## Identity"
 note = "The identity of a published snapshot, read from its manifest or tree without materializing its data."
 
 [[evidence]]
 id = "verify"
-at = "lines:78-87"
+at = "lines:80-89"
 from = "spec.ledger#heading:## The Object Store"
 note = "Verifies the shared plaintext parts and every published root, and reports those that fail, as `evidence gc` does."
 
 [[evidence]]
 id = "restore-available"
-at = "lines:89-158"
+at = "lines:91-172"
 from = [
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Atomicity",
 ]
-note = "Restores every pair whose accepted version is a published plaintext snapshot and whose subject is absent or being replaced by an applied version, verifying its identity and committing it through the journal."
+note = "Restores every piece of knowledge whose accepted version is a published plaintext snapshot and whose subject is absent or being replaced by an applied version, verifying its identity and committing it through the journal."
 
 [[evidence]]
 id = "recovered-state"
-at = "lines:160-202"
+at = "lines:174-219"
 from = [
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.reproduction#heading:## What It Is to Reproduce a Version",
 ]
-note = "The private state after restoring a plaintext version: the pins and the adopted snapshot of generated knowledge; local state recording a different snapshot is rejected."
+note = "The private state after restoring a plaintext version: the pins, the adopted snapshot of generated knowledge, and the shared run that wrote it; a shared run or local state recording a different snapshot is rejected."
 
 [meta]
 title = "crates/evidence/src/plain.rs"

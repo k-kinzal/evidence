@@ -33,9 +33,9 @@ citations to record the reviewed snapshots and make their excerpts available.
 A read returns JSON. `search GRAPH QUERY` ranks IDs, labels, aliases, and descriptions.
 `context GRAPH TOPIC` starts from all equally ranked best matches and returns a bounded
 neighborhood in both directions. Use the returned IDs to resolve ambiguous matches.
-Each returned item includes the claim ID, current Evidence health, pinned and resolved
+Each returned item includes the claim ID, its current Evidence state, pinned and resolved
 source snapshots, and an excerpt when the pinned public text is available. Check
-`health`, `reasons`, `ambiguous`, and `truncated` before using the result in an answer.
+`currency`, `state`, `reasons`, `ambiguous`, and `truncated` before using the result in an answer.
 Pass `-C DIR` to select a project when running as `evidence-knowledge` directly.
 For local inspection of a graph with confidential subjects, pass `--local`. Keep
 that output within the same confidentiality boundary as the project.
@@ -67,7 +67,7 @@ evidence knowledge schema graph > graph.schema.json
 Validate subjects via `schema` and `[commands.<name>.verify]` (for example
 `run = ["evidence-knowledge", "verify", "{output}"]`).
 For a hand-written graph, add a manual `[[evidence]]` citation for `/ontology` and for
-each `/entities/ID` and `/statements/ID`. Cite an external Evidence pair at the most
+each `/entities/ID` and `/statements/ID`. Cite external Evidence knowledge at the most
 specific range that supports the text. The reference graph uses the following pattern
 to ground its Ledger definition.
 
@@ -113,7 +113,7 @@ up to 128 KiB of input text per production, and waits up to 120 seconds by defau
 (`--timeout-seconds` configures the provider deadline). Set the Evidence production
 timeout above the provider deadline. Authentication is handled by the installed CLI.
 
-In a project with encryption enabled, mark input pairs intended for model processing
+In a project with encryption enabled, mark input knowledge intended for model processing
 with `visibility = "public"`. Core permits that setting when the input's
 grounds are public. With the example definition, public classification applies to the
 generated graph as well.

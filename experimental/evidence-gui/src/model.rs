@@ -9,9 +9,9 @@ use anyhow::{Context as _, Result, bail};
 use evidence_assess::report::{CoverageReport, UsageReport};
 use evidence_assess::{Assess, AssessReport, AssessRequest, AssessmentFile};
 use evidence_client::{
-    AddOptions, Client, Currency, Diagnostic, Difference, Edge, Error, GcReport, KnowledgeOrigin,
-    Layer, LogEntry, ObjectId, Pair, PairView, PinOptions, PinReport, Relation, Removed, Selector,
-    SyncIssue, SyncOptions, SyncReport, UpdateOptions, UpdateReport,
+    AddOptions, Client, Currency, Diagnostic, Difference, Edge, Error, GcReport, Knowledge,
+    KnowledgeOrigin, KnowledgeView, Layer, LogEntry, ObjectId, PinOptions, PinReport, Relation,
+    Removed, Selector, SyncIssue, SyncOptions, SyncReport, UpdateOptions, UpdateReport,
 };
 use evidence_graph::{Graph, GraphReport, GraphRequest};
 use serde_json::Value;
@@ -64,22 +64,23 @@ impl Workspace {
         let branches = snapshot.branches;
         let mut rows = BTreeMap::new();
         let mut incoming: BTreeMap<String, Vec<Edge>> = BTreeMap::new();
-        for pair in &snapshot.pairs {
-            let edges = pair_edges(pair);
+        for knowledge in &snapshot.knowledge {
+            let edges = knowledge_edges(knowledge);
             for edge in &edges {
                 incoming.entry(edge.id.clone()).or_default().push(Edge {
-                    id: pair.id.clone(),
+                    id: knowledge.id.clone(),
                     ..edge.clone()
                 });
             }
             rows.insert(
-                pair.id.clone(),
+                knowledge.id.clone(),
                 Row {
-                    title: meta_string(&pair.file.meta, "title").unwrap_or_else(|| pair.id.clone()),
-                    tags: meta_tags(&pair.file.meta),
-                    id: pair.id.clone(),
-                    subject: pair.subject_rel.clone(),
-                    content: pair.file.origin(),
+                    title: meta_string(&knowledge.definition.meta, "title")
+                        .unwrap_or_else(|| knowledge.id.clone()),
+                    tags: meta_tags(&knowledge.definition.meta),
+                    id: knowledge.id.clone(),
+                    subject: knowledge.subject_rel.clone(),
+                    content: knowledge.definition.origin(),
                     health: None,
                     edges,
                 },
@@ -167,7 +168,7 @@ impl Workspace {
         }
     }
 
-    pub fn initial_pair(&self) -> Option<String> {
+    pub fn initial_knowledge(&self) -> Option<String> {
         self.rows
             .keys()
             .max_by_key(|id| {
@@ -260,15 +261,15 @@ pub(crate) struct Coverage {
 }
 
 pub(crate) enum Detail {
-    Pair {
-        pair: Box<PairView>,
+    Knowledge {
+        knowledge: Box<KnowledgeView>,
         description: Option<String>,
         author: Option<String>,
         tags: Vec<String>,
         resolved_targets: BTreeMap<String, String>,
     },
     Assessments {
-        pair: Box<PairView>,
+        knowledge: Box<KnowledgeView>,
         file: Result<Option<AssessmentFile>>,
     },
     Files {
@@ -283,10 +284,10 @@ pub(crate) enum Detail {
 
 #[cfg(test)]
 pub(crate) fn detail(root: &Path, id: &str, tab: Tab, all_branches: bool) -> Result<Detail> {
-    inspect_pair(root, id, tab, all_branches)
+    inspect_knowledge(root, id, tab, all_branches)
 }
 
-pub(crate) fn inspect_pair(
+pub(crate) fn inspect_knowledge(
     root: &Path,
     id: &str,
     tab: Tab,
@@ -299,9 +300,9 @@ pub(crate) fn inspect_pair(
             Err(Error::NotFound(_))
                 if client
                     .snapshot()?
-                    .pairs
+                    .knowledge
                     .iter()
-                    .any(|pair| pair.id == id) =>
+                    .any(|knowledge| knowledge.id == id) =>
             {
                 Vec::new()
             }
@@ -310,17 +311,17 @@ pub(crate) fn inspect_pair(
         return Ok(Detail::History(History { versions }));
     }
     let snapshot = client.snapshot()?;
-    let pair = snapshot
-        .pairs
+    let knowledge = snapshot
+        .knowledge
         .iter()
-        .find(|pair| pair.id == id)
+        .find(|knowledge| knowledge.id == id)
         .with_context(|| format!("No working definition for {id}"))?;
     Ok(match tab {
         Tab::Content => Detail::Files {
-            subject_path: pair.subject_path.clone(),
-            definition_path: pair.evid_path.clone(),
-            subject: preview(&pair.subject_path),
-            definition: preview(&pair.evid_path),
+            subject_path: knowledge.subject_path.clone(),
+            definition_path: knowledge.evid_path.clone(),
+            subject: preview(&knowledge.subject_path),
+            definition: preview(&knowledge.evid_path),
         },
         Tab::Coverage => {
             let assess = client.register(Assess::default());
@@ -352,22 +353,22 @@ pub(crate) fn inspect_pair(
                     _ => bail!("unexpected assess report response"),
                 });
             Detail::Assessments {
-                pair: Box::new(client.show(id)?),
+                knowledge: Box::new(client.show(id)?),
                 file,
             }
         }
-        _ => Detail::Pair {
-            pair: Box::new(client.show(id)?),
-            description: meta_string(&pair.file.meta, "description"),
-            author: meta_string(&pair.file.meta, "author"),
-            tags: meta_tags(&pair.file.meta),
-            resolved_targets: pair
-                .file
+        _ => Detail::Knowledge {
+            knowledge: Box::new(client.show(id)?),
+            description: meta_string(&knowledge.definition.meta, "description"),
+            author: meta_string(&knowledge.definition.meta, "author"),
+            tags: meta_tags(&knowledge.definition.meta),
+            resolved_targets: knowledge
+                .definition
                 .evidence
                 .iter()
                 .flat_map(|entry| entry.from.refs())
                 .map(|reference| {
-                    let resolved = pair
+                    let resolved = knowledge
                         .resolve_target(reference.target())
                         .unwrap_or(reference.target())
                         .to_owned();
@@ -378,20 +379,20 @@ pub(crate) fn inspect_pair(
     })
 }
 
-fn pair_edges(pair: &Pair) -> Vec<Edge> {
-    let mut edges = pair.edges();
-    for entry in pair.file.evidence.iter() {
+fn knowledge_edges(knowledge: &Knowledge) -> Vec<Edge> {
+    let mut edges = knowledge.edges();
+    for entry in knowledge.definition.evidence.iter() {
         let relation = if entry.is_automated() {
             Relation::Input
         } else {
             Relation::Claim
         };
         for reference in entry.from.refs() {
-            if pair.resolve_target(reference.target()).is_some() {
+            if knowledge.resolve_target(reference.target()).is_some() {
                 continue;
             }
             let target = reference.target();
-            if target == pair.id {
+            if target == knowledge.id {
                 continue;
             }
             let fixed = reference.is_fixed();
@@ -839,8 +840,8 @@ fn assess(mut client: Client, settings: Assess, request: AssessRequest) -> Resul
     let handle = client.register(settings);
     let report = client.call(handle, request)?;
     let (summary, attention) = match &report {
-        AssessReport::Verify { passed, pairs } => {
-            (format!("Verified {} pair(s)", pairs.len()), !passed)
+        AssessReport::Verify { passed, knowledge } => {
+            (format!("Verified {} subject(s)", knowledge.len()), !passed)
         }
         AssessReport::Decision { passed, results } => {
             (format!("Evaluated {} citation(s)", results.len()), !passed)

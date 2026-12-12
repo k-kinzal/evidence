@@ -11,9 +11,9 @@ use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use evidence::{SyncOptions, clone_peer};
 use evidence::state::RunStatus;
 use evidence::{PinOptions, Project, UpdateOptions};
+use evidence::{SyncOptions, clone_peer};
 use evidence_ledger::journal::Journal;
 use evidence_ledger::objects::{ObjectKind, Store};
 use evidence_ledger::transport::Peer;
@@ -25,7 +25,7 @@ type Result<T = ()> = std::result::Result<T, Box<dyn Error>>;
 struct Bench {
     filter: String,
     samples: usize,
-    pairs: usize,
+    knowledge: usize,
     versions: usize,
     project: Option<PathBuf>,
     target: Option<String>,
@@ -38,7 +38,7 @@ impl Bench {
         let mut bench = Self {
             filter: String::new(),
             samples: 9,
-            pairs: 256,
+            knowledge: 256,
             versions: 64,
             project: None,
             target: None,
@@ -54,7 +54,7 @@ impl Bench {
                     writeln!(
                         bench.output,
                         "Usage: cargo bench -p evidence --bench core-ledger -- \
-                         [--filter PREFIX] [--samples N] [--pairs N] [--versions N] \
+                         [--filter PREFIX] [--samples N] [--knowledge N] [--versions N] \
                          [--project DIR [--target ID]]"
                     )?;
                     bench.output.flush()?;
@@ -66,7 +66,7 @@ impl Bench {
             match flag {
                 "--filter" => bench.filter = value.into_string().map_err(|_| "invalid filter")?,
                 "--samples" => bench.samples = positive(&value)?,
-                "--pairs" => bench.pairs = positive(&value)?,
+                "--knowledge" => bench.knowledge = positive(&value)?,
                 "--versions" => bench.versions = positive(&value)?,
                 "--project" => bench.project = Some(value.into()),
                 "--target" => bench.target = Some(value.into_string().map_err(|_| "invalid ID")?),
@@ -168,7 +168,7 @@ fn core(bench: &mut Bench, root: &Path) -> Result {
         dir.join("source.txt.evid"),
         format!("{schema_line}id = 'source'\nvisibility = 'public'\n"),
     )?;
-    for index in 0..bench.pairs {
+    for index in 0..bench.knowledge {
         let group = dir.join(format!("notes/{}", index / 32));
         fs::create_dir_all(&group)?;
         let mut definition = format!("{schema_line}id = 'note-{index}'\n");
@@ -200,7 +200,7 @@ fn core(bench: &mut Bench, root: &Path) -> Result {
              [commands.copy]\nrun = ['cp', '{{input.source}}', '{{output}}']\n"
         ),
     )?;
-    let count = bench.pairs + 2;
+    let count = bench.knowledge + 2;
     project_reads(bench, "core", &dir, Some("source"))?;
 
     let sync = SyncOptions {
@@ -298,10 +298,10 @@ fn source_text() -> String {
 
 fn project_reads(bench: &mut Bench, prefix: &str, dir: &Path, target: Option<&str>) -> Result {
     let project = Project::open(dir)?;
-    let count = project.pairs().len();
+    let count = project.knowledge().len();
     let target = match target {
         Some(id) => Some(project.find(id)?),
-        None => project.pairs().first(),
+        None => project.knowledge().first(),
     };
     bench.measure(&format!("{prefix}.open"), count, |_| {
         Ok(Project::open(dir)?)
@@ -315,20 +315,20 @@ fn project_reads(bench: &mut Bench, prefix: &str, dir: &Path, target: Option<&st
     bench.measure(&format!("{prefix}.claim_selections"), count, |_| {
         let inspect = project.inspect();
         Ok(project
-            .pairs()
+            .knowledge()
             .iter()
-            .map(|pair| inspect.claims(pair))
+            .map(|knowledge| inspect.claims(knowledge))
             .collect::<Vec<_>>())
     })?;
-    if let Some(pair) = target {
+    if let Some(knowledge) = target {
         bench.measure(&format!("{prefix}.subject_files"), count, |_| {
             Ok(project
                 .inspect()
-                .subject(&pair.id, evidence::format::RefVersion::Current)
+                .subject(&knowledge.id, evidence::format::RefVersion::Current)
                 .and_then(|version| version.files()))
         })?;
         bench.measure(&format!("{prefix}.downstream"), count, |_| {
-            Ok(project.downstream(&pair.id))
+            Ok(project.downstream(&knowledge.id))
         })?;
     }
     Ok(())
@@ -360,7 +360,7 @@ impl Record for Version {
 fn history(bench: &mut Bench, root: &Path) -> Result {
     let source = Ledger::at(root.join("ledger"));
     let mut loaded = source.records()?;
-    let histories = bench.pairs.div_ceil(8);
+    let histories = bench.knowledge.div_ceil(8);
     for series in 0..histories {
         let mut parents = Vec::new();
         for revision in 0..bench.versions {

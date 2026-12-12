@@ -14,8 +14,8 @@ id = "extension-dispatch"
 at = "lines:13-37"
 from = [
   "spec.interfaces#heading:## Extensions",
-  "code.evidence-cli.extensions#lines:15-88",
-  "code.evidence-cli.extensions#lines:90-158",
+  "code.evidence-cli.extensions#lines:15-87",
+  "code.evidence-cli.extensions#lines:89-157",
 ]
 note = "Answer introspection flags first and use the client-backed process adapter for an external command."
 

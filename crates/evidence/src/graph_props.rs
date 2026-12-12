@@ -11,10 +11,11 @@ use proptest::prelude::*;
 /// assigned in reverse so that alphabetical order never coincides with dependency order.
 fn graph() -> impl Strategy<Value = (usize, Vec<(usize, usize)>)> {
     (2usize..10).prop_flat_map(|n| {
-        let pairs: Vec<(usize, usize)> = (0..n).flat_map(|i| (0..i).map(move |j| (i, j))).collect();
-        let len = pairs.len();
+        let knowledge: Vec<(usize, usize)> =
+            (0..n).flat_map(|i| (0..i).map(move |j| (i, j))).collect();
+        let len = knowledge.len();
         (Just(n), proptest::collection::vec(any::<bool>(), len)).prop_map(move |(n, keep)| {
-            let edges = pairs
+            let edges = knowledge
                 .iter()
                 .zip(keep)
                 .filter(|(_, k)| *k)
@@ -77,7 +78,7 @@ proptest! {
             .unwrap()
             .iter()
             .enumerate()
-            .flat_map(|(l, ns)| ns.iter().map(move |node| (node.pair.clone(), l)))
+            .flat_map(|(l, ns)| ns.iter().map(move |node| (node.knowledge.clone(), l)))
             .collect();
         prop_assert_eq!(level.len(), n);
         for (a, b) in &edges {

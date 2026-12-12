@@ -12,8 +12,8 @@ whether that evidence is still current.
 An ordinary wiki stores its pages in a database, and its citations are links that keep
 pointing at a page even after the page changes. `evidence-wiki` stores nothing of its own:
 
-- **Every pair is a page.** A Markdown subject becomes an article; a table, such as the
-  score CSV, becomes a data grid.
+- **Every piece of knowledge is a page.** A Markdown subject becomes an article; a table,
+  such as the score CSV, becomes a data grid.
 - **The evidence file describes the page.** Its `[meta]` fields (`title`, `description`,
   `tags`, and `author`) become the page's metadata, and an optional `[meta.wiki]` table
   adds aliases, categories, and the kind of page.
@@ -24,16 +24,16 @@ pointing at a page even after the page changes. `evidence-wiki` stores nothing o
 ```mermaid
 flowchart LR
     subgraph project["Evidence project"]
-        pairs["pairs<br/>(subjects + evidence files)"]
+        knowledge["knowledge<br/>(subjects + evidence files)"]
         recs["records<br/>(pins, versions)"]
     end
-    pairs --> wiki["evidence wiki"]
+    knowledge --> wiki["evidence wiki"]
     recs --> wiki
     wiki -->|build| site["static site<br/>_site/"]
     wiki -->|serve| server["local server<br/>pages, search, API"]
 ```
 
-*Figure: The wiki is a view of the project. It reads the pairs and their records and
+*Figure: The wiki is a view of the project. It reads the knowledge and its records and
 produces pages. Nothing is stored outside the project's files.*
 
 Because the wiki is only a view, keeping it current takes the same work you already do.
@@ -46,10 +46,10 @@ Run `evidence wiki init` in the score project:
 
 ```console
 $ evidence wiki init
-wrote .evidence/wiki.toml
+wrote .evidence-wiki/wiki.toml
 wrote wiki/home.md
 wrote wiki/home.md.evid
-wrote .evidence/.gitignore
+wrote .evidence-wiki/.gitignore
 wrote .claude/skills/evidence-wiki/SKILL.md
 wrote .claude/skills/evidence-wiki/conventions.md
 wrote .claude/skills/evidence-wiki-page/SKILL.md
@@ -63,15 +63,15 @@ next: `evidence-wiki serve`, or `claude -p /evidence-wiki` to let an agent fill 
 
 `init` writes the following:
 
-- `.evidence/wiki.toml`, the wiki's configuration. It sets the front page (`home`), the
+- `.evidence-wiki/wiki.toml`, the wiki's configuration. It sets the front page (`home`), the
   directory where wiki pages live (`pages`, `wiki` by default), and the server's address.
 - A front page, `wiki/home.md`, with its evidence file.
-- `.evidence/.gitignore`, with a rule to keep the scheduler logs and state local.
+- `.evidence-wiki/.gitignore`, with a rule to keep the scheduler logs and state local.
 
 - A set of skills in `.claude/skills/` for agents that maintain the wiki. Pass
   `--no-skills` if you don't want them.
 
-The new front page is an ordinary editable pair. Because the wiki is meant to be shared
+The new front page is ordinary editable knowledge. Because the wiki is meant to be shared
 with the rest of the project, declare it shareable as you did for the score table in
 [Getting an Evidence Project](../basics/getting-a-project.md): set `visibility = "public"`
 in `wiki/home.md.evid` and pin it:
@@ -86,9 +86,10 @@ Everything is up to date.
 ## Pages and Sources
 
 The `pages` directory matters for one reason: the wiki distinguishes *pages*, which are
-written for the wiki and live under `wiki/`, from *sources*, which are all the other pairs
-in the project. Both are displayed, but maintenance treats them differently—a source that
-no page uses is something to write about, while a page that nothing links to is an orphan.
+written for the wiki and live under `wiki/`, from *sources*, which are all the other
+knowledge in the project. Both are displayed, but maintenance treats them differently—a
+source that no page uses is something to write about, while a page that nothing links to is
+an orphan.
 
 Create a page with `evidence wiki new`. It creates the Markdown file (unless it already
 exists) along with an evidence file containing `[meta]` and `[meta.wiki]`:
@@ -180,8 +181,8 @@ card                             card.txt  (reports/card.txt)
     erin leads with a team total of 36.
 ```
 
-Pairs without a `title`, such as `total`, are listed under their filename. Give them
-titles to make the wiki easier to read.
+Pieces of knowledge without a `title`, such as `total`, are listed under their filename.
+Give them titles to make the wiki easier to read.
 
 ## Checking What the Wiki Lacks
 
@@ -269,15 +270,15 @@ top.html
 total.html
 ```
 
-Each pair becomes a page under `p/`. The build also generates indexes of all pages,
-categories, and tags, a search page, a maintenance page with the `check` report, and a
-history page for each pair under `history/`. Links between pages are relative, so the
-site needs no server and any static host can serve it. On `p/season.html`, the total
-carries the footnote marker `[1]`. The Evidence section at the end quotes the cited
-source (`36 — total.txt`) and shows when the claim was checked, while `[[Team scores]]`
-becomes a link to `scores.html`. Build the site again after changing Frank's score, and
-the same section reads "Changed since it was checked on 2026-11-28", followed by the new
-total.
+Each piece of knowledge becomes a page under `p/`. The build also generates indexes of all
+pages, categories, and tags, a search page, a maintenance page with the `check` report, and
+a history page for each piece of knowledge under `history/`. Links between pages are
+relative, so the site needs no server and any static host can serve it. On `p/season.html`,
+the total carries the footnote marker `[1]`. The Evidence section at the end quotes the
+cited source (`36 — total.txt`) and shows when the claim was checked, while
+`[[Team scores]]` becomes a link to `scores.html`. Build the site again after changing
+Frank's score, and the same section reads "Changed since it was checked on 2026-11-28",
+followed by the new total.
 
 Every page carries a Content Security Policy that allows scripts, styles, fonts, and
 images only from the site itself, so Markdown images pointing to external websites aren't

@@ -1,7 +1,7 @@
 //! Assessment policy configuration (`[extensions.assess]` in `config.toml` and `[meta.assess]`
 //! in `<subject>.evid`).
 
-use evidence::{Error, Pair, Project, Result};
+use evidence::{Error, Knowledge, Project, Result};
 use serde::{Deserialize, Serialize};
 
 use crate::{DecisionLabel, Provider};
@@ -239,13 +239,13 @@ pub fn load_assess(project: &Project) -> Result<AssessPolicy> {
     Ok(policy)
 }
 
-/// Resolves the effective policy for `pair` by overlaying `[meta.assess]` onto `base`.
-pub fn load_for_pair(base: &AssessPolicy, pair: &Pair) -> Result<AssessPolicy> {
+/// Resolves the effective policy for `knowledge` by overlaying `[meta.assess]` onto `base`.
+pub fn load_for_knowledge(base: &AssessPolicy, knowledge: &Knowledge) -> Result<AssessPolicy> {
     let mut effective = base.clone();
-    let Some(raw) = pair.file.meta.get("assess") else {
+    let Some(raw) = knowledge.definition.meta.get("assess") else {
         return Ok(effective);
     };
-    let origin = format!("{} [meta.assess]", pair.evid_rel);
+    let origin = format!("{} [meta.assess]", knowledge.evid_rel);
     let meta: MetaAssess = serde_json::from_value(raw.clone())
         .map_err(|error| Error::Config(format!("{origin}: {error}")))?;
     if let Some(cov) = meta.coverage {

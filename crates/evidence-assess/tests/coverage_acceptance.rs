@@ -4,8 +4,8 @@
 
 use evidence::state::{RunStatus, State};
 use evidence::{
-    ClaimState, ClaimStatus, Currency, PairStatus, PinOptions, PinReport, Project, UpdateOptions,
-    UpdateReport,
+    ClaimState, ClaimStatus, Currency, KnowledgeStatus, PinOptions, PinReport, Project,
+    UpdateOptions, UpdateReport,
 };
 use evidence_assess::report::{UsageStatus, claim_selections, usage};
 use std::path::PathBuf;
@@ -53,15 +53,15 @@ impl Fx {
             .unwrap()
     }
 
-    fn status(&self, id: &str) -> PairStatus {
+    fn status(&self, id: &str) -> KnowledgeStatus {
         let p = self.project();
-        p.status(p.pair(id).unwrap())
+        p.status(p.get(id).unwrap())
     }
 
     fn claim(&self, id: &str, claim: &str) -> ClaimStatus {
         let project = self.project();
         let inspect = project.inspect();
-        claim_selections(&inspect, project.pair(id).unwrap())
+        claim_selections(&inspect, project.get(id).unwrap())
             .into_iter()
             .map(|selection| selection.status)
             .find(|c| c.id == claim)
@@ -77,7 +77,7 @@ impl Fx {
     }
 
     fn state(&self, id: &str) -> State {
-        self.project().pair(id).unwrap().state()
+        self.project().get(id).unwrap().state()
     }
 
     fn snapshot(&self, id: &str) -> String {
@@ -212,8 +212,13 @@ from = "collection:sub/data.txt#lines:99"
     );
     fx.write("collection/sub/data.txt", "Unadopted working edit\n");
     let p = fx.project();
-    let pair = p.pair("collection").unwrap();
-    let mut reports = usage(&p, &[(pair, None), (pair, Some("/sub/".into()))], None).unwrap();
+    let knowledge = p.get("collection").unwrap();
+    let mut reports = usage(
+        &p,
+        &[(knowledge, None), (knowledge, Some("/sub/".into()))],
+        None,
+    )
+    .unwrap();
     let report = reports.remove(0).1.unwrap();
     let scoped = reports.remove(0).1.unwrap();
     assert_eq!(report.snapshot, adopted);
@@ -321,7 +326,7 @@ fn design_claim_tracks_and_can_pin_a_requirements_revision() {
     assert_eq!(c.state, ClaimState::Matched);
     assert_eq!(c.notices[0].detail, Some("fragment-differs"));
     let p = fx.project();
-    let reports = usage(&p, &[(p.pair("req").unwrap(), None)], None).unwrap();
+    let reports = usage(&p, &[(p.get("req").unwrap(), None)], None).unwrap();
     let req_usage = reports[0].1.as_ref().unwrap();
     assert_eq!(req_usage.other_revision, vec!["design#login"]);
 }

@@ -15,9 +15,9 @@ use std::sync::Arc;
 use evidence_ledger::objects::{ObjectId, ObjectKind, ObjectRef, Store};
 
 use crate::format::{KnowledgeOrigin, RefVersion, Reference, Selector};
-use crate::state::{PinnedTarget, SnapshotStorage};
 use crate::graph::DeclaredGraph;
-use crate::workspace::{Pair, Workspace};
+use crate::state::{PinnedTarget, SnapshotStorage};
+use crate::workspace::{Knowledge, Workspace};
 
 /// Paths never included in directory snapshots.
 pub(crate) fn snapshot_filter(rel: &Path) -> bool {
@@ -342,7 +342,7 @@ pub(crate) struct Resolved {
 pub(crate) struct Resolver<'a> {
     pub(crate) ws: &'a Workspace,
     pub(crate) store: &'a Store,
-    /// The storage class of each pair's current version, decided once per resolver. The
+    /// The storage class of each subject's current version, decided once per resolver. The
     /// workspace is borrowed for the resolver's whole life, so the definitions and states the
     /// class depends on cannot change underneath it.
     pub(crate) storage_classes: RefCell<HashMap<String, Option<SnapshotStorage>>>,
@@ -405,55 +405,60 @@ impl<'a> Resolver<'a> {
             .select(query)
     }
 
-    fn capture_cache(&self, pair: &Pair) -> Option<&RefCell<Captures>> {
+    fn capture_cache(&self, knowledge: &Knowledge) -> Option<&RefCell<Captures>> {
         self.captures.as_ref().filter(|_| {
             self.ws
-                .get(&pair.id)
-                .is_some_and(|local| std::ptr::eq(local, pair))
+                .get(&knowledge.id)
+                .is_some_and(|local| std::ptr::eq(local, knowledge))
         })
     }
 
-    /// The current version of a pair's subject: the captured file when editable, the
+    /// The current version of a subject: the captured file when editable, the
     /// adopted version when produced.
-    pub(crate) fn current(&self, pair: &Pair) -> Result<Version, ResolveError> {
-        match pair.file.origin() {
+    pub(crate) fn current(&self, knowledge: &Knowledge) -> Result<Version, ResolveError> {
+        match knowledge.definition.origin() {
             KnowledgeOrigin::Generated => {
-                let Some(content) = pair.state.as_ref().and_then(|s| s.content.as_ref())
+                let Some(content) = knowledge.state.as_ref().and_then(|s| s.content.as_ref())
                 else {
-                    return Err(ResolveError::NeverProduced(pair.id.clone()));
+                    return Err(ResolveError::NeverProduced(knowledge.id.clone()));
                 };
                 self.stored(content.snapshot, Some(content.storage), content.directory)
             }
             KnowledgeOrigin::Written => {
-                let captures = self.capture_cache(pair);
+                let captures = self.capture_cache(knowledge);
                 if let Some(captures) = captures
-                    && let Some(version) = captures.borrow().files.get(&pair.id)
+                    && let Some(version) = captures.borrow().files.get(&knowledge.id)
                 {
                     return Ok(version.clone());
                 }
-                let storage = crate::storage_policy::editable(self, pair)?;
-                let version = capture(&pair.subject_path, &pair.subject_rel, storage)?;
+                let storage = crate::storage_policy::editable(self, knowledge)?;
+                let version = capture(&knowledge.subject_path, &knowledge.subject_rel, storage)?;
                 if let Some(captures) = captures {
-                    captures.borrow_mut().remember(&pair.id, &version);
+                    captures.borrow_mut().remember(&knowledge.id, &version);
                 }
                 Ok(version)
             }
         }
     }
 
-    /// The current snapshot id of a pair (cheap for produced subjects).
-    pub(crate) fn current_snapshot(&self, pair: &Pair) -> Option<ObjectId> {
-        match pair.file.origin() {
-            KnowledgeOrigin::Generated => pair
-                
+    /// The current snapshot id of a piece of knowledge (cheap for produced subjects).
+    pub(crate) fn current_snapshot(&self, knowledge: &Knowledge) -> Option<ObjectId> {
+        match knowledge.definition.origin() {
+            KnowledgeOrigin::Generated => knowledge
                 .state
                 .as_ref()
                 .and_then(|s| s.content.as_ref())
                 .map(|c| c.snapshot),
             KnowledgeOrigin::Written => self
-                .capture_cache(pair)
-                .and_then(|captures| captures.borrow().files.get(&pair.id).map(Version::snapshot))
-                .or_else(|| disk_snapshot(&pair.subject_path)),
+                .capture_cache(knowledge)
+                .and_then(|captures| {
+                    captures
+                        .borrow()
+                        .files
+                        .get(&knowledge.id)
+                        .map(Version::snapshot)
+                })
+                .or_else(|| disk_snapshot(&knowledge.subject_path)),
         }
     }
 
@@ -482,9 +487,13 @@ impl<'a> Resolver<'a> {
 
     /// Fixed references name a digest, which can identify more than one physical copy.
     /// Use a recorded class when possible. A digest with competing classes is conservative.
-    pub(crate) fn fixed(&self, pair: Option<&Pair>, id: ObjectId) -> Result<Version, ResolveError> {
+    pub(crate) fn fixed(
+        &self,
+        knowledge: Option<&Knowledge>,
+        id: ObjectId,
+    ) -> Result<Version, ResolveError> {
         use evidence_ledger::objects::Storage;
-        let storage = pair.and_then(|p| p.state.as_ref()).and_then(|state| {
+        let storage = knowledge.and_then(|p| p.state.as_ref()).and_then(|state| {
             state
                 .content
                 .iter()
@@ -508,7 +517,7 @@ impl<'a> Resolver<'a> {
             }
             storage => storage,
         };
-        let directory = if let Some(directory) = pair
+        let directory = if let Some(directory) = knowledge
             .and_then(|p| p.state.as_ref()?.content.as_ref())
             .filter(|c| c.snapshot == id)
             .map(|c| c.directory)
@@ -533,28 +542,30 @@ impl<'a> Resolver<'a> {
     /// The version a reference declared in `from_pair` resolves to.
     pub(crate) fn version_of(
         &self,
-        from_pair: &Pair,
+        from_knowledge: &Knowledge,
         reference: &Reference,
     ) -> Result<Version, ResolveError> {
         match reference.version() {
             RefVersion::Current => {
-                let pair = self
+                let knowledge = self
                     .ws
-                    .resolve_ref(from_pair, reference)
+                    .resolve_ref(from_knowledge, reference)
                     .ok_or_else(|| ResolveError::UnknownEvidence(reference.target.clone()))?;
-                self.current(pair)
+                self.current(knowledge)
             }
-            RefVersion::Revision(v) => self.fixed(self.ws.resolve_ref(from_pair, reference), v),
+            RefVersion::Revision(v) => {
+                self.fixed(self.ws.resolve_ref(from_knowledge, reference), v)
+            }
         }
     }
 
     /// Resolves a reference declared in `from_pair`: its version and the hash of the selected part.
     pub(crate) fn resolve(
         &self,
-        from_pair: &Pair,
+        from_knowledge: &Knowledge,
         reference: &Reference,
     ) -> Result<Resolved, ResolveError> {
-        let version = self.version_of(from_pair, reference)?;
+        let version = self.version_of(from_knowledge, reference)?;
         let fragment = self.fragment(&version, reference.path(), reference.selector())?;
         Ok(Resolved { version, fragment })
     }

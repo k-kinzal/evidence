@@ -115,7 +115,7 @@ fn authenticated_replay_requires_the_recorded_snapshot_and_input_version() {
     let mut project = crate::Project::open(root).unwrap();
     let updated = project.update(&crate::UpdateOptions::default()).unwrap();
     assert!(!updated.has_failures(), "{updated:?}");
-    let state = project.pair("result").unwrap().state();
+    let state = project.get("result").unwrap().state();
     let expected = ObjectId::of(input);
     let content = state.content.as_ref().unwrap();
     assert_eq!(content.snapshot, expected);

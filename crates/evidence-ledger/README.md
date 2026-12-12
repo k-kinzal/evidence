@@ -23,7 +23,7 @@ retains full ownership of merge/adoption policies.
 | `transport::Peer` / `PeerServer` / `PeerTransport` | Synchronize records and parts over memory, arbitrary `Read+Write` streams, filesystem, TCP, or mTLS with ACLs and quotas |
 | `SharedObjects` & `objects::ChunkStore` | Chunked (`EVCHNK01`) and Merkle tree (`EVPTREE1`) shared content with partial-replica verification and GC |
 | `objects::Store` | Local plaintext or XChaCha20-Poly1305 STREAM (`EVOBJ001`) encrypted blobs and `cas-fs-tree 1` Merkle trees |
-| `confidentiality` | `propagate` lattice, HKDF-SHA256 `ScopedKey`, AAD-bound `Envelope`, Argon2id possession/project-key `ConfidentialGrant` (`EVGRNT01`), DEK wrap/unwrap |
+| `confidentiality` | `propagate` lattice, HKDF-SHA256 `ScopedKey`, AAD-bound `Envelope`, Argon2id possession/master-key `ConfidentialGrant` (`EVGRNT01`), dual-wrapped DEK bodies (`DualWrapBody`) |
 | `journal::Journal` & `index::Index` | Writer/reader locks and crash-recoverable redo & multi-unit undo transactions |
 | `sim` | Deterministic Simulation Testing (DST) fault-injecting storage ports and duplex wire channels |
 

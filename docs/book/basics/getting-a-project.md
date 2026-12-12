@@ -73,9 +73,9 @@ rather than the outer one.
 
 ## Your First Evidence File
 
-Knowledge in Evidence comes as a *pair*: a subject and the evidence file that describes it.
-The subject can be any file or directory, and the evidence file is a small TOML file. By
-default, it sits next to the subject with `.evid` appended to the name.
+A piece of *knowledge* in Evidence is a subject together with the evidence file that
+describes it. The subject can be any file or directory, and the evidence file is a small
+TOML file. By default, it sits next to the subject with `.evid` appended to the name.
 
 Start with the data for the whole chapter, a table of points scored by each player:
 
@@ -125,8 +125,8 @@ A subject can also be an entire directory, such as a generated website. See the
 
 ### How Evidence Finds Evidence Files
 
-There is no `add` command. Evidence discovers pairs by walking the whole project and reading
-every file whose name ends in `.evid`. It skips:
+There is no `add` command. Evidence discovers knowledge by walking the whole project and
+reading every file whose name ends in `.evid`. It skips:
 
 - Hidden files and directories
 - `.evidence/` itself

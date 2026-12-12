@@ -8,13 +8,13 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail, ensure};
 use clap::{Args, ValueEnum};
+use evidence::format::Selector;
 use evidence::format::{ObjectId, Reference};
 use evidence::state::SnapshotStorage;
 use jiff::civil::Date;
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use evidence::format::Selector;
 
 use crate::model::{Citation, Decision, Entity, Graph, Ontology, Statement, parse_json};
 

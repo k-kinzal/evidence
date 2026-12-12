@@ -5,37 +5,37 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-10"
+at = "lines:1-11"
 from = ["spec.interfaces#heading:### One Subject per File", "spec.interfaces#heading:## Validation"]
 note = "Reading, validating, and writing evidence files, which end in `.evid`."
 
 [[evidence]]
 id = "sidecar-paths"
-at = "lines:15-33"
+at = "lines:17-35"
 from = "spec.interfaces#heading:### One Subject per File"
 note = "An evidence file is named after its subject with `.evid` appended."
 
 [[evidence]]
 id = "parsed"
-at = "lines:35-56"
+at = "lines:37-76"
 from = "spec.interfaces#heading:## Validation"
-note = "The result of parsing: the definition, if it could be read, and the diagnostics."
+note = "The result of parsing: the definition or the template, when the document is a valid one, and the diagnostics; a template declares its own alias in `each.id`."
 
 [[evidence]]
 id = "locate-lines"
-at = "lines:58-74"
+at = "lines:78-94"
 from = "spec.interfaces#heading:## Validation"
 note = "Labels a diagnostic with its file and the line of its JSON Pointer."
 
 [[evidence]]
 id = "parse"
-at = "lines:76-120"
+at = "lines:96-171"
 from = "spec.interfaces#heading:## Validation"
-note = "Validates in layers: TOML syntax, then the JSON Schema, then the file rules; a definition with errors is not returned, and later layers are not reported before earlier ones pass."
+note = "Validates in layers: TOML syntax, then the JSON Schema, then the file rules; a document with `[each]` is read as a template and checked by the template rules instead; a definition or template with errors is not returned, and later layers are not reported before earlier ones pass."
 
 [[evidence]]
 id = "check-id-and-subject"
-at = "lines:122-161"
+at = "lines:277-318"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.interfaces#heading:### One Subject per File",
@@ -43,62 +43,71 @@ from = [
 note = "File rules: the form of the evidence ID, and a `subject` that names a file or directory rather than an evidence file."
 
 [[evidence]]
+id = "check-template"
+at = "lines:173-275"
+from = [
+  "spec.interfaces#heading:### Keys by Concept",
+  "doc.reference.guides.evid-format#heading:## Templates ([each])",
+]
+note = "Template rules: a valid `each.id`, exactly one of `each.key` (a JSON Pointer, with only a `json:` selector on `from`) and `each.by` (with no selector), an explicit `subject`, and the rendered definition checked once with every placeholder standing for an arbitrary item value."
+
+[[evidence]]
 id = "check-subject-writers"
-at = "lines:284-299"
+at = "lines:439-454"
 from = "spec.interfaces#heading:### One Subject per File"
 note = "File rule: at most one entry produces the subject."
 
 [[evidence]]
 id = "check-production-names"
-at = "lines:198-254"
+at = "lines:353-409"
 from = ["spec.interfaces#heading:### Productions", "spec.interfaces#heading:### Claims and Citations"]
 note = "File rules for an automated entry: it names a declared command, covers the whole subject, takes references and no queries, and gives every input its own name."
 
 [[evidence]]
 id = "check-inputs"
-at = "lines:301-322"
+at = "lines:456-477"
 from = "spec.interfaces#heading:### Productions"
 note = "Checks command names and every command, and warns about a command no entry uses."
 
 [[evidence]]
 id = "check-reconstruct"
-at = "lines:332-414"
+at = "lines:487-569"
 from = ["spec.interfaces#heading:### Productions", "spec.interfaces#heading:### Placeholders"]
 note = "Checks the command, its verification, and its reproduction, which needs at least one located value to run."
 
 [[evidence]]
 id = "check-claims"
-at = "lines:256-282"
+at = "lines:411-437"
 from = "spec.interfaces#heading:### Claims and Citations"
 note = "File rules for an entry written by hand: it has grounds, does not name inputs, and has a key of its own."
 
 [[evidence]]
 id = "collect-templates"
-at = "lines:416-478"
+at = "lines:571-633"
 from = "spec.interfaces#heading:### Placeholders"
 note = "A step needs a program; placeholders are checked in `run`, `env`, `cwd`, and `stdin`."
 
 [[evidence]]
 id = "check-placeholders"
-at = "lines:480-557"
+at = "lines:635-712"
 from = "spec.interfaces#heading:### Placeholders"
 note = "Rejects malformed placeholders, `{input}` without exactly one input, unknown inputs, `{locate.KEY}` outside `reproduce.run` or for an unknown key, and `{env.NAME}` in a recorded locator value."
 
 [[evidence]]
 id = "valid-id"
-at = "lines:559-570"
+at = "lines:714-725"
 from = "spec.interfaces#heading:### Keys by Concept"
 note = "The form of an evidence ID: lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit."
 
 [[evidence]]
 id = "write-error"
-at = "lines:581-590"
-from = ["spec.interfaces#heading:### Writing Configuration", "code.evidence.format.document#lines:602-606"]
+at = "lines:736-745"
+from = ["spec.interfaces#heading:### Writing Configuration", "code.evidence.format.document#lines:757-761"]
 note = "Errors writing a file atomically."
 
 [[evidence]]
 id = "definition-in"
-at = "lines:592-595"
+at = "lines:747-750"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.updating#heading:## The Life of a Run",
@@ -107,31 +116,31 @@ note = "Parses a definition into a value whose parts can be compared, for combin
 
 [[evidence]]
 id = "render"
-at = "lines:597-600"
+at = "lines:752-755"
 from = "spec.interfaces#heading:### Keys by Concept"
 note = "Renders a definition as TOML."
 
 [[evidence]]
 id = "atomic-write"
-at = "lines:602-606"
+at = "lines:757-761"
 from = ["spec.interfaces#heading:### Writing Configuration", "spec.ledger#heading:## Atomicity"]
 note = "Writes a file through a temporary file renamed into place, so no reader sees a partial file."
 
 [[evidence]]
 id = "span-of-pointer"
-at = "lines:617-665"
+at = "lines:772-820"
 from = "spec.interfaces#heading:## Validation"
 note = "Finds the position of the value a JSON Pointer names in a TOML document, for the line of a diagnostic."
 
 [[evidence]]
 id = "check-file"
-at = "lines:127-173"
+at = "lines:282-328"
 from = ["spec.interfaces#heading:### Keys by Concept", "spec.interfaces#heading:### One Subject per File"]
 note = "File rules for the top-level keys: a supported `$schema`, a valid `id`, a `subject` that is not an evidence file, and a schema path that is not empty."
 
 [[evidence]]
 id = "entry-id"
-at = "lines:572-579"
+at = "lines:727-734"
 from = "spec.interfaces#heading:### Claims and Citations"
 note = "The characters allowed in the ID of an entry."
 

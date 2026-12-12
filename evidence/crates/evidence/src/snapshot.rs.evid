@@ -41,40 +41,37 @@ note = "A resolved citation: its version and the identity of the selected part, 
 
 [[evidence]]
 id = "resolver"
-at = "lines:340-412"
+at = "lines:340-414"
 from = ["spec.freshness#heading:## The Present Version", "spec.ledger#heading:## Confidentiality"]
 note = "Shares storage decisions, bounded captures of editable files, and the graph queries select from within one inspection, so selected content and its identity use the same bytes."
 
 [[evidence]]
 id = "current"
 at = "lines:416-442"
-from = [
-  "spec.freshness#heading:## The Present Version",
-  "spec.ledger#heading:### Merging and Conflicts",
-]
-note = "The present version of a pair: the adopted version of generated knowledge, the captured file of hand-written knowledge, or the version held while the pair is in conflict."
+from = "spec.freshness#heading:## The Present Version"
+note = "The present version of a piece of knowledge: the adopted version of generated knowledge, or the captured file of hand-written knowledge, reused within one inspection."
 
 [[evidence]]
 id = "current-snapshot"
-at = "lines:444-458"
+at = "lines:444-463"
 from = "spec.freshness#heading:## The Present Version"
 note = "Returns an adopted or captured identity when available, otherwise hashes the editable subject on disk."
 
 [[evidence]]
 id = "stored"
-at = "lines:460-481"
+at = "lines:465-486"
 from = ["spec.freshness#heading:## The State of a Claim", "spec.ledger#heading:## The Object Store"]
 note = "A stored version is available only if the object store holds it."
 
 [[evidence]]
 id = "fixed"
-at = "lines:483-531"
+at = "lines:488-540"
 from = ["spec.freshness#heading:## The Present Version", "spec.ledger#heading:## Confidentiality"]
-note = "A citation fixed to a revision names that content permanently; its protection is taken from what the pair recorded, and is left undecided when records disagree."
+note = "A citation fixed to a revision names that content permanently; its protection is taken from what the knowledge recorded, and is left undecided when records disagree."
 
 [[evidence]]
 id = "version-of-and-resolve"
-at = "lines:533-560"
+at = "lines:542-571"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.model#heading:## Claims and Citations",
@@ -83,13 +80,13 @@ note = "The version a citation resolves to, present or fixed, and the identity o
 
 [[evidence]]
 id = "fragment"
-at = "lines:562-580"
+at = "lines:573-591"
 from = "spec.freshness#heading:## Sameness of Content"
 note = "The identity of the part a path and selector select: none for the whole subject, the object of a file inside a directory, or the hash of the selected text."
 
 [[evidence]]
 id = "text-and-bytes"
-at = "lines:582-651"
+at = "lines:593-662"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.model#heading:## Pieces of Knowledge",
@@ -98,7 +95,7 @@ note = "Reads the text or bytes of a version, or of a file inside a directory ve
 
 [[evidence]]
 id = "object-at"
-at = "lines:653-673"
+at = "lines:664-684"
 from = [
   "spec.freshness#heading:## Sameness of Content",
   "spec.model#heading:## Versions and Identity",
@@ -107,19 +104,19 @@ note = "The identity of the object at a path inside a version."
 
 [[evidence]]
 id = "keep"
-at = "lines:675-697"
+at = "lines:686-708"
 from = ["spec.ledger#heading:## The Object Store", "spec.updating#heading:## What a Run Sees"]
 note = "Stores a version in the object store, a captured file from the bytes already read, so that what was read is what is kept."
 
 [[evidence]]
 id = "describe"
-at = "lines:700-705"
-from = ["spec.freshness#heading:## The State of a Claim", "code.evidence.snapshot#lines:582-673"]
+at = "lines:711-716"
+from = ["spec.freshness#heading:## The State of a Claim", "code.evidence.snapshot#lines:593-684"]
 note = "Names a version, or a file inside it, in error messages."
 
 [[evidence]]
 id = "capture"
-at = "lines:707-744"
+at = "lines:718-755"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.model#heading:## Versions and Identity",

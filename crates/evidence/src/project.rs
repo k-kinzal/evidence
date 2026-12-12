@@ -15,16 +15,16 @@ use crate::derived::DerivedRecord;
 use crate::error::{Error, Result};
 use crate::format::{Diagnostic, ObjectId};
 use crate::graph::GraphReport;
-use crate::inspection::PairView;
+use crate::inspection::KnowledgeView;
 use crate::layout::{Layout, LoadedConfig};
 use crate::pin::{PinOptions, PinReport};
 use crate::remove::{self, Removed};
 use crate::reproduce::{self, ReproductionReport};
-use crate::status::{self, PairStatus};
+use crate::status::{self, KnowledgeStatus};
 use crate::store;
 use crate::update::{UpdateOptions, UpdateReport};
 use crate::validate;
-use crate::workspace::{Pair, Workspace};
+use crate::workspace::{Knowledge, Workspace};
 
 /// An opened Evidence project.
 ///
@@ -53,17 +53,30 @@ impl Project {
     /// Fails explicitly if interrupted adoptions are pending recovery rather than silently
     /// exposing an empty workspace.
     pub fn open(dir: &Path) -> Result<Self> {
+        Self::open_with_readers(dir, &crate::ItemReaders::default())
+    }
+
+    /// Open with item readers supplied by the application.
+    pub fn open_with_readers(dir: &Path, readers: &crate::ItemReaders) -> Result<Self> {
         let cwd = std::fs::canonicalize(dir).map_err(|e| Error::io(dir, e))?;
         let layout = Layout::open(&Layout::discover(&cwd)?)?;
-        Self::load(layout, cwd, false)
+        Self::load(layout, cwd, false, readers)
     }
 
     /// Opens the project for a mutating operation that will immediately recover any pending
     /// interrupted adoptions under lock before proceeding.
     pub fn open_for_recovery(dir: &Path) -> Result<Self> {
+        Self::open_for_recovery_with_readers(dir, &crate::ItemReaders::default())
+    }
+
+    /// Open for recovery with item readers supplied by the application.
+    pub fn open_for_recovery_with_readers(
+        dir: &Path,
+        readers: &crate::ItemReaders,
+    ) -> Result<Self> {
         let cwd = std::fs::canonicalize(dir).map_err(|e| Error::io(dir, e))?;
         let layout = Layout::open(&Layout::discover(&cwd)?)?;
-        Self::load(layout, cwd, true)
+        Self::load(layout, cwd, true, readers)
     }
 
     /// Opens a project for diagnostics. If configuration cannot be applied, uses defaults
@@ -71,12 +84,21 @@ impl Project {
     /// When adoptions are pending recovery, opens with an empty workspace so `pending_adoptions()`
     /// can be reported.
     pub fn open_for_status(dir: &Path) -> Result<(Self, Option<Diagnostic>)> {
+        Self::open_for_status_with_readers(dir, &crate::ItemReaders::default())
+    }
+
+    /// Open for diagnostics with item readers supplied by the application.
+    pub fn open_for_status_with_readers(
+        dir: &Path,
+        readers: &crate::ItemReaders,
+    ) -> Result<(Self, Option<Diagnostic>)> {
         let cwd = std::fs::canonicalize(dir).map_err(|e| Error::io(dir, e))?;
         let root = Layout::discover(&cwd)?;
-        match Layout::open(&root).and_then(|layout| Self::load(layout, cwd.clone(), true)) {
+        match Layout::open(&root).and_then(|layout| Self::load(layout, cwd.clone(), true, readers))
+        {
             Ok(project) => Ok((project, None)),
             Err(Error::Config(message)) => {
-                let project = Self::load(Layout::with_defaults(&root)?, cwd, true)?;
+                let project = Self::load(Layout::with_defaults(&root)?, cwd, true, readers)?;
                 Ok((project, Some(Diagnostic::error("config", message))))
             }
             Err(error) => Err(error),
@@ -94,7 +116,13 @@ impl Project {
         Self::open(&Self::initialize(dir)?)
     }
 
-    fn load(layout: Layout, cwd: PathBuf, allow_pending: bool) -> Result<Self> {
+    fn load(
+        mut layout: Layout,
+        cwd: PathBuf,
+        allow_pending: bool,
+        readers: &crate::ItemReaders,
+    ) -> Result<Self> {
+        layout.readers = readers.clone();
         let guard = layout.journal().read_lock()?;
         let pending = guard.pending();
         if pending != 0 && !allow_pending {
@@ -103,7 +131,7 @@ impl Project {
             )));
         }
         let ws = if pending == 0 {
-            Workspace::load(&layout)?
+            Workspace::for_inspection(&layout)?
         } else {
             Workspace::empty(&layout)?
         };
@@ -125,7 +153,12 @@ impl Project {
 
     /// Re-reads configuration and evidence files.
     pub fn reload(&mut self) -> Result<()> {
-        let refreshed = Self::load(Layout::open(self.layout.root())?, self.cwd.clone(), false)?;
+        let refreshed = Self::load(
+            Layout::open(self.layout.root())?,
+            self.cwd.clone(),
+            false,
+            &self.layout.readers,
+        )?;
         self.layout = refreshed.layout;
         self.ws = refreshed.ws;
         Ok(())
@@ -152,13 +185,13 @@ impl Project {
         self.layout.config()
     }
 
-    /// Every pair, in discovery order.
-    pub fn pairs(&self) -> &[Pair] {
-        self.ws.pairs()
+    /// All knowledge, in discovery order.
+    pub fn knowledge(&self) -> &[Knowledge] {
+        self.ws.knowledge()
     }
 
-    /// The pair with this id.
-    pub fn pair(&self, id: &str) -> Option<&Pair> {
+    /// The knowledge with this id.
+    pub fn get(&self, id: &str) -> Option<&Knowledge> {
         self.ws.get(id)
     }
 
@@ -167,24 +200,24 @@ impl Project {
         &self.ws.diagnostics
     }
 
-    /// Resolves ids or paths to pairs. A directory selects every pair under it; no targets
-    /// selects every pair.
-    pub fn select(&self, targets: &[String]) -> Result<Vec<&Pair>> {
+    /// Resolves ids or paths to knowledge. A directory selects all knowledge under it; no
+    /// targets selects all knowledge.
+    pub fn select(&self, targets: &[String]) -> Result<Vec<&Knowledge>> {
         if targets.is_empty() {
-            return Ok(self.ws.pairs().iter().collect());
+            return Ok(self.ws.knowledge().iter().collect());
         }
         self.ws.select(&self.layout, &self.cwd, targets)
     }
 
-    /// Resolves one id or path to exactly one pair.
-    pub fn find(&self, target: &str) -> Result<&Pair> {
-        let pairs = self
+    /// Resolves one id or path to exactly one piece of knowledge.
+    pub fn find(&self, target: &str) -> Result<&Knowledge> {
+        let knowledge = self
             .ws
             .select(&self.layout, &self.cwd, &[target.to_owned()])?;
-        match pairs.as_slice() {
+        match knowledge.as_slice() {
             [one] => Ok(one),
             many => Err(Error::Invalid(format!(
-                "`{target}` matches {} pairs ({}); name one id",
+                "`{target}` matches {} subjects ({}); name one id",
                 many.len(),
                 many.iter()
                     .map(|p| p.id.as_str())
@@ -194,20 +227,33 @@ impl Project {
         }
     }
 
-    // ---- Freshness & Reproduction ----
-
-    /// Health of one pair, with reasons and per-claim status.
-    pub fn status(&self, pair: &Pair) -> PairStatus {
-        status::status(&self.ws, pair, self.now())
+    /// Every template of the project: documents that render definitions from the items of
+    /// an input.
+    pub fn templates(&self) -> &[crate::Template] {
+        self.ws.templates()
     }
 
-    /// Health of every pair.
-    pub fn statuses(&self) -> Vec<PairStatus> {
+    /// Resolves a template by Ledger ID, alias, or project-relative document path.
+    pub fn template(&self, target: &str) -> Result<&crate::Template> {
+        self.ws
+            .template(target)
+            .ok_or_else(|| Error::NotFound(target.to_owned()))
+    }
+
+    // ---- Freshness & Reproduction ----
+
+    /// Health of one piece of knowledge, with reasons and per-claim status.
+    pub fn status(&self, knowledge: &Knowledge) -> KnowledgeStatus {
+        status::status(&self.ws, knowledge, self.now())
+    }
+
+    /// Health of all knowledge.
+    pub fn statuses(&self) -> Vec<KnowledgeStatus> {
         status::statuses(&self.ws, self.now())
     }
 
     /// Checks health and diagnostics against the same captured subject versions.
-    pub fn checked_statuses(&self) -> (Vec<PairStatus>, Vec<Diagnostic>) {
+    pub fn checked_statuses(&self) -> (Vec<KnowledgeStatus>, Vec<Diagnostic>) {
         let resolver = crate::snapshot::Resolver::for_inspection(&self.ws);
         let now = self.now();
         (
@@ -216,11 +262,11 @@ impl Project {
         )
     }
 
-    /// Re-executes recorded productions for `targets` (or all pairs when empty) in an isolated
+    /// Re-executes recorded productions for `targets` (or all knowledge when empty) in an isolated
     /// directory and verifies whether the produced content matches the recorded content ID.
     pub fn reproduce(&self, targets: &[String]) -> Result<ReproductionReport> {
-        let pairs = self.select(targets)?;
-        reproduce::reproduce(&self.layout, &self.ws, &pairs)
+        let knowledge = self.select(targets)?;
+        reproduce::reproduce(&self.layout, &self.ws, &knowledge)
     }
 
     /// The evidence graph, or the part of it a GQL `query` selects.
@@ -228,9 +274,9 @@ impl Project {
         crate::graph::read(&self.ws, query)
     }
 
-    /// Definition, state, status, and direct neighbors of a pair.
-    pub fn show(&self, pair: &Pair) -> PairView {
-        PairView::new(&self.ws, pair, self.now())
+    /// Definition, state, status, and direct neighbors of a piece of knowledge.
+    pub fn show(&self, knowledge: &Knowledge) -> KnowledgeView {
+        KnowledgeView::new(&self.ws, knowledge, self.now())
     }
 
     /// Opens an exclusive, recoverable transaction for records derived from this graph.
@@ -253,17 +299,17 @@ impl Project {
         self.now()
     }
 
-    /// Resolves ids or paths to pairs, each with the path inside a directory subject a path
-    /// target names (`spec/proof.trion` inside the subject `spec`). No targets selects every
-    /// pair.
-    pub fn locate(&self, targets: &[String]) -> Result<Vec<(&Pair, Option<String>)>> {
-        let mut out: Vec<(&Pair, Option<String>)> = Vec::new();
+    /// Resolves ids or paths to knowledge, each with the path inside a directory subject a
+    /// path target names (`spec/proof.trion` inside the subject `spec`). No targets selects
+    /// all knowledge.
+    pub fn locate(&self, targets: &[String]) -> Result<Vec<(&Knowledge, Option<String>)>> {
+        let mut out: Vec<(&Knowledge, Option<String>)> = Vec::new();
         for target in targets {
             match self
                 .ws
                 .select(&self.layout, &self.cwd, std::slice::from_ref(target))
             {
-                Ok(pairs) => out.extend(pairs.into_iter().map(|p| (p, None))),
+                Ok(knowledge) => out.extend(knowledge.into_iter().map(|p| (p, None))),
                 Err(Error::NotFound(_)) => {
                     let path = self.cwd.join(target);
                     let path = std::fs::canonicalize(&path).map_err(|e| match e.kind() {
@@ -272,7 +318,7 @@ impl Project {
                         }
                         _ => Error::io(&path, e),
                     })?;
-                    let inside = self.ws.pairs().iter().find_map(|p| {
+                    let inside = self.ws.knowledge().iter().find_map(|p| {
                         let rel = path.strip_prefix(&p.subject_path).ok()?;
                         (p.subject_path.is_dir() && !rel.as_os_str().is_empty())
                             .then(|| (p, rel.to_string_lossy().replace('\\', "/")))
@@ -286,10 +332,10 @@ impl Project {
             }
         }
         if targets.is_empty() {
-            out.extend(self.ws.pairs().iter().map(|p| (p, None)));
+            out.extend(self.ws.knowledge().iter().map(|p| (p, None)));
         }
         let mut seen = std::collections::BTreeSet::new();
-        out.retain(|(pair, within)| seen.insert((&pair.id, within.clone())));
+        out.retain(|(knowledge, within)| seen.insert((&knowledge.id, within.clone())));
         Ok(out)
     }
 
@@ -303,29 +349,29 @@ impl Project {
         use crate::format::KnowledgeOrigin;
         use crate::state::SnapshotStorage;
         let resolver = crate::snapshot::Resolver::new(&self.ws);
-        self.pairs()
+        self.knowledge()
             .iter()
-            .filter(|pair| {
-                !pair.outside_project
-                    && crate::replay::safe_subject(self.root(), &pair.subject_path)
-                    && match pair.file.origin() {
+            .filter(|knowledge| {
+                !knowledge.outside_project
+                    && crate::replay::safe_subject(self.root(), &knowledge.subject_path)
+                    && match knowledge.definition.origin() {
                         KnowledgeOrigin::Written => {
-                            crate::storage_policy::editable(&resolver, pair)
+                            crate::storage_policy::editable(&resolver, knowledge)
                                 == Ok(SnapshotStorage::Plain)
                         }
                         KnowledgeOrigin::Generated => {
-                            let state = pair.state();
+                            let state = knowledge.state();
                             state.pending.is_none()
                                 && state.content.as_ref().is_some_and(|content| {
                                     content.storage == SnapshotStorage::Plain
-                                        && crate::snapshot::disk_snapshot(&pair.subject_path)
+                                        && crate::snapshot::disk_snapshot(&knowledge.subject_path)
                                             == Some(content.snapshot)
-                                        && pair.file.subject_producer().is_some_and(
+                                        && knowledge.definition.subject_producer().is_some_and(
                                             |(entry, cmd_name, cmd)| {
                                                 cmd.is_some_and(|cmd| {
                                                     crate::status::command_reasons(
                                                         &self.ws,
-                                                        pair,
+                                                        knowledge,
                                                         entry,
                                                         cmd_name,
                                                         cmd,
@@ -340,7 +386,7 @@ impl Project {
                         }
                     }
             })
-            .map(|pair| pair.id.as_str())
+            .map(|knowledge| knowledge.id.as_str())
             .collect()
     }
 
@@ -366,7 +412,7 @@ impl Project {
         self.layout.journal().pending()
     }
 
-    /// Checks evidence files, programs, and claims of the targets (all pairs when empty).
+    /// Checks evidence files, programs, and claims of the targets (all knowledge when empty).
     pub fn validate(&self, targets: &[String]) -> Result<Vec<Diagnostic>> {
         let only: Option<Vec<String>> = if targets.is_empty() {
             None
@@ -383,24 +429,24 @@ impl Project {
 
     // ---- Graph ----
 
-    /// Direct dependencies of a pair.
-    pub fn dependencies(&self, id: &str) -> Vec<&Pair> {
+    /// Direct dependencies of a piece of knowledge.
+    pub fn dependencies(&self, id: &str) -> Vec<&Knowledge> {
         self.ws.dependencies(id)
     }
 
-    /// Direct dependents of a pair.
-    pub fn dependents(&self, id: &str) -> Vec<&Pair> {
+    /// Direct dependents of a piece of knowledge.
+    pub fn dependents(&self, id: &str) -> Vec<&Knowledge> {
         self.ws.dependents(id)
     }
 
-    /// Everything transitively affected by a change of a pair.
-    pub fn downstream(&self, id: &str) -> Vec<&Pair> {
+    /// Everything transitively affected by a change of a piece of knowledge.
+    pub fn downstream(&self, id: &str) -> Vec<&Knowledge> {
         self.ws.downstream(id)
     }
 
     // ---- Changes ----
 
-    /// Fetches peer records, restores accepted snapshots, and runs due and stale pairs.
+    /// Fetches peer records, restores accepted snapshots, and runs due and stale knowledge.
     pub fn update(&mut self, opts: &UpdateOptions) -> Result<UpdateReport> {
         self.update_with_sync(opts, &crate::history::SyncOptions::default())
     }
@@ -509,7 +555,7 @@ impl Project {
         Ok(path)
     }
 
-    /// Removes a pair. Refuses when others use its current version, unless `force`.
+    /// Removes a piece of knowledge. Refuses when others use its current version, unless `force`.
     /// Set `keep_subject` to retain the worktree subjects. External subjects are always kept.
     pub fn remove(&mut self, target: &str, keep_subject: bool, force: bool) -> Result<Removed> {
         let removed = remove::remove(
@@ -630,11 +676,14 @@ impl Project {
         for directory in &self.ws.discovery_dirs {
             stamp(directory);
         }
-        for pair in self.ws.pairs() {
-            stamp(&pair.evid_path);
-            stamp(&pair.subject_path);
-            if !pair.outside_project && pair.subject_path.is_dir() {
-                let mut walk = ignore::WalkBuilder::new(&pair.subject_path);
+        for template in self.ws.templates() {
+            stamp(&template.path);
+        }
+        for knowledge in self.ws.knowledge() {
+            stamp(&knowledge.evid_path);
+            stamp(&knowledge.subject_path);
+            if !knowledge.outside_project && knowledge.subject_path.is_dir() {
+                let mut walk = ignore::WalkBuilder::new(&knowledge.subject_path);
                 walk.standard_filters(false)
                     .sort_by_file_path(std::cmp::Ord::cmp)
                     .filter_entry(|entry| {
@@ -647,7 +696,7 @@ impl Project {
             }
             if let Some(path) = line
                 .as_ref()
-                .and_then(|line| ledger.head_path(line, &pair.id).ok())
+                .and_then(|line| ledger.head_path(line, &knowledge.id).ok())
             {
                 stamp(&path);
             }

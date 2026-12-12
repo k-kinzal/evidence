@@ -1,6 +1,6 @@
 //! A wiki over an Evidence project.
 //!
-//! The wiki treats each included pair as a page: Markdown subjects are articles, CSV/JSON/TOML
+//! The wiki treats each included piece of knowledge as a page: Markdown subjects are articles, CSV/JSON/TOML
 //! subjects are tables, images are images. `[meta]` in the evidence file gives the title,
 //! description, tags, and author; `[meta.wiki]` adds aliases, categories, and the kind of page
 //! (`article`, `category`, `term`). Pages link with `[[Name]]`, and every statement can be traced

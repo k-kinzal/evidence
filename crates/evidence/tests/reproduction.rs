@@ -36,7 +36,7 @@ impl Repo {
 fn reproduce_covers_unproduced_encrypted_historical_stdout_directory_and_failure() {
     let repo = Repo::new();
 
-    // 1. Unproduced pair is reported as NonReproducible.
+    // 1. Unproduced knowledge is reported as NonReproducible.
     repo.write(
         "unbuilt.txt.evid",
         &format!(
@@ -51,10 +51,7 @@ stdout = true\n"
     );
     let r = repo.open().reproduce(&["unbuilt".into()]).unwrap();
     assert!(
-        matches!(
-            r.results[0].status,
-            Reproducibility::NonReproducible { .. }
-        ),
+        matches!(r.results[0].status, Reproducibility::NonReproducible { .. }),
         "{r:?}"
     );
 

@@ -23,7 +23,7 @@ note = "Builds the separate program `evidence-wiki`, which the CLI starts for `e
 
 [[evidence]]
 id = "dependencies"
-at = "lines:21-36"
+at = "lines:21-37"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.extensions.wiki#heading:## Pages",
@@ -32,7 +32,7 @@ from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## The Server's Security Model",
 ]
-note = "The wiki depends on the Core (`evidence`) as a library and on no other part of evidence; the rest serve its own features: pulldown-cmark for Markdown rendering, csv/serde_json/toml for table pages, regex and aho-corasick for grep and mentions, rusqlite for read-only SQL over tables, and tiny_http for the server."
+note = "The wiki depends on the Core (`evidence`) as a library and on no other part of evidence; the rest serve its own features: pulldown-cmark for Markdown rendering, csv/serde_json/toml for table pages, regex and aho-corasick for grep and mentions, rusqlite for read-only SQL over tables, tiny_http for the server, and tempfile for staging the static export."
 
 [meta]
 title = "experimental/evidence-wiki/Cargo.toml"

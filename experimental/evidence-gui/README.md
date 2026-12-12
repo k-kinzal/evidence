@@ -26,26 +26,28 @@ screen if needed. See the [GPUI platform requirements](https://docs.rs/gpui/0.2.
 
 ## Desktop controls
 
-Use the **File**, **Edit**, **View**, **Project**, **Pair**, and **Window** menus. On macOS they
+Use the **File**, **Edit**, **View**, **Project**, **Evidence**, and **Window** menus. On macOS they
 appear in the system menu bar. On other platforms they appear in the application window.
 **⌘K** / **Ctrl+K** finds evidence by title, ID, path, or tag. **⌘R** / **Ctrl+R** rereads the
 project, including files changed in an external editor. Drag the divider to size the inspector.
 
-Right-click a pair, revision, branch, or peer for operations on that row. The **Inspect**,
-**Compare**, and **Copy** submenus group related commands. Use the arrow keys and Enter to
-navigate an open context menu. Pair actions are also available from the inspector's **⋯** button.
-The sidebar keeps the current branch, local branches, and peers in view during inspection.
+Right-click a piece of knowledge, a revision, a branch, or a peer for operations on that row. The
+**Inspect**, **Compare**, and **Copy** submenus group related commands. Use the arrow keys and Enter
+to navigate an open context menu. **Evidence** menu commands are also available from the inspector's
+**⋯** button. The sidebar keeps the current branch, local branches, and peers in view during
+inspection.
 
 ## Workflows
 
-- **Trace evidence.** Open **Evidence Graph** to see immediate grounds and users of a pair.
-  Follow a row to move the focus. Filter by citation, production input, or membership. Dashed
-  links represent fixed revisions. **Show Downstream Impact…** follows Core's transitive impact.
-- **Review a change.** Open **Review Queue** and inspect the pair's reasons, claims, selected
-  ranges, and pinned excerpts. **Pin Evidence…** records the resolved versions after review.
-  **Coverage** shows subject, usage, and requirement reports.
+- **Trace evidence.** Open **Evidence Graph** to see immediate grounds and users of a piece of
+  knowledge. Follow a row to move the focus. Filter by citation, production input, or template definition.
+  Dashed links represent fixed revisions. **Show Downstream Impact…** follows Core's transitive
+  impact.
+- **Review a change.** Open **Review Queue** and inspect the reasons, claims, selected ranges, and
+  pinned excerpts of the selected knowledge. **Pin Evidence…** records the resolved versions after
+  review. **Coverage** shows subject, usage, and requirement reports.
 - **Inspect or revise a definition.** **Project → Add Evidence…** creates a definition from a
-  template. **Files** previews the working files and opens them in their associated applications.
+  scaffold. **Files** previews the working files and opens them in their associated applications.
 - **Update or reproduce.** **Project → Update Project…** offers a preview, offline operation,
   a target, and parallelism. Core restores recorded content and runs applicable productions.
   **Activity** shows the results of operations in the current session.

@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "members"
-at = "lines:3-15"
+at = "lines:3-16"
 from = [
   "spec.overview#heading:## Components",
   "spec.extensions#heading:## What Makes Something an Extension",
@@ -17,7 +17,7 @@ note = "The workspace holds the regular commands and libraries; fuzz targets and
 
 [[evidence]]
 id = "dependencies"
-at = "lines:53-60"
+at = "lines:54-62"
 from = "spec.overview#heading:## Components"
 note = "Shared declarations for support crates, Core, extensions, and the client, following the workspace dependency direction."
 

@@ -5,20 +5,20 @@ visibility = "public"
 
 [[evidence]]
 id = "test-module-header"
-at = "lines:1-7"
-from = ["spec.ledger#heading:## Confidentiality", "code.evidence.protection#lines:1-16"]
+at = "lines:1-3"
+from = ["spec.ledger#heading:## Confidentiality", "code.evidence.protection#lines:1-17"]
 note = "Imports the protection module under test."
 
 [[evidence]]
 id = "test-sealed-state-errors"
 at = "lines:5-22"
-from = ["spec.ledger#heading:## Confidentiality", "code.evidence.protection#lines:48-58"]
+from = ["spec.ledger#heading:## Confidentiality", "code.evidence.protection#lines:40-50"]
 note = "Sealed state opens only under its own context and distinguishes malformed ciphertext from invalid content."
 
 [[evidence]]
 id = "test-pending-snapshot-locks"
-at = "lines:59-106"
-from = ["spec.reproduction#heading:## Waiting for Content", "code.evidence.protection#lines:18-39"]
+at = "lines:59-116"
+from = ["spec.reproduction#heading:## Waiting for Content", "code.evidence.protection#lines:19-38"]
 note = "An accepted version that is not yet restored, plaintext or replay, cannot be replaced and reports what it waits for, while preserving the selected record."
 
 [meta]

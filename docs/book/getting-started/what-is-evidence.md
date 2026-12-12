@@ -11,13 +11,13 @@ source code.
 
 ## Knowledge, Not Just Files
 
-Git tracks files. Evidence tracks *knowledge*: a file paired with a declaration of where
+Git tracks files. Evidence tracks *knowledge*: a file together with a declaration of where
 its content comes from.
 
 The file itself is called the *subject*. It can be anything—a Markdown report, a JSON
 dataset, a CSV table, or an entire directory. Beside it sits a TOML *evidence file* with
 the same name plus `.evid`. For instance, `reports/triage.md` is described by
-`reports/triage.md.evid`. The evidence file assigns the pair an *ID* (the name other
+`reports/triage.md.evid`. The evidence file assigns the knowledge an *ID* (the name other
 knowledge uses to refer to it) and declares its evidence.
 
 ```text
@@ -71,14 +71,14 @@ graph at any time with `evidence graph`.
 
 ## Changes Flow Through the Graph
 
-When a subject changes, Evidence walks the graph to every dependent pair and responds
-according to the kind of knowledge it finds:
+When a subject changes, Evidence walks the graph to every dependent piece of knowledge and
+responds according to the kind of knowledge it finds:
 
 - **Generated knowledge is rebuilt.** Running `evidence update` executes affected
   productions in dependency order so each one receives fresh inputs. Productions whose
   inputs and definitions haven't changed are skipped.
 - **Written knowledge is marked stale.** Because no declared command produces
-  it, Evidence flags the pair as *stale* and identifies the exact claim and reference
+  it, Evidence flags the knowledge as *stale* and identifies the exact claim and reference
   that changed. Once you've reviewed or updated the text, you *pin* it with
   `evidence update --pin`, recording the exact source versions you verified it against. The
   next time any of those cited parts change, the claim becomes stale again.
@@ -116,8 +116,8 @@ matches its hash.
 
 Every action Evidence records—a production run, a pin, a definition edit, a revert, or a
 removal—appends a new immutable record. Existing records are never altered. Because each
-record points to its parent by hash, every pair's history forms an append-only chain that
-can't be quietly rewritten without changing every subsequent ID.
+record points to its parent by hash, the history of every piece of knowledge forms an
+append-only chain that can't be quietly rewritten without changing every subsequent ID.
 
 As a result, you can always inspect past versions, diff them, or revert to an earlier
 state, and fetching from peers can never delete records you already hold. When two lines of
@@ -126,7 +126,7 @@ simply adds another record.
 
 ## The States of Knowledge
 
-In day-to-day work, every pair in a project is in one of eight states. Running
+In day-to-day work, every piece of knowledge in a project is in one of eight states. Running
 `evidence status` lists everything that isn't `ok`:
 
 | State | Meaning |

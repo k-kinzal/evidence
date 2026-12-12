@@ -20,12 +20,12 @@ at = "heading:## Knowledge, Not Just Files"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.interfaces#heading:### One Subject per File",
-  "code.evidence.workspace#lines:31-55",
-  "code.evidence.workspace#lines:175-259",
-  "code.evidence.workspace#lines:910-917",
+  "code.evidence.workspace#lines:32-62",
+  "code.evidence.workspace#lines:222-341",
+  "code.evidence.workspace#lines:1391-1398",
   "code.evidence.format.evid#lines:21-61",
 ]
-note = "A subject paired with an evidence file named after it with `.evid`, identified by an evidence ID, with recorded state kept in `.evidence/` rather than in the subject; the model, the interface, and pair discovery define this."
+note = "A subject paired with an evidence file named after it with `.evid`, identified by an evidence ID, with recorded state kept in `.evidence/` rather than in the subject; the model, the interface, and knowledge discovery define this."
 
 [[evidence]]
 id = "two-kinds-of-evidence"
@@ -34,7 +34,7 @@ from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.model#heading:## Parts of Knowledge",
   "spec.model#heading:## Claims and Citations",
-  "code.evidence.format.evid#lines:87-113",
+  "code.evidence.format.evid#lines:122-148",
 ]
 note = "Generated knowledge is declared by a production with a command and inputs, written knowledge by claims that select parts and cite parts of sources, and one subject can have both."
 
@@ -44,8 +44,8 @@ at = "heading:## Knowledge Forms a Graph"
 from = [
   "spec.model#heading:## The Knowledge Graph",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.workspace#lines:57-86",
-  "code.evidence.workspace#lines:114-119",
+  "code.evidence.workspace#lines:74-106",
+  "code.evidence.workspace#lines:156-161",
   "code.evidence-graph.lib",
   "code.evidence.graph",
 ]
@@ -59,10 +59,10 @@ from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.update#lines:460-530",
-  "code.evidence.workspace#lines:779-819",
-  "code.evidence.status#lines:831-906",
-  "code.evidence.pin#lines:401-454",
+  "code.evidence.update#lines:525-608",
+  "code.evidence.workspace#lines:1254-1294",
+  "code.evidence.status#lines:845-920",
+  "code.evidence.pin#lines:404-457",
   "test.evidence-cli.cli#lines:463-511",
 ]
 note = "`update` reruns affected productions in dependency order and skips unchanged ones, while written knowledge becomes stale per claim until it is pinned with `update --pin`."
@@ -75,7 +75,7 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "code.evidence.distributed.mod#lines:79-86",
-  "code.evidence.distributed.mod#lines:176-259",
+  "code.evidence.distributed.mod#lines:186-269",
 ]
 note = "Records are held locally, `update` fetches from configured peers first, and `--offline` works from local records only."
 
@@ -112,16 +112,16 @@ note = "Every change, including a removal or revert, is a new record pointing to
 id = "the-states-of-knowledge"
 at = "heading:## The States of Knowledge"
 from = [
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
   "spec.freshness#heading:## The State of a Claim",
   "spec.interfaces#heading:### Commands",
   "code.evidence.status#lines:23-67",
-  "code.evidence.status#lines:442-543",
-  "code.evidence.status#lines:545-560",
-  "code.evidence-cli.commands#lines:368-411",
+  "code.evidence.status#lines:450-551",
+  "code.evidence.status#lines:555-570",
+  "code.evidence-cli.commands#lines:372-415",
   "test.evidence-cli.cli#lines:463-511",
 ]
-note = "The pair states and their meanings, `status` listing every pair not `ok`, and the edit-status-update-pin loop."
+note = "The knowledge states and their meanings, `status` listing all knowledge not `ok`, and the edit-status-update-pin loop."
 
 [[evidence]]
 id = "correctness-is-checked-not-claimed"
@@ -131,7 +131,7 @@ from = [
   "spec.overview#heading:## What Evidence Does Not Do",
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.main#lines:51-93",
+  "code.evidence-assess.main#lines:52-94",
 ]
 note = "Evidence does not certify truth; the assess Extension measures coverage and records citation assessments as reproducible records."
 

@@ -9,9 +9,9 @@ local layer.
 
 In an encrypted project, confidential snapshots are encrypted under a random DEK
 dual-wrapped for both project-key holders and holders of the exact confidential dependency
-snapshots. Set `visibility = "public"` on a pair to publish it as plaintext (every
-dependency must be public). Set `visibility = "local"` to keep the content strictly in its
-originating worktree.
+snapshots. Set `visibility = "public"` on a piece of knowledge to publish it as plaintext
+(every dependency must be public). Set `visibility = "local"` to keep the content strictly
+in its originating worktree.
 
 Extensions are programs named `evidence-<name>` on your `PATH`. They read the project
 through `evidence --json`, return their exit status through `evidence`, and can add their

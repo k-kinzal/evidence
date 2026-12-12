@@ -376,6 +376,7 @@ fn parse_toml_value(value: &str) -> toml_edit::Value {
 /// An evidence project.
 #[derive(Debug, Clone)]
 pub(crate) struct Layout {
+    pub(crate) readers: crate::ItemReaders,
     objects: Option<evidence_ledger::SharedObjects>,
     root: PathBuf,
     config: LoadedConfig,
@@ -413,6 +414,7 @@ impl Layout {
             config,
             key,
             objects: None,
+            readers: crate::ItemReaders::default(),
         })
     }
 

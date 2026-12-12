@@ -11,7 +11,7 @@ note = "The selected Ledger records supply accepted snapshots and pins. Executio
 
 [[evidence]]
 id = "lock-types"
-at = "lines:34-116"
+at = "lines:34-125"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
@@ -21,13 +21,13 @@ note = "The accepted subject records shareable content and pins. The local index
 
 [[evidence]]
 id = "entry-and-replace"
-at = "lines:198-204"
+at = "lines:207-219"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "The in-memory view can replace or remove a single accepted subject by ID."
 
 [[evidence]]
 id = "load"
-at = "lines:208-268"
+at = "lines:221-316"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.reproduction#heading:## What a Record Offers",
@@ -36,17 +36,17 @@ note = "The active branch heads identify the immutable records from which the wo
 
 [[evidence]]
 id = "state"
-at = "lines:270-324"
+at = "lines:318-372"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
   "spec.freshness#heading:## Remembering a Judgment",
 ]
-note = "Reads a pair's private state, falling back to the shared entry: its accepted versions waiting to be opened and its pins, opening sealed pins only with the matching project key and otherwise marking them locked."
+note = "Reads the private state of a piece of knowledge, falling back to the shared entry: its accepted versions waiting to be opened and its pins, opening sealed pins only with the matching project key and otherwise marking them locked."
 
 [[evidence]]
 id = "pending-and-shared"
-at = "lines:326-335"
+at = "lines:374-383"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.updating#heading:## The Boundary with Reproduction",
@@ -55,41 +55,41 @@ note = "The accepted subject identifies a pending restoration and its shared rep
 
 [[evidence]]
 id = "stage-state"
-at = "lines:337-449"
+at = "lines:385-497"
 from = [
   "spec.ledger#heading:## Atomicity",
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Sharing Through Git and Peers",
 ]
-note = "Stages a pair's state and accepted head together. Shares plain pins when the subject and citations match published plaintext snapshots and everything its queries selected has a public definition."
+note = "Stages the state and accepted head of a piece of knowledge together. Shares plain pins when the subject and citations match published plaintext snapshots and everything its queries selected has a public definition."
 
 [[evidence]]
 id = "stage-restored-and-lock"
-at = "lines:451-460"
+at = "lines:499-508"
 from = ["spec.ledger#heading:## Atomicity", "spec.ledger#heading:## Sharing Through Git and Peers"]
 note = "Restoration stages private worktree state against the selected record."
 
 [[evidence]]
 id = "stage-remove"
-at = "lines:462-471"
+at = "lines:510-519"
 from = ["spec.ledger#heading:## Atomicity", "spec.ledger#heading:## Sharing Through Git and Peers"]
-note = "Removes a pair's lock entry and stages the deletion of its private state within the removing transaction."
+note = "Removes the lock entry of a piece of knowledge and stages the deletion of its private state within the removing transaction."
 
 [[evidence]]
 id = "collection-support"
-at = "lines:140-160"
+at = "lines:153-173"
 from = "spec.ledger#heading:## The Object Store"
-note = "Lists the shared snapshots that collection retains and verifies the shared pin store, reporting a sealed pin object that is missing."
+note = "Lists the shared objects that collection retains for an accepted subject: its public or confidential snapshot and its sealed pins."
 
 [[evidence]]
 id = "render"
-at = "lines:223-268"
+at = "lines:236-316"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "The worktree builds its in-memory adoption map from selected Ledger heads."
 
 [[evidence]]
 id = "entry-pending-and-locked-pins"
-at = "lines:474-503"
+at = "lines:522-551"
 from = [
   "spec.updating#heading:## The Boundary with Reproduction",
   "spec.ledger#heading:## Confidentiality",
@@ -98,13 +98,13 @@ note = "An entry with a shared snapshot is an accepted version waiting to be ope
 
 [[evidence]]
 id = "lock-path-and-identity"
-at = "lines:505-507"
+at = "lines:553-555"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
-note = "Shared heads live under the Ledger root. Member identity uses its parent ID and key."
+note = "Shared heads live under the Ledger root."
 
 [[evidence]]
 id = "stage-private-state"
-at = "lines:509-538"
+at = "lines:557-586"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
@@ -113,7 +113,7 @@ note = "Binds private state to the evidence ID and its lock entry and stages it,
 
 [[evidence]]
 id = "read-private-state"
-at = "lines:540-560"
+at = "lines:588-608"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
@@ -122,24 +122,24 @@ note = "The worktree reads state by evidence ID from its local index and opens c
 
 [[evidence]]
 id = "publish-pins"
-at = "lines:562-617"
+at = "lines:610-665"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.reproduction#heading:## What a Record Offers",
 ]
-note = "Publishes pins in plaintext only when the subject and every cited version are published in plaintext and every selected pair has a public definition, dropping self-reported fields; otherwise seals them with the project key."
+note = "Publishes pins in plaintext only when the subject and every cited version are published in plaintext and every selected piece of knowledge has a public definition, dropping self-reported fields; otherwise seals them with the project key."
 
 [[evidence]]
 id = "json-error"
-at = "lines:619-624"
-from = ["spec.ledger#heading:## Sharing Through Git and Peers", "code.evidence.adoption#lines:223-268"]
+at = "lines:667-672"
+from = ["spec.ledger#heading:## Sharing Through Git and Peers", "code.evidence.adoption#lines:236-316"]
 note = "Serialization errors identify the adopted subject as their source."
 
 [[evidence]]
 id = "content-roots"
-at = "lines:116-161"
+at = "lines:127-174"
 from = ["spec.ledger#heading:## Records", "spec.reproduction#heading:## What a Record Offers"]
-note = "The shared objects a record names: its plaintext snapshot, its replay object, and its sealed pins."
+note = "The shared content a record names: a public plaintext snapshot, a confidential snapshot, or a located source that names no object, plus its sealed pins."
 
 [meta]
 title = "crates/evidence/src/adoption.rs"

@@ -17,12 +17,12 @@ id = "listing-and-creating"
 at = "heading:## Listing and Creating Branches"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence-cli.commands#lines:61-114",
+  "code.evidence-cli.commands#lines:68-121",
   "code.evidence-ledger.record#lines:174-177",
-  "code.evidence.format.document#lines:547-558",
-  "code.evidence.distributed.worktree#lines:2080-2119",
-  "code.evidence.distributed.worktree#lines:2011-2021",
-  "test.evidence-cli.distributed#lines:1097-1138",
+  "code.evidence.format.document#lines:714-725",
+  "code.evidence.distributed.worktree#lines:2272-2311",
+  "code.evidence.distributed.worktree#lines:2193-2203",
+  "test.evidence-cli.distributed#lines:1098-1139",
 ]
 note = "`evidence branch` lists branches with `*` on the current one, `branch NAME` creates without switching, and names follow the evidence ID rules, with invalid and existing names refused by `invalid or existing branch`, as the listing, the name check and branch creation implement and the branch test verifies."
 
@@ -32,11 +32,11 @@ at = "heading:## Looking at Other Branches"
 from = [
   "spec.ledger#heading:## History",
   "code.evidence-cli.cli#lines:75-95",
-  "code.evidence.distributed.worktree#lines:2538-2568",
-  "code.evidence.distributed.worktree#lines:2515-2536",
-  "code.evidence.distributed.inspect#lines:72-124",
-  "code.evidence.distributed.inspect#lines:471-505",
-  "test.evidence-cli.distributed#lines:1532-1598",
+  "code.evidence.distributed.worktree#lines:2737-2767",
+  "code.evidence.distributed.worktree#lines:2714-2735",
+  "code.evidence.distributed.inspect#lines:73-143",
+  "code.evidence.distributed.inspect#lines:535-569",
+  "test.evidence-cli.distributed#lines:1534-1600",
 ]
 note = "`log --branch` and `log --all` show the versions of an ID on another branch or on all, and `diff ID@VERSION` compares that version with the current one, as the log and diff commands implement and the recorded-revision test verifies."
 
@@ -47,10 +47,10 @@ from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Immutability",
   "code.evidence-cli.cli#lines:75-95",
-  "code.evidence.distributed.worktree#lines:1840-1845",
-  "code.evidence.distributed.worktree#lines:2080-2119",
-  "test.evidence-cli.distributed#lines:1097-1138",
-  "test.evidence-cli.distributed#lines:1532-1598",
+  "code.evidence.distributed.worktree#lines:2013-2018",
+  "code.evidence.distributed.worktree#lines:2272-2311",
+  "test.evidence-cli.distributed#lines:1098-1139",
+  "test.evidence-cli.distributed#lines:1534-1600",
 ]
 note = "Deleting a branch removes its name and retains its records. Use log with an evidence ID to examine that history before dropping the branch."
 
@@ -59,25 +59,25 @@ id = "peer-and-clone"
 at = "lines:83-110"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-cli.commands#lines:33-60",
-  "code.evidence-cli.commands#lines:168-177",
-  "code.evidence-cli.commands#lines:536-557",
-  "code.evidence-cli.commands#lines:284-354",
-  "code.evidence.distributed.mod#lines:83-131",
-  "code.evidence.distributed.worktree#lines:1892-1952",
-  "test.evidence-cli.distributed#lines:146-188",
+  "code.evidence-cli.commands#lines:40-67",
+  "code.evidence-cli.commands#lines:175-184",
+  "code.evidence-cli.commands#lines:562-583",
+  "code.evidence-cli.commands#lines:295-365",
+  "code.evidence.distributed.mod#lines:95-161",
+  "code.evidence.distributed.worktree#lines:2067-2127",
+  "test.evidence-cli.distributed#lines:147-189",
 ]
-note = "A bare peer, a local remote, `push` and `clone` print `Initialized …`, `Set …`, `Sent N record(s) and M object part(s).`, `Cloned …`, `Received N record(s).` and one `restored` line per pair, as these commands implement and the clone test verifies."
+note = "A bare peer, a local remote, `push` and `clone` print `Initialized …`, `Set …`, `Sent N record(s) and M object part(s).`, `Cloned …`, `Received N record(s).` and one `restored` line per piece of knowledge, as these commands implement and the clone test verifies."
 
 [[evidence]]
 id = "push-current-branch"
 at = "lines:112-137"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:1892-1952",
+  "code.evidence.distributed.worktree#lines:2067-2127",
   "code.evidence.distributed.store#lines:1161-1179",
   "code.evidence-ledger.transport.mod",
-  "test.evidence-cli.distributed#lines:384-445",
+  "test.evidence-cli.distributed#lines:385-446",
 ]
 note = "`evidence push` from a worktree sends only the records of the current branch, so another branch is published by switching to it and pushing, as push selects the current branch's records."
 
@@ -87,11 +87,11 @@ at = "lines:139-176"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.mod#lines:67-74",
-  "code.evidence.distributed.mod#lines:133-217",
-  "code.evidence.distributed.worktree#lines:1712-1722",
-  "code.evidence.distributed.worktree#lines:1892-1952",
-  "test.evidence-cli.distributed#lines:447-528",
+  "code.evidence.distributed.mod#lines:79-86",
+  "code.evidence.distributed.mod#lines:231-269",
+  "code.evidence.distributed.worktree#lines:1874-1918",
+  "code.evidence.distributed.worktree#lines:2067-2127",
+  "test.evidence-cli.distributed#lines:448-529",
 ]
 note = "A branch fetched from a peer becomes visible locally and can be switched to. Use log with the branch and evidence ID to read its records."
 
@@ -101,10 +101,10 @@ at = "lines:178-200"
 from = [
   "spec.interfaces#heading:## Configuration",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-cli.commands#lines:499-521",
-  "code.evidence.layout#lines:165-198",
-  "code.evidence.distributed.worktree#lines:487-502",
-  "test.evidence-cli.cli#lines:637-717",
+  "code.evidence-cli.commands#lines:525-547",
+  "code.evidence.layout#lines:169-204",
+  "code.evidence.distributed.worktree#lines:495-510",
+  "test.evidence-cli.cli#lines:640-720",
   "doc.book.distributed.maintaining#heading:## Controlling Which Peer Moves Main",
 ]
 note = "Removing a remote means editing the local configuration file, `config list` prints only values that are set, and `branch.NAME.remote` restricts which remote may advance a branch, as configuration listing and the branch-remote restriction implement."

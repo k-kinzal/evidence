@@ -17,17 +17,17 @@ note = "Defines `Visibility`, `Part`, `SharedVerifyReport`, and `SharedObjects` 
 
 [[evidence]]
 id = "object-roots-and-closure-copy"
-at = "lines:368-596"
+at = "lines:368-604"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## The Object Store",
 ]
-note = "Defines `ObjectRoot` and verified closure transfer (`copy_from`), public snapshot publishing/restoration (`publish_snapshot`, `restore_snapshot`), file resolution, and snapshot verification."
+note = "Defines `ObjectRoot` and verified closure transfer (`copy_from`), public snapshot publishing/restoration (`publish_snapshot`, `restore_snapshot`), tree enumeration (`files`, `entries` including empty directories), file resolution, and snapshot verification."
 
 [[evidence]]
 id = "evptree1-codec-and-symlink-safety"
-at = "lines:598-1052"
+at = "lines:606-1060"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:### Versioned object formats",

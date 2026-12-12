@@ -32,44 +32,44 @@ note = "Installs the embedded skills into a directory, keeping existing files un
 
 [[evidence]]
 id = "init"
-at = "lines:85-150"
+at = "lines:85-168"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:### The Scheduler",
 ]
-note = "Creates the project if there is none, then writes the configuration, a home page, the version-control exclusion of agent records and logs, and the skills, keeping files that exist."
+note = "Creates the project only when there is none (other errors are returned), then writes the configuration, a home page in the pages directory the configuration names unless a page with the ID home exists, the version-control exclusion of agent records and logs under .evidence-wiki, and the skills, keeping files that exist."
 
 [[evidence]]
 id = "new-page-types"
-at = "lines:152-186"
+at = "lines:170-204"
 from = "spec.extensions.wiki#heading:## Pages"
 note = "Options of `new` and what it reports."
 
 [[evidence]]
 id = "id-from-path"
-at = "lines:188-214"
+at = "lines:206-225"
 from = "spec.extensions.wiki#heading:## Pages"
 note = "Derives an evidence ID from the path below the pages directory and validates IDs."
 
 [[evidence]]
 id = "evid-text"
-at = "lines:216-271"
+at = "lines:227-282"
 from = "spec.extensions.wiki#heading:## Pages"
 note = "Writes the evidence file of a new page: id, title, description, tags, author, and the `[meta.wiki]` table with kind, aliases, and categories."
 
 [[evidence]]
 id = "new-page"
-at = "lines:273-377"
+at = "lines:284-407"
 from = ["spec.extensions.wiki#heading:## Pages", "spec.extensions.wiki#heading:## Categories"]
-note = "Creates the Markdown page (unless it exists) and its evidence file together in the project, refusing a path outside it, an existing evidence file, or a taken ID; a category page starts with a Pages section."
+note = "Creates the Markdown page (unless it exists) and its evidence file in one project transaction, checking that the path is inside the project before creating any directory, and refusing a subject that already has a definition, an existing evidence file, an invalid or taken ID, or an empty title; a category page starts with a Pages section."
 
 [[evidence]]
 id = "tests"
-at = "lines:379-420"
+at = "lines:409-450"
 from = [
   "spec.extensions.wiki#heading:## Pages",
-  "code.evidence-wiki.scaffold#lines:188-214",
-  "code.evidence-wiki.scaffold#lines:216-271",
+  "code.evidence-wiki.scaffold#lines:206-225",
+  "code.evidence-wiki.scaffold#lines:227-282",
 ]
 note = "Unit tests: IDs are derived from paths, and the written evidence file parses with its `[meta.wiki]` table."
 

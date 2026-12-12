@@ -61,7 +61,9 @@ impl Out {
     pub(crate) fn currency(self, c: Currency) -> String {
         let style = match c {
             Currency::Ok => Style::Green,
-            Currency::Due | Currency::Suspect | Currency::Stale | Currency::Modified => Style::Yellow,
+            Currency::Due | Currency::Suspect | Currency::Stale | Currency::Modified => {
+                Style::Yellow
+            }
             Currency::Failed | Currency::Missing | Currency::Broken => Style::Red,
         };
         self.paint(format!("{:<8}", c.as_str()), style)

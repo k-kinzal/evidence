@@ -27,7 +27,7 @@ id = "test-json-whitespace"
 at = "lines:77-92"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.json#lines:16-39",
+  "code.span-select.json#lines:16-41",
   "code.span-select.json#lines:116-228",
 ]
 note = "Checks that a pointer resolves through whitespace, escapes, and exponents without stalling."
@@ -39,7 +39,7 @@ from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.marker#lines:1-13",
   "code.span-select.marker#lines:15-40",
-  "code.span-select.marker#lines:41-57",
+  "code.span-select.marker#lines:41-58",
 ]
 note = "Checks that marker names match whole words and that missing, empty, and duplicated markers fail with their reasons."
 
@@ -50,7 +50,7 @@ from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.markdown#lines:1-46",
   "code.span-select.markdown#lines:56-65",
-  "code.span-select.markdown#lines:67-69",
+  "code.span-select.markdown#lines:67-98",
 ]
 note = "Checks matching by text including inline code, level prefixes, and surrounding whitespace."
 
@@ -60,7 +60,7 @@ at = "lines:144-179"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.json#lines:43-114",
-  "code.span-select.json#lines:230-325",
+  "code.span-select.json#lines:230-346",
 ]
 note = "Checks that member names are decoded before comparison while the selected bytes are returned unchanged, and the pointers that name nothing or are malformed."
 

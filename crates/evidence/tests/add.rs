@@ -3,13 +3,13 @@
 use std::fs;
 use std::path::PathBuf;
 
-use evidence::{AddOptions, Error, Project, Template};
+use evidence::{AddOptions, Error, Project, Scaffold};
 
-fn options(subject: impl Into<PathBuf>, template: Template) -> AddOptions {
+fn options(subject: impl Into<PathBuf>, scaffold: Scaffold) -> AddOptions {
     AddOptions {
         subject: subject.into(),
         evid: None,
-        template,
+        scaffold,
         id: None,
         title: None,
         run: Vec::new(),
@@ -27,7 +27,7 @@ fn removing_a_definition_honors_the_subject_retention_option() {
     for (name, keep) in [("kept", true), ("removed", false)] {
         let path = project.root().join(name);
         fs::write(&path, name).unwrap();
-        let definition = project.add(&options(name, Template::Authored)).unwrap();
+        let definition = project.add(&options(name, Scaffold::Authored)).unwrap();
         project.remove(name, keep, false).unwrap();
         assert_eq!(path.exists(), keep);
         assert!(!definition.exists());
@@ -41,7 +41,7 @@ fn adds_an_editable_definition_without_changing_its_subject() {
     let root = project.root().to_path_buf();
     let filename = "Report 2026.md";
     fs::write(root.join(filename), "# Existing report\n").unwrap();
-    let mut opts = options(filename, Template::Authored);
+    let mut opts = options(filename, Scaffold::Authored);
     opts.title = Some("The \"2026\" report".into());
     opts.tags = vec!["monthly".into(), "published".into()];
     let created = project.add(&opts).unwrap();
@@ -56,33 +56,33 @@ fn adds_an_editable_definition_without_changing_its_subject() {
         "expected opaque Ledger ID, got {}",
         parsed.id
     );
-    assert!(parsed.file.id.is_none());
+    assert!(parsed.definition.id.is_none());
     assert_eq!(
         parsed
-            .file
+            .definition
             .meta
             .get("title")
             .and_then(serde_json::Value::as_str),
         Some("The \"2026\" report")
     );
     assert_eq!(
-        parsed.file.meta.get("tags"),
+        parsed.definition.meta.get("tags"),
         Some(&serde_json::json!(["monthly", "published"]))
     );
     assert_eq!(parsed.subject_path, root.join(filename));
-    assert!(parsed.file.commands.is_empty());
+    assert!(parsed.definition.commands.is_empty());
     assert!(
         fs::read_to_string(created)
             .unwrap()
             .contains("# [[evidence]]")
     );
-    for (name, template) in [
-        ("authored", Some(Template::Authored)),
-        ("source", Some(Template::Source)),
-        ("derived", Some(Template::Derived)),
+    for (name, scaffold) in [
+        ("authored", Some(Scaffold::Authored)),
+        ("source", Some(Scaffold::Source)),
+        ("derived", Some(Scaffold::Derived)),
         ("unsupported", None),
     ] {
-        assert_eq!(Template::parse(name), template);
+        assert_eq!(Scaffold::parse(name), scaffold);
     }
 }
 
@@ -91,15 +91,15 @@ fn adds_an_editable_definition_without_changing_its_subject() {
 fn authored_template_adds_a_command_for_run_or_inputs() {
     let dir = tempfile::tempdir().unwrap();
     let mut project = Project::init(dir.path()).unwrap();
-    let mut command = options("note.txt", Template::Authored);
+    let mut command = options("note.txt", Scaffold::Authored);
     command.id = Some("note".into());
     command.run = vec!["printf".into(), "generated note\n".into()];
     command.stdout = true;
     project.add(&command).unwrap();
     let (entry, cmd_name, cmd) = project
-        .pair("note")
+        .get("note")
         .unwrap()
-        .file
+        .definition
         .subject_producer()
         .unwrap();
     let cmd = cmd.unwrap();
@@ -112,14 +112,14 @@ fn authored_template_adds_a_command_for_run_or_inputs() {
         b"generated note\n"
     );
 
-    let mut scaffold = options("derived.txt", Template::Authored);
+    let mut scaffold = options("derived.txt", Scaffold::Authored);
     scaffold.id = Some("derived".into());
     scaffold.inputs = vec!["note".into()];
     project.add(&scaffold).unwrap();
     let (entry, cmd_name, cmd) = project
-        .pair("derived")
+        .get("derived")
         .unwrap()
-        .file
+        .definition
         .subject_producer()
         .unwrap();
     let cmd = cmd.unwrap();
@@ -144,10 +144,10 @@ fn a_derived_definition_with_a_separate_path_produces_its_subject() {
     let mut project = Project::init(dir.path()).unwrap();
     let root = project.root().to_path_buf();
     fs::write(root.join("source.txt"), "the input was preserved\n").unwrap();
-    let mut src_opts = options("source.txt", Template::Authored);
+    let mut src_opts = options("source.txt", Scaffold::Authored);
     src_opts.id = Some("source".into());
     project.add(&src_opts).unwrap();
-    let mut opts = options("out/result.txt", Template::Derived);
+    let mut opts = options("out/result.txt", Scaffold::Derived);
     opts.evid = Some("definitions/result.evid".into());
     opts.id = Some("result".into());
     opts.run = vec!["cat".into(), "{input.source}".into()];
@@ -156,10 +156,13 @@ fn a_derived_definition_with_a_separate_path_produces_its_subject() {
     opts.interval = Some("1h".into());
     let created = project.add(&opts).unwrap();
     assert_eq!(created, root.join("definitions/result.evid"));
-    let pair = project.pair("result").unwrap();
-    assert_eq!(pair.file.subject.as_deref(), Some("../out/result.txt"));
-    assert_eq!(pair.subject_path, root.join("out/result.txt"));
-    let (entry, cmd_name, cmd) = pair.file.subject_producer().unwrap();
+    let knowledge = project.get("result").unwrap();
+    assert_eq!(
+        knowledge.definition.subject.as_deref(),
+        Some("../out/result.txt")
+    );
+    assert_eq!(knowledge.subject_path, root.join("out/result.txt"));
+    let (entry, cmd_name, cmd) = knowledge.definition.subject_producer().unwrap();
     let cmd = cmd.unwrap();
     assert_eq!(cmd_name, "transform");
     assert_eq!(
@@ -187,44 +190,44 @@ fn preserves_existing_files_and_refuses_invalid_definitions() {
     let external = tempfile::tempdir().unwrap();
     let mut project = Project::init(dir.path()).unwrap();
     let root = project.root().to_path_buf();
-    let mut first_opts = options("notes.md", Template::Authored);
+    let mut first_opts = options("notes.md", Scaffold::Authored);
     first_opts.id = Some("notes".into());
     let existing = project.add(&first_opts).unwrap();
     let original = fs::read(&existing).unwrap();
     for (opts, message) in [
-        (options("notes.md", Template::Authored), "already exists"),
+        (options("notes.md", Scaffold::Authored), "already exists"),
         (
             AddOptions {
                 id: Some("notes".into()),
-                ..options("other.md", Template::Authored)
+                ..options("other.md", Scaffold::Authored)
             },
             "already used",
         ),
         (
             AddOptions {
                 evid: Some(".evid".into()),
-                ..options("other.md", Template::Authored)
+                ..options("other.md", Scaffold::Authored)
             },
             "evidence files are named",
         ),
         (
             AddOptions {
                 evid: Some(external.path().join("escape.evid")),
-                ..options("other.md", Template::Authored)
+                ..options("other.md", Scaffold::Authored)
             },
             "outside the project",
         ),
         (
             AddOptions {
                 id: Some("bad id".into()),
-                ..options("other.md", Template::Authored)
+                ..options("other.md", Scaffold::Authored)
             },
             "invalid id",
         ),
         (
             AddOptions {
                 interval: Some("not a duration".into()),
-                ..options("other.md", Template::Source)
+                ..options("other.md", Scaffold::Source)
             },
             "the new evidence file would be invalid",
         ),
@@ -248,13 +251,13 @@ fn adds_and_removes_a_definition_for_a_subject_outside_the_project() {
     let subject = external.path().canonicalize().unwrap().join("日本語");
     fs::write(&subject, "outside content").unwrap();
     let mut project = Project::init(dir.path()).unwrap();
-    let mut opts = options(&subject, Template::Source);
+    let mut opts = options(&subject, Scaffold::Source);
     opts.evid = Some("incoming.evid".into());
     let created = project.add(&opts).unwrap();
-    let pair = project.find("incoming.evid").unwrap();
-    assert!(pair.outside_project);
-    assert_eq!(pair.file.subject.as_deref(), subject.to_str());
-    let (_, cmd_name, cmd) = pair.file.subject_producer().unwrap();
+    let knowledge = project.find("incoming.evid").unwrap();
+    assert!(knowledge.outside_project);
+    assert_eq!(knowledge.definition.subject.as_deref(), subject.to_str());
+    let (_, cmd_name, cmd) = knowledge.definition.subject_producer().unwrap();
     assert_eq!(cmd_name, "fetch");
     assert_eq!(cmd.unwrap().run, ["program", "--write-to", "{output}"]);
 

@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "package"
 at = "lines:1-9"
-from = ["spec.overview#heading:## Components", "manifest.workspace#lines:3-24"]
+from = ["spec.overview#heading:## Components", "manifest.workspace#lines:3-25"]
 note = "The client is a separate library crate in the Evidence workspace."
 
 [[evidence]]

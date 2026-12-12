@@ -1,6 +1,7 @@
-//! Discovery of evidence pairs, their relations, and the run graph of automated commands.
+//! Discovery of knowledge, its relations, and the run graph of automated commands.
 //!
-//! Pairs are connected by command inputs and manual citations.
+//! Knowledge is connected by command inputs, manual citations, and the templates that
+//! render definitions.
 //! The run graph has one node per automated subject producer and orders runs by inputs.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -28,14 +29,18 @@ pub(crate) fn ephemeral_id(evid_rel: &str) -> String {
     format!("{EPHEMERAL_PREFIX}{}", &hex[..16])
 }
 
-/// A subject and its definition.
+/// A piece of knowledge: a subject, the definition that grounds it, and its Ledger ID.
+///
+/// Its definition is written in its own evidence file, or rendered by a template. In both
+/// cases the definition is recorded in its history; only the first has a file of its own.
 #[derive(Debug, Clone)]
-pub struct Pair {
+pub struct Knowledge {
     /// Ledger evidence id (or ephemeral placeholder before first adoption).
     pub id: String,
-    /// Grounds of a derived definition. A file-backed definition has no derivation.
-    pub derivation: Option<crate::DefinitionDerivation>,
-    /// Absolute document address, logical for a rule-derived definition.
+    /// Where the definition comes from.
+    pub source: DefinitionSource,
+    /// Absolute path of the document declaring the definition: its own evidence file, or
+    /// the template that rendered it.
     pub evid_path: PathBuf,
     /// Absolute path of the subject.
     pub subject_path: PathBuf,
@@ -44,25 +49,35 @@ pub struct Pair {
     /// Subject path relative to the project root.
     pub subject_rel: String,
     /// Definition used to interpret and update the subject.
-    pub file: crate::format::Definition,
+    pub definition: crate::format::Definition,
     /// Worktree runtime state loaded separately from the `.evid` declaration.
     pub state: Option<State>,
     /// The subject lies outside the project root (allowed, with a warning). Such subjects
     /// are never deleted by `remove`.
     pub outside_project: bool,
-    /// Resolved edges to other pairs in the workspace.
+    /// Resolved edges to other knowledge in the workspace.
     pub(crate) edges: Vec<Edge>,
-    /// Map from declared `Reference.target` string to resolved Ledger pair ID.
+    /// Map from declared `Reference.target` string to resolved Ledger ID.
     pub(crate) resolved_targets: BTreeMap<String, String>,
 }
 
-/// How one pair relates to another.
+/// Where a definition comes from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DefinitionSource {
+    /// Written by hand in the knowledge's own evidence file.
+    File,
+    /// Rendered by a template from one item of an input: generated knowledge whose content
+    /// is a definition.
+    Derived(crate::Derivation),
+}
+
+/// How one piece of knowledge relates to another.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Relation {
     /// An input of an automated command: a change is a reason to re-run it.
     Input,
-    /// The rule whose subject supplied this pair's definition.
+    /// The template that rendered this knowledge's definition, and the input it read.
     Definition,
     /// A reference of a manual evidence entry: used to evaluate staleness, never to run anything.
     Claim,
@@ -79,10 +94,10 @@ impl Relation {
     }
 }
 
-/// A relation from a pair to another.
+/// A relation from one piece of knowledge to another.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Edge {
-    /// The other pair's resolved Ledger id.
+    /// The other knowledge's resolved Ledger id.
     pub id: String,
     /// The relation.
     pub relation: Relation,
@@ -90,41 +105,42 @@ pub struct Edge {
     pub fixed: bool,
 }
 
-struct LoadedPair<'a> {
-    derivation: Option<crate::DefinitionDerivation>,
+struct LoadedKnowledge<'a> {
+    source: DefinitionSource,
     path: &'a Path,
     id: String,
-    file: EvidenceFile,
+    definition: EvidenceFile,
     state: Option<State>,
     subject: PathBuf,
 }
 
-/// A node of the run graph: the automated command of one pair.
+/// A node of the run graph: the automated command of one piece of knowledge.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub(crate) struct Node {
-    pub(crate) pair: String,
+    pub(crate) knowledge: String,
     pub(crate) command: String,
 }
 
-impl Pair {
-    /// The definition used by Core, independent of its source.
-    pub fn definition(&self) -> &crate::format::Definition {
-        &self.file
+impl Knowledge {
+    /// The grounds of a derived definition: the template, input snapshot, and item key.
+    pub fn derivation(&self) -> Option<&crate::Derivation> {
+        match &self.source {
+            DefinitionSource::File => None,
+            DefinitionSource::Derived(derivation) => Some(derivation),
+        }
     }
 
-    /// Physical document, when the definition is written in the worktree.
+    /// The knowledge's own evidence file, when its definition is written by hand.
     pub fn definition_path(&self) -> Option<&Path> {
-        self.derivation
-            .is_none()
-            .then_some(self.evid_path.as_path())
+        matches!(self.source, DefinitionSource::File).then_some(self.evid_path.as_path())
     }
 
     /// Reads the portable definition from its source.
     pub fn definition_text(&self) -> Result<String> {
-        if self.derivation.is_some() {
-            return crate::format::render(&self.file).map_err(Error::Invalid);
+        match self.definition_path() {
+            Some(path) => std::fs::read_to_string(path).map_err(|e| Error::io(path, e)),
+            None => crate::format::render(&self.definition).map_err(Error::Invalid),
         }
-        std::fs::read_to_string(&self.evid_path).map_err(|e| Error::io(&self.evid_path, e))
     }
 
     /// Directory of the evidence file (base for relative paths in options).
@@ -132,19 +148,19 @@ impl Pair {
         self.evid_path.parent().unwrap_or(Path::new("."))
     }
 
-    /// Resolves a declared `Reference.target` string from this pair to a Ledger pair ID, if known.
+    /// Resolves a declared `Reference.target` string from this knowledge to a Ledger ID, if known.
     pub fn resolve_target<'a>(&'a self, target: &str) -> Option<&'a str> {
         self.resolved_targets.get(target).map(String::as_str)
     }
 
-    /// Relations to other pairs: command inputs and manual citations.
+    /// Relations to other knowledge: command inputs, manual citations, and definition sources.
     /// One edge per `(id, relation)`; an edge is `fixed` when every reference behind it
-    /// names a fixed revision. References to the pair itself are not edges.
+    /// names a fixed revision. References to the knowledge itself are not edges.
     pub fn edges(&self) -> Vec<Edge> {
         self.edges.clone()
     }
 
-    /// Ids of every pair this one relates to (any relation), deduplicated.
+    /// Ids of all knowledge this one relates to (any relation), deduplicated.
     pub(crate) fn dependencies(&self) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
         for e in &self.edges {
@@ -155,7 +171,7 @@ impl Pair {
         out
     }
 
-    /// Ids whose *current* version matters to this pair (edges that are not only fixed).
+    /// Ids whose *current* version matters to this knowledge (edges that are not only fixed).
     pub(crate) fn current_dependencies(&self) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
         for e in self.edges.iter().filter(|e| !e.fixed) {
@@ -168,7 +184,7 @@ impl Pair {
 
     /// Format of the subject: declared in the evidence file, or inferred from its extension.
     pub fn format(&self) -> Format {
-        self.file
+        self.definition
             .format
             .unwrap_or_else(|| Format::from_path(&self.subject_path))
     }
@@ -179,13 +195,15 @@ impl Pair {
     }
 }
 
-/// All pairs of a project.
+/// All knowledge of a project.
 #[derive(Debug, Clone)]
 pub(crate) struct Workspace {
     root: PathBuf,
     store: evidence_ledger::objects::Store,
     encryption: bool,
-    pairs: Vec<Pair>,
+    knowledge: Vec<Knowledge>,
+    templates: Vec<crate::Template>,
+    template_index: HashMap<String, usize>,
     by_id: HashMap<String, usize>,
     by_alias: HashMap<String, usize>,
     by_subject_rel: HashMap<String, usize>,
@@ -193,8 +211,9 @@ pub(crate) struct Workspace {
     by_subject_path: HashMap<PathBuf, usize>,
     by_evid_path: HashMap<PathBuf, usize>,
     definitions: HashMap<PathBuf, ObjectId>,
-    /// Every successfully evaluated collection, including empty ones.
-    pub(crate) rule_snapshots: BTreeMap<String, ObjectId>,
+    /// Every successfully evaluated template, including ones without items: the input and
+    /// the exact snapshot its items came from.
+    pub(crate) evaluated: BTreeMap<String, (String, ObjectId)>,
     pub(crate) discovery_dirs: Vec<PathBuf>,
     /// Problems found while loading (parse errors, duplicate ids, unknown references, cycles).
     pub(crate) diagnostics: Vec<Diagnostic>,
@@ -206,7 +225,9 @@ impl Workspace {
             root: layout.root().to_path_buf(),
             store: layout.store()?,
             encryption: layout.config().config.store.encryption_enabled(),
-            pairs: Vec::new(),
+            knowledge: Vec::new(),
+            templates: Vec::new(),
+            template_index: HashMap::new(),
             by_id: HashMap::new(),
             by_alias: HashMap::new(),
             by_subject_rel: HashMap::new(),
@@ -214,7 +235,7 @@ impl Workspace {
             by_subject_path: HashMap::new(),
             by_evid_path: HashMap::new(),
             definitions: HashMap::new(),
-            rule_snapshots: BTreeMap::new(),
+            evaluated: BTreeMap::new(),
             discovery_dirs: Vec::new(),
             diagnostics: Vec::new(),
         })
@@ -231,6 +252,15 @@ impl Workspace {
     }
 
     pub(crate) fn discover(layout: &Layout, issue_ids: bool) -> Result<Self> {
+        Self::scan(layout, issue_ids, false)
+    }
+
+    /// Include the last recorded members of templates whose item reader is unavailable.
+    pub(crate) fn for_inspection(layout: &Layout) -> Result<Self> {
+        Self::scan(layout, false, true)
+    }
+
+    fn scan(layout: &Layout, issue_ids: bool, inspect: bool) -> Result<Self> {
         let root = layout.root().to_path_buf();
         let lock = crate::adoption::AdoptedSubjects::load(layout)?;
         let member_directories = lock.member_directories.clone();
@@ -290,12 +320,12 @@ impl Workspace {
                 paths.push(path.to_path_buf());
             }
         }
-        let mut workspace = Self::from_paths(layout, &lock, &paths, issue_ids)?;
+        let mut workspace = Self::from_paths(layout, &lock, &paths, issue_ids, inspect)?;
         // Like a file-backed directory subject, a derived checkout owns everything under it.
         let directories_of_members: Vec<_> = workspace
-            .pairs
+            .knowledge
             .iter()
-            .filter(|p| p.derivation.is_some() && p.subject_path.is_dir())
+            .filter(|p| p.derivation().is_some() && p.subject_path.is_dir())
             .map(|p| &p.subject_path)
             .collect();
         let count = paths.len();
@@ -305,29 +335,35 @@ impl Workspace {
                 .any(|dir| path.starts_with(dir))
         });
         if paths.len() != count {
-            workspace = Self::from_paths(layout, &lock, &paths, issue_ids)?;
+            workspace = Self::from_paths(layout, &lock, &paths, issue_ids, inspect)?;
         }
         workspace.discovery_dirs = directories;
         Ok(workspace)
     }
 
-    /// Source bytes used to parse this definition.
+    /// Source bytes used to read this definition: its evidence file, or the templates and
+    /// editable inputs that rendered it.
     pub(crate) fn definition_revisions<'a>(
         &'a self,
-        pair: &'a Pair,
+        knowledge: &'a Knowledge,
     ) -> impl Iterator<Item = (&'a PathBuf, &'a ObjectId)> {
         let mut revisions = Vec::new();
-        let mut source = pair;
-        while let Some(origin) = &source.derivation {
-            let Some(owner) = self.get(&origin.rule) else {
+        if knowledge.derivation().is_none() {
+            revisions.extend(self.definitions.get_key_value(&knowledge.evid_path));
+        }
+        let mut source = knowledge;
+        while let Some(origin) = &source.derivation() {
+            if let Some(template) = self.template(&origin.template) {
+                revisions.push((&template.path, &template.revision));
+            }
+            let Some(input) = self.get(&origin.input) else {
                 break;
             };
-            if owner.file.origin() == crate::format::KnowledgeOrigin::Written {
-                revisions.push((&owner.subject_path, &origin.snapshot));
+            if input.definition.origin() == crate::format::KnowledgeOrigin::Written {
+                revisions.push((&input.subject_path, &origin.snapshot));
             }
-            source = owner;
+            source = input;
         }
-        revisions.extend(self.definitions.get_key_value(&source.evid_path));
         revisions.into_iter()
     }
 
@@ -345,6 +381,7 @@ impl Workspace {
         lock: &crate::adoption::AdoptedSubjects,
         paths: &[PathBuf],
         issue_ids: bool,
+        inspect: bool,
     ) -> Result<Self> {
         let mut ws = Self::empty(layout)?;
         // Parse everything first: a directory subject declared by another evidence file (for
@@ -389,18 +426,14 @@ impl Workspace {
 
         // Pass 1: exact `.evid` path match against active Ledger heads.
         for (idx, (path, parsed, _, _)) in parsed.iter().enumerate() {
-            if parsed.file.is_none() {
+            if !parsed.is_valid() {
                 continue;
             }
             let rel = layout.relative(path);
             if let Some(id) = lock.id_for_path(&rel)
-                && parsed
-                    .file
-                    .as_ref()
-                    .and_then(|f| f.id.as_deref())
-                    .is_none_or(|explicit| {
-                        explicit == id || lock.id_for_explicit(explicit) == Some(id)
-                    })
+                && parsed.declared_id().is_none_or(|explicit| {
+                    explicit == id || lock.id_for_explicit(explicit) == Some(id)
+                })
                 && claimed_ids.insert(id.to_owned())
             {
                 assigned[idx] = Some(id.to_owned());
@@ -411,7 +444,7 @@ impl Workspace {
             if assigned[idx].is_some() {
                 continue;
             }
-            if let Some(explicit) = parsed.file.as_ref().and_then(|f| f.id.as_deref())
+            if let Some(explicit) = parsed.declared_id()
                 && let Some(id) = lock.id_for_explicit(explicit)
                 && claimed_ids.insert(id.to_owned())
             {
@@ -423,12 +456,12 @@ impl Workspace {
             if assigned[idx].is_some() {
                 continue;
             }
-            let Some(file) = parsed.file.as_ref() else {
+            if !parsed.is_valid() {
                 continue;
-            };
+            }
             if let Some(rev) = *revision
                 && let Some(id) =
-                    lock.match_moved(rev, file.id.as_deref(), &active_paths, &claimed_ids)
+                    lock.match_moved(rev, parsed.declared_id(), &active_paths, &claimed_ids)
                 && claimed_ids.insert(id.clone())
             {
                 assigned[idx] = Some(id);
@@ -439,11 +472,13 @@ impl Workspace {
             if assigned[idx].is_some() {
                 continue;
             }
-            let Some(file) = parsed.file.as_ref() else {
+            if !parsed.is_valid() {
                 continue;
-            };
+            }
             let rel = layout.relative(path);
-            let id = file.id.clone().unwrap_or_else(|| ephemeral_id(&rel));
+            let id = parsed
+                .declared_id()
+                .map_or_else(|| ephemeral_id(&rel), str::to_owned);
             assigned[idx] = Some(id);
         }
 
@@ -457,8 +492,21 @@ impl Workspace {
             }
         }
         let mut by_subject: HashMap<PathBuf, String> = HashMap::new();
-        for ((path, parsed, subject, _), id) in parsed.iter_mut().zip(assigned) {
+        for ((path, parsed, subject, revision), id) in parsed.iter_mut().zip(assigned) {
             let rel = layout.relative(path);
+            if let (Some(document), Some(id), Some(revision)) = (&parsed.template, &id, revision) {
+                ws.diagnostics
+                    .extend(parsed.diagnostics.iter().cloned().map(|d| d.in_file(&rel)));
+                ws.insert_template(crate::Template {
+                    id: id.clone(),
+                    path: path.clone(),
+                    rel,
+                    document: document.clone(),
+                    revision: *revision,
+                    input: None,
+                });
+                continue;
+            }
             let state = match (&parsed.file, &id) {
                 (Some(_), Some(id)) => {
                     crate::protection::load_state(layout, lock, id, path, &mut parsed.diagnostics)
@@ -474,11 +522,11 @@ impl Workspace {
             ws.insert(
                 layout,
                 &mut by_subject,
-                LoadedPair {
-                    derivation: None,
+                LoadedKnowledge {
+                    source: DefinitionSource::File,
                     path,
                     id,
-                    file,
+                    definition: file,
                     state,
                     subject,
                 },
@@ -486,8 +534,8 @@ impl Workspace {
         }
 
         ws.rebuild_edges();
-        if ws.pairs.iter().any(|p| p.file.definition_rule.is_some()) {
-            ws.expand_rules(layout, lock, &mut by_subject)?;
+        if !ws.templates.is_empty() {
+            ws.expand_templates(layout, lock, &mut by_subject, inspect);
             ws.rebuild_edges();
         }
         ws.check_references();
@@ -500,137 +548,254 @@ impl Workspace {
         Ok(ws)
     }
 
-    fn expand_rules(
+    /// Renders the members of every template whose input is available. A template whose
+    /// input is itself rendered by another template is evaluated after it.
+    fn expand_templates(
         &mut self,
         layout: &Layout,
         lock: &crate::adoption::AdoptedSubjects,
         subjects: &mut HashMap<PathBuf, String>,
-    ) -> Result<()> {
-        let mut index = 0;
-        while index < self.pairs.len() {
-            let owner = &self.pairs[index];
-            index += 1;
-            let Some(rule) = owner.file.definition_rule else {
-                continue;
-            };
-            let resolver = crate::snapshot::Resolver::for_inspection(self);
-            let result = resolver
-                .current(owner)
-                .and_then(|v| Ok((resolver.text(&v, None)?, v)));
-            let (text, version) = match result {
-                Ok(result) => result,
-                Err(error) => {
-                    if !matches!(error, crate::snapshot::ResolveError::NeverProduced(_)) {
-                        self.diagnostics.push(
-                            Diagnostic::error("definition-rule", error.to_string())
-                                .in_file(&owner.evid_rel),
-                        );
-                    }
-                    continue;
-                }
-            };
-            let Some(storage) = version.storage() else {
-                continue;
-            };
-            let members = match rule.evaluate(&text, self, owner, storage) {
-                Ok(members) => members,
-                Err(error) => {
-                    self.diagnostics
-                        .push(Diagnostic::error("definition-rule", error).in_file(&owner.evid_rel));
-                    continue;
-                }
-            };
-            let rule = owner.id.clone();
-            let rule_definition = match self.definitions.get(&owner.evid_path) {
-                Some(revision) => *revision,
-                None => ObjectId::of(owner.definition_text()?.as_bytes()),
-            };
-            self.rule_snapshots.insert(rule.clone(), version.snapshot());
-            for member in members {
-                let origin = crate::DefinitionDerivation {
-                    rule: rule.clone(),
-                    rule_definition,
-                    snapshot: version.snapshot(),
-                    storage,
-                    key: member.key,
-                };
-                let state = crate::protection::load_state(
-                    layout,
-                    lock,
-                    &member.id,
-                    &member.path,
-                    &mut self.diagnostics,
-                );
-                self.insert(
-                    layout,
-                    subjects,
-                    LoadedPair {
-                        path: &member.path,
-                        id: member.id,
-                        file: member.file,
-                        state,
-                        subject: member.subject,
-                        derivation: Some(origin),
-                    },
-                );
+        inspect: bool,
+    ) {
+        let mut pending: Vec<usize> = (0..self.templates.len()).collect();
+        loop {
+            let ready: Vec<usize> = pending
+                .iter()
+                .copied()
+                .filter(|&i| {
+                    let template = &self.templates[i];
+                    self.resolve_target(template.dir(), &template.each().from.target)
+                        .is_some()
+                })
+                .collect();
+            if ready.is_empty() {
+                break;
+            }
+            pending.retain(|i| !ready.contains(i));
+            for index in ready {
+                self.expand_template(index, layout, lock, subjects, inspect);
             }
         }
-        Ok(())
+        for index in pending {
+            let template = &self.templates[index];
+            self.diagnostics.push(
+                Diagnostic::error(
+                    "unknown-ref",
+                    format!(
+                        "references unknown evidence `{}`",
+                        template.each().from.target
+                    ),
+                )
+                .in_file(&template.rel)
+                .at_pointer("/each/from"),
+            );
+        }
     }
 
-    /// Resolves a target string from a pair located in `from_evid_dir`.
-    pub(crate) fn resolve_target(&self, from_evid_dir: &Path, target: &str) -> Option<&Pair> {
+    fn expand_template(
+        &mut self,
+        index: usize,
+        layout: &Layout,
+        lock: &crate::adoption::AdoptedSubjects,
+        subjects: &mut HashMap<PathBuf, String>,
+        inspect: bool,
+    ) {
+        let template = &self.templates[index];
+        let each = template.each();
+        let Some(input) = self.resolve_target(template.dir(), &each.from.target) else {
+            return;
+        };
+        let input_id = input.id.clone();
+        let fail = |ws: &mut Self, message: String| {
+            let rel = ws.templates[index].rel.clone();
+            ws.diagnostics.push(
+                Diagnostic::error("template", message)
+                    .in_file(&rel)
+                    .at_pointer("/each"),
+            );
+        };
+        if let Some(by) = &each.by
+            && layout.readers.get(by).is_none()
+        {
+            let id = template.id.clone();
+            fail(self, format!("item reader `{by}` is not registered"));
+            self.templates[index].input = Some(input_id);
+            if inspect && let Some(members) = lock.members.get(&id) {
+                self.insert_recorded_members(layout, lock, subjects, members);
+            }
+            return;
+        }
+        let resolver = crate::snapshot::Resolver::for_inspection(self);
+        let version = match each.from.version() {
+            RefVersion::Current => resolver.current(input),
+            RefVersion::Revision(revision) => resolver.fixed(Some(input), revision),
+        };
+        let read = version.and_then(|v| Ok((resolver.bytes(&v, each.from.path())?, v)));
+        let (bytes, version) = match read {
+            Ok(read) => read,
+            Err(error) => {
+                if !matches!(error, crate::snapshot::ResolveError::NeverProduced(_)) {
+                    fail(self, error.to_string());
+                }
+                self.templates[index].input = Some(input_id);
+                return;
+            }
+        };
+        let Some(storage) = version.storage() else {
+            self.templates[index].input = Some(input_id);
+            return;
+        };
+        let evaluated = crate::derivation::items(each, &layout.readers, &bytes)
+            .and_then(|items| crate::derivation::evaluate(template, items, self, input, storage));
+        let members = match evaluated {
+            Ok(members) => members,
+            Err(error) => {
+                fail(self, error);
+                self.templates[index].input = Some(input_id);
+                return;
+            }
+        };
+        let template = &mut self.templates[index];
+        template.input = Some(input_id.clone());
+        let (id, revision, path) = (
+            template.id.clone(),
+            template.revision,
+            template.path.clone(),
+        );
+        self.evaluated
+            .insert(id.clone(), (input_id.clone(), version.snapshot()));
+        for member in members {
+            let origin = crate::Derivation {
+                template: id.clone(),
+                template_revision: revision,
+                input: input_id.clone(),
+                snapshot: version.snapshot(),
+                storage,
+                key: member.key,
+            };
+            let state = crate::protection::load_state(
+                layout,
+                lock,
+                &member.id,
+                &path,
+                &mut self.diagnostics,
+            );
+            self.insert(
+                layout,
+                subjects,
+                LoadedKnowledge {
+                    path: &path,
+                    id: member.id,
+                    definition: member.definition,
+                    state,
+                    subject: member.subject,
+                    source: DefinitionSource::Derived(origin),
+                },
+            );
+        }
+    }
+
+    fn insert_recorded_members(
+        &mut self,
+        layout: &Layout,
+        lock: &crate::adoption::AdoptedSubjects,
+        subjects: &mut HashMap<PathBuf, String>,
+        members: &[crate::adoption::RecordedMember],
+    ) {
+        for member in members {
+            let path = layout.root().join(&member.path);
+            let parsed = document::parse(&member.definition, &path);
+            self.diagnostics.extend(parsed.diagnostics);
+            let Some(file) = parsed.file else { continue };
+            let Some(relative) = file
+                .subject
+                .as_deref()
+                .and_then(|rel| crate::history::subject_relative(Path::new(&member.path), rel))
+            else {
+                continue;
+            };
+            let subject = layout.root().join(relative);
+            if !crate::replay::safe_subject(layout.root(), &subject) {
+                self.diagnostics.push(
+                    Diagnostic::error("template", "unsafe recorded member subject").in_file(&path),
+                );
+                continue;
+            }
+            let id = member.origin.member_id();
+            let state =
+                crate::protection::load_state(layout, lock, &id, &path, &mut self.diagnostics);
+            self.insert(
+                layout,
+                subjects,
+                LoadedKnowledge {
+                    source: DefinitionSource::Derived(member.origin.clone()),
+                    path: &path,
+                    id,
+                    definition: file,
+                    state,
+                    subject,
+                },
+            );
+        }
+    }
+
+    /// Resolves a target string from knowledge whose document is in `from_evid_dir`.
+    pub(crate) fn resolve_target(&self, from_evid_dir: &Path, target: &str) -> Option<&Knowledge> {
         if target.starts_with("./") || target.starts_with("../") {
             let abs = normalize(&from_evid_dir.join(target));
             return self
                 .by_subject_path
                 .get(&abs)
                 .or_else(|| self.by_evid_path.get(&abs))
-                .map(|&i| &self.pairs[i]);
+                .map(|&i| &self.knowledge[i]);
         }
         self.by_id
             .get(target)
             .or_else(|| self.by_alias.get(target))
             .or_else(|| self.by_subject_rel.get(target))
             .or_else(|| self.by_evid_rel.get(target))
-            .map(|&i| &self.pairs[i])
+            .map(|&i| &self.knowledge[i])
     }
 
     /// Resolves a [`Reference`] declared in `from_pair`.
-    pub(crate) fn resolve_ref(&self, from_pair: &Pair, reference: &Reference) -> Option<&Pair> {
-        self.resolve_target(from_pair.evid_dir(), &reference.target)
+    pub(crate) fn resolve_ref(
+        &self,
+        from_knowledge: &Knowledge,
+        reference: &Reference,
+    ) -> Option<&Knowledge> {
+        self.resolve_target(from_knowledge.evid_dir(), &reference.target)
     }
 
-    /// Recomputes every pair's resolved edges and target lookup table.
+    /// Recomputes the resolved edges and target lookup table of all knowledge.
     pub(crate) fn rebuild_edges(&mut self) {
-        let count = self.pairs.len();
+        let count = self.knowledge.len();
         let mut all_edges = Vec::with_capacity(count);
         let mut all_targets = Vec::with_capacity(count);
-        for pair in &self.pairs {
+        for knowledge in &self.knowledge {
             let mut edges: Vec<Edge> = Vec::new();
             let mut targets: BTreeMap<String, String> = BTreeMap::new();
             let mut add = |reference: &Reference, relation: Relation| {
-                let Some(target_pair) = self.resolve_ref(pair, reference) else {
+                let Some(target_knowledge) = self.resolve_ref(knowledge, reference) else {
                     return;
                 };
-                targets.insert(reference.target.clone(), target_pair.id.clone());
-                if target_pair.id == pair.id {
+                targets.insert(reference.target.clone(), target_knowledge.id.clone());
+                if target_knowledge.id == knowledge.id {
                     return;
                 }
                 let fixed = reference.is_fixed();
                 match edges
                     .iter_mut()
-                    .find(|e| e.id == target_pair.id && e.relation == relation)
+                    .find(|e| e.id == target_knowledge.id && e.relation == relation)
                 {
                     Some(e) => e.fixed &= fixed,
                     None => edges.push(Edge {
-                        id: target_pair.id.clone(),
+                        id: target_knowledge.id.clone(),
                         relation,
                         fixed,
                     }),
                 }
             };
-            for entry in &pair.file.evidence {
+            for entry in &knowledge.definition.evidence {
                 let relation = if entry.is_automated() {
                     Relation::Input
                 } else {
@@ -640,19 +805,28 @@ impl Workspace {
                     add(r, relation);
                 }
             }
-            if let Some(origin) = &pair.derivation {
-                edges.push(Edge {
-                    id: origin.rule.clone(),
-                    relation: Relation::Definition,
-                    fixed: true,
-                });
+            if let Some(origin) = &knowledge.derivation() {
+                for id in [&origin.template, &origin.input] {
+                    if !edges
+                        .iter()
+                        .any(|e| &e.id == id && e.relation == Relation::Definition)
+                    {
+                        edges.push(Edge {
+                            id: id.clone(),
+                            relation: Relation::Definition,
+                            fixed: true,
+                        });
+                    }
+                }
             }
             all_edges.push(edges);
             all_targets.push(targets);
         }
-        for ((pair, edges), targets) in self.pairs.iter_mut().zip(all_edges).zip(all_targets) {
-            pair.edges = edges;
-            pair.resolved_targets = targets;
+        for ((knowledge, edges), targets) in
+            self.knowledge.iter_mut().zip(all_edges).zip(all_targets)
+        {
+            knowledge.edges = edges;
+            knowledge.resolved_targets = targets;
         }
     }
 
@@ -660,11 +834,11 @@ impl Workspace {
     /// A fixed revision can resolve even after its working definition is gone.
     fn check_references(&mut self) {
         let mut found = Vec::new();
-        for pair in &self.pairs {
+        for knowledge in &self.knowledge {
             let mut reported: Vec<&str> = Vec::new();
-            for entry in &pair.file.evidence {
+            for entry in &knowledge.definition.evidence {
                 for r in entry.from.refs() {
-                    let target = self.resolve_ref(pair, r);
+                    let target = self.resolve_ref(knowledge, r);
                     if target.is_none()
                         && r.version() == RefVersion::Current
                         && !reported.contains(&r.target.as_str())
@@ -675,19 +849,19 @@ impl Workspace {
                                 "unknown-ref",
                                 format!("references unknown evidence `{}`", r.target),
                             )
-                            .in_file(&pair.evid_rel),
+                            .in_file(&knowledge.evid_rel),
                         );
                     }
                     if entry.is_automated()
                         && !r.is_fixed()
-                        && target.is_some_and(|t| t.id == pair.id)
+                        && target.is_some_and(|t| t.id == knowledge.id)
                     {
                         found.push(
                             Diagnostic::error(
                                 "self-input",
                                 "an automated command cannot take the current version of its own subject as an input; use `{subject}` or a fixed revision",
                             )
-                            .in_file(&pair.evid_rel),
+                            .in_file(&knowledge.evid_rel),
                         );
                     }
                 }
@@ -696,36 +870,64 @@ impl Workspace {
         self.diagnostics.extend(found);
     }
 
-    /// Adds a pair, unless its id, alias, or subject is taken.
+    /// Adds a piece of knowledge, unless its id, alias, or subject is taken.
     fn insert(
         &mut self,
         layout: &Layout,
         by_subject: &mut HashMap<PathBuf, String>,
-        loaded: LoadedPair<'_>,
+        loaded: LoadedKnowledge<'_>,
     ) {
-        let LoadedPair {
-            derivation,
+        let LoadedKnowledge {
+            source,
             path,
             id,
-            file,
+            definition,
             state,
             subject,
         } = loaded;
         let rel = layout.relative(path);
-        if let Some(&existing) = self.by_id.get(&id) {
+        if let Some(&existing) = self.template_index.get(&id) {
             self.diagnostics.push(
                 Diagnostic::error(
                     "duplicate-id",
                     format!(
                         "id `{id}` is already used by {}",
-                        self.pairs[existing].evid_rel
+                        self.templates[existing].rel
                     ),
                 )
                 .in_file(&rel),
             );
             return;
         }
-        if let Some(alias) = &file.id
+        if let Some(&existing) = self.by_id.get(&id) {
+            self.diagnostics.push(
+                Diagnostic::error(
+                    "duplicate-id",
+                    format!(
+                        "id `{id}` is already used by {}",
+                        self.knowledge[existing].evid_rel
+                    ),
+                )
+                .in_file(&rel),
+            );
+            return;
+        }
+        if let Some(alias) = &definition.id
+            && let Some(&existing) = self.template_index.get(alias)
+        {
+            self.diagnostics.push(
+                Diagnostic::error(
+                    "duplicate-id",
+                    format!(
+                        "id `{alias}` is already used by {}",
+                        self.templates[existing].rel
+                    ),
+                )
+                .in_file(&rel),
+            );
+            return;
+        }
+        if let Some(alias) = &definition.id
             && let Some(&existing) = self.by_alias.get(alias).or_else(|| self.by_id.get(alias))
         {
             self.diagnostics.push(
@@ -733,7 +935,7 @@ impl Workspace {
                     "duplicate-id",
                     format!(
                         "id `{alias}` is already used by {}",
-                        self.pairs[existing].evid_rel
+                        self.knowledge[existing].evid_rel
                     ),
                 )
                 .in_file(&rel),
@@ -770,24 +972,27 @@ impl Workspace {
             );
         }
         let subject_rel = layout.relative(&subject);
-        let idx = self.pairs.len();
+        let idx = self.knowledge.len();
         by_subject.insert(subject.clone(), rel.clone());
         self.by_id.insert(id.clone(), idx);
-        if let Some(alias) = &file.id {
+        if let Some(alias) = &definition.id {
             self.by_alias.insert(alias.clone(), idx);
         }
         self.by_subject_rel.insert(subject_rel.clone(), idx);
-        self.by_evid_rel.insert(rel.clone(), idx);
         self.by_subject_path.insert(subject.clone(), idx);
-        self.by_evid_path.insert(path.to_path_buf(), idx);
-        self.pairs.push(Pair {
-            derivation,
+        // A rendered definition shares its template's document, which addresses no knowledge.
+        if source == DefinitionSource::File {
+            self.by_evid_rel.insert(rel.clone(), idx);
+            self.by_evid_path.insert(path.to_path_buf(), idx);
+        }
+        self.knowledge.push(Knowledge {
+            source,
             id,
             subject_rel,
             evid_path: path.to_path_buf(),
             subject_path: subject,
             evid_rel: rel,
-            file,
+            definition,
             state,
             outside_project,
             edges: Vec::new(),
@@ -795,33 +1000,91 @@ impl Workspace {
         });
     }
 
-    /// All pairs, in discovery order (sorted by path).
-    pub(crate) fn pairs(&self) -> &[Pair] {
-        &self.pairs
+    /// All knowledge, in discovery order (sorted by path).
+    pub(crate) fn knowledge(&self) -> &[Knowledge] {
+        &self.knowledge
     }
 
-    pub(crate) fn at_subject_path(&self, path: &Path) -> Option<&Pair> {
+    /// Adds a template, unless its id or alias is taken.
+    fn insert_template(&mut self, template: crate::Template) {
+        let names = std::iter::once(template.id.as_str()).chain(template.each().id.as_deref());
+        for name in names {
+            let existing = self
+                .template_index
+                .get(name)
+                .map(|&i| self.templates[i].rel.as_str())
+                .or_else(|| {
+                    let i = self.by_id.get(name).or_else(|| self.by_alias.get(name))?;
+                    Some(self.knowledge[*i].evid_rel.as_str())
+                });
+            if let Some(existing) = existing {
+                self.diagnostics.push(
+                    Diagnostic::error(
+                        "duplicate-id",
+                        format!("id `{name}` is already used by {existing}"),
+                    )
+                    .in_file(&template.rel),
+                );
+                return;
+            }
+        }
+        let index = self.templates.len();
+        self.template_index.insert(template.id.clone(), index);
+        if let Some(alias) = &template.each().id {
+            self.template_index.insert(alias.clone(), index);
+        }
+        self.template_index.insert(template.rel.clone(), index);
+        self.templates.push(template);
+    }
+
+    /// All templates, in discovery order.
+    pub(crate) fn templates(&self) -> &[crate::Template] {
+        &self.templates
+    }
+
+    /// Looks up a template by Ledger ID, alias, or project-relative document path.
+    pub(crate) fn template(&self, id: &str) -> Option<&crate::Template> {
+        self.template_index.get(id).map(|&i| &self.templates[i])
+    }
+
+    /// Templates whose items come from the knowledge `id`.
+    pub(crate) fn templates_reading<'a>(
+        &'a self,
+        id: &'a str,
+    ) -> impl Iterator<Item = &'a crate::Template> + 'a {
+        self.templates
+            .iter()
+            .filter(move |t| t.input.as_deref() == Some(id))
+    }
+
+    /// Whether a change to the knowledge `id` can change the set of definitions.
+    pub(crate) fn is_template_input(&self, id: &str) -> bool {
+        self.templates_reading(id).next().is_some()
+    }
+
+    pub(crate) fn at_subject_path(&self, path: &Path) -> Option<&Knowledge> {
         self.by_subject_path
             .get(path)
-            .map(|&index| &self.pairs[index])
+            .map(|&index| &self.knowledge[index])
     }
 
     pub(crate) fn history_id<'a>(&'a self, target: &'a str) -> &'a str {
-        self.get(target).map_or(target, |pair| pair.id.as_str())
+        self.get(target)
+            .map_or(target, |knowledge| knowledge.id.as_str())
     }
 
-    /// Looks up a pair by Ledger ID, explicit alias `id`, project-relative subject path,
+    /// Looks up knowledge by Ledger ID, explicit alias `id`, project-relative subject path,
     /// or project-relative `.evid` path.
-    pub(crate) fn get(&self, id: &str) -> Option<&Pair> {
+    pub(crate) fn get(&self, id: &str) -> Option<&Knowledge> {
         self.by_id
             .get(id)
             .or_else(|| self.by_alias.get(id))
             .or_else(|| self.by_subject_rel.get(id))
             .or_else(|| self.by_evid_rel.get(id))
-            .map(|&i| &self.pairs[i])
+            .map(|&i| &self.knowledge[i])
     }
 
-    pub(crate) fn get_mut(&mut self, id: &str) -> Option<&mut Pair> {
+    pub(crate) fn get_mut(&mut self, id: &str) -> Option<&mut Knowledge> {
         let idx = self
             .by_id
             .get(id)
@@ -829,11 +1092,11 @@ impl Workspace {
             .or_else(|| self.by_subject_rel.get(id))
             .or_else(|| self.by_evid_rel.get(id))
             .copied()?;
-        Some(&mut self.pairs[idx])
+        Some(&mut self.knowledge[idx])
     }
 
-    /// Pairs this pair relates to (any relation) that exist in the workspace.
-    pub(crate) fn dependencies(&self, id: &str) -> Vec<&Pair> {
+    /// Knowledge this one relates to (any relation) that exist in the workspace.
+    pub(crate) fn dependencies(&self, id: &str) -> Vec<&Knowledge> {
         self.get(id)
             .map(|p| {
                 p.dependencies()
@@ -844,31 +1107,31 @@ impl Workspace {
             .unwrap_or_default()
     }
 
-    /// Pairs that relate directly to `id` (any relation).
-    pub(crate) fn dependents(&self, id: &str) -> Vec<&Pair> {
+    /// Knowledge that relates directly to `id` (any relation).
+    pub(crate) fn dependents(&self, id: &str) -> Vec<&Knowledge> {
         let Some(target) = self.get(id) else {
             return Vec::new();
         };
         let target_id = target.id.as_str();
-        self.pairs
+        self.knowledge
             .iter()
             .filter(|p| p.dependencies().iter().any(|d| d == target_id))
             .collect()
     }
 
     /// Indexes reverse edges that follow the current version.
-    pub(crate) fn current_dependents_index(&self) -> HashMap<String, Vec<&Pair>> {
+    pub(crate) fn current_dependents_index(&self) -> HashMap<String, Vec<&Knowledge>> {
         let mut dependents = HashMap::<_, Vec<_>>::new();
-        for pair in &self.pairs {
-            for id in pair.current_dependencies() {
-                dependents.entry(id).or_default().push(pair);
+        for knowledge in &self.knowledge {
+            for id in knowledge.current_dependencies() {
+                dependents.entry(id).or_default().push(knowledge);
             }
         }
         dependents
     }
 
-    /// Every pair whose current version of `id` matters, transitively, in discovery order.
-    pub(crate) fn downstream(&self, id: &str) -> Vec<&Pair> {
+    /// All knowledge to which the current version of `id` matters, transitively, in discovery order.
+    pub(crate) fn downstream(&self, id: &str) -> Vec<&Knowledge> {
         let Some(start) = self.get(id) else {
             return Vec::new();
         };
@@ -882,7 +1145,7 @@ impl Workspace {
                 }
             }
         }
-        self.pairs
+        self.knowledge
             .iter()
             .filter(|p| seen.contains(p.id.as_str()))
             .collect()
@@ -890,13 +1153,13 @@ impl Workspace {
 
     /// Every automated command producer, as a node of the run graph.
     pub(crate) fn nodes(&self) -> Vec<Node> {
-        self.pairs
+        self.knowledge
             .iter()
             .filter_map(|p| {
-                let (_, cmd_name, cmd) = p.file.subject_producer()?;
+                let (_, cmd_name, cmd) = p.definition.subject_producer()?;
                 cmd?;
                 Some(Node {
-                    pair: p.id.clone(),
+                    knowledge: p.id.clone(),
                     command: cmd_name.to_owned(),
                 })
             })
@@ -905,17 +1168,17 @@ impl Workspace {
 
     /// The nodes a node must run after: the subject producer of each current input.
     pub(crate) fn node_dependencies(&self, node: &Node) -> Vec<Node> {
-        let Some(pair) = self.get(&node.pair) else {
+        let Some(knowledge) = self.get(&node.knowledge) else {
             return Vec::new();
         };
-        let Some((entry, _, _)) = pair.file.subject_producer() else {
+        let Some((entry, _, _)) = knowledge.definition.subject_producer() else {
             return Vec::new();
         };
-        let producer = |p: &Pair| {
-            let (_, cmd_name, cmd) = p.file.subject_producer()?;
+        let producer = |p: &Knowledge| {
+            let (_, cmd_name, cmd) = p.definition.subject_producer()?;
             cmd?;
             Some(Node {
-                pair: p.id.clone(),
+                knowledge: p.id.clone(),
                 command: cmd_name.to_owned(),
             })
         };
@@ -924,7 +1187,7 @@ impl Workspace {
             if input.is_fixed() {
                 continue;
             }
-            if let Some(target) = self.resolve_ref(pair, input)
+            if let Some(target) = self.resolve_ref(knowledge, input)
                 && let Some(dep_node) = producer(target)
                 && dep_node != *node
                 && !out.contains(&dep_node)
@@ -935,14 +1198,15 @@ impl Workspace {
         out
     }
 
+    /// Run dependencies, and the producers of the inputs that rendered this definition.
     fn planning_dependencies(&self, node: &Node) -> Vec<Node> {
         let mut deps = self.node_dependencies(node);
-        let mut member = self.get(&node.pair);
-        while let Some(rule) = member.and_then(|p| p.derivation.as_ref()) {
-            member = self.get(&rule.rule);
-            if let Some((_, name, Some(_))) = member.and_then(|p| p.file.subject_producer()) {
+        let mut member = self.get(&node.knowledge);
+        while let Some(origin) = member.and_then(|p| p.derivation()) {
+            member = self.get(&origin.input);
+            if let Some((_, name, Some(_))) = member.and_then(|p| p.definition.subject_producer()) {
                 let before = Node {
-                    pair: rule.rule.clone(),
+                    knowledge: origin.input.clone(),
                     command: name.to_owned(),
                 };
                 if !deps.contains(&before) {
@@ -953,16 +1217,13 @@ impl Workspace {
         deps
     }
 
-    /// Evaluate known rule producers and their prerequisites before consumers of new members.
+    /// Produce template inputs and their prerequisites before anything that may read members.
     pub(crate) fn update_levels(&self) -> Result<std::collections::VecDeque<Vec<Node>>> {
         let levels = self.run_levels()?;
         let mut pending: Vec<_> = levels
             .iter()
             .flatten()
-            .filter(|node| {
-                self.get(&node.pair)
-                    .is_some_and(|p| p.file.definition_rule.is_some())
-            })
+            .filter(|node| self.is_template_input(&node.knowledge))
             .cloned()
             .collect();
         if pending.is_empty() {
@@ -1032,25 +1293,31 @@ impl Workspace {
         Ok(levels)
     }
 
-    /// Resolves targets (ids, aliases, or paths relative to `cwd`) to pairs.
+    /// Resolves targets (ids, aliases, or paths relative to `cwd`) to knowledge.
     ///
-    /// A path selects the pair whose subject or evidence file it names, or every pair under it
+    /// A path selects the knowledge whose subject or evidence file it names, or all knowledge under it
     /// when it is a directory.
     pub(crate) fn select(
         &self,
         layout: &Layout,
         cwd: &Path,
         targets: &[String],
-    ) -> Result<Vec<&Pair>> {
-        let mut out: Vec<&Pair> = Vec::new();
+    ) -> Result<Vec<&Knowledge>> {
+        let mut out: Vec<&Knowledge> = Vec::new();
         for target in targets {
             let before = out.len();
             if let Some(p) = self.get(target) {
                 out.push(p);
+            } else if let Some(template) = self.template(target) {
+                out.extend(
+                    self.knowledge
+                        .iter()
+                        .filter(|p| p.derivation().is_some_and(|d| d.template == template.id)),
+                );
             } else {
                 let path = absolutize(cwd, Path::new(target));
                 let path = std::fs::canonicalize(&path).unwrap_or(path);
-                for p in &self.pairs {
+                for p in &self.knowledge {
                     let hit = p.subject_path == path
                         || p.evid_path == path
                         || p.subject_path.starts_with(&path)
@@ -1062,7 +1329,7 @@ impl Workspace {
                     }
                 }
                 if path == layout.root() {
-                    out.extend(self.pairs.iter());
+                    out.extend(self.knowledge.iter());
                 }
             }
             if out.len() == before {
@@ -1074,13 +1341,13 @@ impl Workspace {
         Ok(out)
     }
 
-    /// Pairs that directly follow the current version of `id`.
-    pub(crate) fn current_dependents(&self, id: &str) -> Vec<&Pair> {
+    /// Knowledge that directly follows the current version of `id`.
+    pub(crate) fn current_dependents(&self, id: &str) -> Vec<&Knowledge> {
         let Some(target) = self.get(id) else {
             return Vec::new();
         };
         let target_id = target.id.as_str();
-        self.pairs
+        self.knowledge
             .iter()
             .filter(|p| p.current_dependencies().iter().any(|d| d == target_id))
             .collect()
@@ -1094,7 +1361,7 @@ fn find_cycle(deps: &BTreeMap<Node, Vec<Node>>) -> Vec<String> {
         stack: &mut Vec<&'a Node>,
         done: &mut HashSet<&'a Node>,
     ) -> Option<Vec<String>> {
-        let label = |n: &Node| format!("{}/{}", n.pair, n.command);
+        let label = |n: &Node| format!("{}/{}", n.knowledge, n.command);
         if let Some(pos) = stack.iter().position(|s| *s == node) {
             let mut cycle: Vec<String> = stack[pos..].iter().map(|n| label(n)).collect();
             cycle.push(label(node));

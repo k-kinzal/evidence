@@ -14,7 +14,7 @@ from = [
   "formal.ledger.sync#lines:366-694",
   "code.evidence-ledger.transport.reconcile#lines:17-180",
 ]
-note = "Implements `PeerTransport`, `Peer` (memory, local, TCP, mTLS via `tls_with`, and arbitrary stream via `from_stream`), uniform full-branch `ManifestClosed` fetch enforcement across all transports, and range descent delegated to `RangeReconciler`."
+note = "Implements `PeerTransport`, `Peer` (memory, local, TCP, mTLS via `tls` with an explicitly supplied identity, and arbitrary stream via `from_stream`), uniform full-branch `ManifestClosed` fetch enforcement across all transports, and range descent delegated to `RangeReconciler`."
 
 [[evidence]]
 id = "peer-server-and-session-handler"
@@ -27,7 +27,7 @@ from = [
   "formal.ledger.sync#lines:197-364",
   "code.evidence-ledger.transport.reconcile#lines:182-226",
 ]
-note = "Implements `PeerIdentity`, `PeerServer`, `serve`/`serve_with_tls`, out-of-lock staging overlay (`overlay_memory` for port-backed stores), and per-session/per-principal quota enforcement."
+note = "Implements `PeerIdentity`, `PeerServer`, `serve` with an explicitly supplied optional TLS identity, out-of-lock staging overlay (`overlay_memory` for port-backed stores), and per-session/per-principal quota enforcement."
 
 [[evidence]]
 id = "policy-acl-and-quotas"

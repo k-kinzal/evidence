@@ -14,15 +14,15 @@ evidence assess decision --provider ollama --model nimble 'notes#release-date'
 
 ## Subcommands
 
-- **`verify`**: Evaluates whole subject pairs according to `[extensions.assess]` (in
+- **`verify`**: Evaluates whole pieces of knowledge according to `[extensions.assess]` (in
   `config.toml` / `config.local.toml`) and `[meta.assess]` (in `<subject>.evid`), combining
   structural `[coverage]` and semantic `[decision]` checks. Writes nothing by default; pass
   `--record` to issue `<subject>.asse` sidecars in the project (retaining the evaluated snapshots
   in the store), or `--output <PATH>` to write `.asse` report(s) to a file or directory.
 - **`coverage`**: Stateless structural inspection of subject claim coverage, inbound usage
   coverage (`--used`), and broad selections (`--broad`). Never writes `.asse` files.
-- **`decision`**: Stateless Decision API evaluation of pairs, directories, or individual entries
-  (`<pair>#<entry>`). Never writes `.asse` files.
+- **`decision`**: Stateless Decision API evaluation of knowledge, directories, or individual entries
+  (`<id>#<entry>`). Never writes `.asse` files.
 
 `evidence-assess` does not include `replay` or `.asse` verification subcommands: `.asse` reports
 exist so external auditors and independent tools can verify fragment digests, recompute coverage,

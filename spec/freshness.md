@@ -252,7 +252,7 @@ that did not exist at the time of the judgment may change its conclusion, and wh
 is a new judgment. Nothing but an addition makes a claim suspect: knowledge that leaves the
 space, or changes within it, was already there to be considered, and knowledge whose content
 the claim depends on is cited. Pinning the claim again accepts the space as it is now. The
-entry's own pair is never part of its space.
+entry's own knowledge is never part of its space.
 
 A **matched** claim is one whose judgment applies to the present. It does not mean that the
 claim is true, and no state of a claim depends on whether its citations support it. Examining
@@ -310,13 +310,13 @@ Generated knowledge kept in plaintext also becomes `stale` (`storage-changed`) w
 visibility policy or dependencies no longer allow plaintext, so that its next version is
 protected as the confidentiality rules require.
 
-## The State of a Pair
+## The State of Knowledge
 
-A pair is as current as the least current of its manual evidence entries and of the command
-that generates it. Problems of the pair itself also count: knowledge it reads that does not
+A piece of knowledge is as current as the least current of its manual evidence entries and of the command
+that generates it. Problems of the knowledge itself also count: knowledge it reads that does not
 exist (`unknown-ref`), a subject that should exist and does not (`subject-missing`), or a
-working subject that violates its declared `schema` (`subject-schema`, which marks the pair
-`broken`). The pair's state is the most severe of all these, in this order:
+working subject that violates its declared `schema` (`subject-schema`, which marks the knowledge
+`broken`). Its state is the most severe of all these, in this order:
 
 ```mermaid
 flowchart LR

@@ -41,9 +41,9 @@ An update proceeds in this order:
    a `merge` version; otherwise a `conflict` version is recorded, the worktree keeps its
    version, and the ID is reported as `conflict` (see
    [evidence resolve](evidence-resolve.md)). An incoming version never overwrites an
-   unrecorded local edit (`local-edit`), and a pair whose snapshot cannot be obtained from
-   any peer is reported as `missing-object`. Pairs that depend on a blocked ID are held
-   back as `waiting`. Blocked pairs do not run in this update.
+   unrecorded local edit (`local-edit`), and knowledge whose snapshot cannot be obtained from
+   any peer is reported as `missing-object`. Knowledge that depends on a blocked ID is held
+   back as `waiting`. Blocked knowledge does not run in this update.
 5. **Restore.** Restores subjects that are missing from the worktree but have an accepted
    snapshot, either from a shared plaintext snapshot or by replaying from the exact
    versions of their inputs. A restored subject is not run again unless `--force` is
@@ -59,7 +59,7 @@ An update proceeds in this order:
 
 Discovery diagnostics are included in the update report, including for a dry run. Valid
 productions can run even when another definition was rejected. With explicit targets,
-diagnostics are reported for selected pairs, pairs whose productions run, and evidence
+diagnostics are reported for selected knowledge, knowledge whose productions run, and evidence
 files matched by target paths, including rejected files.
 
 ### Which Productions Run
@@ -71,12 +71,11 @@ after each result):
 |------|---------|
 | `never-run` | `never run; run evidence update` |
 | `due` | `interval INTERVAL elapsed since TIME` (the production declares `interval`) |
-| `production-changed` | `the production definition changed since the last run` |
+| `command-changed` | `the command definition changed since the last run` |
 | `input-changed` | `input NAME changed (OLD -> NEW)`, or `upstream ID changed in this run` |
 | `storage-changed` | the storage policy of the subject or its dependencies changed |
 | `output-missing` | `subject was deleted; evidence update restores it` |
 | `modified` | `subject differs from the adopted version ...; evidence update replaces it` |
-| `member-changed` | `its entry in PARENT changed` |
 | `requested` | the production was named as a target |
 | `forced` | `--force` was given |
 
@@ -85,20 +84,20 @@ production runs again and writes the adopted version. Productions whose last att
 failed are retried only when one of these reasons applies.
 
 A `TARGET` may be an evidence ID, the path to a subject or evidence file, or a directory.
-A directory selects every pair whose subject or evidence file resides inside it, and the
-project root selects every pair. A named target runs even when already current (reason
-`requested`). Unnamed pairs do not run for their own reasons; they run only if an input
-they read changes during this update. With `--isolated`, dependent pairs do not run at
+A directory selects all knowledge whose subject or evidence file resides inside it, and the
+project root selects all knowledge. A named target runs even when already current (reason
+`requested`). Unnamed knowledge does not run for its own reasons; it runs only if an input
+it reads changes during this update. With `--isolated`, dependent knowledge does not run at
 all; their IDs are listed under `Affected:` instead. Naming a target that has no
 productions emits a `note` and is not an error.
 
-An update never rewrites claims. Pairs whose inputs or references changed without
-running—typically editable documents that cite the changed knowledge—are listed under
-`Affected:`. Their claims become `stale`; review them and run `evidence update --pin ID`.
+An update never rewrites claims. Knowledge whose inputs or references changed without
+running—typically editable documents that cite the changed knowledge—is listed under
+`Affected:`. Its claims become `stale`; review them and run `evidence update --pin ID`.
 
 ### Subject Schemas
 
-When a pair declares a [subject schema](guides/evid-format.md#schema), update checks
+When a definition declares a [subject schema](guides/evid-format.md#schema), update checks
 candidate production results before adopting them and reports violations in working
 subjects, including editable ones. A schema violation exits with status 1. Fix the
 definition if it declares the wrong constraints, or fix the content to match the
@@ -109,10 +108,10 @@ constraints. Editable subjects keep their current working content during this ch
 With `--pin`, no productions run and nothing is fetched beyond the specified targets. For
 each target, `update --pin`:
 
-1. Records the subject as it currently exists on disk (for pairs without productions,
+1. Records the subject as it currently exists on disk (for knowledge without productions,
    this is how an edited subject receives a new version).
 2. Pins every selected claim by resolving each claim's selector against the subject and
-   each reference against the current version of the cited pair, recording those versions
+   each reference against the current version of the cited knowledge, recording those versions
    along with `user.name` and the timestamp.
 
 These versions are recorded as a `pin` version on the current branch. A target is an
@@ -139,7 +138,7 @@ or `waiting` issue after fetching.
   `--pin`.
 
 `--isolated`
-: Run only the named targets. Pairs that depend on them do not run, even when their inputs
+: Run only the named targets. Knowledge that depends on them does not run, even when its inputs
   change; their IDs are listed under `Affected:`. Has no effect without targets. Cannot be
   combined with `--pin`.
 
@@ -212,38 +211,33 @@ Lines are printed in this order:
   concurrent versions) and `incoming` (would adopt a new definition).
 - One line per definition or subject schema diagnostic, showing its severity, code,
   location if known, and message.
-- One line per list member that changed: `added`, `moved`, `removed`, `kept`, or
-  `skipped`, followed by `member KEY of PARENT  EVIDENCE-FILE` and, for `kept` and
-  `skipped`, the reason.
-- `note      MESSAGE` for selected pairs that were not run (nothing to run, or a locked
+- `note      MESSAGE` for selected knowledge that was not run (nothing to run, or a locked
   snapshot requiring its inputs).
 - `restored  ID` for each subject restored from a snapshot.
 - `Everything is up to date.` if none of the above occurred and nothing ran.
 - One line per production: status, `ID/PRODUCTION`, details, and reasons. The status is
   `changed` (a new subject was adopted), `unchanged` (the run produced the same bytes as
-  the adopted version), `failed`, or `would run`. Details include
-  `subject changed SNAPSHOT` or `subject unchanged SNAPSHOT`, `claims +ADDED ~UPDATED
-  -REMOVED =UNCHANGED` for productions that write claims, and `pinned N`. A failed run is
-  followed by an indented error line.
+  the adopted version), `failed`, or `would run`. Details show
+  `subject changed SNAPSHOT` or `subject unchanged SNAPSHOT`. A failed run is followed by
+  an indented error line.
 - `Affected: ID, ...` as described above.
 
 With `--pin`, each target prints `Pinned ID  N claim(s)` (`Would pin` with `--dry-run` or
 when another target failed), or `Cannot pin ID  REASONS`.
 
 With `--json`, the result key is `update`. Its object contains `dry_run`, `runs`, and
-`affected`, plus `skipped` (`id`, `code`, `message`), `members`, `fetched`, `distributed`
-(`id`, `code`, `message`), `restored`, `schema_issues`, and `diagnostics` when non-empty.
+`affected`, plus `skipped` (`id`, `code`, `message`), `fetched`, `distributed`
+(`id`, `code`, `message`), `restored`, and `diagnostics` when non-empty.
 Each discovery diagnostic contains `severity`, `code`, and `message`, and may also carry
-`file`, `line`, and `pointer`. Each schema issue groups diagnostics by evidence `id`.
-Each entry in `runs` contains `id`, `production`, `writes`, `reasons` (`code`, `message`),
+`file`, `line`, and `pointer`.
+Each entry in `runs` contains `id`, `command`, `reasons` (`code`, `message`),
 `status`, `run`, `content`
-(`changed`, `snapshot`, `previous`), `claims`, `pinned`, `inputs` (`name`, `id`,
+(`changed`, `snapshot`, `previous`), `inputs` (`name`, `id`,
 `snapshot`, `fixed`, and optional `fragment`), `message`, and `duration_ms`. With `--pin`, the result key is
-`pin`, containing `dry_run`, `recorded`, and `pairs` (`id`, `pinned`, and `failed` with
+`pin`, containing `dry_run`, `recorded`, and `knowledge` (`id`, `pinned`, and `failed` with
 `claim` and `reasons`). A pinned claim carries `claim`, `subject`, `fragment`, and
 `evidence` (each entry has `key`, `snapshot`, and optional `fragment`). A pin rejected
 before planning can return `{ "recorded": false, "error": "…" }` under `pin`.
-Each member change has `parent`, `key`, `action`, `evid`, and an optional `message`.
 
 ## Exit Status
 

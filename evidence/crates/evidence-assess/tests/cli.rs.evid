@@ -9,7 +9,7 @@ at = "lines:1-142"
 from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## Evaluators and Credentials",
-  "code.evidence-assess.main#lines:14-93",
+  "code.evidence-assess.main#lines:15-94",
 ]
 note = "Sets up test projects, isolated CLI runners, and local HTTP mock Decision servers."
 
@@ -30,7 +30,7 @@ at = "lines:328-377"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Exit Statuses",
-  "code.evidence-assess.adapter#lines:341-442",
+  "code.evidence-assess.adapter#lines:345-442",
 ]
 note = "Verifies that connection failures and malformed probability distributions exit with status 2 and never write partial or failed `.asse` files."
 
@@ -41,10 +41,10 @@ from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence-assess.lib#lines:239-647",
+  "code.evidence-assess.lib#lines:239-648",
   "code.evidence.assessment#lines:21-156",
 ]
-note = "Verifies that `decision` stays stateless, `verify` never batches across pairs, `verify --record` writes self-contained `<subject>.asse` sidecars without HTTP logs or prose excerpts, and `verify --output` writes standalone `.asse` files."
+note = "Verifies that `decision` stays stateless, `verify` never batches across pieces of knowledge, `verify --record` writes self-contained `<subject>.asse` sidecars without HTTP logs or prose excerpts, and `verify --output` writes standalone `.asse` files."
 
 [[evidence]]
 id = "test-protocol-shapes-refusals-and-confidentiality"
@@ -54,7 +54,7 @@ from = [
   "spec.extensions.assess#heading:## Exit Statuses",
   "agents#heading:#### Security",
   "code.evidence-assess.adapter#lines:257-397",
-  "code.evidence-assess.lib#lines:769-784",
+  "code.evidence-assess.lib#lines:773-788",
 ]
 note = "Verifies OpenAI, Gemini, and Cloudflare Workers AI wire formats, recorded refusals exiting with status 1, and refusal to send confidential excerpts to non-loopback endpoints without `--allow-confidential`."
 

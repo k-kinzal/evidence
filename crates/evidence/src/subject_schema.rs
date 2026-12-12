@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use url::Url;
 
 use crate::format::{Diagnostic, Format, SubjectSchema};
-use crate::workspace::Pair;
+use crate::workspace::Knowledge;
 
 const MAX_VIOLATIONS: usize = 20;
 
@@ -67,31 +67,39 @@ pub(crate) struct Prepared {
     pub(crate) signature: Value,
 }
 
-pub(crate) fn prepare(pair: &Pair, project_root: &Path) -> Result<Option<Prepared>, SchemaProblem> {
-    pair.file
+pub(crate) fn prepare(
+    knowledge: &Knowledge,
+    project_root: &Path,
+) -> Result<Option<Prepared>, SchemaProblem> {
+    knowledge
+        .definition
         .schema
         .as_ref()
-        .map(|spec| Prepared::new(pair, project_root, spec))
+        .map(|spec| Prepared::new(knowledge, project_root, spec))
         .transpose()
 }
 
-pub(crate) fn command_signature(pair: &Pair, project_root: &Path) -> Value {
-    match prepare(pair, project_root) {
+pub(crate) fn command_signature(knowledge: &Knowledge, project_root: &Path) -> Value {
+    match prepare(knowledge, project_root) {
         Ok(schema) => schema.map_or(Value::Null, |schema| schema.signature),
-        Err(_) => json!({"invalid": pair.file.schema}),
+        Err(_) => json!({"invalid": knowledge.definition.schema}),
     }
 }
 
 impl Prepared {
-    fn new(pair: &Pair, project_root: &Path, spec: &SubjectSchema) -> Result<Self, SchemaProblem> {
-        let format = pair.format();
+    fn new(
+        knowledge: &Knowledge,
+        project_root: &Path,
+        spec: &SubjectSchema,
+    ) -> Result<Self, SchemaProblem> {
+        let format = knowledge.format();
         let pointer = "/schema";
         let (schema, path, content) = match spec {
             SubjectSchema::File(name) => {
                 let path = if name.starts_with("./") || name.starts_with("../") {
-                    pair.evid_dir().join(name)
+                    knowledge.evid_dir().join(name)
                 } else {
-                    let from_evid = pair.evid_dir().join(name);
+                    let from_evid = knowledge.evid_dir().join(name);
                     if from_evid.exists() {
                         from_evid
                     } else {
@@ -112,8 +120,8 @@ impl Prepared {
                 let path = std::fs::canonicalize(&path).unwrap_or(path);
                 (schema, path, Some(ObjectId::of(&bytes).to_hex()))
             }
-            SubjectSchema::Inline(object) => (json!(object), pair.evid_path.clone(), None),
-            SubjectSchema::Boolean(value) => (json!(value), pair.evid_path.clone(), None),
+            SubjectSchema::Inline(object) => (json!(object), knowledge.evid_path.clone(), None),
+            SubjectSchema::Boolean(value) => (json!(value), knowledge.evid_path.clone(), None),
         };
         let base = Url::from_file_path(path).map_err(|()| {
             SchemaProblem::definition(pointer, "cannot resolve the schema's base path")
@@ -179,18 +187,20 @@ impl Prepared {
     }
 }
 
-/// Checks a pair's declared subject schema against its working subject file.
-pub(crate) fn check_pair(pair: &Pair, project_root: &Path) -> Vec<Diagnostic> {
-    match prepare(pair, project_root) {
+/// Checks the declared subject schema of a piece of knowledge against its working subject file.
+pub(crate) fn check_knowledge(knowledge: &Knowledge, project_root: &Path) -> Vec<Diagnostic> {
+    match prepare(knowledge, project_root) {
         Err(problem) => vec![
             Diagnostic::error(problem.code, problem.message)
-                .in_file(&pair.evid_rel)
+                .in_file(&knowledge.evid_rel)
                 .at_pointer(problem.pointer),
         ],
-        Ok(Some(schema)) if pair.subject_path.exists() => schema
-            .check_path(&pair.subject_path)
+        Ok(Some(schema)) if knowledge.subject_path.exists() => schema
+            .check_path(&knowledge.subject_path)
             .into_iter()
-            .map(|problem| Diagnostic::error("subject-schema", problem).in_file(&pair.subject_rel))
+            .map(|problem| {
+                Diagnostic::error("subject-schema", problem).in_file(&knowledge.subject_rel)
+            })
             .collect(),
         Ok(_) => Vec::new(),
     }

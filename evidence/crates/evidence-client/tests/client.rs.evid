@@ -5,23 +5,23 @@ visibility = "public"
 
 [[evidence]]
 id = "test-implementations"
-at = "lines:7-33"
-from = ["code.evidence.extension#lines:4-20", "code.evidence.project#lines:51-59"]
-note = "Typed test extensions implement the Core contract. Root resolves a project from the supplied directory."
+at = "lines:7-43"
+from = ["code.evidence.extension#lines:4-20", "code.evidence.project#lines:51-64"]
+note = "Typed test extensions implement the Core contract. Root resolves a project from the supplied directory, and KnowledgeCount counts its knowledge through a client snapshot."
 
 [[evidence]]
 id = "registration-and-dispatch"
-at = "lines:45-47"
+at = "lines:45-112"
 from = [
   "spec.interfaces#heading:## The Rust Client",
-  "code.evidence-client.extensions#lines:146-198",
-  "code.evidence-client.lib#lines:55-76",
+  "code.evidence-client.extensions#lines:149-201",
+  "code.evidence-client.lib#lines:59-106",
 ]
-note = "Exercise directory-relative invocation, client isolation, name validation, duplicate rejection, type checks, and propagation of extension errors."
+note = "Exercise directory-relative invocation of typed and named registrations, client isolation, name validation, duplicate rejection, and propagation of extension errors."
 
 [[evidence]]
 id = "test-client-operations"
-at = "lines:114-274"
+at = "lines:114-272"
 from = "spec.interfaces#heading:## The Rust Client"
 note = "The client initializes, adds, pins, inspects, compares, reverts, and configures a project through typed methods."
 

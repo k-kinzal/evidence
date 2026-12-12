@@ -98,6 +98,16 @@ pub fn clone_peer(
     remote: &str,
     destination: Option<&Path>,
 ) -> Result<(PathBuf, UpdateReport)> {
+    clone_peer_with_readers(cwd, remote, destination, &crate::ItemReaders::default())
+}
+
+/// Clone and run the initial update with item readers supplied by the application.
+pub fn clone_peer_with_readers(
+    cwd: &Path,
+    remote: &str,
+    destination: Option<&Path>,
+    readers: &crate::ItemReaders,
+) -> Result<(PathBuf, UpdateReport)> {
     let remote = if remote.contains("://") {
         remote.to_owned()
     } else {
@@ -140,7 +150,7 @@ pub fn clone_peer(
     layout
         .config()
         .set(Layer::Local, "remote.origin.url", &quoted)?;
-    let mut project = crate::Project::open(&root)?;
+    let mut project = crate::Project::open_with_readers(&root, readers)?;
     let report = project.update(&UpdateOptions::default())?;
     drop(project);
     std::fs::rename(staging.path(), &dir).map_err(|e| Error::io(&dir, e))?;
@@ -341,11 +351,13 @@ fn pin_locked(
         ));
     }
     let ws = Workspace::load(layout)?;
-    for pair in ws.pairs() {
-        if scope.as_ref().is_none_or(|ids| ids.contains(&pair.id)) && wt.unresolved_markers(pair) {
+    for knowledge in ws.knowledge() {
+        if scope.as_ref().is_none_or(|ids| ids.contains(&knowledge.id))
+            && wt.unresolved_markers(knowledge)
+        {
             return Err(Error::Conflict(format!(
                 "{} still contains conflict markers",
-                pair.id
+                knowledge.id
             )));
         }
     }

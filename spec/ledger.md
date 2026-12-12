@@ -121,7 +121,7 @@ differ. No protocol operation mutates or deletes an existing record.
 
 All logical changes—updates, deletions, reverts, merges, conflicts, and resolutions—are
 represented by appending new records whose `parents` reference prior versions. In Evidence
-Core, for example, editing a subject appends a `pin` or `run` record, deleting a pair appends
+Core, for example, editing a subject appends a `pin` or `run` record, deleting a piece of knowledge appends
 a `define` record with `deleted = true`, taking back a prior version appends a `revert`
 record, and joining concurrent versions appends a `merge` or `conflict` record.
 

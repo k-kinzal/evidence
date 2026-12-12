@@ -1,4 +1,4 @@
-//! Worktree runtime state for an evidence pair.
+//! Worktree runtime state for a piece of knowledge.
 //!
 //! Records adopted content, successful command runs, failed attempts, and manual evidence pins.
 //! Kept separate from the declarative `.evid` format ([`crate::format::EvidenceFile`]).
@@ -33,13 +33,13 @@ pub enum SubjectObservation {
     RerunDiffered,
 }
 
-/// Worktree state recorded for a pair after runs and pins.
+/// Worktree state recorded for a piece of knowledge after runs and pins.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct State {
     /// Definition source used when this state was adopted, including its exact storage class.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub definition_source: Option<crate::DefinitionDerivation>,
+    pub definition_source: Option<crate::Derivation>,
     /// Last local observation of the adopted subject.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub observation: Option<SubjectObservation>,

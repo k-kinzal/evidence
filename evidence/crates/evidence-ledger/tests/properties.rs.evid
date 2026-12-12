@@ -37,7 +37,7 @@ from = [
   "code.evidence-ledger.confidentiality#lines:133-297",
   "code.evidence-ledger.objects.cipher#lines:23-148",
 ]
-note = "Checks `propagate` and `propagate_with_policy` against Lean 4 confidentiality theorems (including total monotonicity), HKDF `ScopedKey` isolation, `Envelope` AAD/merge convergence, true Dual-Wrap DEK, and `ProjectKey` + `Possession` `ConfidentialGrant` JSON round-trips."
+note = "Checks `propagate` and `propagate_with_policy` against Lean 4 confidentiality theorems (including total monotonicity), HKDF `ScopedKey` isolation, `Envelope` AAD/merge convergence, true Dual-Wrap DEK, and `MasterKey` + `Possession` `ConfidentialGrant` JSON round-trips."
 
 [[evidence]]
 id = "dag-sec-port-equivalence-and-branches"

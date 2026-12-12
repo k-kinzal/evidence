@@ -13,17 +13,17 @@ note = "Imports of the three-way combination of concurrent records."
 id = "combine-start-and-deletion"
 at = "lines:21-66"
 from = ["spec.ledger#heading:### Merging and Conflicts", "spec.ledger#heading:## History"]
-note = "Starts a merge record with all heads as sorted parents, the branch's name and line, the base, and no time or author; a deletion on one side against a changed pair on the other is a conflict on `deleted`."
+note = "Starts a merge record with all heads as sorted parents, the branch's name and line, the base, and no time or author; a deletion on one side against a change of the same evidence ID on the other is a conflict on `deleted`."
 
 [[evidence]]
 id = "combine-parts"
-at = "lines:67-112"
+at = "lines:67-119"
 from = "spec.ledger#heading:### Merging and Conflicts"
-note = "Decides each part of the record on its own: path, definition, dependencies (the union), availability, and content; a definition that does not parse after combining is a conflict on `definition`."
+note = "Decides each part of the record on its own: path, derivation, definition, dependencies (the union), availability, and content; a definition that does not parse after combining is a conflict on `definition`."
 
 [[evidence]]
 id = "combine-conflict-record"
-at = "lines:114-148"
+at = "lines:120-154"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.reproduction#heading:## What a Record Offers",
@@ -32,43 +32,43 @@ note = "With any disagreement the record becomes a `conflict` that lists the dis
 
 [[evidence]]
 id = "three-way-choice"
-at = "lines:190-217"
+at = "lines:196-223"
 from = "spec.ledger#heading:### Merging and Conflicts"
 note = "The three-way rule for one part: unchanged on every side keeps the base, changed on one side or identically on several takes that value, changed differently is a disagreement recorded under the part's name."
 
 [[evidence]]
 id = "merge-definition-text"
-at = "lines:219-252"
+at = "lines:225-258"
 from = "spec.ledger#heading:### Merging and Conflicts"
 note = "Combines definitions that changed differently value by value, and writes the result into the first side's text so that both changes are contained."
 
 [[evidence]]
 id = "merge-toml-value"
-at = "lines:254-304"
+at = "lines:260-310"
 from = "spec.ledger#heading:### Merging and Conflicts"
 note = "Combines one value of a definition: tables key by key, arrays of entries entry by entry by their names, and anything else changed differently is a conflict naming that value."
 
 [[evidence]]
 id = "merge-toml-tables"
-at = "lines:306-331"
-from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:254-304"]
+at = "lines:312-337"
+from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:260-310"]
 note = "Combines tables key by key, naming each key by its dotted path."
 
 [[evidence]]
 id = "named-entries"
-at = "lines:333-369"
-from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:254-304"]
+at = "lines:339-375"
+from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:260-310"]
 note = "Identifies claims by `id`, productions by `name`, and inputs by `name`, `ref`, or their text, so that different entries changed on both sides are not a conflict."
 
 [[evidence]]
 id = "overlay-definition-text"
-at = "lines:371-440"
-from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:219-252"]
-note = "Writes the combined values into an existing definition text, keeping its layout and comments where values are unchanged."
+at = "lines:377-446"
+from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:225-258"]
+note = "Writes the combined values into an existing definition text, keeping its layout and comments where values are unchanged and taking a value changed on another side as that side wrote it."
 
 [[evidence]]
 id = "merge-subject-content"
-at = "lines:442-466"
+at = "lines:448-471"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -77,42 +77,42 @@ note = "Content changed on one side is taken; plaintext text subjects are combin
 
 [[evidence]]
 id = "merge-acquisition-locator"
-at = "lines:467-474"
+at = "lines:472-479"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.reproduction#heading:## Reconstruction",
 ]
-note = "Different concurrent acquisition locators produce a conflict and keep the common ancestor's acquisition."
+note = "Different concurrent locators of an acquired subject produce a conflict on `locator` and keep the common ancestor's locator."
 
 [[evidence]]
 id = "merge-pins"
-at = "lines:476-546"
+at = "lines:481-551"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## Confidentiality",
 ]
-note = "Combines concurrent plaintext pins per claim. Different changes to the same claim produce a conflict, and sealed pins can follow a preferred record."
+note = "Combines concurrent plaintext pins per claim. Different changes to the same claim produce a conflict, and sealed pins can follow a preferred record; the recorded run and the executable mode are chosen the same way, a different change on both sides being a conflict."
 
 [[evidence]]
 id = "merge-plain-text-subject"
-at = "lines:549-599"
+at = "lines:554-604"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.ledger#heading:## Sharing Through Git and Peers",
 ]
-note = "Combines a hand-written plaintext text subject (up to 256 KiB, no NUL) line by line against the base into a new plaintext snapshot. Deviates: concurrent plaintext generated results without dependencies are not a conflict; the first side is taken."
+note = "Combines a hand-written plaintext text subject (up to 256 KiB, no NUL) line by line against the base into a new plaintext snapshot; a generated subject is never combined this way."
 
 [[evidence]]
 id = "merge-lines"
-at = "lines:601-624"
-from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:549-599"]
+at = "lines:606-629"
+from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:554-604"]
 note = "Applies the line edits of every side to the base; edits of different lines combine, identical edits count once, and overlapping different edits are a disagreement."
 
 [[evidence]]
 id = "line-edits"
-at = "lines:626-665"
-from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:601-624"]
+at = "lines:631-670"
+from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:606-629"]
 note = "Derives the line edits between two texts from a longest common subsequence, refusing texts whose matrix exceeds four million cells."
 
 [[evidence]]

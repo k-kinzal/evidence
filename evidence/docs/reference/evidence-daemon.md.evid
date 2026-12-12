@@ -9,7 +9,7 @@ at = "lines:1-4"
 from = [
   "spec.extensions.daemon#lines:1-7",
   "spec.interfaces#heading:## Extensions",
-  "code.evidence-cli.extensions#lines:15-29",
+  "code.evidence-cli.extensions#lines:15-28",
   "doc.reference.extensions#lines:1",
 ]
 note = "Top-anchored: the title and the note that `evidence daemon` is the separately installed Extension `evidence-daemon`, which the CLI runs as `evidence-NAME`."
@@ -61,7 +61,7 @@ from = [
   "spec.extensions.daemon#heading:## What the Daemon Serves",
   "spec.interfaces#heading:## Extensions",
   "code.evidence-daemon.main#lines:1-18",
-  "code.evidence-cli.extensions#lines:15-29",
+  "code.evidence-cli.extensions#lines:15-28",
 ]
 note = "`-C`/`--directory` defaults to `.`, `--listen` defaults to `127.0.0.1:7467`, and `evidence -C DIR daemon` works because the CLI runs Extensions in the `-C` directory."
 
@@ -107,8 +107,8 @@ from = [
   "spec.extensions.daemon#heading:## Pushing Records",
   "spec.extensions.daemon#heading:## Resource Limits",
   "code.evidence-ledger.transport.mod",
-  "code.evidence-cli.commands#lines:33-60",
-  "code.evidence.distributed.mod#lines:83-131",
+  "code.evidence-cli.commands#lines:40-67",
+  "code.evidence.distributed.mod#lines:95-161",
   "test.evidence-daemon.cli#lines:132-185",
   "test.evidence-daemon.cli#lines:187-213",
   "test.evidence-daemon.cli#lines:215-240",

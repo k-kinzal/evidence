@@ -6,7 +6,7 @@ visibility = "public"
 [evidence]
 id = "parse-never-panics"
 at = "lines:1-19"
-from = ["spec.interfaces#heading:## Validation", "code.evidence.format.document#lines:76-113"]
+from = ["spec.interfaces#heading:## Validation", "code.evidence.format.document#lines:96-171"]
 note = "Feeds arbitrary text to evidence file validation, which must report diagnostics rather than fail in any other way."
 
 [meta]

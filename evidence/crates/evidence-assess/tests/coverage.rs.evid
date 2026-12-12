@@ -18,7 +18,7 @@ at = "lines:13-88"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.coverage#lines:47-78",
-  "code.evidence.project#lines:421-424",
+  "code.evidence.project#lines:467-470",
 ]
 note = "A project isolated from the user's configuration and without colors, with helpers for JSON and text output, writing files, pinning through the Core, and a report with one claimed section."
 
@@ -50,7 +50,7 @@ from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence-assess.coverage#lines:301-464",
-  "code.evidence.project#lines:256-294",
+  "code.evidence.project#lines:302-340",
   "code.evidence.coverage",
 ]
 note = "A whole-subject citation selects every line and is broad, so the narrow share counts only the cited range; a file inside a directory subject is a target; --from restricts the citing entries."
@@ -63,7 +63,7 @@ from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.coverage#lines:301-464",
 ]
-note = "--lines prints every line of a single file, --files adds one row per file, --min applies to the used share over all targets, and --lines over several files only warns."
+note = "--lines prints every line of a single file, --files adds one row per file, --min applies to the matched share over all targets, and --lines over several files only warns."
 
 [[evidence]]
 id = "test-totals-and-skipped-directory-subjects"
@@ -73,7 +73,7 @@ from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-assess.coverage#lines:190-299",
 ]
-note = "The total of several pairs is computed over all counted lines together, a directory subject is skipped and reported, and --min applies to the total backed share."
+note = "The total of several pieces of knowledge is computed over all counted lines together, a directory subject is skipped and reported, and --min applies to the total backed share."
 
 [[evidence]]
 id = "test-broad-ranges"

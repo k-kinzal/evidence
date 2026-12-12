@@ -12,7 +12,7 @@ note = "Module attributes and imports of the scheduler tests: the scheduler, run
 [[evidence]]
 id = "agent-fixture"
 at = "lines:10-20"
-from = ["spec.extensions.wiki#heading:### The Scheduler", "code.evidence-wiki.config#lines:116-139"]
+from = ["spec.extensions.wiki#heading:### The Scheduler", "code.evidence-wiki.config#lines:119-142"]
 note = "The fixture configures an explicit shell command with an interval and timeout. The scheduler starts the supplied executable directly."
 
 [[evidence]]
@@ -21,9 +21,9 @@ at = "lines:22-70"
 from = [
   "spec.extensions.wiki#heading:### The Scheduler",
   "code.evidence-wiki.agents#lines:72-78",
-  "code.evidence-wiki.agents#lines:93-175",
-  "code.evidence-wiki.agents#lines:181-195",
-  "code.evidence-wiki.agents#lines:197-208",
+  "code.evidence-wiki.agents#lines:93-182",
+  "code.evidence-wiki.agents#lines:188-202",
+  "code.evidence-wiki.agents#lines:204-215",
 ]
 note = "Verifies that a run is killed after its timeout, the record and log say so, and only the oldest logs beyond the latest 20 are removed while other files are kept."
 
@@ -32,8 +32,8 @@ id = "test-scheduler-serializes-runs-and-drops-removed-agents"
 at = "lines:72-135"
 from = [
   "spec.extensions.wiki#heading:### The Scheduler",
-  "code.evidence-wiki.agents#lines:227-371",
-  "code.evidence-wiki.agents#lines:380-386",
+  "code.evidence-wiki.agents#lines:234-378",
+  "code.evidence-wiki.agents#lines:387-393",
 ]
 note = "Verifies that agents run one at a time, a start-up run precedes queued manual requests, duplicate requests are merged, and a changed list of agents takes effect without a restart."
 
@@ -43,9 +43,9 @@ at = "lines:137-198"
 from = [
   "spec.extensions.wiki#heading:### The Scheduler",
   "code.evidence-wiki.agents#lines:72-91",
-  "code.evidence-wiki.agents#lines:227-371",
+  "code.evidence-wiki.agents#lines:234-378",
 ]
-note = "Verifies that `at_start` runs only agents that never ran, are overdue, or have no interval, using the times kept in `.evidence/wiki/agents.json`, and that an already queued agent is not queued twice."
+note = "Verifies that `at_start` runs only agents that never ran, are overdue, or have no interval, using the times kept in `.evidence-wiki/agents.json`, and that an already queued agent is not queued twice."
 
 [meta]
 title = "experimental/evidence-wiki/tests/agents.rs"

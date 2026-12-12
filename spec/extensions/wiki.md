@@ -1,7 +1,7 @@
 # The Wiki
 
 The knowledge graph is built for machines to follow. The wiki presents the same graph for
-people to read: every pair is a page, pages link to each other, and every statement on a
+people to read: every piece of knowledge is a page, pages link to each other, and every statement on a
 page can be traced to the passages it rests on and to whether it was checked against them.
 The wiki adds no knowledge and keeps nothing that the project does not already hold. Its
 pages, names, links, and categories come from subjects and evidence files, and everything it
@@ -11,9 +11,9 @@ out of step with the files. When they change, the wiki is read again.
 
 ## Pages
 
-Every pair of the project is a **page**, except pairs whose subject path lies under a prefix
-the wiki's configuration excludes. A page is identified by the pair's evidence ID, and its
-address is derived from that ID (`p/ID.html`). Because the model identifies a pair by its
+Every piece of knowledge in the project is a **page**, except knowledge whose subject path lies under a prefix
+the wiki's configuration excludes. A page is identified by the evidence ID of its knowledge, and its
+address is derived from that ID (`p/ID.html`). Because the model identifies knowledge by its
 Ledger ID rather than its path, a page keeps its address and its links when its subject moves.
 
 The title of a page is `meta.title` from the evidence file, or else the first level-one heading
@@ -146,9 +146,9 @@ line, so that it follows the statement it qualifies. The end of the page lists e
 under **Evidence**: the section the claim covers, then for each citation the passage it
 selects, quoted as plain text from the version the citation resolves to, with the page and
 section or lines where the passage is, and finally the claim's note. A table source is
-described by its rows and columns instead of being quoted. When the pair as a whole is not
+described by its rows and columns instead of being quoted. When the knowledge as a whole is not
 `ok`, a notice above the text names its state, as
-[The State of a Pair](../freshness.md#the-state-of-a-pair) defines it, with the first reasons.
+[The State of Knowledge](../freshness.md#the-state-of-knowledge) defines it, with the first reasons.
 
 The graph is shown in the other direction too. A page that other knowledge cites lists under
 **Evidence for** the statements of other pages that rest on it, by page and section, which is

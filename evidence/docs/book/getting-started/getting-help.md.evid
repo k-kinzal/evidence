@@ -13,10 +13,10 @@ from = [
   "spec.extensions.completions",
   "code.evidence-cli.cli#lines:8-28",
   "code.evidence-cli.cli#lines:96-111",
-  "code.evidence-cli.extensions#lines:90-158",
-  "code.evidence-cli.extensions#lines:160-183",
-  "test.evidence-cli.cli#lines:244-280",
-  "test.evidence-cli.cli#lines:119-227",
+  "code.evidence-cli.extensions#lines:89-157",
+  "code.evidence-cli.extensions#lines:159-182",
+  "test.evidence-cli.cli#lines:247-283",
+  "test.evidence-cli.cli#lines:122-230",
 ]
 note = "Shows the built-in status options, extension help, and how to list commands available on PATH."
 

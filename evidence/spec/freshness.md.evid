@@ -70,7 +70,7 @@ from = [
 
 [[evidence]]
 id = "the-state-of-a-pair"
-at = "heading:## The State of a Pair"
+at = "heading:## The State of Knowledge"
 from = "agents#heading:### Knowledge Relationships Through Evidence"
 
 [[evidence]]

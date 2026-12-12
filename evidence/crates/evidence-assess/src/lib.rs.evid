@@ -5,18 +5,18 @@ visibility = "public"
 
 [[evidence]]
 id = "request-and-report"
-at = "lines:1-142"
+at = "lines:1-163"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence.extension#lines:4-20",
 ]
-note = "Public re-exports, extension settings, and typed `Verify` and `Decision` requests and reports."
+note = "Public re-exports, extension settings, and typed `Verify`, `Decision`, `Coverage`, and `ReadReport` requests and reports."
 
 [[evidence]]
 id = "connection"
-at = "lines:162-216"
+at = "lines:183-237"
 from = [
   "spec.extensions.assess#heading:## Evaluators and Credentials",
   "code.evidence-assess.adapter#lines:79-398",
@@ -25,46 +25,46 @@ note = "Resolves CLI overrides over `[extensions.assess.decision]` / `[meta.asse
 
 [[evidence]]
 id = "verify"
-at = "lines:218-505"
+at = "lines:239-589"
 from = [
   "code.evidence.extension#lines:4-20",
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "agents#heading:#### Security",
-  "code.evidence.attachments#lines:256-495",
+  "code.evidence.attachments#lines:252-494",
 ]
-note = "Evaluates whole pairs according to policy, checks confidentiality before network I/O, never batches across pairs, and writes `<subject>.asse` sidecars (retaining snapshots without mutating Subject Ledger history) or `--output` files."
+note = "Dispatches requests, answering `Coverage` with subject and usage coverage and `ReadReport` with the recorded `.asse`. Evaluates whole pieces of knowledge according to policy, checks confidentiality before network I/O, never batches across pieces of knowledge, and writes `<subject>.asse` sidecars (retaining snapshots without mutating Subject Ledger history) or `--output` files."
 
 [[evidence]]
 id = "decision"
-at = "lines:509-565"
+at = "lines:591-647"
 from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.interfaces#heading:### Targets",
 ]
-note = "Stateless Decision evaluation of whole pairs or `<pair>#<entry>` targets without writing `.asse` files."
+note = "Stateless Decision evaluation of whole pieces of knowledge or `<id>#<entry>` targets without writing `.asse` files."
 
 [[evidence]]
 id = "capture-and-batch"
-at = "lines:568-830"
+at = "lines:650-915"
 from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## External Re-examination",
   "agents#heading:#### Security",
 ]
-note = "Captures exact subject and citation excerpts with `@sha256:...` snapshot and fragment digests, leaves out entries that cite no text, enforces outbound confidentiality, groups identical ordered citations within one pair, and dispatches bounded concurrent requests."
+note = "Captures exact subject and citation excerpts with `@sha256:...` snapshot and fragment digests, leaves out entries that cite no text, enforces outbound confidentiality, groups identical ordered citations within one piece of knowledge, and dispatches bounded concurrent requests."
 
 [[evidence]]
 id = "coverage-and-gates"
-at = "lines:832-1042"
+at = "lines:917-1127"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Exit Statuses",
 ]
-note = "Computes `[coverage]` counts, uncovered line ranges, and `[[coverage.broad]]` findings, evaluates policy gates (`min`, `narrow_min`, `disallow_broad`, refusals, ` supported` / `partial`), and writes `--output` files atomically."
+note = "Computes `[coverage]` counts, uncovered line ranges, and `[[coverage.broad]]` findings, evaluates policy gates (`min`, `narrow_min`, `disallow_broad`, refusals, `supported` / `partial`), and writes `--output` files atomically."
 
 [meta]
 title = "crates/evidence-assess/src/lib.rs"

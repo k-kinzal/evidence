@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-14"
+at = "lines:1-18"
 from = [
   "spec.freshness#heading:## Judgments and What They Depend On",
   "spec.freshness#heading:## Remembering a Judgment",
@@ -44,7 +44,7 @@ note = "A command fingerprint covers the command, its environment and inputs, re
 
 [[evidence]]
 id = "test-claim-fingerprint-ignores-formatting"
-at = "lines:179-195"
+at = "lines:181-197"
 from = [
   "spec.freshness#heading:## Judgments and What They Depend On",
   "spec.freshness#heading:## Remembering a Judgment",
@@ -54,7 +54,7 @@ note = "Verifies that formatting, comments, and shorthand or object citation for
 
 [[evidence]]
 id = "test-production-fingerprint-ignores-interval"
-at = "lines:197-265"
+at = "lines:199-267"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.interfaces#heading:### Productions",
@@ -64,7 +64,7 @@ note = "Verifies that refresh intervals and timeouts do not change command ident
 
 [[evidence]]
 id = "test-evidence-file-fingerprint-ignores-meta"
-at = "lines:267-281"
+at = "lines:269-283"
 from = ["spec.verification#heading:## What Core Provides", "code.evidence.fingerprint#lines:55-81"]
 note = "Verifies that `[meta]` and shorthand syntax do not change the canonical `.evid` definition fingerprint, while `visibility` does."
 

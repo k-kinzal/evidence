@@ -8,8 +8,8 @@ id = "installing-evidence"
 at = "heading:# Installing Evidence"
 from = [
   "spec.overview#heading:## Components",
-  "manifest.workspace#lines:3-24",
-  "manifest.workspace#lines:18-24",
+  "manifest.workspace#lines:3-25",
+  "manifest.workspace#lines:19-25",
   "manifest.evidence-cli#lines:1-11",
   "manifest.evidence-cli#lines:13-17",
   "code.evidence-cli.cli#lines:8-28",

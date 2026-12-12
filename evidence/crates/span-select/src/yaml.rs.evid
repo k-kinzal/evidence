@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "yaml-projection"
-at = "lines:1-184"
+at = "lines:1-201"
 from = "spec.interfaces#heading:### Structured Data Pointers"
-note = "Reads YAML as a JSON-compatible tree and preserves UTF-8 source coordinates for its nodes."
+note = "Reads YAML as a JSON-compatible tree and preserves UTF-8 source coordinates for its nodes, ending a quoted scalar at its matching closing quote."
 
 [[evidence]]
 id = "yaml-selection"
-at = "lines:186-211"
+at = "lines:203-228"
 from = [
   "spec.interfaces#heading:### Structured Data Pointers",
   "spec.freshness#heading:## Sameness of Content",

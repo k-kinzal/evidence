@@ -9,10 +9,10 @@ at = "lines:1-12"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.record#lines:1-16",
-  "code.evidence.distributed.record#lines:84-138",
-  "code.evidence-cli.commands#lines:61-114",
-  "test.evidence-cli.distributed#lines:1097-1138",
+  "code.evidence.distributed.record#lines:1-17",
+  "code.evidence.distributed.record#lines:92-149",
+  "code.evidence-cli.commands#lines:68-121",
+  "test.evidence-cli.distributed#lines:1098-1139",
 ]
 note = "Every record names its parents and the branch it was recorded on, every project starts on `main`, and `evidence branch` lists the branches with the current one starred, as the record structure and the listing show."
 
@@ -21,12 +21,12 @@ id = "what-a-branch-is"
 at = "heading:## What a Branch Is"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.worktree#lines:2080-2119",
-  "code.evidence.distributed.worktree#lines:540-542",
-  "code.evidence.distributed.worktree#lines:2538-2568",
-  "code.evidence-cli.commands#lines:61-114",
-  "code.evidence-cli.commands#lines:439-467",
-  "test.evidence-cli.distributed#lines:1097-1138",
+  "code.evidence.distributed.worktree#lines:2272-2311",
+  "code.evidence.distributed.worktree#lines:548-550",
+  "code.evidence.distributed.worktree#lines:2737-2767",
+  "code.evidence-cli.commands#lines:68-121",
+  "code.evidence-cli.commands#lines:450-478",
+  "test.evidence-cli.distributed#lines:1098-1139",
 ]
 note = "A branch tracks a latest version per ID; `evidence branch NAME` prints nothing, copies nothing, starts from the current version of every ID and does not switch, and `log --branch` shows the shared history, as branch creation and the log command implement."
 
@@ -36,8 +36,8 @@ at = "heading:## Recording on a Branch"
 from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## History",
-  "code.evidence.distributed.worktree#lines:504-530",
-  "test.evidence-cli.distributed#lines:1004-1095",
+  "code.evidence.distributed.worktree#lines:512-538",
+  "test.evidence-cli.distributed#lines:1005-1096",
 ]
 note = "After `evidence switch`, every new record carries the current branch and the previous version as parent, so a pin and the runs it triggers diverge only the IDs they touch, as the record builder shows."
 
@@ -46,10 +46,10 @@ id = "switching-rewrites-files"
 at = "heading:## Switching Rewrites Your Files"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.worktree#lines:2183-2205",
-  "code.evidence.distributed.worktree#lines:2207-2322",
-  "test.evidence-cli.distributed#lines:1248-1295",
-  "test.evidence-cli.distributed#lines:1196-1246",
+  "code.evidence.distributed.worktree#lines:2377-2411",
+  "code.evidence.distributed.worktree#lines:2413-2528",
+  "test.evidence-cli.distributed#lines:1250-1297",
+  "test.evidence-cli.distributed#lines:1197-1248",
 ]
 note = "Switching writes the recorded versions of the target branch without running anything and is refused while an edit is unrecorded, as the switch and the clean check implement and the switching tests verify."
 
@@ -58,8 +58,8 @@ id = "merging-per-part"
 at = "heading:## Merging Is per Knowledge and per Part"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:2324-2426",
-  "code.evidence.distributed.merge#lines:20-146",
+  "code.evidence.distributed.worktree#lines:2530-2629",
+  "code.evidence.distributed.merge#lines:21-155",
 ]
 note = "The receiving worktree merges per evidence ID and field. Record parents preserve the merged histories, and conflicts retain their conflicting parts."
 

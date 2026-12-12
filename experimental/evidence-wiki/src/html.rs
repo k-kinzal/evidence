@@ -18,7 +18,7 @@ use std::fmt::Write as _;
 
 use crate::PageKind;
 use evidence::format::Selector;
-use evidence::{ClaimState, ClaimStatus, Currency, PairStatus, ReferenceStatus};
+use evidence::{ClaimState, ClaimStatus, Currency, KnowledgeStatus, ReferenceStatus};
 use serde_json::json;
 
 use crate::assets;
@@ -608,9 +608,9 @@ impl Site<'_> {
         let mut needs = Needs::default();
         let status = w
             .project()
-            .pair(&p.id)
+            .get(&p.id)
             .filter(|_| p.view != View::Withheld)
-            .map(|pair| w.project().status(pair));
+            .map(|knowledge| w.project().status(knowledge));
         let claims: &[ClaimStatus] = status.as_ref().map_or(&[], |s| &s.claims);
         let mut toc: Vec<(u8, String, String)> = Vec::new();
 
@@ -1085,13 +1085,15 @@ impl Site<'_> {
         let w = self.wiki;
         let id = &w.page(i).id;
         let mut items = Vec::new();
-        for pair in w.project().dependents(id) {
-            let Some(d) = w.by_id(&pair.id) else { continue };
+        for knowledge in w.project().dependents(id) {
+            let Some(d) = w.by_id(&knowledge.id) else {
+                continue;
+            };
             if d == i || w.page(d).hidden || w.page(d).view == View::Withheld {
                 continue;
             }
             let dp = w.page(d);
-            let status = w.project().status(pair);
+            let status = w.project().status(knowledge);
             let mut uses = Vec::new();
             for c in &status.claims {
                 for r in c.references.iter().filter(|r| r.id == *id) {
@@ -1648,7 +1650,7 @@ fn reference_marker(n: usize, health: ClaimState) -> String {
 }
 
 /// What the page's evidence says, as a message box above the text.
-fn health_box(s: &PairStatus, show_diagnostics: bool) -> String {
+fn health_box(s: &KnowledgeStatus, show_diagnostics: bool) -> String {
     let title = match s.currency {
         Currency::Ok => return String::new(),
         Currency::Due => "A production of this page is due to run again.",

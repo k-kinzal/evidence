@@ -52,7 +52,7 @@ note = "Navigational list of the chapter's pages, each summarized in one clause.
 id = "running-example"
 at = "lines:28-30"
 from = ["doc.book.internals.objects#lines:1-3", "doc.book.internals.objects#heading:## Encrypted Material"]
-note = "Names the running project of the chapter, whose pairs are introduced in Objects."
+note = "Names the running project of the chapter, whose knowledge is introduced in Objects."
 
 [meta]
 title = "Evidence Internals"

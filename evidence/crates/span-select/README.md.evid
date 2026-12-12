@@ -25,10 +25,10 @@ from = [
   "code.span-select.lib#lines:494-556",
   "code.span-select.lines#lines:51-53",
   "code.span-select.markdown#lines:1-46",
-  "code.span-select.markdown#lines:67-69",
-  "code.span-select.json#lines:285-310",
+  "code.span-select.markdown#lines:67-98",
+  "code.span-select.json#lines:285-321",
   "code.span-select.marker#lines:15-40",
-  "code.span-select.marker#lines:41-57",
+  "code.span-select.marker#lines:41-58",
   "test.span-select.serde#lines:11-93",
   "test.span-select.boundaries#lines:94-113",
   "test.span-select.boundaries#lines:115-142",
@@ -69,11 +69,12 @@ from = [
   "manifest.span-select#lines:32-38",
   "code.span-select.lib#lines:158-181",
   "code.span-select.lib#lines:183-198",
+  "code.span-select.lib#lines:494-556",
   "test.span-select.serde#lines:94-111",
   "test.span-select.serde#lines:116-132",
-  "manifest.workspace#lines:22",
+  "manifest.workspace#lines:23",
 ]
-note = "The `serde` feature (TOML forms of Selector and LineRange) and the `schemars` feature that implies it, which feeds the published evidence file schema; the manifest declares both, the serde and schema impls implement them, the serde tests check them, and the license comes from the workspace manifest."
+note = "The `serde` feature (TOML forms of Selector and LineRange), the `schemars` feature that implies it, which feeds the published evidence file schema, and the `yaml`, `xml`, and `html` features without which their selectors fail as disabled; the manifest declares them, the serde and schema impls and the selector resolver implement them, the serde tests check the first two, and the license comes from the workspace manifest."
 
 [meta]
 title = "span-select"

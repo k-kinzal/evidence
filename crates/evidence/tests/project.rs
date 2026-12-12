@@ -35,9 +35,8 @@ fn copy_adopted_records(source: &std::path::Path, destination: &std::path::Path)
 }
 
 fn adoption_document(root: &std::path::Path) -> String {
-    let ledger = evidence_ledger::Ledger::<evidence::Record>::at(
-        root.join(".evidence/distributed"),
-    );
+    let ledger =
+        evidence_ledger::Ledger::<evidence::Record>::at(root.join(".evidence/distributed"));
     let mut entries = serde_json::Map::new();
     for (id, hash) in ledger.accepted_heads("main").unwrap() {
         let record = serde_json::to_value(ledger.record(hash).unwrap().unwrap()).unwrap();
@@ -97,7 +96,7 @@ impl Fixture {
 
     fn currency(&self, id: &str) -> Currency {
         let p = self.project();
-        p.status(p.pair(id).unwrap()).currency
+        p.status(p.get(id).unwrap()).currency
     }
 
     /// upstream/vulns.json (outside evidence) -> raw (fetched with `cp`) -> high (filtered with
@@ -206,7 +205,7 @@ fn project_locates_files_inside_directory_subjects_and_reads_their_text() {
     assert_eq!(
         located
             .iter()
-            .map(|(pair, path)| (pair.id.as_str(), path.as_deref()))
+            .map(|(knowledge, path)| (knowledge.id.as_str(), path.as_deref()))
             .collect::<Vec<_>>(),
         [
             ("assets", Some("spec/proof.md")),
@@ -280,7 +279,7 @@ stdout = true
     assert!(!updated.has_failures(), "{updated:?}");
     assert_eq!(fx.read("report.txt"), "current source\n");
     let project = fx.project();
-    let report = project.pair("report").unwrap();
+    let report = project.get("report").unwrap();
     assert_eq!(
         report
             .edges()
@@ -301,7 +300,7 @@ stdout = true
         project
             .dependencies("report")
             .iter()
-            .map(|pair| pair.id.as_str())
+            .map(|knowledge| knowledge.id.as_str())
             .collect::<Vec<_>>(),
         ["source", "previous"]
     );
@@ -309,7 +308,7 @@ stdout = true
         project
             .dependents("source")
             .iter()
-            .map(|pair| pair.id.as_str())
+            .map(|knowledge| knowledge.id.as_str())
             .collect::<Vec<_>>(),
         ["report"]
     );
@@ -324,15 +323,12 @@ fn project_views_serialize_state_and_neighbors_independently_of_companion_files(
     assert!(!report.has_failures());
 
     let project = f.project();
-    let high = project.pair("high").unwrap();
+    let high = project.get("high").unwrap();
     let adopted = high.state().content.unwrap().snapshot;
     let view = serde_json::to_value(project.show(high)).unwrap();
     assert_eq!(view["evid"], "data/high.json.evid");
     assert_eq!(view["subject"], "data/high.json");
-    assert_eq!(
-        view["state"]["content"]["snapshot"],
-        adopted.to_string()
-    );
+    assert_eq!(view["state"]["content"]["snapshot"], adopted.to_string());
     assert_eq!(
         view["dependencies"],
         json!([{"id": "raw", "relation": "input", "fixed": false}])
@@ -344,17 +340,14 @@ fn project_views_serialize_state_and_neighbors_independently_of_companion_files(
     assert!(view.get("working_differs").is_none());
 
     f.write("reports/triage.md.asse", "incomplete assessment");
-    let triage = serde_json::to_value(project.show(project.pair("triage").unwrap())).unwrap();
+    let triage = serde_json::to_value(project.show(project.get("triage").unwrap())).unwrap();
     assert!(triage.get("assessments").is_none());
     assert!(triage.get("assessment_problem").is_none());
     f.write("data/high.json", "[]\n");
     let project = f.project();
-    let high = serde_json::to_value(project.show(project.pair("high").unwrap())).unwrap();
+    let high = serde_json::to_value(project.show(project.get("high").unwrap())).unwrap();
     assert_eq!(high["working_differs"], true);
-    assert_eq!(
-        high["state"]["content"]["snapshot"],
-        adopted.to_string()
-    );
+    assert_eq!(high["state"]["content"]["snapshot"], adopted.to_string());
 }
 
 fn plain_snapshot(root: &Path, body: &[u8]) -> PathBuf {
@@ -382,11 +375,8 @@ fn a_configured_store_can_read_adopted_bytes_and_reports_a_blocked_parent_path()
         }])
     );
     let project = fx.project();
-    let content = project.pair("high").unwrap().state().content.unwrap();
-    assert_eq!(
-        content.storage,
-        evidence::state::SnapshotStorage::Encrypted
-    );
+    let content = project.get("high").unwrap().state().content.unwrap();
+    assert_eq!(content.storage, evidence::state::SnapshotStorage::Encrypted);
     assert_eq!(
         fx.read("separate/store/.gitignore"),
         "/blob/\n/tree/\n/sealed/\n/tmp/\n"
@@ -438,7 +428,7 @@ fn circular_claim_references_propagate_an_explicit_encryption_requirement() {
             f.write(
                 &format!("{id}.md.evid"),
                 &evid(&format!(
-                    "id = {id:?}\n\n{explicit}[[evidence]]\nid = 'paired'\nfrom = [{other:?}]\n"
+                    "id = {id:?}\n\n{explicit}[[evidence]]\nid = 'cross'\nfrom = [{other:?}]\n"
                 )),
             );
         }
@@ -558,7 +548,7 @@ stdout = true
     let accepted = "entry\nentry\n";
     assert_eq!(f.read("journal.txt"), accepted);
     let project = f.project();
-    let state = project.pair("journal").unwrap().state();
+    let state = project.get("journal").unwrap().state();
     let recorded = state.content.unwrap();
     assert_eq!(recorded.storage, Encrypted);
     assert_eq!(
@@ -580,9 +570,8 @@ stdout = true
     let project = f.project();
     assert_eq!(
         project
-            .pair("journal")
+            .get("journal")
             .unwrap()
-            
             .state()
             .content
             .unwrap()
@@ -664,7 +653,7 @@ stdout = true
         ("mixed-result", Encrypted, "derive"),
         ("forced-result", Encrypted, "derive"),
     ] {
-        let state = project.pair(id).unwrap().state();
+        let state = project.get(id).unwrap().state();
         assert_eq!(state.content.as_ref().unwrap().storage, storage, "{id}");
         assert_eq!(state.runs[name].subject_storage, Some(storage), "{id}");
         let evid = fx.read(&format!("{id}.txt.evid"));
@@ -680,7 +669,7 @@ stdout = true
             assert!(replay.get("inputs_wrap").is_none(), "{id}: {replay}");
         }
     }
-    let mixed = project.pair("mixed-result").unwrap().state();
+    let mixed = project.get("mixed-result").unwrap().state();
     let used = &mixed.runs["derive"].inputs;
     assert_eq!(used["public"].snapshot, used["private"].snapshot);
     assert_eq!(used["public"].storage, Some(Plain));
@@ -716,7 +705,7 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
     assert!(!report.has_failures(), "{report:?}");
     fx.pin(&["triage"]);
     let project = fx.project();
-    let expected = project.pair("triage").unwrap().state().pins;
+    let expected = project.get("triage").unwrap().state().pins;
     assert_eq!(expected.len(), 1);
     let findings = &expected["findings"];
     assert_eq!(findings.recorded_by.as_deref(), Some("tester"));
@@ -754,7 +743,7 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
     )
     .unwrap();
     let reopened = fx.project();
-    let actual = reopened.pair("triage").unwrap().state();
+    let actual = reopened.get("triage").unwrap().state();
     assert_eq!(actual.pins, expected);
     assert!(!actual.pins_locked);
 
@@ -796,9 +785,8 @@ stdout = true
     let result = fx.update(|_| {});
     assert!(!result.has_failures(), "{result:?}");
     let lock: serde_json::Value = serde_json::from_str(&adoption_document(&fx.root)).unwrap();
-    let ledger = evidence_ledger::Ledger::<evidence::Record>::at(
-        fx.root.join(".evidence/distributed"),
-    );
+    let ledger =
+        evidence_ledger::Ledger::<evidence::Record>::at(fx.root.join(".evidence/distributed"));
     let prior = ledger.accepted_head("main", "high").unwrap().unwrap();
     let record = serde_json::to_value(ledger.record(prior).unwrap().unwrap()).unwrap();
     let mut unsupported = record.clone();
@@ -850,15 +838,7 @@ stdout = true
     assert_eq!(fx.read("public.txt"), "published text");
     std::fs::write(manifest, original).unwrap();
     assert!(reopened.verify_store().unwrap().corrupt.is_empty());
-    assert!(
-        reopened
-            .pair("high")
-            .unwrap()
-            
-            .state()
-            .content
-            .is_some()
-    );
+    assert!(reopened.get("high").unwrap().state().content.is_some());
 }
 
 #[test]
@@ -914,7 +894,7 @@ run = ["cp", "{input.raw}", "{output}"]
         assert!(!run.content.as_ref().unwrap().changed);
     }
     let mut project = fx.project();
-    let state = project.pair("derived").unwrap().state();
+    let state = project.get("derived").unwrap().state();
     assert_eq!(state.content.as_ref().unwrap().storage, Encrypted);
     assert_eq!(state.runs["copy"].inputs["raw"].storage, Some(Encrypted));
     project.prune_store(false).unwrap();
@@ -959,11 +939,11 @@ from = ["{target}"]
         fx.pin(&[id]);
     }
     let p = fx.project();
-    let private = p.pair("manual-private").unwrap().state();
+    let private = p.get("manual-private").unwrap().state();
     assert_eq!(private.pins["boundary"].content.storage, Some(Encrypted));
-    let public = p.pair("manual-public").unwrap().state();
+    let public = p.get("manual-public").unwrap().state();
     assert_eq!(public.pins["boundary"].content.storage, Some(Plain));
-    let derived = p.pair("manual-derived").unwrap().state();
+    let derived = p.get("manual-derived").unwrap().state();
     assert_eq!(derived.pins["boundary"].content.storage, Some(Plain));
     assert!(!plain_snapshot(&fx.root, b"manual-private body\n").exists());
     assert!(plain_snapshot(&fx.root, b"manual-derived body\n").exists());
@@ -1025,7 +1005,7 @@ from = [{{ ref = "manual-private", revision = "{revision}" }}]
     );
     fx.pin(&["historical"]);
     let p = fx.project();
-    let state = p.pair("historical").unwrap().state();
+    let state = p.get("historical").unwrap().state();
     assert_eq!(state.pins["check"].content.storage, Some(Encrypted));
     assert_eq!(state.pins["check"].evidence[0].storage, Some(Encrypted));
     assert!(!plain_snapshot(&fx.root, b"cites archived encrypted version\n").exists());
@@ -1063,16 +1043,8 @@ fn an_unpinned_input_checks_the_current_citation_before_publication() {
         assert!(!report.has_failures(), "{report:?}");
         assert_eq!(fx.read("report.txt"), body);
         let project = fx.project();
-        assert!(
-            project
-                .pair("reading")
-                .unwrap()
-                
-                .state()
-                .pins
-                .is_empty()
-        );
-        let state = project.pair("report").unwrap().state();
+        assert!(project.get("reading").unwrap().state().pins.is_empty());
+        let state = project.get("report").unwrap().state();
         assert_eq!(state.runs["copy"].inputs["reading"].storage, Some(storage));
         assert_eq!(state.content.unwrap().storage, storage);
         let public_object = plain_snapshot(&fx.root, body.as_bytes());
@@ -1117,7 +1089,7 @@ fn full_pipeline_update_and_pin() {
         "locator: {evid}"
     );
     let project = fx.project();
-    let raw = project.pair("raw").unwrap().state();
+    let raw = project.get("raw").unwrap().state();
     assert!(raw.content.is_some());
     assert_eq!(raw.runs["fetch"].locator["path"], "upstream/vulns.json");
     assert!(!project.version_log("raw", None, false).unwrap().is_empty());
@@ -1152,7 +1124,7 @@ fn full_pipeline_update_and_pin() {
     );
     assert_eq!(report.affected, vec!["triage".to_owned()]);
     let p = fx.project();
-    let st = p.status(p.pair("triage").unwrap());
+    let st = p.status(p.get("triage").unwrap());
     assert_eq!(st.currency, Currency::Stale);
     assert_eq!(st.currency.to_string(), "stale");
     let findings = st.claims.iter().find(|c| c.id == "findings").unwrap();
@@ -1228,14 +1200,14 @@ from = [{ ref = 'source', at = { lines = '1' } }]
     project.switch_branch("left-pins").unwrap();
     let mut project = project.at(left_at);
     let left = pin(&mut project, &["shared", "left"]);
-    let left_pins = project.pair("notes").unwrap().state().pins;
+    let left_pins = project.get("notes").unwrap().state().pins;
     assert_eq!(left_pins["shared"].recorded_at, left_at);
     assert!(!left_pins.contains_key("right"));
 
     project.switch_branch("right-pins").unwrap();
     let mut project = project.at(right_at);
     let right = pin(&mut project, &["shared", "right"]);
-    let right_pins = project.pair("notes").unwrap().state().pins;
+    let right_pins = project.get("notes").unwrap().state().pins;
     assert_eq!(right_pins["shared"].recorded_at, right_at);
     assert!(!right_pins.contains_key("left"));
 
@@ -1250,7 +1222,7 @@ from = [{ ref = 'source', at = { lines = '1' } }]
     let mut parents = [left, right];
     parents.sort_unstable();
     assert_eq!(last.parents, parents);
-    let notes = project.pair("notes").unwrap();
+    let notes = project.get("notes").unwrap();
     let pins = notes.state().pins;
     assert_eq!(pins, right_pins);
     assert_eq!(fx.read("notes.txt"), body);
@@ -1263,7 +1235,7 @@ fn fixed_revisions_ignore_upstream_changes_but_not_edits() {
     fx.pipeline();
     fx.update(|_| {});
     let p = fx.project();
-    let high = p.status(p.pair("high").unwrap()).snapshot.unwrap();
+    let high = p.status(p.get("high").unwrap()).snapshot.unwrap();
     let evid = fx.read("reports/triage.md.evid").replace(
         "at = { json = \"/0\" } }",
         &format!("at = {{ json = \"/0\" }}, revision = \"{high}\" }}"),
@@ -1287,7 +1259,7 @@ fn fixed_revisions_ignore_upstream_changes_but_not_edits() {
         .replace("## Findings", "## Findings (updated)");
     fx.write("reports/triage.md", &text);
     let p = fx.project();
-    let st = p.status(p.pair("triage").unwrap());
+    let st = p.status(p.get("triage").unwrap());
     assert_eq!(
         st.currency,
         Currency::Broken,
@@ -1388,7 +1360,7 @@ fn intervals_isolation_and_dry_run() {
     );
     assert_eq!(fx.currency("high"), Currency::Stale);
 
-    // A plain update now catches up the stale filtered pair.
+    // A plain update now catches up the stale filtered knowledge.
     let report = fx.update(|_| {});
     assert_eq!(report.runs.len(), 1);
     assert_eq!(report.runs[0].id, "high");
@@ -1460,7 +1432,7 @@ locate = { remote = "upstream-repo", ref = "main", commit = ["git", "-C", "{outp
     fx.update(|_| {});
     assert_eq!(fx.read("mirror/sub/b.txt"), "b");
     let p = fx.project();
-    let state = p.pair("mirror").unwrap().state();
+    let state = p.get("mirror").unwrap().state();
     assert_eq!(state.runs["sync"].locator["commit"], first);
     assert_eq!(state.runs["sync"].locator["ref"], "main");
     let snap = state.content.unwrap().snapshot;
@@ -1484,7 +1456,7 @@ locate = { remote = "upstream-repo", ref = "main", commit = ["git", "-C", "{outp
     let report = fx.update(|o| o.force = true);
     assert_eq!(report.runs[0].status, Some(RunStatus::Changed));
     let p = fx.project();
-    let state = p.pair("mirror").unwrap().state();
+    let state = p.get("mirror").unwrap().state();
     assert_eq!(
         state.runs["sync"].locator["commit"],
         git(&upstream, &["rev-parse", "HEAD"])
@@ -1555,7 +1527,7 @@ fn directory_subjects_are_not_scanned_for_evidence_files() {
         ),
     );
     let p = fx.project();
-    assert_eq!(p.pairs().len(), 1);
+    assert_eq!(p.knowledge().len(), 1);
     assert!(p.problems().is_empty(), "{:?}", p.problems());
 }
 
@@ -1619,15 +1591,9 @@ description = "Obsolete notes"
     assert!(result.claims.is_empty());
 
     let history = project.version_log("notes", None, false).unwrap();
-    assert_eq!(
-        history[0].record.kind,
-        evidence::RecordKind::Pin
-    );
+    assert_eq!(history[0].record.kind, evidence::RecordKind::Pin);
     assert_eq!(history[0].changes, ["pin:fact"]);
-    assert_eq!(
-        history[1].record.kind,
-        evidence::RecordKind::Define
-    );
+    assert_eq!(history[1].record.kind, evidence::RecordKind::Define);
     assert_eq!(
         history[1].changes,
         [
@@ -1735,19 +1701,13 @@ locate.version = ["cat", "source/latest"]
     };
     let first = acquire();
     let previous = serde_json::to_value(&first.record).unwrap();
-    assert_eq!(
-        previous["adoption"]["content"]["locator"]["version"],
-        "v1"
-    );
+    assert_eq!(previous["adoption"]["content"]["locator"]["version"], "v1");
     fx.write("source/latest", "v2\n");
     let latest = acquire();
     assert_eq!(latest.record.parents, [first.version]);
     assert_eq!(latest.changes, ["locator"]);
     let current = serde_json::to_value(&latest.record).unwrap();
-    assert_eq!(
-        current["adoption"]["content"]["locator"]["version"],
-        "v2"
-    );
+    assert_eq!(current["adoption"]["content"]["locator"]["version"], "v2");
     let diff = fx
         .project()
         .version_diff(&format!("raw@{}", first.version), Some("raw"))
@@ -1842,7 +1802,7 @@ run = ["cp", "seed.txt", "{output}"]
 
     let hash = evidence_ledger::objects::ObjectId::of(subject.as_bytes());
     let project = fx.project();
-    let adopted = project.pair("notes").unwrap().state().content.unwrap();
+    let adopted = project.get("notes").unwrap().state().content.unwrap();
     assert_eq!(adopted.snapshot, hash);
     fx.write(
         "notes.txt.evid",
@@ -1945,7 +1905,7 @@ run = ['{run}', '{{subject}}']
 }
 
 #[test]
-fn validation_filters_requested_pairs() {
+fn validation_filters_requested_knowledge() {
     let fx = Fixture::new();
     fx.write("wrong.json", r#"{"ready":"pending"}"#);
     fx.write(
@@ -2017,14 +1977,7 @@ run = ["cp", "source.txt", "{output}"]
     );
     let first = fx.update(|_| {});
     assert!(!first.has_failures(), "{first:?}");
-    let before = fx
-        .project()
-        .pair("output")
-        .unwrap()
-        
-        .state()
-        .content
-        .unwrap();
+    let before = fx.project().get("output").unwrap().state().content.unwrap();
     assert_eq!(fx.read("output.json"), "{\"ready\":true}\n");
 
     fx.write("source.txt", "{\"ready\":\n");
@@ -2041,14 +1994,7 @@ run = ["cp", "source.txt", "{output}"]
         "{run:?}"
     );
     assert_eq!(fx.read("output.json"), "{\"ready\":true}\n");
-    let after = fx
-        .project()
-        .pair("output")
-        .unwrap()
-        
-        .state()
-        .content
-        .unwrap();
+    let after = fx.project().get("output").unwrap().state().content.unwrap();
     assert_eq!(after.snapshot, before.snapshot);
 }
 
@@ -2090,7 +2036,7 @@ run = ["cp", "upstream.txt", "{output}"]
     fx.write("note.txt.evid", &definition);
     let initial = fx.update(|_| {});
     assert!(!initial.has_failures(), "{initial:?}");
-    let state = || fx.project().pair("note").unwrap().state();
+    let state = || fx.project().get("note").unwrap().state();
     let previous = state().content.unwrap().snapshot;
     assert_eq!(fx.read("note.txt"), "approved output\n");
 
@@ -2160,7 +2106,7 @@ locate.revision = ["cat", "../payload.txt"]
         fx.root.join("reports").display()
     );
     assert_eq!(fx.read("reports/note.txt"), output);
-    let state = || fx.project().pair("report").unwrap().state();
+    let state = || fx.project().get("report").unwrap().state();
     let adopted = state().content.unwrap().snapshot;
     assert_eq!(state().runs["render"].locator["revision"], "actual input");
 
@@ -2210,7 +2156,7 @@ fn declared_subjects_live_elsewhere() {
     );
     let p = fx.project();
     assert!(p.problems().is_empty(), "{:?}", p.problems());
-    assert_eq!(p.pairs().len(), 2);
+    assert_eq!(p.knowledge().len(), 2);
 
     fx.update(|_| {});
     assert_eq!(fx.read("data/raw.json"), r#"[{"id":"CVE-1"}]"#);
@@ -2234,8 +2180,11 @@ fn declared_subjects_live_elsewhere() {
         ("vendor/repo", &["repo"][..]),
         (".", &["raw", "repo"][..]),
     ] {
-        let pairs = p.select(&[target.into()]).unwrap();
-        let ids: Vec<_> = pairs.iter().map(|pair| pair.id.as_str()).collect();
+        let knowledge = p.select(&[target.into()]).unwrap();
+        let ids: Vec<_> = knowledge
+            .iter()
+            .map(|knowledge| knowledge.id.as_str())
+            .collect();
         assert_eq!(ids, expected, "{target}");
     }
     let selected = p
@@ -2251,7 +2200,7 @@ fn declared_subjects_live_elsewhere() {
     assert!(
         matches!(p.select(&[nested.into()]), Err(evidence::Error::NotFound(target)) if target == nested)
     );
-    assert_eq!(p.status(p.pair("raw").unwrap()).currency, Currency::Ok);
+    assert_eq!(p.status(p.get("raw").unwrap()).currency, Currency::Ok);
 
     // Two evidence files cannot describe the same subject.
     fx.write(
@@ -2281,7 +2230,7 @@ fn declared_subjects_live_elsewhere() {
         .map(|d| (d.code, d.is_error()))
         .collect();
     assert_eq!(warnings, [("subject-outside-project", false)]);
-    assert!(p.pair("shared").unwrap().outside_project);
+    assert!(p.get("shared").unwrap().outside_project);
     fx.update(|_| {});
     assert_eq!(
         std::fs::read_to_string(&outside).unwrap(),
@@ -2377,7 +2326,7 @@ run = ["cp", "{input.sources}", "{output}"]
     assert_eq!(fx.update(|_| {}).runs[0].status, Some(RunStatus::Changed));
     assert_eq!(fx.read("copy.yaml"), original);
     let revision =
-        fx.project().pair("copy").unwrap().state().runs["copy"].inputs["sources"].snapshot;
+        fx.project().get("copy").unwrap().state().runs["copy"].inputs["sources"].snapshot;
     fx.write("fixed.tsv", "id\tpoint\n1\t7\n");
     fx.write(
         "fixed.tsv.evid",
@@ -2392,7 +2341,7 @@ run = ["cp", "{input.sources}", "{output}"]
     fx.pin(&["report", "fixed"]);
     let claim_status = |id| {
         let project = fx.project();
-        project.status(project.pair(id).unwrap()).claims.remove(0)
+        project.status(project.get(id).unwrap()).claims.remove(0)
     };
     assert_eq!(claim_status("report").lines, Some((2, 2)));
     assert_eq!(claim_status("report").state, ClaimState::Matched);

@@ -6,38 +6,38 @@ visibility = "public"
 [[evidence]]
 id = "test-module-header"
 at = "lines:1-6"
-from = ["spec.reproduction#heading:## Replay", "code.evidence.replay#lines:1-29"]
+from = ["spec.reproduction#heading:## Replay", "code.evidence.replay#lines:1-27"]
 note = "Imports the replay module under test."
 
 [[evidence]]
 id = "test-absent-or-truncated-replay"
-at = "lines:8-86"
+at = "lines:8-50"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## Waiting for Content",
-  "code.evidence.replay#lines:525-534",
+  "code.evidence.replay#lines:532-541",
 ]
 note = "An absent replay object does not open and the version keeps waiting; a truncated one is rejected."
 
 [[evidence]]
 id = "test-key-from-exact-inputs"
-at = "lines:40-68"
+at = "lines:52-70"
 from = [
   "spec.reproduction#heading:## Replay",
   "code.evidence-ledger.confidentiality#lines:325-350",
-  "code.evidence.replay#lines:415-451",
+  "code.evidence.replay#lines:422-458",
 ]
 note = "Builds an authenticated snapshot for the same evidence ID and dependency streams, so that the test exercises validation of its enclosed metadata."
 
 [[evidence]]
 id = "test-authenticated-invalid-frames"
-at = "lines:71-86"
+at = "lines:71-87"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## What Is Guaranteed",
-  "code.evidence.replay#lines:614-647",
+  "code.evidence.replay#lines:622-655",
 ]
-note = "A replay object that authenticates but carries an invalid type, an oversized or malformed state, or a state whose inputs are not the replay inputs is rejected, and nothing is written to the working files."
+note = "A replay object that authenticates but carries a malformed state, or a state whose inputs are not the replay inputs (also at the metadata size limit), is rejected, and nothing is written to the working files."
 
 [meta]
 title = "crates/evidence/src/tests/replay_integrity.rs"

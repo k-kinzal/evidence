@@ -1,25 +1,25 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use anyhow::{Context as _, Result, bail, ensure};
+use evidence::format::Selector;
 use evidence::format::{EvidenceEntry, FromRefs, ObjectId, RefVersion, Reference};
 use evidence::state::{RunRecord, SnapshotStorage};
-use evidence::{ClaimState, ClaimReason, ClaimStatus, Pair, PairStatus, Project};
+use evidence::{ClaimReason, ClaimState, ClaimStatus, Knowledge, KnowledgeStatus, Project};
 use jiff::civil::Date;
 use serde_json::{Value, json};
-use evidence::format::Selector;
 
 use crate::Read;
 use crate::model::{Citation, Graph};
 
 pub(crate) fn read(project: &Project, id: &str, local: bool, request: Read) -> Result<Value> {
-    let pair = project
-        .pair(id)
+    let knowledge = project
+        .get(id)
         .with_context(|| format!("unknown graph Evidence ID `{id}`"))?;
     ensure!(
-        !pair.outside_project && (local || project.public_subjects().contains(id)),
+        !knowledge.outside_project && (local || project.public_subjects().contains(id)),
         "graph `{id}` has no publishable current subject"
     );
-    let status = project.status(pair);
+    let status = project.status(knowledge);
     let response = |data: Value| {
         json!({
             "version": 1, "graph": id, "snapshot": status.snapshot, "access": if local { "local" } else { "public" },
@@ -60,7 +60,7 @@ pub(crate) fn read(project: &Project, id: &str, local: bool, request: Read) -> R
         "graph `{id}` changed while reading it"
     );
     let graph = Graph::parse(&text)?;
-    let provenance = Provenance::new(project, pair, &status, &graph, snapshot_id, local)?;
+    let provenance = Provenance::new(project, knowledge, &status, &graph, snapshot_id, local)?;
     let data = match request {
         Read::Ontology => json!({
             "ontology": graph.ontology, "evidence": provenance.trace("/ontology")
@@ -102,7 +102,7 @@ struct ProducedContext<'a> {
 
 struct Provenance<'a> {
     project: &'a Project,
-    pair: &'a Pair,
+    knowledge: &'a Knowledge,
     local: bool,
     manual: BTreeMap<String, Vec<&'a EvidenceEntry>>,
     produced_citations: BTreeMap<String, Vec<Citation>>,
@@ -113,35 +113,35 @@ struct Provenance<'a> {
 impl<'a> Provenance<'a> {
     fn new(
         project: &'a Project,
-        pair: &'a Pair,
-        status: &'a PairStatus,
+        knowledge: &'a Knowledge,
+        status: &'a KnowledgeStatus,
         graph: &Graph,
         current_snapshot: ObjectId,
         local: bool,
     ) -> Result<Self> {
         let entries: BTreeSet<_> = graph.entries().collect();
         let mut manual = BTreeMap::<String, Vec<&'a EvidenceEntry>>::new();
-        for entry in pair.file.citations() {
+        for entry in knowledge.definition.citations() {
             if let Some(Selector::Json(pointer)) = &entry.at
                 && entries.contains(pointer)
                 && !entry.from.refs().is_empty()
-                && entry.from.refs().iter().all(|r| is_external(pair, r))
+                && entry.from.refs().iter().all(|r| is_external(knowledge, r))
             {
                 manual.entry(pointer.clone()).or_default().push(entry);
             }
         }
-        let produced = pair
-            .file
+        let produced = knowledge
+            .definition
             .subject_producer()
             .map(|(prod_entry, cmd_name, _)| {
                 let declared = prod_entry
                     .from
                     .entries()
                     .into_iter()
-                    .filter(|(_, r)| is_external(pair, r))
+                    .filter(|(_, r)| is_external(knowledge, r))
                     .map(|(alias, r)| (FromRefs::input_name(alias, r), r))
                     .collect();
-                let run = pair.state.as_ref().and_then(|s| s.runs.get(cmd_name));
+                let run = knowledge.state.as_ref().and_then(|s| s.runs.get(cmd_name));
                 ProducedContext {
                     cmd_name,
                     declared,
@@ -173,7 +173,7 @@ impl<'a> Provenance<'a> {
             .collect();
         Ok(Self {
             project,
-            pair,
+            knowledge,
             local,
             manual,
             produced_citations,
@@ -264,7 +264,7 @@ impl<'a> Provenance<'a> {
             };
             let used = prod.run.and_then(|r| r.inputs.get(&citation.input));
             let target_id = self
-                .pair
+                .knowledge
                 .resolve_target(&declared_ref.target)
                 .or_else(|| used.map(|u| u.id.as_str()))
                 .unwrap_or(&declared_ref.target);
@@ -384,9 +384,12 @@ impl<'a> Provenance<'a> {
     }
 }
 
-fn is_external(pair: &Pair, reference: &Reference) -> bool {
-    pair.resolve_target(&reference.target)
-        .map_or(reference.target != pair.id, |resolved| resolved != pair.id)
+fn is_external(knowledge: &Knowledge, reference: &Reference) -> bool {
+    knowledge
+        .resolve_target(&reference.target)
+        .map_or(reference.target != knowledge.id, |resolved| {
+            resolved != knowledge.id
+        })
 }
 
 fn pointer_claim_id(pointer: &str) -> String {

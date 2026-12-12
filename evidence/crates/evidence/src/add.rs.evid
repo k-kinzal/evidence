@@ -5,20 +5,20 @@ visibility = "public"
 
 [[evidence]]
 id = "add-checks"
-at = "lines:66-99"
+at = "lines:66-139"
 from = ["spec.interfaces#heading:### One Subject per File", "spec.interfaces#heading:### Keys by Concept"]
-note = "Places a new evidence file beside its subject or where requested, requires the `.evid` name and a place inside the project, and refuses an existing file, an invalid ID, or an ID already used."
+note = "Places a new evidence file beside its subject or where requested, requires the `.evid` name and a place inside the project, and refuses an existing file or template, a subject that is already declared, a file inside a subject, an invalid ID, or an ID already used; without an explicit ID, Ledger issues an `ev_` ID."
 
 [[evidence]]
 id = "add-validate-and-write"
-at = "lines:196-230"
+at = "lines:207-241"
 from = "spec.interfaces#heading:## Validation"
 note = "Validates the new file and writes it only if it has no errors."
 
 [[evidence]]
 id = "subject-entry"
-at = "lines:233-250"
-from = ["spec.interfaces#heading:### One Subject per File", "code.evidence.add#lines:66-231"]
+at = "lines:244-261"
+from = ["spec.interfaces#heading:### One Subject per File", "code.evidence.add#lines:66-242"]
 note = "The helper writes a path relative to the evidence file within the project and an absolute path for an external subject."
 
 [meta]

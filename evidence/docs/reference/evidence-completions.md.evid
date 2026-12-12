@@ -9,7 +9,7 @@ at = "lines:1-4"
 from = [
   "spec.extensions.completions",
   "spec.interfaces#heading:## Extensions",
-  "code.evidence-cli.extensions#lines:15-29",
+  "code.evidence-cli.extensions#lines:15-28",
   "doc.reference.extensions#lines:1",
 ]
 note = "Top-anchored: the title and the note that `evidence completions` is the separately installed Extension `evidence-completions`, which the CLI runs as `evidence-NAME`."
@@ -31,17 +31,17 @@ id = "description"
 at = "lines:16-34"
 from = [
   "spec.extensions.completions",
-  "code.evidence-completions.evidence-bash#lines:1-14",
-  "code.evidence-completions.evidence-bash#lines:22-28",
-  "code.evidence-completions.evidence-bash#lines:29-36",
+  "code.evidence-completions.evidence-bash#lines:1-19",
+  "code.evidence-completions.evidence-bash#lines:27-37",
+  "code.evidence-completions.evidence-bash#lines:38-45",
   "code.evidence-completions._evidence#lines:23-28",
   "code.evidence-completions._evidence#lines:29-37",
   "code.evidence-completions.evidence-fish#lines:30-37",
   "code.evidence-completions.evidence-fish#lines:38-47",
-  "code.evidence-cli.extensions#lines:90-158",
-  "code.evidence-cli.extensions#lines:160-183",
+  "code.evidence-cli.extensions#lines:89-157",
+  "code.evidence-cli.extensions#lines:159-182",
   "test.evidence-completions.cli#lines:5-40",
-  "test.evidence-cli.cli#lines:119-227",
+  "test.evidence-cli.cli#lines:122-230",
   "doc.reference.setup#lines:1",
 ]
 note = "The script holds no command list and asks `--list-cmds`, `config --list-cmds`, and `--completion-helper`, completes directories after `-C`/`--directory`, color values after `--color`, and paths for `init` and `update`, skipping global options to find the command; the spec, the three scripts, and the CLI's introspection show this, and the tests check the scripts ask the binary and that the CLI answers `--list-cmds` and `--completion-helper`."
@@ -51,7 +51,7 @@ id = "extension-hooks"
 at = "heading:### Extension Hooks"
 from = [
   "spec.extensions.completions",
-  "code.evidence-completions.evidence-bash#lines:15-20",
+  "code.evidence-completions.evidence-bash#lines:20-25",
   "code.evidence-completions._evidence#lines:17-21",
   "code.evidence-completions.evidence-fish#lines:23-29",
 ]
@@ -69,8 +69,8 @@ at = "heading:## Configuration"
 from = [
   "spec.extensions.completions",
   "code.evidence-completions.main#lines:17-20",
-  "code.evidence-cli.extensions#lines:90-158",
-  "code.evidence-cli.extensions#lines:160-183",
+  "code.evidence-cli.extensions#lines:89-157",
+  "code.evidence-cli.extensions#lines:159-182",
 ]
 note = "The program only prints a bundled script and the scripts only ask the binary's introspection, which depends on the command definitions and `PATH`, not on configuration."
 
@@ -101,11 +101,11 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.extensions.completions",
-  "code.evidence-completions.evidence-bash#lines:15-20",
-  "code.evidence-completions.evidence-bash#lines:29-36",
+  "code.evidence-completions.evidence-bash#lines:20-25",
   "code.evidence-completions.evidence-bash#lines:38-45",
-  "code.evidence-cli.extensions#lines:90-158",
-  "test.evidence-cli.cli#lines:119-227",
+  "code.evidence-completions.evidence-bash#lines:47-54",
+  "code.evidence-cli.extensions#lines:89-157",
+  "test.evidence-cli.cli#lines:122-230",
   "test.evidence-completions.cli#lines:5-40",
 ]
 note = "Loading each shell's script and an `_evidence_wiki` hook; the candidates shown come from `--list-cmds` (Extensions on PATH included), `--completion-helper`, `config --list-cmds`, the fixed `--color` values, and the hook, as the scripts and the CLI introspection implement and the CLI test checks for `--list-cmds` and `--completion-helper`."

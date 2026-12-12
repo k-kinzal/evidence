@@ -10,7 +10,7 @@ from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.interfaces#heading:## Extensions",
   "manifest.evidence-wiki#lines:13-15",
-  "code.evidence-cli.extensions#lines:15-29",
+  "code.evidence-cli.extensions#lines:15-28",
 ]
 note = "The wiki is a separately built Extension that `evidence wiki` reaches as `evidence-wiki` on PATH, as the Extension rules, the crate's binary declaration, and the CLI's dispatch show."
 
@@ -50,19 +50,19 @@ from = [
   "code.evidence-wiki.wiki#lines:49-102",
   "code.evidence-wiki.wiki#lines:160-164",
   "code.evidence-wiki.wiki#lines:323-373",
-  "code.evidence-wiki.wiki#lines:692-743",
-  "code.evidence-wiki.wiki#lines:744-792",
+  "code.evidence-wiki.wiki#lines:691-747",
+  "code.evidence-wiki.wiki#lines:748-796",
   "code.evidence-wiki.table#lines:8-48",
   "code.evidence-wiki.html#lines:602-659",
   "code.evidence-wiki.html#lines:968-1011",
-  "code.evidence-wiki.html#lines:1083-1135",
+  "code.evidence-wiki.html#lines:1083-1137",
   "code.evidence-wiki.check#lines:324-347",
   "code.evidence-wiki.check#lines:481-515",
   "test.evidence-wiki.wiki#lines:100-142",
   "test.evidence-wiki.wiki#lines:363-451",
   "test.evidence-wiki.wiki#lines:1195-1298",
 ]
-note = "Every pair becomes a page shown by its format, `[meta.wiki]` adds kind, aliases, categories, and hidden, claims appear as `[n]` markers with an Evidence list and Evidence for, and names resolve with normalization; the Pages, Names and Links, Categories, and Evidence on a Page sections define this and the wiki model and renderer implement it."
+note = "Every piece of knowledge becomes a page shown by its format, `[meta.wiki]` adds kind, aliases, categories, and hidden, claims appear as `[n]` markers with an Evidence list and Evidence for, and names resolve with normalization; the Pages, Names and Links, Categories, and Evidence on a Page sections define this and the wiki model and renderer implement it."
 
 [[evidence]]
 id = "commands-init-serve-build"
@@ -71,15 +71,15 @@ from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## The Server's Security Model",
-  "code.evidence-wiki.scaffold#lines:85-150",
+  "code.evidence-wiki.scaffold#lines:85-168",
   "code.evidence-wiki.main#lines:246-290",
   "code.evidence-wiki.server#lines:101-179",
   "code.evidence-wiki.server#lines:279-311",
   "code.evidence-wiki.server#lines:313-360",
   "code.evidence-wiki.html#lines:29-32",
   "code.evidence-wiki.html#lines:45-48",
-  "code.evidence-wiki.export#lines:31-71",
-  "code.evidence-wiki.export#lines:72-86",
+  "code.evidence-wiki.export#lines:31-79",
+  "code.evidence-wiki.export#lines:80-94",
   "test.evidence-wiki.cli#lines:35-160",
   "test.evidence-wiki.cli#lines:199-304",
   "test.evidence-wiki.unit.server#lines:278-390",
@@ -106,12 +106,12 @@ at = "lines:104-113"
 from = [
   "spec.extensions.wiki#heading:## Search and Grep",
   "spec.extensions.wiki#heading:### Tools for Agents",
-  "code.evidence-wiki.search#lines:82-109",
-  "code.evidence-wiki.search#lines:111-135",
-  "code.evidence-wiki.search#lines:248-316",
+  "code.evidence-wiki.search#lines:85-112",
+  "code.evidence-wiki.search#lines:114-138",
+  "code.evidence-wiki.search#lines:258-329",
   "code.evidence-wiki.main#lines:375-424",
-  "code.evidence-wiki.mcp#lines:499-612",
-  "code.evidence-wiki.mcp#lines:565-612",
+  "code.evidence-wiki.mcp#lines:503-616",
+  "code.evidence-wiki.mcp#lines:569-616",
   "test.evidence-wiki.wiki#lines:144-174",
   "test.evidence-wiki.cli#lines:35-160",
 ]
@@ -119,29 +119,29 @@ note = "Search requires every term with quoted phrases kept together and ranks r
 
 [[evidence]]
 id = "commands-new"
-at = "lines:115-122"
+at = "lines:115-123"
 from = [
   "spec.extensions.wiki#heading:## Pages",
-  "code.evidence-wiki.scaffold#lines:188-214",
-  "code.evidence-wiki.scaffold#lines:216-271",
-  "code.evidence-wiki.scaffold#lines:273-377",
+  "code.evidence-wiki.scaffold#lines:206-225",
+  "code.evidence-wiki.scaffold#lines:227-282",
+  "code.evidence-wiki.scaffold#lines:284-407",
   "test.evidence-wiki.cli#lines:35-160",
   "test.evidence-wiki.cli#lines:162-197",
   "test.evidence-wiki.wiki#lines:1599-1655",
 ]
-note = "`new` writes the Markdown file unless it exists and its evidence file with the `[meta.wiki]` table, derives the ID from the path below the pages directory, and refuses an existing evidence file, a taken or invalid ID, or a path outside the project, as the scaffold code does and the CLI tests check."
+note = "`new` writes the Markdown file unless it exists and its evidence file with the `[meta.wiki]` table, derives the ID from the path below the pages directory, and refuses a path that already has an evidence definition, an existing evidence file, a taken or invalid ID, or a path outside the project, as the scaffold code does and the CLI tests check."
 
 [[evidence]]
 id = "commands-agents-skills-mcp-tool"
-at = "lines:124-140"
+at = "lines:125-141"
 from = [
   "spec.extensions.wiki#heading:### The Scheduler",
   "spec.extensions.wiki#heading:### Skills",
   "spec.extensions.wiki#heading:### Tools for Agents",
-  "code.evidence-wiki.main#lines:425-477",
-  "code.evidence-wiki.main#lines:478-506",
-  "code.evidence-wiki.main#lines:507-530",
-  "code.evidence-wiki.main#lines:525-552",
+  "code.evidence-wiki.main#lines:425-479",
+  "code.evidence-wiki.main#lines:480-508",
+  "code.evidence-wiki.main#lines:509-532",
+  "code.evidence-wiki.main#lines:527-554",
   "code.evidence-wiki.mcp#lines:36-147",
   "code.evidence-wiki.mcp#lines:93-145",
   "code.evidence-wiki.mcp#lines:406-422",
@@ -158,10 +158,10 @@ from = [
   "spec.extensions.wiki#heading:### The Scheduler",
   "code.evidence-wiki.agents#lines:21-24",
   "code.evidence-wiki.agents#lines:64-91",
-  "code.evidence-wiki.agents#lines:93-175",
-  "code.evidence-wiki.agents#lines:177-195",
-  "code.evidence-wiki.agents#lines:313-370",
-  "code.evidence-wiki.agents#lines:373-390",
+  "code.evidence-wiki.agents#lines:93-182",
+  "code.evidence-wiki.agents#lines:184-202",
+  "code.evidence-wiki.agents#lines:320-377",
+  "code.evidence-wiki.agents#lines:380-397",
   "code.evidence-wiki.server#lines:101-179",
   "test.evidence-wiki.agents#lines:22-70",
   "test.evidence-wiki.agents#lines:72-135",
@@ -172,11 +172,11 @@ note = "Agents run one at a time without a shell, become due an interval after t
 
 [[evidence]]
 id = "options-global"
-at = "lines:159-167"
+at = "lines:160-168"
 from = [
   "spec.interfaces#heading:## Extensions",
   "code.evidence-wiki.main#lines:21-50",
-  "code.evidence-cli.extensions#lines:15-29",
+  "code.evidence-cli.extensions#lines:15-28",
   "test.evidence-wiki.cli#lines:10-33",
 ]
 note = "`-C`/`--project` is a global option defaulting to the current directory, and `evidence -C DIR wiki` selects DIR because the CLI runs the Extension there; help and version come from clap."
@@ -187,8 +187,8 @@ at = "heading:### init"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "code.evidence-wiki.main#lines:52-86",
-  "code.evidence-wiki.scaffold#lines:85-150",
-  "code.evidence-wiki.config#lines:219-258",
+  "code.evidence-wiki.scaffold#lines:85-168",
+  "code.evidence-wiki.config#lines:222-261",
   "test.evidence-wiki.cli#lines:35-160",
 ]
 note = "`--pages` defaults to `wiki` and is written into the configuration, and `--no-skills` skips the skills, as declared and as `init` uses them; the CLI test runs `init --pages notes --no-skills`."
@@ -199,7 +199,7 @@ at = "heading:### serve"
 from = [
   "spec.extensions.wiki#heading:## The Server's Security Model",
   "code.evidence-wiki.main#lines:52-86",
-  "code.evidence-wiki.config#lines:74-89",
+  "code.evidence-wiki.config#lines:77-92",
   "code.evidence-wiki.server#lines:101-179",
   "code.evidence-wiki.server#lines:279-311",
   "test.evidence-wiki.cli#lines:199-304",
@@ -212,7 +212,7 @@ at = "heading:### build"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "code.evidence-wiki.main#lines:52-86",
-  "code.evidence-wiki.export#lines:31-71",
+  "code.evidence-wiki.export#lines:31-79",
 ]
 note = "`-o`/`--out` defaults to `_site`, as declared, and the build writes there."
 
@@ -233,7 +233,7 @@ from = [
   "spec.extensions.wiki#heading:## Search and Grep",
   "code.evidence-wiki.main#lines:87-124",
   "code.evidence-wiki.main#lines:316-374",
-  "code.evidence-wiki.search#lines:12-58",
+  "code.evidence-wiki.search#lines:12-61",
   "test.evidence-wiki.wiki#lines:144-174",
 ]
 note = "The words are joined with spaces, `--limit` defaults to 10, and the category, tag, and path filters narrow the results, as declared and as the search filter implements."
@@ -244,7 +244,7 @@ at = "heading:### grep"
 from = [
   "spec.extensions.wiki#heading:## Search and Grep",
   "code.evidence-wiki.main#lines:87-124",
-  "code.evidence-wiki.search#lines:248-316",
+  "code.evidence-wiki.search#lines:258-329",
   "test.evidence-wiki.cli#lines:35-160",
 ]
 note = "A literal or, with `--regex`, a regular expression, a path prefix filter, and a limit of 100 lines by default, as declared and as grep implements."
@@ -255,8 +255,8 @@ at = "heading:### show"
 from = [
   "spec.extensions.wiki#heading:## Names and Links",
   "code.evidence-wiki.main#lines:125-167",
-  "code.evidence-wiki.mcp#lines:499-612",
-  "code.evidence-wiki.mcp#lines:614-630",
+  "code.evidence-wiki.mcp#lines:503-616",
+  "code.evidence-wiki.mcp#lines:618-634",
 ]
 note = "The page is named by ID, title, alias, or path, `--section` matches a heading's text or anchor, and `--outline` stops after the outline, as declared and as `read_page` does."
 
@@ -266,9 +266,9 @@ at = "heading:### new"
 from = [
   "spec.extensions.wiki#heading:## Pages",
   "code.evidence-wiki.main#lines:125-167",
-  "code.evidence-wiki.scaffold#lines:152-186",
-  "code.evidence-wiki.scaffold#lines:216-271",
-  "code.evidence-wiki.scaffold#lines:273-377",
+  "code.evidence-wiki.scaffold#lines:170-204",
+  "code.evidence-wiki.scaffold#lines:227-282",
+  "code.evidence-wiki.scaffold#lines:284-407",
   "test.evidence-wiki.cli#lines:35-160",
 ]
 note = "The path, the required title, the ID derived from the path, the optional kind, repeatable aliases, categories, and tags, the description used as a category's text, and the author, as declared and as the new page and its evidence file are written."
@@ -279,7 +279,7 @@ at = "heading:### agents run"
 from = [
   "spec.extensions.wiki#heading:### The Scheduler",
   "code.evidence-wiki.main#lines:168-219",
-  "code.evidence-wiki.main#lines:425-477",
+  "code.evidence-wiki.main#lines:425-479",
 ]
 note = "`agents run` takes the name of a configured agent."
 
@@ -289,7 +289,7 @@ at = "heading:### skills install"
 from = [
   "spec.extensions.wiki#heading:### Skills",
   "code.evidence-wiki.main#lines:168-219",
-  "code.evidence-wiki.main#lines:478-506",
+  "code.evidence-wiki.main#lines:480-508",
   "code.evidence-wiki.scaffold#lines:76-83",
   "test.evidence-wiki.cli#lines:306-332",
 ]
@@ -301,7 +301,7 @@ at = "heading:### tool"
 from = [
   "spec.extensions.wiki#heading:### Tools for Agents",
   "code.evidence-wiki.main#lines:168-219",
-  "code.evidence-wiki.main#lines:507-530",
+  "code.evidence-wiki.main#lines:509-532",
   "test.evidence-wiki.cli#lines:334-399",
 ]
 note = "`tool` takes a name and JSON arguments defaulting to `{}`, or `--list`, as declared and tested."
@@ -313,15 +313,15 @@ from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:### The Scheduler",
   "spec.extensions.wiki#heading:### The Maintenance Report",
-  "code.evidence-wiki.config#lines:31-72",
-  "code.evidence-wiki.config#lines:74-89",
-  "code.evidence-wiki.config#lines:91-114",
-  "code.evidence-wiki.config#lines:116-139",
-  "code.evidence-wiki.config#lines:141-161",
-  "code.evidence-wiki.config#lines:163-217",
+  "code.evidence-wiki.config#lines:34-75",
+  "code.evidence-wiki.config#lines:77-92",
+  "code.evidence-wiki.config#lines:94-117",
+  "code.evidence-wiki.config#lines:119-142",
+  "code.evidence-wiki.config#lines:144-164",
+  "code.evidence-wiki.config#lines:166-220",
   "code.evidence-wiki.agents#lines:21-24",
 ]
-note = "The keys, defaults, rejection of unknown keys, and agent rules of `.evidence/wiki.toml` match the Setting Up a Wiki and Scheduler tables and the configuration types."
+note = "The keys, defaults, rejection of unknown keys, and agent rules of `.evidence-wiki/wiki.toml` match the Setting Up a Wiki and Scheduler tables and the configuration types."
 
 [[evidence]]
 id = "output"
@@ -333,14 +333,14 @@ from = [
   "code.evidence-wiki.main#lines:291-315",
   "code.evidence-wiki.main#lines:316-374",
   "code.evidence-wiki.main#lines:375-424",
-  "code.evidence-wiki.main#lines:425-477",
-  "code.evidence-wiki.main#lines:478-506",
-  "code.evidence-wiki.main#lines:507-530",
-  "code.evidence-wiki.scaffold#lines:152-186",
+  "code.evidence-wiki.main#lines:425-479",
+  "code.evidence-wiki.main#lines:480-508",
+  "code.evidence-wiki.main#lines:509-532",
+  "code.evidence-wiki.scaffold#lines:170-204",
   "code.evidence-wiki.check#lines:15-48",
   "code.evidence-wiki.check#lines:50-78",
-  "code.evidence-wiki.search#lines:60-80",
-  "code.evidence-wiki.mcp#lines:499-612",
+  "code.evidence-wiki.search#lines:63-83",
+  "code.evidence-wiki.mcp#lines:503-616",
   "test.evidence-wiki.cli#lines:35-160",
   "test.evidence-wiki.cli#lines:401-457",
 ]
@@ -353,7 +353,7 @@ from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "code.evidence-wiki.main#lines:222-244",
   "code.evidence-wiki.main#lines:291-315",
-  "code.evidence-wiki.main#lines:425-477",
+  "code.evidence-wiki.main#lines:425-479",
   "test.evidence-wiki.cli#lines:10-33",
   "test.evidence-wiki.cli#lines:162-197",
   "test.evidence-wiki.cli#lines:401-457",
@@ -362,11 +362,11 @@ note = "0 on success, 1 for `check --strict` with findings or a failed agent run
 
 [[evidence]]
 id = "example-init"
-at = "lines:419-436"
+at = "lines:420-439"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "code.evidence-wiki.scaffold#lines:47-74",
-  "code.evidence-wiki.scaffold#lines:85-150",
+  "code.evidence-wiki.scaffold#lines:85-168",
   "code.evidence-wiki.main#lines:246-290",
   "test.evidence-wiki.cli#lines:35-160",
   "test.evidence-wiki.wiki#lines:1599-1655",
@@ -375,12 +375,12 @@ note = "The first `init` writes the configuration, home page, its evidence file,
 
 [[evidence]]
 id = "example-new"
-at = "lines:438-466"
+at = "lines:441-469"
 from = [
   "spec.extensions.wiki#heading:## Pages",
-  "code.evidence-wiki.scaffold#lines:188-214",
-  "code.evidence-wiki.scaffold#lines:216-271",
-  "code.evidence-wiki.scaffold#lines:273-377",
+  "code.evidence-wiki.scaffold#lines:206-225",
+  "code.evidence-wiki.scaffold#lines:227-282",
+  "code.evidence-wiki.scaffold#lines:284-407",
   "code.evidence-wiki.main#lines:375-424",
   "test.evidence-wiki.cli#lines:35-160",
 ]
@@ -388,7 +388,7 @@ note = "`new` reports the created page, prints the JSON object, writes the evide
 
 [[evidence]]
 id = "example-check"
-at = "lines:468-482"
+at = "lines:471-485"
 from = [
   "spec.extensions.wiki#heading:### The Maintenance Report",
   "code.evidence-wiki.main#lines:291-315",
@@ -402,15 +402,15 @@ note = "The summary line and the action lines in report order, with the skills a
 
 [[evidence]]
 id = "example-search-grep-show"
-at = "lines:484-514"
+at = "lines:487-517"
 from = [
   "spec.extensions.wiki#heading:## Search and Grep",
   "spec.extensions.wiki#heading:## Names and Links",
   "code.evidence-wiki.main#lines:316-374",
   "code.evidence-wiki.main#lines:375-424",
-  "code.evidence-wiki.search#lines:218-246",
-  "code.evidence-wiki.mcp#lines:499-612",
-  "code.evidence-wiki.mcp#lines:614-630",
+  "code.evidence-wiki.search#lines:221-256",
+  "code.evidence-wiki.mcp#lines:503-616",
+  "code.evidence-wiki.mcp#lines:618-634",
   "test.evidence-wiki.cli#lines:35-160",
   "test.evidence-wiki.wiki#lines:144-174",
 ]
@@ -418,12 +418,12 @@ note = "Search hits with snippets, grep lines with path and line number, and `sh
 
 [[evidence]]
 id = "example-tool-evidence"
-at = "lines:516-550"
+at = "lines:519-553"
 from = [
   "spec.extensions.wiki#heading:### Tools for Agents",
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "code.evidence-wiki.mcp#lines:406-422",
-  "code.evidence-wiki.mcp#lines:706-789",
+  "code.evidence-wiki.mcp#lines:710-793",
   "test.evidence-wiki.cli#lines:334-399",
   "test.evidence-wiki.wiki#lines:981-1048",
 ]
@@ -431,12 +431,12 @@ note = "The `evidence` tool reports the page's state, each claim with its state,
 
 [[evidence]]
 id = "example-scheduled-agent-and-server"
-at = "lines:552-587"
+at = "lines:555-590"
 from = [
   "spec.extensions.wiki#heading:### The Scheduler",
   "spec.extensions.wiki#heading:## The Server's Security Model",
-  "code.evidence-wiki.config#lines:116-139",
-  "code.evidence-wiki.agents#lines:93-175",
+  "code.evidence-wiki.config#lines:119-142",
+  "code.evidence-wiki.agents#lines:93-182",
   "code.evidence-wiki.server#lines:101-179",
   "code.evidence-wiki.server#lines:313-360",
   "test.evidence-wiki.cli#lines:199-304",
@@ -446,11 +446,11 @@ note = "An `at_start` agent runs when the server starts with its variables and a
 
 [[evidence]]
 id = "example-agents-run"
-at = "lines:589-602"
+at = "lines:592-605"
 from = [
   "spec.extensions.wiki#heading:### The Scheduler",
-  "code.evidence-wiki.main#lines:425-477",
-  "code.evidence-wiki.agents#lines:93-175",
+  "code.evidence-wiki.main#lines:425-479",
+  "code.evidence-wiki.agents#lines:93-182",
   "test.evidence-wiki.cli#lines:401-457",
 ]
 note = "`agents run` prints ok or failed with the exit code and log and exits 1 on failure, and `agents` lists each agent with its interval and last run, as main implements and the CLI test checks."

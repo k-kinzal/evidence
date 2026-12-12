@@ -86,7 +86,7 @@ struct PublicHeader<'a> {
 struct DefinitionPayload(
     String,
     AcceptedSubject,
-    #[serde(default, skip_serializing_if = "Option::is_none")] Option<crate::DefinitionDerivation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] Option<crate::Derivation>,
 );
 
 /// One immutable version of an evidence ID.
@@ -117,7 +117,7 @@ pub struct Record {
     pub path: String,
     /// Grounds for the definition, protected together with the definition text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub derivation: Option<crate::DefinitionDerivation>,
+    pub derivation: Option<crate::Derivation>,
     /// Public evidence definition.
     pub definition: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -218,11 +218,16 @@ impl Record {
             .get("visibility")
             .and_then(toml::Value::as_str)
             .map(|vis| vis != "public");
+        // A template is written by hand: its input is a structural dependency, not content.
+        // A derived definition is as public as the input snapshot it was rendered from.
         let public_grounds = self.dependencies.is_empty()
+            || doc.contains_key("each")
             || self.derivation.as_ref().is_some_and(|origin| {
                 origin.storage == state::SnapshotStorage::Plain
-                    && self.dependencies.len() == 1
-                    && self.dependencies.contains(&origin.rule)
+                    && self
+                        .dependencies
+                        .iter()
+                        .all(|id| *id == origin.template || *id == origin.input)
             });
         let public_root = public_grounds
             && !requested_encrypted
@@ -368,9 +373,8 @@ impl evidence_ledger::Record for Record {
             || self.derivation.as_ref().is_some_and(|d| {
                 d.key.is_empty()
                     || d.member_id() != self.id
-                    || path.file_name().and_then(|name| name.to_str())
-                        != Some(&format!(".{}.evid", self.id))
-                    || !self.dependencies.contains(&d.rule)
+                    || !self.dependencies.contains(&d.template)
+                    || !self.dependencies.contains(&d.input)
             })
             || !document::valid_id(&self.id)
             || self.derived.keys().any(|key| !document::valid_id(key))
@@ -425,6 +429,14 @@ impl evidence_ledger::Record for Record {
             || evidence_ledger::Error::Invalid(format!("invalid version record for `{}`", self.id));
         let path = Path::new(&self.path);
         let parsed = format::parse(&self.definition, path);
+        if parsed.template.is_some() {
+            // A template has no subject: its records carry only its definition.
+            return if self.adoption.has_snapshot() {
+                Err(invalid())
+            } else {
+                Ok(())
+            };
+        }
         let Some(file) = parsed.file else {
             return Err(invalid());
         };

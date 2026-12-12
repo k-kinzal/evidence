@@ -13,12 +13,12 @@ Not every check needs to leave a file behind:
 
 - `evidence assess coverage` inspects line coverage, inbound usage (`--used`), and broad
   selections (`--broad`) without writing anything.
-- `evidence assess decision` evaluates pairs or individual entries (`summary#leader`) against
-  a Decision API without writing anything.
-- `evidence assess verify` evaluates whole pairs according to `[extensions.assess]` (in
-  `config.toml` / `config.local.toml`) and `[meta.assess]` (in `<subject>.evid`). Add
-  `--record` to issue `<subject>.asse` sidecars in the project, or `--output <PATH>` to write
-  `.asse` report(s) elsewhere.
+- `evidence assess decision` evaluates knowledge or individual entries (`summary#leader`)
+  against a Decision API without writing anything.
+- `evidence assess verify` evaluates whole pieces of knowledge according to
+  `[extensions.assess]` (in `config.toml` / `config.local.toml`) and `[meta.assess]` (in
+  `<subject>.evid`). Add `--record` to issue `<subject>.asse` sidecars in the project, or
+  `--output <PATH>` to write `.asse` report(s) elsewhere.
 
 ```mermaid
 flowchart LR
@@ -53,7 +53,7 @@ Check a single citation while editing without writing `.asse`:
 evidence assess decision --provider ollama --model nimble 'summary#leader'
 ```
 
-Verify every pair under `reports/` and issue `<subject>.asse` sidecars:
+Verify every piece of knowledge under `reports/` and issue `<subject>.asse` sidecars:
 
 ```sh
 evidence assess verify --record --provider ollama --model nimble reports/

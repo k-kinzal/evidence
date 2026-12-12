@@ -21,13 +21,13 @@ struct Coverage<'a> {
 
 #[derive(Debug, Args)]
 pub(crate) struct CoverageArgs {
-    /// Ids or paths: a pair, a directory of pairs, or a file or directory inside a
-    /// directory subject (with --used). None: every pair.
+    /// Ids or paths: a subject or evidence file, a directory of them, or a file or directory inside a
+    /// directory subject (with --used). None: all knowledge.
     targets: Vec<String>,
     /// Usage coverage: how much of each target citing entries select.
     #[arg(long)]
     used: bool,
-    /// With --used: count only the entries of these pairs (ids or paths).
+    /// With --used: count only the entries of this knowledge (ids or paths).
     #[arg(long, requires = "used", value_name = "TARGET")]
     from: Vec<String>,
     /// With --used: one row per file of a directory subject.
@@ -79,8 +79,8 @@ pub(crate) fn run(project: &Project, args: &CoverageArgs, json: bool) -> Result<
 
 fn run_coverage(ctx: &Coverage<'_>, target: &str, min: Option<f64>, lines: bool) -> Result<i32> {
     let project = ctx.project;
-    let pair = project.find(target)?;
-    let report = evidence_assess::report::coverage(project, pair)?;
+    let knowledge = project.find(target)?;
+    let report = evidence_assess::report::coverage(project, knowledge)?;
     let below = below_minimum(report.counts.matched, report.counts.total(), min);
     if ctx.out.json {
         ctx.out.emit("coverage", &report)?;
@@ -187,7 +187,7 @@ fn slice_empty(slice: &&[serde_json::Value]) -> bool {
     slice.is_empty()
 }
 
-/// Subject coverage of several pairs: one row each and the total.
+/// Subject coverage of several subjects: one row each and the total.
 fn run_coverages(
     ctx: &Coverage<'_>,
     targets: &[String],
@@ -198,11 +198,11 @@ fn run_coverages(
     let mut reports = Vec::new();
     let mut skipped = Vec::new();
     let mut errors = Vec::new();
-    for pair in project.select(targets)? {
-        match evidence_assess::report::coverage(project, pair) {
+    for knowledge in project.select(targets)? {
+        match evidence_assess::report::coverage(project, knowledge) {
             Ok(report) => reports.push(report),
             Err(e) => {
-                let item = serde_json::json!({ "id": pair.id, "reason": e.to_string() });
+                let item = serde_json::json!({ "id": knowledge.id, "reason": e.to_string() });
                 if matches!(e, evidence::Error::NonTextSubject(_)) {
                     skipped.push(item);
                 } else {
@@ -260,7 +260,7 @@ fn run_coverages(
     let o = &ctx.out;
     say!(
         "{}",
-        o.paint("backed   narrow   lines  broad  pair", Style::Dim)
+        o.paint("backed   narrow   lines  broad  id", Style::Dim)
     );
     for r in &reports {
         say!(
@@ -284,11 +284,11 @@ fn run_coverages(
         pct(ratio(n_matched)),
         total.total(),
         broad,
-        o.paint(format!("total ({} pairs)", reports.len()), Style::Bold)
+        o.paint(format!("total ({} subjects)", reports.len()), Style::Bold)
     );
     if !skipped.is_empty() {
         say!(
-            "  skipped {} pair(s) without a text subject; see --used",
+            "  skipped {} subject(s) that are not text; see --used",
             skipped.len()
         );
     }
@@ -309,12 +309,12 @@ fn run_usage(
 ) -> Result<i32> {
     let project = ctx.project;
     let located = project.locate(targets)?;
-    let from_pairs = if from.is_empty() {
+    let from_knowledge = if from.is_empty() {
         None
     } else {
         Some(project.select(from)?)
     };
-    let results = evidence_assess::report::usage(project, &located, from_pairs.as_deref())?;
+    let results = evidence_assess::report::usage(project, &located, from_knowledge.as_deref())?;
     let mut reports = Vec::new();
     let mut skipped = Vec::new();
     for (id, r) in results {
@@ -409,7 +409,7 @@ fn run_usage(
             &total,
             narrow_ratio,
             broad,
-            o.paint(format!("total ({} pairs)", reports.len()), Style::Bold),
+            o.paint(format!("total ({} subjects)", reports.len()), Style::Bold),
         );
     }
     for r in &reports {
@@ -466,19 +466,19 @@ fn run_usage(
 /// Broad ranges of the targets and broad references to them.
 fn run_broad(ctx: &Coverage<'_>, targets: &[String]) -> Result<i32> {
     let project = ctx.project;
-    let pairs = project.select(targets)?;
+    let knowledge = project.select(targets)?;
     let mut found: Vec<evidence_assess::report::BroadRange> = Vec::new();
     let mut errors = Vec::new();
-    for pair in &pairs {
-        match evidence_assess::report::coverage(project, pair) {
+    for knowledge in &knowledge {
+        match evidence_assess::report::coverage(project, knowledge) {
             Ok(report) => found.extend(report.broad),
             Err(evidence::Error::NonTextSubject(_)) => {}
             Err(error) => {
-                errors.push(serde_json::json!({"id": pair.id, "reason": error.to_string()}));
+                errors.push(serde_json::json!({"id": knowledge.id, "reason": error.to_string()}));
             }
         }
     }
-    let located: Vec<_> = pairs.iter().map(|p| (*p, None)).collect();
+    let located: Vec<_> = knowledge.iter().map(|p| (*p, None)).collect();
     for (id, result) in evidence_assess::report::usage(project, &located, None)? {
         match result {
             Ok(report) => found.extend(report.broad),

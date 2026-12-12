@@ -591,7 +591,11 @@ pub struct DualWrapBody {
 }
 
 fn dual_wrap_body_context(stream_id: &str) -> Vec<u8> {
-    [b"ledger-dualwrap-body/v1\0".as_slice(), stream_id.as_bytes()].concat()
+    [
+        b"ledger-dualwrap-body/v1\0".as_slice(),
+        stream_id.as_bytes(),
+    ]
+    .concat()
 }
 
 fn dual_wrap_master_context(stream_id: &str, object: ObjectId) -> Vec<u8> {
@@ -636,8 +640,7 @@ fn prehash_dependency_streams(
             .map_err(|e| Error::io("dependency stream", e))?
             .len();
         hasher.update(&len.to_be_bytes());
-        if io::copy(&mut stream.file, &mut hasher)
-            .map_err(|e| Error::io("dependency stream", e))?
+        if io::copy(&mut stream.file, &mut hasher).map_err(|e| Error::io("dependency stream", e))?
             != len
         {
             return Err(Error::Invalid(

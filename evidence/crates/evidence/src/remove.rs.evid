@@ -5,24 +5,24 @@ visibility = "public"
 
 [[evidence]]
 id = "imports"
-at = "lines:3-13"
+at = "lines:3-14"
 from = "spec.interfaces#heading:## The Evidence File"
 note = "Imports of the removal."
 
 [[evidence]]
 id = "delete"
-at = "lines:30-86"
+at = "lines:30-92"
 from = [
   "spec.interfaces#heading:## The Evidence File",
   "spec.ledger#heading:## Sharing Through Git and Peers",
 ]
-note = "Removes a definition and, on request, its subject, but never a subject outside the project. Refuses while another pair uses its current version, unless forced."
+note = "Removes a definition and, on request, its subject, but never a subject outside the project. Refuses while another piece of knowledge uses its current version, unless forced, and refuses knowledge rendered by a template, which is removed by removing its item from the template's input."
 
 [[evidence]]
 id = "remove-files"
-at = "lines:88-127"
+at = "lines:94-133"
 from = ["spec.ledger#heading:## Atomicity", "spec.ledger#heading:## Sharing Through Git and Peers"]
-note = "Removes the working files and stages the deletion record through one journal transaction."
+note = "Stages the deletion record and the removal of the evidence file and, unless kept, the subject through one journal transaction, refusing a subject directory that holds data its snapshot leaves out."
 
 [meta]
 title = "crates/evidence/src/remove.rs"

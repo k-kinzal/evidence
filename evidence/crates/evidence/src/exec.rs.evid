@@ -13,19 +13,19 @@ note = "Module for running the commands of evidence files: placeholder expansion
 id = "run-input-and-context"
 at = "lines:20-84"
 from = ["spec.updating#heading:## What a Run Sees", "spec.interfaces#heading:### Placeholders"]
-note = "The values a run gives the command: the copies of its inputs with their snapshot IDs, storage classes and declarations, the subject copy, output and claims paths, cache, context file, and recorded locator values for reconstruction."
+note = "The values a run gives the command: the copies of its inputs with their snapshot IDs, storage classes and declarations, the subject copy, output and claims paths, cache, context file, and recorded locator values for reconstruction. Materialized inputs are made read-only while the command runs and restored afterwards."
 
 [[evidence]]
 id = "input-lookup"
 at = "lines:86-101"
 from = ["spec.interfaces#heading:### Productions", "spec.interfaces#heading:### Placeholders"]
-note = "Finds an input by the name it is known by in placeholders (its `as` name), falling back to its evidence ID."
+note = "Finds the single input, or an input by the name it is known by in placeholders (its `as` name), falling back to its evidence ID and then the target as written."
 
 [[evidence]]
 id = "placeholder-values"
-at = "lines:103-148"
+at = "lines:103-152"
 from = ["spec.interfaces#heading:### Placeholders", "spec.reproduction#heading:## Reconstruction"]
-note = "Supplies the value of each placeholder in a run; an unset environment variable fails the run, `{env.NAME}` is rejected in locator values, and `{locate.KEY}` takes the recorded value in reconstruction."
+note = "Supplies the value of each placeholder in a run; an unset environment variable fails the run, `{env.NAME}` is rejected in locator values, and `{locate.KEY}` takes the recorded value in reconstruction. With several inputs, `{input.snapshot}` is the copy of the input named `snapshot`."
 
 [[evidence]]
 id = "run-environment"
@@ -37,7 +37,7 @@ note = "The `EVIDENCE_*` variables that extend the inherited environment for pro
 id = "build-command"
 at = "lines:173-219"
 from = ["spec.updating#heading:## What a Run Sees", "spec.interfaces#heading:### Productions"]
-note = "Builds the process for a command: program and expanded arguments, the evidence file's directory or `cwd` relative to it, extra `env`, and the production's timeout else the configured one. A relative program with a directory part is resolved against the working directory, which the spec does not describe."
+note = "Builds the process for a command: program and expanded arguments, the evidence file's directory or `cwd` relative to it, extra `env`, and the command's own timeout else the configured one. A relative program with a directory part is resolved against the working directory, and a bare name is looked up on `PATH`."
 
 [[evidence]]
 id = "evaluate-locator"

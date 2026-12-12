@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use evidence_client::{KnowledgeOrigin, Currency};
+use evidence_client::{Currency, KnowledgeOrigin};
 use gpui::{
     AnyElement, Context, CursorStyle, Div, FontWeight, MouseButton, Pixels, Window, div,
     prelude::*, px, rgb,
@@ -401,7 +401,7 @@ impl Workbench {
                     .bg(rgb(RAIL))
                     .border_b_1()
                     .border_color(rgb(BORDER))
-                    .child(eyebrow(format!("{} pairs", results.len())))
+                    .child(eyebrow(format!("{} subjects", results.len())))
                     .child(
                         row()
                             .when(start > 0, |bar| {
@@ -519,7 +519,7 @@ impl Workbench {
                 item.on_mouse_down(
                     MouseButton::Right,
                     cx.listener(move |v, e: &gpui::MouseDownEvent, w, cx| {
-                        v.pair_menu(context_id.clone(), e.position, w, cx)
+                        v.knowledge_menu(context_id.clone(), e.position, w, cx)
                     }),
                 )
             })
@@ -550,12 +550,12 @@ impl Workbench {
     }
 
     fn review(&self, workspace: &Workspace, cx: &Context<Self>) -> Div {
-        let mut pairs = workspace
+        let mut knowledge = workspace
             .rows
             .values()
             .filter(|row| row.health.is_some_and(|health| health != Currency::Ok))
             .collect::<Vec<_>>();
-        pairs.sort_by(|a, b| b.health.cmp(&a.health).then(a.title.cmp(&b.title)));
+        knowledge.sort_by(|a, b| b.health.cmp(&a.health).then(a.title.cmp(&b.title)));
         column()
             .gap_4()
             .when(!workspace.review_complete, |body| {
@@ -578,7 +578,7 @@ impl Workbench {
                 workspace.review_complete
                     && workspace.issues.is_empty()
                     && workspace.diagnostics.is_empty()
-                    && pairs.is_empty()
+                    && knowledge.is_empty()
                     && workspace.pending == 0,
                 |body| {
                     body.child(
@@ -609,7 +609,7 @@ impl Workbench {
                                     row.on_mouse_down(
                                         MouseButton::Right,
                                         cx.listener(move |v, e: &gpui::MouseDownEvent, w, cx| {
-                                            v.pair_menu(context_id.clone(), e.position, w, cx);
+                                            v.knowledge_menu(context_id.clone(), e.position, w, cx);
                                         }),
                                     )
                                 })
@@ -622,7 +622,7 @@ impl Workbench {
                                             .flex_wrap()
                                             .child(
                                                 button(
-                                                    ("issue-pair", index),
+                                                    ("issue-knowledge", index),
                                                     "Inspect",
                                                     Button::Neutral,
                                                 )
@@ -728,15 +728,15 @@ impl Workbench {
                         ),
                 )
             })
-            .when(!pairs.is_empty(), |body| {
+            .when(!knowledge.is_empty(), |body| {
                 body.child(
                     column()
                         .gap_2()
-                        .child(eyebrow(format!("PAIR FRESHNESS  /  {}", pairs.len())))
+                        .child(eyebrow(format!("FRESHNESS  /  {}", knowledge.len())))
                         .children(
-                            pairs
+                            knowledge
                                 .into_iter()
-                                .map(|pair| self.library_row(pair, false, cx)),
+                                .map(|knowledge| self.library_row(knowledge, false, cx)),
                         ),
                 )
             })

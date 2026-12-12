@@ -8,16 +8,17 @@ use std::path::{Path, PathBuf};
 
 use evidence::Project;
 pub use evidence::format::{
-    Definition, DefinitionRule, Diagnostic, Evidence, KnowledgeOrigin, ObjectId, RefVersion,
-    Reference, Selector, Severity,
+    Definition, Diagnostic, Each, Evidence, KnowledgeOrigin, ObjectId, RefVersion, Reference,
+    Selector, Severity, TemplateDocument,
 };
 pub use evidence::state::{PendingSource, RunStatus, SnapshotStorage};
 pub use evidence::{
-    AddOptions, ClaimState, CommandStatus, Currency, DefinitionDerivation, Difference, Edge, Error,
-    Extension, GcReport, Layer, LoadedConfig, LogEntry, Object, Pair, PairReproduction, PairStatus,
-    PairView, PinOptions, PinReport, Record, RecordKind, Relation, Removed, Reproducibility,
-    ReproductionReport, Result, StoreCheck, SubjectSnapshot, SyncIssue, SyncOptions, SyncReport,
-    Template, UpdateOptions, UpdateReport,
+    AddOptions, ClaimState, CommandStatus, Currency, Derivation, Difference, Edge, Error,
+    Extension, GcReport, ItemReader, ItemReaders, Knowledge, KnowledgeReproduction,
+    KnowledgeStatus, KnowledgeView, Layer, LoadedConfig, LogEntry, Object, PinOptions, PinReport,
+    Record, RecordKind, Relation, Removed, Reproducibility, ReproductionReport, Result, Scaffold,
+    StoreCheck, SubjectSnapshot, SyncIssue, SyncOptions, SyncReport, Template, UpdateOptions,
+    UpdateReport,
 };
 use extensions::ExtensionRegistry;
 pub use extensions::{ExtensionCallError, ExtensionHandle, RegistrationError};
@@ -28,9 +29,10 @@ use serde::Serialize;
 pub struct Client {
     directory: PathBuf,
     extensions: ExtensionRegistry,
+    readers: ItemReaders,
 }
 
-/// Read-only snapshot of a project's workspace metadata, pairs, branches, and configuration.
+/// Read-only snapshot of a project's workspace metadata, knowledge, branches, and configuration.
 #[derive(Debug)]
 pub struct ProjectSnapshot {
     /// Canonical project root directory.
@@ -41,8 +43,8 @@ pub struct ProjectSnapshot {
     pub branch: String,
     /// All known branch names.
     pub branches: BTreeSet<String>,
-    /// Loaded evidence pairs in discovery order.
-    pub pairs: Vec<Pair>,
+    /// Loaded knowledge in discovery order.
+    pub knowledge: Vec<Knowledge>,
     /// Diagnostics found while discovering and parsing definitions.
     pub problems: Vec<Diagnostic>,
     /// Configuration error when project configuration fell back to defaults.
@@ -59,7 +61,13 @@ impl Client {
         Self {
             directory: directory.into(),
             extensions: ExtensionRegistry::default(),
+            readers: ItemReaders::default(),
         }
+    }
+
+    /// Item readers available to templates of projects opened by this client.
+    pub fn item_readers_mut(&mut self) -> &mut ItemReaders {
+        &mut self.readers
     }
 
     /// Directory selected for this client.
@@ -68,14 +76,18 @@ impl Client {
     }
 
     fn open_project(&self) -> Result<Project> {
-        Project::open(&self.directory)
+        Project::open_with_readers(&self.directory, &self.readers)
+    }
+
+    fn open_project_for_recovery(&self) -> Result<Project> {
+        Project::open_for_recovery_with_readers(&self.directory, &self.readers)
     }
 
     fn open_project_for_status(&self) -> Result<(Project, Option<Diagnostic>)> {
-        Project::open_for_status(&self.directory)
+        Project::open_for_status_with_readers(&self.directory, &self.readers)
     }
 
-    /// Load a read-only snapshot of the project's pairs, branches, and effective configuration,
+    /// Load a read-only snapshot of the project's knowledge, branches, and effective configuration,
     /// tolerating invalid configuration files and pending adoptions.
     pub fn snapshot(&self) -> Result<ProjectSnapshot> {
         let (project, config_error) = self.open_project_for_status()?;
@@ -85,7 +97,7 @@ impl Client {
             bare: project.is_bare(),
             branch,
             branches,
-            pairs: project.pairs().to_vec(),
+            knowledge: project.knowledge().to_vec(),
             problems: project.problems().to_vec(),
             config_error,
             config: project.config().clone(),
@@ -93,8 +105,8 @@ impl Client {
         })
     }
 
-    /// Return status for every pair in the project, including `ok` pairs.
-    pub fn all_statuses(&self) -> Result<Vec<PairStatus>> {
+    /// Return status for every piece of knowledge in the project, including `ok` ones.
+    pub fn all_statuses(&self) -> Result<Vec<KnowledgeStatus>> {
         let (project, _) = self.open_project_for_status()?;
         Ok(project.statuses())
     }
@@ -105,8 +117,8 @@ impl Client {
         project.distributed_status()
     }
 
-    /// Return every pair transitively downstream of `id`.
-    pub fn downstream(&self, id: &str) -> Result<Vec<Pair>> {
+    /// Return all knowledge transitively downstream of `id`.
+    pub fn downstream(&self, id: &str) -> Result<Vec<Knowledge>> {
         let (project, _) = self.open_project_for_status()?;
         Ok(project.downstream(id).into_iter().cloned().collect())
     }
@@ -152,23 +164,23 @@ impl Client {
         remote: &str,
         destination: Option<&Path>,
     ) -> Result<(PathBuf, UpdateReport)> {
-        evidence::clone_peer(&self.directory, remote, destination)
+        evidence::clone_peer_with_readers(&self.directory, remote, destination, &self.readers)
     }
 
-    /// Inspect pairs that need attention, validation diagnostics, and pending changes.
+    /// Inspect knowledge that needs attention, validation diagnostics, and pending changes.
     pub fn status(&self) -> Result<StatusReport> {
         let guard = Project::read_scope(&self.directory)?;
         if guard.pending() != 0 {
             return Ok(StatusReport {
                 pending_adoptions: guard.pending(),
-                pairs: vec![],
+                knowledge: vec![],
                 diagnostics: vec![],
                 distributed: vec![],
             });
         }
         let (project, config_error) = self.open_project_for_status()?;
         let (statuses, mut diagnostics) = project.checked_statuses();
-        let pairs = statuses
+        let knowledge = statuses
             .into_iter()
             .filter(|status| status.currency != Currency::Ok)
             .collect();
@@ -182,7 +194,7 @@ impl Client {
             diagnostics.extend(config_error);
         }
         Ok(StatusReport {
-            pairs,
+            knowledge,
             diagnostics,
             pending_adoptions: project.pending_adoptions(),
             distributed: project.distributed_status()?,
@@ -191,12 +203,14 @@ impl Client {
 
     /// Recover, restore, and refresh evidence in dependency order.
     pub fn update(&self, options: &UpdateOptions, sync: &SyncOptions) -> Result<UpdateReport> {
-        Project::open_for_recovery(&self.directory)?.update_with_sync(options, sync)
+        self.open_project_for_recovery()?
+            .update_with_sync(options, sync)
     }
 
     /// Record the selected subjects and claims without running productions.
     pub fn pin(&self, options: &PinOptions, offline: bool) -> Result<PinReport> {
-        Project::open_for_recovery(&self.directory)?.pin_with_sync(options, offline)
+        self.open_project_for_recovery()?
+            .pin_with_sync(options, offline)
     }
 
     /// Re-execute recorded productions in an isolated environment and verify content identity.
@@ -224,22 +238,23 @@ impl Client {
 
     /// Create or delete a local branch.
     pub fn change_branch(&self, name: &str, delete: bool) -> Result<()> {
-        Project::open_for_recovery(&self.directory)?.change_branch(name, delete)
+        self.open_project_for_recovery()?
+            .change_branch(name, delete)
     }
 
     /// Switch the worktree to `branch`.
     pub fn switch_branch(&self, branch: &str) -> Result<()> {
-        Project::open_for_recovery(&self.directory)?.switch_branch(branch)
+        self.open_project_for_recovery()?.switch_branch(branch)
     }
 
     /// Integrate `branch` into the current branch.
     pub fn merge_branch(&self, branch: &str) -> Result<Vec<SyncIssue>> {
-        Project::open_for_recovery(&self.directory)?.merge_branch(branch)
+        self.open_project_for_recovery()?.merge_branch(branch)
     }
 
     /// Write conflict markers or resolve a conflict by taking a recorded side.
     pub fn resolve_version(&self, id: &str, take: Option<&str>) -> Result<Option<ObjectId>> {
-        Project::open_for_recovery(&self.directory)?.resolve_version(id, take)
+        self.open_project_for_recovery()?.resolve_version(id, take)
     }
 
     /// Restore an earlier version by recording a new version. Accepts `id` or `id@version`.
@@ -247,7 +262,9 @@ impl Client {
         let (id, version) = target
             .rsplit_once('@')
             .map_or((target, None), |(id, version)| (id, Some(version)));
-        let created = Project::open_for_recovery(&self.directory)?.revert_version(id, version)?;
+        let created = self
+            .open_project_for_recovery()?
+            .revert_version(id, version)?;
         Ok((id.to_owned(), created))
     }
 
@@ -271,7 +288,7 @@ impl Client {
 
     /// Verify and clean up the local object store.
     pub fn gc(&self) -> Result<GcReport> {
-        Project::open_for_recovery(&self.directory)?.gc()
+        self.open_project_for_recovery()?.gc()
     }
 
     /// Verify integrity of the local object store without pruning.
@@ -284,11 +301,11 @@ impl Client {
         self.open_project()?.object(id)
     }
 
-    /// Compute freshness status for a single pair by ID or path.
-    pub fn pair_status(&self, target: &str) -> Result<PairStatus> {
+    /// Compute freshness status for a single piece of knowledge by ID or path.
+    pub fn knowledge_status(&self, target: &str) -> Result<KnowledgeStatus> {
         let project = self.open_project()?;
-        let pair = project.find(target)?;
-        Ok(project.status(pair))
+        let knowledge = project.find(target)?;
+        Ok(project.status(knowledge))
     }
 
     /// Add a new evidence definition.
@@ -301,14 +318,14 @@ impl Client {
         self.open_project()?.remove(id, !delete_subject, force)
     }
 
-    /// Return a read-only view of one pair.
-    pub fn show(&self, target: &str) -> Result<PairView> {
+    /// Return a read-only view of one piece of knowledge.
+    pub fn show(&self, target: &str) -> Result<KnowledgeView> {
         let (project, _) = self.open_project_for_status()?;
-        let pair = project.find(target)?;
-        Ok(project.show(pair))
+        let knowledge = project.find(target)?;
+        Ok(project.show(knowledge))
     }
 
-    /// Validate all or selected pairs.
+    /// Validate all or selected knowledge.
     pub fn validate(&self, targets: &[String]) -> Result<Vec<Diagnostic>> {
         let (project, _) = self.open_project_for_status()?;
         project.validate(targets)
@@ -360,8 +377,8 @@ impl Client {
 /// Read-only findings from a status inspection.
 #[derive(Debug, Serialize)]
 pub struct StatusReport {
-    /// Pairs with a status other than `ok`.
-    pub pairs: Vec<PairStatus>,
+    /// Knowledge with a status other than `ok`.
+    pub knowledge: Vec<KnowledgeStatus>,
     /// Diagnostics for project configuration and definitions.
     pub diagnostics: Vec<Diagnostic>,
     /// Number of interrupted adoptions that the next update will complete.

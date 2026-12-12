@@ -28,15 +28,15 @@ from = [
   "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:### Global Options",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-cli.commands#lines:168-177",
-  "code.evidence.project#lines:86-95",
-  "code.evidence.layout#lines:419-430",
-  "code.evidence.layout#lines:385-392",
-  "code.evidence.distributed.mod#lines:76-81",
-  "code.evidence.distributed.worktree#lines:1836-1845",
-  "code.evidence.distributed.mod#lines:255-288",
-  "code.evidence.distributed.mod#lines:404-414",
-  "test.evidence-cli.cli#lines:282-296",
+  "code.evidence-cli.commands#lines:175-184",
+  "code.evidence.project#lines:108-117",
+  "code.evidence.layout#lines:421-432",
+  "code.evidence.layout#lines:386-393",
+  "code.evidence.distributed.mod#lines:88-93",
+  "code.evidence.distributed.worktree#lines:2009-2018",
+  "code.evidence.distributed.mod#lines:285-318",
+  "code.evidence.distributed.mod#lines:436-446",
+  "test.evidence-cli.cli#lines:285-299",
 ]
 note = "`init` resolves PATH against the working directory, creates missing directories and only an empty `.evidence/`, fails on an existing one without looking upward, and `--bare` adds the `bare` marker and the record directory, after which worktree commands are refused; the code of `init`, the layout, the bare peer, and the write guard implements this and the read-only test shows `.evidence/` stays empty."
 
@@ -46,8 +46,8 @@ at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Commands",
   "code.evidence-cli.cli#lines:41-50",
-  "code.evidence-cli.commands#lines:168-177",
-  "code.evidence.distributed.worktree#lines:1836-1845",
+  "code.evidence-cli.commands#lines:175-184",
+  "code.evidence.distributed.worktree#lines:2009-2018",
   "doc.reference.setup#heading:## Global Options",
 ]
 note = "`--bare` writes the marker and the record directory, and PATH defaults to and is resolved against the working directory, as the declaration and `init` show."
@@ -57,7 +57,7 @@ id = "configuration"
 at = "heading:## Configuration"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence-cli.commands#lines:168-177",
+  "code.evidence-cli.commands#lines:175-184",
   "code.evidence.layout#lines:68-214",
 ]
 note = "`init` only creates the directory and reads no configuration, so a new project starts from the defaults, the global layer, and the environment."
@@ -67,8 +67,8 @@ id = "output"
 at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:168-177",
-  "code.evidence-cli.output#lines:70-80",
+  "code.evidence-cli.commands#lines:175-184",
+  "code.evidence-cli.output#lines:72-82",
 ]
 note = "The `Initialized evidence project in ROOT` line and the `init` JSON key with `root` and `bare` are printed by `init`."
 
@@ -77,7 +77,7 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence.layout#lines:419-430",
+  "code.evidence.layout#lines:421-432",
   "code.evidence.error#lines:1-22",
   "code.evidence-cli.main#lines:52-67",
 ]
@@ -88,12 +88,12 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-cli.commands#lines:168-177",
-  "code.evidence.project#lines:86-95",
+  "code.evidence-cli.commands#lines:175-184",
+  "code.evidence.project#lines:108-117",
   "code.evidence.error#lines:1-22",
-  "code.evidence.distributed.worktree#lines:1836-1845",
-  "code.evidence.distributed.mod#lines:404-414",
-  "test.evidence-cli.cli#lines:282-296",
+  "code.evidence.distributed.worktree#lines:2009-2018",
+  "code.evidence.distributed.mod#lines:436-446",
+  "test.evidence-cli.cli#lines:285-299",
 ]
 note = "The transcripts show the empty `.evidence/`, nested creation, the `already an evidence project` error, the bare peer's `bare` and `distributed` entries, and `this operation requires a worktree`, which come from the layout, error, bare-peer, and write-guard code; the read-only test checks the empty directory."
 

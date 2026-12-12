@@ -26,24 +26,24 @@ note = "The command name and locator values an acquisition record carries in pla
 
 [[evidence]]
 id = "record-structure"
-at = "lines:85-139"
+at = "lines:92-149"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.ledger#heading:### Structure Without Content",
 ]
-note = "The fields of a record: ID, branch name and line, parents, kind, self-reported time and author, path, definition text, dependencies, deleted, local_only, the content it names, base, and conflicting parts."
+note = "The fields of a record: ID, branch name and line, parents, kind, self-reported time and author, path, the derivation of a rendered definition, definition text, dependencies, deleted, local_only, the content it names, base, and conflicting parts."
 
 [[evidence]]
 id = "record-new"
-at = "lines:268-291"
+at = "lines:296-320"
 from = ["spec.ledger#heading:## Records", "spec.ledger#heading:### Branches"]
 note = "A first define record of an ID on branch main, with no parents and no content."
 
 [[evidence]]
 id = "validate-structure"
-at = "lines:387-439"
+at = "lines:423-483"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:### Branches",
@@ -53,33 +53,33 @@ note = "The Core validates the version, Evidence ID syntax, evidence file suffix
 
 [[evidence]]
 id = "validate-definition"
-at = "lines:395-422"
+at = "lines:431-466"
 from = [
   "spec.ledger#heading:## Records",
   "spec.reproduction#heading:## What a Record Offers",
   "spec.reproduction#heading:## Reconstruction",
 ]
-note = "Checks the definition text against the record: its subject stays inside the project, and an acquisition offers no snapshot, replay object, or plaintext pins, only locator values that match its command."
+note = "Checks the definition text against the record: a template's record offers no snapshot; otherwise its subject stays inside the project, and an acquisition offers no snapshot, replay object, or plaintext pins, only locator values that match its command."
 
 [[evidence]]
 id = "validate-content-offers"
-at = "lines:338-385"
+at = "lines:368-421"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.reproduction#heading:## What a Record Offers",
   "spec.reproduction#heading:## Replay",
 ]
-note = "Checks what can be read without a key: names, portable paths, at most one shared form of the content, a public run resting only on plaintext dependencies, conflict shape, and replay inputs that are dependencies; a sealed record offers nothing in plaintext."
+note = "Checks what can be read without a key: names, portable paths, a derivation whose template and key give the record's ID and whose template and input are dependencies, at most one shared form of the content, a public run resting only on plaintext dependencies, conflict shape, and replay inputs that are dependencies; a sealed record offers nothing in plaintext."
 
 [[evidence]]
 id = "invalid-json"
-at = "lines:463-465"
+at = "lines:507-509"
 from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.record#lines:70-142"]
 note = "Maps errors from the Core’s local JSON files to an I/O diagnostic."
 
 [[evidence]]
 id = "attachment-links"
-at = "lines:250-266"
+at = "lines:278-294"
 from = [
   "spec.extensions#heading:### Derived Records",
   "spec.ledger#heading:## History",
@@ -89,15 +89,15 @@ note = "The objects linked to a version by Extensions, by namespace, whose conte
 
 [[evidence]]
 id = "validate-plain-pins"
-at = "lines:423-440"
+at = "lines:467-484"
 from = ["spec.model#heading:## Confidentiality", "spec.freshness#heading:## Remembering a Judgment"]
 note = "Plaintext pins need a plaintext subject and plaintext citations, and carry no self-reported fields."
 
 [[evidence]]
 id = "publication-and-opening"
-at = "lines:155-248"
+at = "lines:165-276"
 from = "spec.model#heading:## Confidentiality"
-note = "Seals a definition that is not public into an envelope bound to the public header, and opens it with the project key."
+note = "Seals a definition that is not public, with its adoption and derivation, into an envelope bound to the public header, and opens it with the project key; a template's input does not make it confidential, and a rendered definition is as public as the input snapshot it came from."
 
 [meta]
 title = "crates/evidence/src/history/record.rs"

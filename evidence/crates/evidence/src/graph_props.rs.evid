@@ -11,16 +11,16 @@ note = "Module documentation and imports of the property tests of planning on ra
 
 [[evidence]]
 id = "graph-strategy"
-at = "lines:10-30"
+at = "lines:10-31"
 from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.model#heading:## The Knowledge Graph",
 ]
-note = "Generates random acyclic dependency graphs and names their pairs so that alphabetical order never matches dependency order."
+note = "Generates random acyclic dependency graphs and names each piece of knowledge so that alphabetical order never matches dependency order."
 
 [[evidence]]
 id = "write-project"
-at = "lines:32-50"
+at = "lines:33-51"
 from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.model#heading:## The Knowledge Graph",
@@ -29,31 +29,31 @@ note = "Writes each node as an evidence file whose production reads its dependen
 
 [[evidence]]
 id = "reachable"
-at = "lines:52-64"
+at = "lines:53-65"
 from = ["spec.model#heading:## The Knowledge Graph", "spec.updating#heading:## Propagation"]
-note = "The expected downstream set: every pair a change reaches along input edges."
+note = "The expected downstream set: every piece of knowledge a change reaches along input edges."
 
 [[evidence]]
 id = "test-planning-respects-dependencies"
-at = "lines:66-104"
+at = "lines:67-92"
 from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.model#heading:## The Knowledge Graph",
   "spec.updating#heading:## Propagation",
-  "code.evidence.workspace#lines:711-730",
-  "code.evidence.workspace#lines:747-777",
-  "code.evidence.workspace#lines:779-819",
+  "code.evidence.workspace#lines:1133-1152",
+  "code.evidence.workspace#lines:1169-1199",
+  "code.evidence.workspace#lines:1254-1294",
 ]
-note = "Verifies that every production lies in a later stage than the productions it reads, and that downstream equals every pair a change reaches."
+note = "Verifies that every production lies in a later stage than the productions it reads, and that downstream equals every piece of knowledge a change reaches."
 
 [[evidence]]
 id = "test-back-edges-are-cycles"
-at = "lines:93-103"
+at = "lines:94-104"
 from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.interfaces#heading:## Validation",
-  "code.evidence.workspace#lines:411-417",
-  "code.evidence.workspace#lines:779-819",
+  "code.evidence.workspace#lines:541-547",
+  "code.evidence.workspace#lines:1254-1294",
 ]
 note = "Verifies that a back edge among inputs is reported as a cycle diagnostic and that no stages can be formed."
 

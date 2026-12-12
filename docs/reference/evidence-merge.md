@@ -49,12 +49,12 @@ If only one side changed a part, or both sides made the same change, that change
   sides ran the same production definition, the merge may reuse an equivalent replay
   result or the only result that matches the accepted inputs. Two readable results with
   different content produce a conflict.
-- **Acquisition locator**: Different acquisitions recorded on both sides produce a
-  conflict on `acquisition`.
+- **Acquisition locator**: Different acquisition locators recorded on both sides produce a
+  conflict on `locator`.
 - **Pins**: Plaintext pins are combined per claim. A claim with different pins on both
   sides produces a conflict.
-- **Path, deletion, and availability**: Any disagreement between the sides produces a
-  conflict.
+- **Path, deletion, availability, and derivation**: Any disagreement between the sides
+  produces a conflict.
 
 If any part conflicts, a `conflict` version is recorded instead of a `merge` version. It
 lists the conflicting parts and keeps the common ancestor's snapshot, while the worktree

@@ -33,7 +33,7 @@ from = [
   "agents#heading:#### History",
   "agents#heading:#### Security",
 ]
-note = "A derived record retains its exact inputs and inherits their storage restriction. The public link uses the owning pair history."
+note = "A derived record retains its exact inputs and inherits their storage restriction. The public link uses the history of the owning evidence ID."
 
 [meta]
 title = "Extensions"

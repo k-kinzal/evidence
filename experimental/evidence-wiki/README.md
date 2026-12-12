@@ -6,14 +6,14 @@
 `evidence-wiki` is a wiki over an Evidence project, made to be written and kept up to date
 by AI agents (an "LLM wiki") while every statement stays traceable to its sources.
 
-**Role:** every pair of the project is a page. Markdown subjects are articles, CSV, TSV,
-JSON, JSONL, and TOML subjects are data grids, images are images. `[meta]` in the evidence file
-gives the title, description, tags, and author; `[meta.wiki]` adds aliases, categories, and the
-kind of page. A category page is just a Markdown file and its evidence file. Nothing is stored
-outside the project's files.
+**Role:** every piece of knowledge in the project is a page. Markdown subjects are articles,
+CSV, TSV, JSON, JSONL, and TOML subjects are data grids, images are images. `[meta]` in the
+evidence file gives the title, description, tags, and author; `[meta.wiki]` adds aliases,
+categories, and the kind of page. A category page is just a Markdown file and its evidence file.
+Nothing is stored outside the project's files.
 
 ```sh
-evidence-wiki init                           # wiki config, home pair, ignore rules, skills
+evidence-wiki init                           # wiki config, home page, ignore rules, skills
 evidence-wiki serve                          # http://127.0.0.1:4000/ (MCP at /mcp, agents)
 evidence-wiki build --out _site              # the same site as static files
 claude -p /evidence-wiki                     # let an agent check and maintain the wiki
@@ -142,7 +142,7 @@ job:
 | `/evidence-wiki-term` | Term pages for words used on several pages, and links to them |
 | `/evidence-wiki-link` | Links unlinked mentions, fixes broken and ambiguous links, connects orphans |
 | `/evidence-wiki-ingest` | Turns sources no page uses into pages with claims, tables, and charts |
-| `/evidence-wiki-refresh` | Revises stale pages against changed sources and re-pins; adds claims to uncited pages |
+| `/evidence-wiki-refresh` | Revises stale pages against changed sources; adds claims to uncited pages |
 
 All of them follow `evidence-wiki/conventions.md` (file layout, the evidence file, links,
 writing).
@@ -152,7 +152,7 @@ writing).
 | Finding | Meaning |
 |---------|---------|
 | `problems` | evidence files that do not parse |
-| `stale` | visible pages with stale, modified, failed, missing, or broken evidence |
+| `stale` | visible pages with suspect, stale, modified, failed, missing, or broken evidence |
 | `unpaired` | Markdown in the pages directory without an evidence file |
 | `wanted_pages` | links to pages that do not exist, most linked first |
 | `ambiguous` | link names matching several pages |
@@ -213,7 +213,7 @@ Set `lang` in `.evidence-wiki/wiki.toml` to control the HTML language (default: 
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `home` | none | front page (a name); without it, an overview |
-| `pages` | `wiki` | where pages are written; `unpaired` looks here, and pairs outside it are *sources* |
+| `pages` | `wiki` | where pages are written; `unpaired` looks here, and knowledge outside it serves as *sources* |
 | `exclude` | `[]` | subject path prefixes left out |
 | `[server] addr` | `127.0.0.1:4000` | listen address |
 | `[check] term_pages` | `3` | pages a word must appear on to be a term candidate |
@@ -225,7 +225,7 @@ Set `lang` in `.evidence-wiki/wiki.toml` to control the HTML language (default: 
 
 | Module | Responsibility |
 |--------|----------------|
-| `wiki` | `Wiki`: pages from pairs, name resolution, links, backlinks, categories, tags |
+| `wiki` | `Wiki`: pages from knowledge, name resolution, links, backlinks, categories, tags |
 | `markdown` | scanning (headings, links, plain text) and rendering (links, diagrams, escaping) |
 | `table` | tables from CSV/TSV/JSON/JSONL/TOML; read-only SQL in an in-memory SQLite |
 | `search`, `check` | ranked search, grep; the maintenance report |

@@ -5,171 +5,170 @@ visibility = "public"
 
 [[evidence]]
 id = "test-module-header"
-at = "lines:1-54"
-from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:58"]
+at = "lines:1-53"
+from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:59"]
 note = "End-to-end tests through the `Project` entry point on temporary projects that run ordinary programs, with the fixture holding the temporary root."
 
 [[evidence]]
 id = "test-fixture-project-and-pipeline"
-at = "lines:56-164"
+at = "lines:55-163"
 from = [
   "spec.overview#heading:## Components",
   "spec.updating#heading:## What an Update Is",
-  "code.evidence.project#lines:42-114",
-  "code.evidence.project#lines:403-433",
+  "code.evidence.project#lines:42-142",
+  "code.evidence.project#lines:449-479",
 ]
 note = "Helpers that open the project afresh per call, update, pin under a given name, and read health; and a pipeline of an acquisition with locator and verification, a filter produced from it, and a hand-written report with a claim."
 
 [[evidence]]
 id = "test-init-preserves-marker-or-reports-occupied-path"
-at = "lines:166-186"
+at = "lines:165-185"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.model#heading:## Pieces of Knowledge",
-  "code.evidence.project#lines:86-95",
-  "code.evidence.layout#lines:419-430",
+  "code.evidence.project#lines:108-117",
+  "code.evidence.layout#lines:421-432",
 ]
 note = "Initializing an existing project is refused with its root and leaves its configuration untouched; a file named `.evidence` is reported as an I/O error and left as it is."
 
 [[evidence]]
 id = "test-graph-keeps-input-and-citation-edges-separate"
-at = "lines:188-316"
+at = "lines:244-315"
 from = [
   "spec.model#heading:## The Knowledge Graph",
-  "code.evidence.workspace#lines:57-86",
-  "code.evidence.workspace#lines:114-141",
-  "code.evidence.workspace#lines:676-730",
+  "code.evidence.workspace#lines:64-106",
+  "code.evidence.workspace#lines:156-183",
+  "code.evidence.workspace#lines:1098-1152",
 ]
-note = "A pair that reads `source` as an input and cites it in a claim has two separate edges, input and citation, with fixed citations marked; its dependencies and dependents follow from them."
+note = "A piece of knowledge that reads `source` as an input and cites it in a claim has two separate edges, input and citation, with fixed citations marked; its dependencies and dependents follow from them."
 
 [[evidence]]
 id = "test-fixture-plain-snapshot-path"
-at = "lines:360-365"
+at = "lines:353-358"
 from = "spec.ledger#heading:## The Object Store"
 note = "The local path of a plaintext blob for given bytes, used to check that confidential content was never written in plaintext."
 
 [[evidence]]
 id = "test-configured-store-and-blocked-parent"
-at = "lines:367-417"
+at = "lines:360-407"
 from = [
   "spec.ledger#heading:## The Object Store",
   "spec.interfaces#heading:### What Belongs in Configuration",
-  "code.evidence.layout#lines:464-495",
-  "code.evidence.project#lines:572-589",
+  "code.evidence.layout#lines:466-497",
+  "code.evidence.project#lines:618-635",
 ]
 note = "With `store.path` and encryption configured, adopted content is sealed in that store with its own ignore rules and can be read back after the file changes; a file blocking the configured store directory makes opening fail with an I/O error at that path."
 
 [[evidence]]
 id = "test-previous-subject-cannot-become-plaintext"
-at = "lines:482-592"
+at = "lines:528-581"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.interfaces#heading:### Placeholders",
   "code.evidence.storage_policy#lines:14-64",
   "code.evidence.storage_policy#lines:29-63",
-  "code.evidence.storage_policy#lines:66-82",
-  "code.evidence.update#lines:672-925",
+  "code.evidence.storage_policy#lines:66-85",
+  "code.evidence.update#lines:757-1037",
 ]
 note = "A production that reads its own previous subject depends on it, so after it was encrypted a later plaintext request fails, nothing is adopted, and no plaintext copy is written."
 
 [[evidence]]
 id = "test-snapshot-encryption-follows-used-versions"
-at = "lines:594-707"
+at = "lines:583-696"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "code.evidence.storage_policy#lines:29-63",
   "code.evidence.plain#lines:18-52",
 ]
-note = "The test exercises inherited privacy, explicit encryption, refusal of an invalid plaintext request, and restoration with and without shared snapshot parts."
+note = "The test exercises inherited privacy, explicit encryption, refusal of an invalid plaintext request, and a checkout that cannot restore a revision without its published snapshot parts."
 
 [[evidence]]
 id = "test-encrypted-pins-recovered-from-lockfile"
-at = "lines:615-698"
+at = "lines:698-764"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.adoption#lines:270-324",
-  "code.evidence.adoption#lines:562-617",
+  "code.evidence.adoption#lines:318-372",
+  "code.evidence.adoption#lines:610-665",
   "code.evidence-ledger.local#lines:47-94",
-  "code.evidence.project#lines:505-525",
+  "code.evidence.project#lines:551-571",
 ]
-note = "Sealed pins are bound to their evidence ID and can be opened using the project key. Store verification checks the shared objects."
+note = "Sealed pins are bound to their evidence ID, open with the project key, and are recovered from the adoption records without the cached worktree state; store verification reports a missing manifest."
 
 [[evidence]]
 id = "test-lockfile-rejects-unsupported-versions-and-conflicts"
-at = "lines:697-753"
+at = "lines:684-695"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence.adoption#lines:208-324",
-  "code.evidence.adoption#lines:223-268",
-  "code.evidence.project#lines:505-525",
+  "code.evidence.adoption#lines:221-372",
+  "code.evidence.adoption#lines:236-316",
+  "code.evidence.project#lines:551-571",
 ]
-note = "A checkout needs the shared parts named by its selected records. Verification detects missing or invalid objects without modifying working subjects."
+note = "A checkout holding the accepted records but not the published parts they name cannot restore the revision and writes no subject."
 
 [[evidence]]
 id = "test-policy-change-on-identical-bytes-cascades"
-at = "lines:864-929"
+at = "lines:844-909"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Conditions for Adoption",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence.status#lines:603-667",
+  "code.evidence.status#lines:613-681",
   "code.evidence.storage_policy#lines:14-64",
   "code.evidence.storage_policy#lines:29-63",
-  "code.evidence.storage_policy#lines:66-82",
+  "code.evidence.storage_policy#lines:66-85",
   "code.evidence.distributed.store",
 ]
 note = "Requesting encryption for a plaintext source re-adopts the same bytes encrypted, and its dependent is re-adopted encrypted as changed; the plaintext copy survives a normal prune through history and goes when history is dropped."
 
 [[evidence]]
 id = "test-full-pipeline-update-pin-and-coverage"
-at = "lines:1034-1167"
+at = "lines:1059-1139"
 from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.updating#heading:## Propagation",
   "spec.freshness#heading:## Sameness of Content",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.update#lines:439-458",
-  "code.evidence.workspace#lines:779-819",
-  "code.evidence.coverage#lines:163-167",
+  "code.evidence.update#lines:504-523",
+  "code.evidence.workspace#lines:1254-1294",
 ]
-note = "The first update runs the pipeline in dependency order, records the locator and history outside the evidence file, and a second has nothing to do; the unpinned report is stale until pinned; coverage counts matched, primary, and uncovered lines; an irrelevant upstream change stays matched through an unchanged run, while a relevant one runs the target and its dependent and reports the report affected and stale."
+note = "The first update runs the pipeline in dependency order, records the locator and version history outside the evidence file, and a second has nothing to do; the unpinned report is stale until pinned; an irrelevant upstream change stays ok through an unchanged run, while a relevant one runs the target and its dependent and reports the report affected and stale."
 
 [[evidence]]
 id = "test-fixed-revisions-ignore-upstream-not-edits"
-at = "lines:1260-1297"
+at = "lines:1232-1269"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.status#lines:696-908",
+  "code.evidence.status#lines:710-922",
 ]
 note = "A claim fixed to a revision stays ok through upstream changes and forced updates, but editing its claimed heading away breaks it."
 
 [[evidence]]
 id = "test-invalid-output-keeps-previous-snapshot"
-at = "lines:1299-1344"
+at = "lines:1271-1316"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
-  "code.evidence.update#lines:672-925",
+  "code.evidence.update#lines:757-1037",
 ]
 note = "A result that violates `schema` or fails `verify` fails the run, keeps the previous content, does not cascade, and a later valid result clears the failure."
 
 [[evidence]]
 id = "test-intervals-isolation-and-dry-run"
-at = "lines:1346-1395"
+at = "lines:1318-1367"
 from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
-  "code.evidence.update#lines:439-530",
+  "code.evidence.update#lines:504-608",
 ]
 note = "After its interval a source is due and a dry run plans it and its dependent without running; an isolated update runs only the target and reports its dependents as affected; the next plain update catches up the stale dependent."
 
 [[evidence]]
 id = "test-modified-and-missing-subjects-detected"
-at = "lines:1397-1412"
+at = "lines:1369-1384"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Choosing What Runs",
@@ -178,60 +177,60 @@ note = "An edited generated file is modified and a deleted one missing; in both 
 
 [[evidence]]
 id = "test-fixture-git-helper"
-at = "lines:1414-1430"
+at = "lines:1386-1402"
 from = "spec.overview#heading:## What Evidence Does Not Do"
 note = "Runs git with a fixed identity in a directory, used to build an upstream repository for a directory acquisition."
 
 [[evidence]]
 id = "test-directory-sources-and-store-prune"
-at = "lines:1432-1499"
+at = "lines:1403-1471"
 from = [
   "spec.model#heading:## Versions and Identity",
   "spec.updating#heading:## Collecting the Result",
   "spec.ledger#heading:## The Object Store",
   "code.evidence.exec#lines:246-272",
   "code.evidence.snapshot#lines:22-26",
-  "code.evidence.store#lines:92-121",
-  "code.evidence.project#lines:529-570",
+  "code.evidence.store#lines:106-133",
+  "code.evidence.project#lines:575-616",
 ]
 note = "A directory acquisition made by `git clone` records its commit through a locator command, is identified by its entries without `.git`, and its old tree survives a normal prune through history but not a prune that drops history."
 
 [[evidence]]
 id = "test-cycles-and-unknown-refs-reported"
-at = "lines:1501-1545"
+at = "lines:1473-1517"
 from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.interfaces#heading:## Validation",
-  "code.evidence.workspace#lines:512-550",
-  "code.evidence.workspace#lines:779-907",
+  "code.evidence.workspace#lines:833-871",
+  "code.evidence.workspace#lines:1254-1388",
 ]
-note = "A cycle among inputs and an input of an unknown pair are reported as problems, and an update refuses to run because of the cycle."
+note = "A cycle among inputs and an input of unknown knowledge are reported as problems, and an update refuses to run because of the cycle."
 
 [[evidence]]
 id = "test-directory-subjects-not-scanned"
-at = "lines:1547-1758"
-from = ["spec.model#heading:## Pieces of Knowledge", "code.evidence.workspace#lines:279-419"]
-note = "An evidence file inside a directory subject is content, not a pair, and produces no problem."
+at = "lines:1519-1533"
+from = ["spec.model#heading:## Pieces of Knowledge", "code.evidence.workspace#lines:379-549"]
+note = "An evidence file inside a directory subject is content, not knowledge, and produces no problem."
 
 [[evidence]]
 id = "test-validate-reports-command-and-schema-problems"
-at = "lines:1760-1945"
+at = "lines:1720-1773"
 from = [
   "spec.interfaces#heading:## Validation",
   "code.evidence.validate#lines:13-57",
-  "code.evidence.validate#lines:84-183",
+  "code.evidence.validate#lines:84-189",
 ]
 note = "Validation reports an unknown key, a program missing from PATH, an input never produced, a missing hand-written subject, and an undeclared input placeholder."
 
 [[evidence]]
 id = "test-concurrent-modification-refused"
-at = "lines:2055-2073"
+at = "lines:2001-2019"
 from = ["spec.updating#heading:## What an Update Is", "code.evidence.journal#lines:400-546"]
 note = "An update stops at once with a lock error when another process holds the project lock."
 
 [[evidence]]
 id = "test-production-timeout-keeps-previous-snapshot"
-at = "lines:2075-2114"
+at = "lines:2021-2060"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.updating#heading:## When a Run Fails",
@@ -241,7 +240,7 @@ note = "A production's own `timeout` overrides `execution.timeout`; exceeding it
 
 [[evidence]]
 id = "test-production-context-stdin-and-failing-locator"
-at = "lines:2116-2191"
+at = "lines:2062-2137"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.updating#heading:## Collecting the Result",
@@ -252,19 +251,19 @@ note = "The command runs in `cwd`, reads `stdin`, gets `{context}`, `{cache}`, `
 
 [[evidence]]
 id = "test-declared-subjects-live-elsewhere"
-at = "lines:2193-2300"
+at = "lines:2139-2249"
 from = [
   "spec.interfaces#heading:### One Subject per File",
   "spec.interfaces#heading:### Targets",
-  "code.evidence.workspace#lines:552-647",
-  "code.evidence.workspace#lines:821-861",
-  "code.evidence.remove#lines:88-128",
+  "code.evidence.workspace#lines:873-1001",
+  "code.evidence.workspace#lines:1296-1342",
+  "code.evidence.remove#lines:94-134",
 ]
-note = "A `subject` key places the subject elsewhere and targets find the pair by subject or evidence-file path; two evidence files for one subject are a `duplicate-subject` error; a subject outside the project draws a warning, still updates, and is kept by remove."
+note = "A `subject` key places the subject elsewhere and targets find the knowledge by subject or evidence-file path; two evidence files for one subject are a `duplicate-subject` error; a subject outside the project draws a warning, still updates, and is kept by remove."
 
 [[evidence]]
 id = "structured-selectors"
-at = "lines:2344-2418"
+at = "lines:2293-2367"
 from = [
   "spec.model#heading:## Parts of Knowledge",
   "spec.freshness#heading:## Sameness of Content",
@@ -276,77 +275,77 @@ note = "Verifies matching, stale and broken part citations, a fixed citation, an
 
 [[evidence]]
 id = "inspection-reflects-edits"
-at = "lines:2420-2455"
+at = "lines:2369-2404"
 from = [
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.status#lines:281-284",
-  "code.evidence.snapshot#lines:340-456",
+  "code.evidence.status#lines:284-287",
+  "code.evidence.snapshot#lines:340-461",
 ]
 note = "Verifies that two reports see the same cited snapshot in an inspection, and that a subsequent inspection of the same open project sees an intervening edit."
 
 [[evidence]]
 id = "test-project-views"
-at = "lines:318-358"
+at = "lines:317-351"
 from = "spec.extensions#heading:### Boundary of the Core"
-note = "The view of a pair serializes its paths, recorded state, and neighbours, whatever an assessment file beside it contains."
+note = "The view of a piece of knowledge serializes its paths, recorded state, and neighbours, whatever an assessment file beside it contains."
 
 [[evidence]]
 id = "test-circular-references"
-at = "lines:419-480"
+at = "lines:409-470"
 from = "spec.model#heading:## Confidentiality"
 note = "Two notes citing each other are both plaintext when public, and both encrypted when one is confidential."
 
 [[evidence]]
 id = "test-invalid-written-adoption"
-at = "lines:777-862"
+at = "lines:766-842"
 from = "spec.ledger#heading:## Records"
 note = "Records with an unsupported version or conflicting references are rejected when loaded."
 
 [[evidence]]
 id = "test-citations-inherit-protection"
-at = "lines:931-1032"
+at = "lines:911-1012"
 from = "spec.model#heading:## Confidentiality"
 note = "What a subject cites decides its protection before any snapshot is written."
 
 [[evidence]]
 id = "test-merging-public-pins"
-at = "lines:1169-1258"
+at = "lines:1141-1230"
 from = "spec.ledger#heading:## History"
 note = "Pins of different claims merge, and concurrent pins of one claim are a conflict."
 
 [[evidence]]
 id = "test-validation-filters-pairs"
-at = "lines:1947-1999"
+at = "lines:1907-1959"
 from = "spec.interfaces#heading:## Validation"
-note = "Validating one pair warns about its missing verification program and leaves out the problems of others."
+note = "Validating one piece of knowledge warns about its missing verification program and leaves out the problems of others."
 
 [[evidence]]
 id = "test-malformed-json-without-schema"
-at = "lines:2001-2053"
+at = "lines:1961-1999"
 from = "spec.interfaces#heading:### Productions"
 note = "Malformed JSON fails the run and keeps the previous version even without a schema."
 
 [[evidence]]
 id = "test-public-storage-through-cycles"
-at = "lines:2302-2342"
+at = "lines:2251-2291"
 from = "spec.model#heading:## Confidentiality"
 note = "Public subjects stay public through cycles and shared dependencies until one of them becomes confidential."
 
 [[evidence]]
 id = "test-inspection-keeps-captured-content"
-at = "lines:2457-2479"
+at = "lines:2406-2428"
 from = "spec.freshness#heading:## The Present Version"
 note = "An inspection keeps reading the files it captured after they are replaced."
 
 [[evidence]]
 id = "test-upstream-edit-during-update"
-at = "lines:2481-2504"
+at = "lines:2430-2453"
 from = "spec.ledger#heading:## Atomicity"
 note = "A command whose definition was changed by an earlier run of the same update fails and adopts nothing."
 
 [[evidence]]
 id = "test-observations"
-at = "lines:2506-2533"
+at = "lines:2455-2482"
 from = "spec.freshness#heading:## The Present Version"
 note = "Status tells an execution, a rerun that matched, a rerun that differed, and a restored result apart."
 

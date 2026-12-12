@@ -458,7 +458,9 @@ fn run(cli: Cli) -> Result<ExitCode> {
                         .agents
                         .iter()
                         .find(|a| a.name == name)
-                        .with_context(|| format!("no agent `{name}` in .evidence-wiki/wiki.toml"))?;
+                        .with_context(|| {
+                            format!("no agent `{name}` in .evidence-wiki/wiki.toml")
+                        })?;
                     let record =
                         agents::run(&root, agent, "manual", &std::collections::BTreeMap::new())?;
                     out(&format!(

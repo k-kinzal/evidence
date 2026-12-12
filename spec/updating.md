@@ -21,7 +21,7 @@ the previous stages adopted.
 
 ```mermaid
 flowchart TD
-    prepare["prepare<br/><i>lock the project, complete interrupted adoptions,<br/>issue IDs for new pairs, record local edits, fetch from peers</i>"]
+    prepare["prepare<br/><i>lock the project, complete interrupted adoptions,<br/>issue IDs for new knowledge, record local edits, fetch from peers</i>"]
     restore["restore content that can be restored instead of generated"]
     plan{"plan the next stage:<br/>which commands have a reason to run?"}
     run["run them, several at a time"]
@@ -51,14 +51,14 @@ attention even if no command could run. Warnings are reported with their severit
 do not fail an update. A dry run reports the same kind of diagnostics in its plan.
 
 A project-wide update reports all discovery diagnostics. An update with explicit targets
-reports diagnostics for the selected pairs, pairs reached by command runs, and evidence
+reports diagnostics for the selected knowledge, knowledge reached by command runs, and evidence
 files matched by the target paths. A path can match a rejected evidence file directly,
 through its default subject path, or through a containing directory.
 
 ## The Running Example, Extended
 
 The project of [The Currency of Knowledge](freshness.md) is extended by two more generated
-pairs, so that the graph has depth: `count` is the number of players, and `mean` is computed
+pieces of knowledge, so that the graph has depth: `count` is the number of players, and `mean` is computed
 from `total` and `count`. The total also gains a verification condition that its result must
 meet before it is adopted, which is that it must be a whole number.
 
@@ -133,13 +133,13 @@ modified, or missing is what makes a plain update run it, and nothing else does.
 | Reason | Code | Arises when |
 |---|---|---|
 | never run | `never-run` | the command has no successful run |
-| definition changed | `production-changed` | the command fingerprint differs from the one the last run used |
+| definition changed | `command-changed` | the command fingerprint differs from the one the last run used |
 | input changed | `input-changed` | an input resolves to content other than the last run read, or an input was adopted anew earlier in this update |
 | due | `due` | `[commands.<name>.refresh].interval` has elapsed since the last run |
 | modified | `modified` | the content where the subject is kept is not its adopted version |
 | missing | `output-missing` | the subject's content is gone |
 | protection changed | `storage-changed` | the subject's visibility policy or dependencies no longer allow its current protection |
-| requested | `requested` | the pair was named as a target |
+| requested | `requested` | the knowledge was named as a target |
 | forced | `forced` | the update was forced |
 
 A failed attempt is not among the reasons. Running the same method on the same inputs again
@@ -151,12 +151,12 @@ named, since nothing inside the project can tell that its source has moved on.
 
 An update without targets covers the whole project and runs every command that has a
 reason. An update with **targets**, given as Ledger IDs, explicit `id` aliases, subject paths,
-`.evid` paths, or directories that contain subjects, runs the named pairs unconditionally,
+`.evid` paths, or directories that contain subjects, runs the named knowledge unconditionally,
 which is how an external source is fetched again at any chosen time. The targets do not extend
 upstream. A target reads the present version of each of its inputs, and that present version is
 always the adopted one, which exists whether or not the input is stale (see
 [The Present Version](freshness.md)). Running the stale inputs first would be a different
-request, and naming them makes it. The targets do extend downstream. A pair that reads a
+request, and naming them makes it. The targets do extend downstream. Knowledge that reads a
 target runs in the same update whenever the target's subject is adopted anew, so that the
 change travels along the graph as AGENTS.md requires. With `--isolated` the update runs only
 the targets and reports their dependents as affected instead.
@@ -165,20 +165,20 @@ the targets and reports their dependents as affected instead.
 |---|---|---|
 | `evidence update` | every command with a reason, and everything downstream of what changed | written knowledge downstream of what changed |
 | `evidence update T` | `T`, and the commands downstream of `T` whose inputs changed in this update | written knowledge downstream of what changed |
-| `evidence update --isolated T` | `T` only | every pair downstream of `T` that did not run |
+| `evidence update --isolated T` | `T` only | all knowledge downstream of `T` that did not run |
 
 A target with no automated command has nothing to run. It is noted as `nothing-to-run`, and the
 rest of the update proceeds.
 
 Only input edges cause runs. A manual citation records that a part of some knowledge was judged
 against another, and no command execution follows from it. When the knowledge a manual entry
-cites changes, the entry becomes stale and its pair is reported, but no command runs because of
+cites changes, the entry becomes stale and its knowledge is reported, but no command runs because of
 it.
 
 ## Order and Parallelism
 
 The work of an update is ordered by a graph whose nodes are automated subject producers (at
-most one per pair). A command runs after the command that produces the subject of each of its
+most one per piece of knowledge). A command runs after the command that produces the subject of each of its
 current `from` inputs. An input fixed to a revision imposes no order, because no run can change
 what it names. Since the order must be satisfiable, input edges must not form a cycle. An
 update that finds a cycle stops before running anything, names the cycle, and exits with status
@@ -194,10 +194,11 @@ concurrently, up to a number of jobs taken from `--jobs`, else from the configur
 adopted, in a fixed order, before the next stage is planned. Each decision to run therefore
 rests on what has actually been adopted, and never on a result that does not yet exist.
 
-A generated collection supplying a definition rule is scheduled ahead of its members.
-When a collection is adopted or restored, Core discovers its members again and plans the
-remaining commands against their effective definitions. A sibling's appearance or retirement
-keeps an unchanged member current. A failed collection run preserves its previous adoption.
+The producer of a template's input is scheduled ahead of everything the template renders.
+When the input is adopted or restored, Core evaluates the template again and plans the
+remaining commands against the rendered definitions. The appearance or retirement of another
+item keeps unchanged rendered knowledge current. A failed evaluation preserves what the template
+rendered before.
 
 ## The Life of a Run
 
@@ -232,7 +233,7 @@ Each input in `from` is resolved when the run is prepared, to its present versio
 revision it is fixed to, that version is kept in the object store, and a copy of it is made for
 the command. The command reads the copy, never the original. The run records exactly the
 version it copied, so the record is true even if the original is edited while the command runs.
-The pair is then reported as out of date at once, since its input no longer has the content it
+The knowledge is then reported as out of date at once, since its input no longer has the content it
 read. The command receives the whole input subject, also when the input selects a part. The
 selector decides only which changes make the command out of date
 ([The Currency of Generated Knowledge](freshness.md)). The command also receives a copy of the
@@ -248,9 +249,9 @@ The command refers to what it is given through placeholders in its arguments, wh
 | `{input.NAME}`, `{input.NAME.snapshot}` | the copy of input `NAME`, and the snapshot ID of the version copied |
 | `{subject}` | the copy of the present version of the subject, if any |
 | `{output}` | where the command writes the new subject (and the candidate path in `[commands.<name>.verify]`) |
-| `{context}` | a JSON document (version 2) describing the run: pair ID, run ID, command name, content mode, optional `title` from `meta.title`, subject path and snapshot, evidence file path, output path, inputs with their ID, name, path, snapshot, storage class, reference, and fixed flag, and previous snapshot and locators |
+| `{context}` | a JSON document (version 2) describing the run: evidence ID, run ID, command name, content mode, optional `title` from `meta.title`, subject path and snapshot, evidence file path, output path, inputs with their ID, name, path, snapshot, storage class, reference, and fixed flag, and previous snapshot and locators |
 | `{id}`, `{dir}`, `{root}` | the Ledger evidence ID, the evidence file's directory, the project root |
-| `{cache}` | a directory of this pair that persists from run to run |
+| `{cache}` | a directory of this knowledge that persists from run to run |
 | `{env.NAME}` | a variable of the environment `evidence` runs in |
 | `{locate.KEY}` | in `[commands.<name>.reproduce].run` only: the recorded locator value `KEY` |
 
@@ -306,7 +307,8 @@ what a run may yield is part of what defines generated knowledge.
 | the subject satisfies its schema | when `schema` is declared, the candidate output passes JSON Schema validation |
 | the subject is accepted | `[commands.<name>.verify]`, if declared, exits with status 0 given the candidate as `{output}` |
 | the locator is known | every `[commands.<name>.reproduce].locate` entry evaluated without error |
-| the definition is the one that ran | the defining document and any editable collection used for the member still match their captured revisions |
+| the templates can render | every template that reads the current version of the subject renders valid definitions from the candidate |
+| the definition is the one that ran | the evidence file, or the template and any editable input that rendered the definition, still match their captured revisions |
 
 The last condition guards against a definition being edited while its command runs. A result
 produced under one definition is not evidence for another, so nothing is adopted, and the
@@ -323,11 +325,11 @@ storage class is **changed**.
 A run that fails at any point—including when a command times out, violates its declared
 `schema`, or fails `[commands.<name>.verify]`—adopts nothing. The adopted version, the record
 of the last successful run, and any manual pins all stay as they were, and only the failed
-attempt is recorded, with its time and the reason. The pair is reported as `failed` until a
+attempt is recorded, with its time and the reason. The knowledge is reported as `failed` until a
 later run succeeds, and the update exits with status 1.
 
 Because the adopted version stays, a failure does not travel downstream. The commands that
-read the failed pair receive no new version and so no reason to run from it. When they run for
+read the failed knowledge receive no new version and so no reason to run from it. When they run for
 reasons of their own, they read the version that was adopted before. This follows from the
 definition of the present version: until a new result is adopted, the knowledge is what it
 was. The single exception is an input that has never been produced. It has no present version
@@ -358,7 +360,7 @@ update. A manual evidence entry that cites the new version becomes stale, as
 [The Currency of Knowledge](freshness.md) defines, and stays stale until it is pinned
 again. An update does not decide anything about written knowledge, so it only reports it.
 
-At its end, the update reports as **affected** every pair that lies downstream of a subject
+At its end, the update reports as **affected** all knowledge that lies downstream of a subject
 adopted anew, along inputs or citations, and that did not run. For written
 knowledge this is the list of what needs review. After an isolated update it also contains the
 generated knowledge that was not run. A reference fixed to a revision is not followed,
@@ -374,7 +376,7 @@ a command does not make about written knowledge (see
 [Remembering a Judgment](freshness.md)). When a run adopts a new version of a generated
 subject, any manual evidence entries about it keep their pins and become stale if their claimed
 part changed. `evidence update --pin TARGET…` is the explicit act of pinning. It records the
-judgment for the named pairs and entries, runs no command, and cannot be combined with targets
+judgment for the named knowledge and entries, runs no command, and cannot be combined with targets
 to run.
 
 ## Forced, Offline, and Dry-Run Updates
@@ -402,10 +404,10 @@ the real update when that run turns out unchanged.
 Before planning, the update restores the generated knowledge whose accepted versions can be
 recreated without running anything new: content shared in plain form, and encrypted content
 whose dual-wrapped replay payload can be opened with the project key or exact dependency
-snapshots and checked against its identity. A restored pair is not run again unless the
-update is forced. A selected pair whose accepted version cannot be opened locally is not run
+snapshots and checked against its identity. Restored knowledge is not run again unless the
+update is forced. Selected knowledge whose accepted version cannot be opened locally is not run
 either, because running it would replace a version accepted elsewhere. It is reported as
-`locked-snapshot` (waiting for that version), and the update exits with status 1. Pairs that
+`locked-snapshot` (waiting for that version), and the update exits with status 1. Knowledge that
 the Ledger holds back because of a conflict or a missing object, together with everything that
 depends on them, are not run. How knowledge is recreated from its evidence, and which knowledge
 cannot be, is defined in [Reproduction](reproduction.md).

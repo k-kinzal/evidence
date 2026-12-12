@@ -18,7 +18,7 @@ pub const EVID_SCHEMA_URL: &str = "https://evidence-cli.github.io/schemas/v1/evi
 /// Generic metadata opaque to Evidence Core.
 pub type MetaData = BTreeMap<String, serde_json::Value>;
 
-/// A pair definition, supplied by an evidence document or a definition rule.
+/// A definition of knowledge, declared in an evidence document or rendered from a template.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 #[schemars(
@@ -49,9 +49,6 @@ pub struct Definition {
     /// Omitted inherits from dependencies and project defaults.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visibility: Option<VisibilityPolicy>,
-    /// Interpret the subject as a keyed collection of pair definitions.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub definition_rule: Option<DefinitionRule>,
     /// Evidence declarations: single `[evidence]` or multiple `[[evidence]]`.
     #[serde(default, skip_serializing_if = "EvidenceSet::is_empty")]
     pub evidence: EvidenceSet,
@@ -63,15 +60,39 @@ pub struct Definition {
     pub meta: MetaData,
 }
 
-/// The portable document representation of a pair definition.
+/// The portable document representation of a definition.
 pub type EvidenceFile = Definition;
 
-/// How a subject supplies definitions to its workspace.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "kebab-case")]
-pub enum DefinitionRule {
-    /// Each member of a JSON object binds a stable key to one definition.
-    KeyedJson,
+/// A template document: `[each]`, and in every other key the definition rendered for each
+/// item. Strings in the body may contain `${/pointer}` placeholders, so the body is kept as
+/// written and its types are checked once an item is substituted.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct TemplateDocument {
+    /// The items the template is evaluated for.
+    pub each: Each,
+    /// Every other key of the document, including `$schema`.
+    #[serde(flatten)]
+    pub body: serde_json::Map<String, serde_json::Value>,
+}
+
+/// The items a template is evaluated for (`[each]`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Each {
+    /// The template's own identifier or alias. When omitted, Ledger issues an opaque ID.
+    /// The top-level `id` is the alias of each rendered definition instead.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(max = 128), regex(pattern = r"^[a-z0-9][a-z0-9._-]*$"))]
+    pub id: Option<String>,
+    /// The knowledge whose version supplies the items. With `key`, an optional `json:`
+    /// selector picks the array inside a JSON subject.
+    pub from: Reference,
+    /// JSON Pointer to each item's key: a nonempty string or an integer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
+    /// Name of an item reader provided by the application, instead of `key`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<String>,
 }
 
 /// Confidentiality and distribution boundary declared in an evidence file.

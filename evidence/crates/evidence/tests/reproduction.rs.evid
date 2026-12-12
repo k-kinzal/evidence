@@ -11,7 +11,7 @@ from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.ledger#heading:## Atomicity",
 ]
-note = "Verifies reproduction edge cases (unproduced, acquisition, encrypted inputs, stdout, directory, failed re-exec), parallel `jobs = 2` execution, and read/recovery journal handling."
+note = "Verifies reproduction edge cases (unproduced, acquisition, encrypted inputs, stdout, directory, failed re-exec), parallel `jobs = 2` execution, read/recovery journal handling, and a command `cwd` inside the project mapped into the private copy so reproduction leaves the working file untouched."
 
 [meta]
 title = "crates/evidence/tests/reproduction.rs"

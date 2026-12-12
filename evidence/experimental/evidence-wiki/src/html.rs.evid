@@ -94,7 +94,7 @@ from = [
   "spec.extensions.wiki#heading:## Names and Links",
   "spec.extensions.wiki#heading:## Evidence on a Page",
 ]
-note = "Links to pages by title or ID, and status labels. Inconsistent: a link's hover title is the subject path, while pages are not to show paths."
+note = "Links to pages by title, or by ID with the bare ID when no page has it, and status labels."
 
 [[evidence]]
 id = "page-lists"
@@ -116,14 +116,14 @@ id = "formatting-helpers"
 at = "lines:338-367"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
   "spec.extensions.wiki#heading:## Pages",
 ]
-note = "Counts, dates, the warning or error class of a pair state, and file sizes for downloads."
+note = "Counts, dates, the warning or error class of the state of a piece of knowledge, and file sizes for downloads."
 
 [[evidence]]
 id = "layout"
-at = "lines:369-485"
+at = "lines:369-487"
 from = [
   "spec.extensions.wiki#heading:## Rendering and Safety",
   "spec.extensions.wiki#heading:## Static Site and Server",
@@ -163,17 +163,17 @@ from = [
   "spec.extensions.wiki#heading:## Pages",
   "spec.model#heading:## Confidentiality",
 ]
-note = "A page starts with a notice naming its state when the pair is not ok; Markdown is rendered with a marker for each claim after the statement it qualifies.  Deviates: the content of confidential knowledge is rendered like any other, and no page says its content is withheld."
+note = "A page starts with a notice naming its state when its knowledge is not ok, or an error when its file does not exist; Markdown is rendered with a marker for each claim after the statement it qualifies. A page whose content is withheld has neither state nor claims."
 
 [[evidence]]
 id = "page-other-views"
-at = "lines:660-727"
+at = "lines:660-733"
 from = "spec.extensions.wiki#heading:## Pages"
-note = "Tables as grids, text with line numbers, images, directories whose files can be downloaded, binary files as a download link, and nothing for a missing subject."
+note = "Tables as grids, text with line numbers, images, directories whose files can be downloaded, binary files as a download link, nothing for a missing subject, and a notice that confidential content is withheld."
 
 [[evidence]]
 id = "page-members-and-evidence"
-at = "lines:735-802"
+at = "lines:735-803"
 from = [
   "spec.extensions.wiki#heading:## Categories",
   "spec.extensions.wiki#heading:## Evidence on a Page",
@@ -196,7 +196,7 @@ note = "The categories (a wanted one linking to the list of categories), tags, a
 id = "history"
 at = "lines:895-966"
 from = "spec.extensions.wiki#heading:## Evidence on a Page"
-note = "The History of a page, newest first: when statements were checked against their sources and when it was generated from them, which statements were concerned, and who recorded it."
+note = "The History of a page: when its file last changed and by whom, then each recorded event (checked against its sources, updated from them, definition recorded, merged, resolved, reverted, conflict, or removed) with its version and who recorded it; a page whose content is withheld lists no events."
 
 [[evidence]]
 id = "evidence-section"
@@ -214,35 +214,35 @@ from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.model#heading:## Confidentiality",
 ]
-note = "One citation: the passage it selects quoted as plain text, or a table described by its rows and columns, then the page and section or lines it is in.  Deviates: the passage is taken from the present text of the source even when the citation names a fixed revision, not from the version the citation resolves to, and confidential content is quoted like any other."
+note = "One citation: the passage it selects quoted as plain text, taken from the fixed revision when the citation names one and otherwise from the present text, or a table described by its rows and columns, then the page and section or lines it is in; a source whose content is withheld is not quoted."
 
 [[evidence]]
 id = "evidence-for"
-at = "lines:1083-1135"
+at = "lines:1083-1137"
 from = "spec.extensions.wiki#heading:## Evidence on a Page"
-note = "Evidence for: the statements of other visible pages that cite this page, by page and section, which are its incoming citation edges."
+note = "Evidence for: the statements of other visible pages whose content is not withheld that cite this page, by page and section, which are its incoming citation edges."
 
 [[evidence]]
 id = "all-pages"
-at = "lines:1137-1156"
+at = "lines:1139-1158"
 from = "spec.extensions.wiki#heading:## Static Site and Server"
 note = "The list of all visible pages by title."
 
 [[evidence]]
 id = "categories-page"
-at = "lines:1158-1211"
+at = "lines:1160-1213"
 from = "spec.extensions.wiki#heading:## Categories"
 note = "The categories as a tree from the top-level ones, followed by the wanted categories and the pages that name them."
 
 [[evidence]]
 id = "tags-page"
-at = "lines:1213-1249"
+at = "lines:1215-1251"
 from = "spec.extensions.wiki#heading:## Static Site and Server"
 note = "Tags and the visible pages that have them."
 
 [[evidence]]
 id = "search-page"
-at = "lines:1251-1260"
+at = "lines:1253-1262"
 from = [
   "spec.extensions.wiki#heading:## Search and Grep",
   "spec.extensions.wiki#heading:## Static Site and Server",
@@ -251,7 +251,7 @@ note = "The search page, filled in the browser."
 
 [[evidence]]
 id = "maintenance-actions"
-at = "lines:1262-1302"
+at = "lines:1264-1304"
 from = [
   "spec.extensions.wiki#heading:### The Maintenance Report",
   "spec.extensions.wiki#heading:## Static Site and Server",
@@ -260,25 +260,25 @@ note = "The maintenance page: the summary and each finding with its count, skill
 
 [[evidence]]
 id = "maintenance-sections"
-at = "lines:1303-1464"
+at = "lines:1305-1467"
 from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "One section per kind of finding, in the order of the report."
 
 [[evidence]]
 id = "agents-page"
-at = "lines:1467-1476"
+at = "lines:1469-1478"
 from = "spec.extensions.wiki#heading:### The Scheduler"
 note = "The agents page of the server, filled from the API."
 
 [[evidence]]
 id = "not-found"
-at = "lines:1478-1502"
+at = "lines:1480-1504"
 from = "spec.extensions.wiki#heading:## Names and Links"
 note = "A page for a name that matches nothing, leading to a search for it."
 
 [[evidence]]
 id = "search-index"
-at = "lines:1504-1532"
+at = "lines:1506-1534"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## Search and Grep",
@@ -287,28 +287,28 @@ note = "The search index written with the site: per visible page its title, alia
 
 [[evidence]]
 id = "contents-and-claim-section"
-at = "lines:1535-1564"
+at = "lines:1537-1566"
 from = "spec.extensions.wiki#heading:## Evidence on a Page"
 note = "The contents beside the text, and the section a claim covers, named by the heading at its first line."
 
 [[evidence]]
 id = "evidence-state"
-at = "lines:1566-1588"
+at = "lines:1568-1590"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of a Claim",
 ]
-note = "A claim's state in words: matched as checked on the pin date, stale as changed since that date or not checked yet, broken as a source that cannot be found."
+note = "A claim's state in words: matched as checked on the pin date, suspect as related evidence added since, stale as changed since that date or not checked yet, broken as a source that cannot be found."
 
 [[evidence]]
 id = "plain-passage"
-at = "lines:1590-1638"
+at = "lines:1592-1640"
 from = "spec.extensions.wiki#heading:## Evidence on a Page"
 note = "A cited passage as plain running text without headings, code, or diagrams, links keeping their text."
 
 [[evidence]]
 id = "reference-marker"
-at = "lines:1640-1648"
+at = "lines:1642-1650"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of a Claim",
@@ -317,34 +317,34 @@ note = "The marker [n] after the statement of a claim, marked as a warning when 
 
 [[evidence]]
 id = "health-box"
-at = "lines:1650-1674"
+at = "lines:1652-1676"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
 ]
-note = "The notice above the text naming the pair's state when it is not ok, with the first reasons."
+note = "The notice above the text naming the state of the knowledge when it is not ok, with its first five reasons when diagnostics are shown, which is outside the publication view."
 
 [[evidence]]
 id = "category-tree"
-at = "lines:1676-1705"
+at = "lines:1678-1707"
 from = "spec.extensions.wiki#heading:## Categories"
 note = "The tree of categories of category pages."
 
 [[evidence]]
 id = "view-label"
-at = "lines:1707-1719"
+at = "lines:1709-1721"
 from = ["spec.extensions.wiki#heading:## Search and Grep", "spec.extensions.wiki#heading:## Pages"]
 note = "What a page is, for the search index."
 
 [[evidence]]
 id = "text-view"
-at = "lines:1721-1733"
+at = "lines:1723-1735"
 from = "spec.extensions.wiki#heading:## Pages"
 note = "Other text shown with line numbers."
 
 [[evidence]]
 id = "leading-heading"
-at = "lines:1735-1773"
+at = "lines:1737-1775"
 from = "spec.extensions.wiki#heading:## Pages"
 note = "Drops a first level-one heading that repeats the page title, which comes from it when the evidence file has none."
 

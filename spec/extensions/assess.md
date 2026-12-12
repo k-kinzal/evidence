@@ -136,7 +136,7 @@ the running example of [The State of a Claim](../freshness.md):
 ## Usage Coverage
 
 Usage coverage looks at a source from the other side of the Evidence Graph and asks which of
-its parts are cited by other pairs. A line of a source is **used** when a reference of some
+its parts are cited by other knowledge. A line of a source is **used** when a reference of some
 manual evidence entry selects it, and its status is the state of that entry: `matched`, `suspect`,
 `stale`, or `broken`, the most severe winning where references overlap. A non-blank line that no
 reference selects is `unused`.
@@ -166,7 +166,7 @@ version may no longer have. For a directory subject, every file is counted on it
 counts are summed; a reference with `path` selects only the file or directory it names, and a
 file that is not text is skipped and reported together with the entries that cite it anyway.
 
-Usage can be restricted to the entries of chosen pairs with `--from`. This answers questions
+Usage can be restricted to the entries of chosen knowledge with `--from`. This answers questions
 such as which parts of a specification its tests cite, as opposed to which parts anything cites:
 
 ```console
@@ -217,10 +217,10 @@ change nothing and contact no peer and no evaluator, so a check gives the same a
 it is run against the same state.
 
 `evidence assess coverage` reports claim coverage by default, `--used` usage coverage, and
-`--broad` broad ranges. Without targets, or with targets that select several pairs, claim and
-usage coverage are reported as one row per pair and a total. The total is computed over all
-counted lines together, so a long document weighs more than a short one. Pairs without a text
-subject are skipped from claim coverage, counted, and reported. A single pair is reported in
+`--broad` broad ranges. Without targets, or with targets that select several pieces of knowledge, claim and
+usage coverage are reported as one row per piece of knowledge and a total. The total is computed over all
+counted lines together, so a long document weighs more than a short one. Knowledge without a text
+subject is skipped from claim coverage, counted, and reported. A single piece of knowledge is reported in
 detail, and `--lines` prints every line with its status. With `--used`, a target can also be a
 file or directory inside a directory subject, and `--files` adds one row per file.
 
@@ -228,7 +228,7 @@ A report becomes a check through a threshold or through breadth:
 
 | Report | Fails when |
 |---|---|
-| claim coverage with `--min PERCENT` | the backed share, or for several pairs the total backed share, is below the percentage (or a target failed to count) |
+| claim coverage with `--min PERCENT` | the backed share, or for several pieces of knowledge the total backed share, is below the percentage (or a target failed to count) |
 | usage coverage with `--min PERCENT` | the share matched by current entries over all targets is below the percentage |
 | `--broad` | any broad range exists among the targets or the citations of them (or a target failed to count) |
 
@@ -281,8 +281,8 @@ and never pins anything.
 `evidence assess decision` runs citation evaluation on its own without writing files, and
 `evidence assess verify` runs both structural coverage and citation evaluation according to
 `[extensions.assess]` (in `config.toml` / `config.local.toml`) and per-subject `[meta.assess]`
-(in `<subject>.evid`). In `decision`, targets are pairs, paths, or directories, optionally
-narrowed to a single entry with `#` (`summary#alice`); `verify` operates on whole pairs.
+(in `<subject>.evid`). In `decision`, targets are evidence IDs, paths, or directories, optionally
+narrowed to a single entry with `#` (`summary#alice`); `verify` operates on whole pieces of knowledge.
 
 ```mermaid
 sequenceDiagram
@@ -292,7 +292,7 @@ sequenceDiagram
     A->>C: inspect present subject and cited snapshots
     Note over C: resolves the present or fixed version,<br/>extracts exact texts and hashes fragments
     C-->>A: statement and cited texts, with snapshot and fragment digests
-    A->>A: group entries within each pair that cite identical texts
+    A->>A: group entries within each piece of knowledge that cite identical texts
     A->>E: one request per group, claims and citations in separate fields
     E-->>A: probability distribution per question, or a refusal
     opt verify --record
@@ -316,8 +316,8 @@ data:
 }
 ```
 
-Entries within the same pair whose cited texts are identical, in the same order, are grouped
-into one request (never across different pairs, so every `<subject>.asse` remains self-contained).
+Entries of the same piece of knowledge whose cited texts are identical, in the same order, are grouped
+into one request (never across different pieces of knowledge, so every `<subject>.asse` remains self-contained).
 A request holds at most 16 questions by default (`--questions-per-request`, 1 to 64), at most 4
 requests run concurrently (`--jobs`, 1 to 64), and each request has a deadline of 120 seconds
 (`--timeout`).

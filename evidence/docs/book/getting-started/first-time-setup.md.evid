@@ -22,11 +22,11 @@ from = [
   "code.evidence.layout#lines:26-55",
   "code.evidence.layout#lines:127-143",
   "code.evidence.layout#lines:296-307",
-  "code.evidence.layout#lines:432-447",
-  "code.evidence-cli.commands#lines:536-557",
-  "code.evidence-cli.commands#lines:498-580",
-  "test.evidence-cli.cli#lines:594-635",
-  "test.evidence-cli.cli#lines:637-717",
+  "code.evidence.layout#lines:434-449",
+  "code.evidence-cli.commands#lines:562-583",
+  "code.evidence-cli.commands#lines:524-606",
+  "test.evidence-cli.cli#lines:597-638",
+  "test.evidence-cli.cli#lines:640-720",
 ]
 note = "The global, project, and local layers with their paths and precedence, the targets of `config set` with `--global` and `--local`, the local file ignored through `.evidence/.gitignore`, and the output of `config path`."
 
@@ -39,7 +39,7 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.pin#lines:124-133",
-  "code.evidence-cli.commands#lines:439-467",
+  "code.evidence-cli.commands#lines:450-478",
 ]
 note = "`user.name` is recorded as the self-reported author of pins and records and shown by `evidence log`, and plays no part in identities or trust."
 
@@ -50,12 +50,12 @@ from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.layout#lines:169-213",
-  "code.evidence-cli.commands#lines:499-521",
-  "code.evidence-cli.commands#lines:523-535",
+  "code.evidence-cli.commands#lines:525-547",
+  "code.evidence-cli.commands#lines:549-561",
   "code.evidence.format.config#lines:53-63",
   "code.evidence.format.config#lines:65-83",
   "code.evidence.format.config#lines:94-108",
-  "test.evidence-cli.cli#lines:594-635",
+  "test.evidence-cli.cli#lines:597-638",
 ]
 note = "`config list --show-origin` prints each effective value with its layer and file, `config get` prints one value, and the other sections of configuration have usable defaults."
 

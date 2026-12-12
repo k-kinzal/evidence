@@ -4,8 +4,8 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 use evidence_client::{
-    ClaimState, Client, Diagnostic, Error, Layer, ObjectId, PinOptions, RecordKind, SyncIssue,
-    Reproducibility, RunStatus, Severity, StatusReport, SyncOptions, UpdateOptions,
+    ClaimState, Client, Diagnostic, Error, Layer, ObjectId, PinOptions, RecordKind,
+    Reproducibility, RunStatus, Severity, StatusReport, SyncIssue, SyncOptions, UpdateOptions,
     UpdateReport,
 };
 
@@ -252,8 +252,8 @@ fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
         if ctx.out.json {
             ctx.out.emit("pin", &report)?;
         } else {
-            for pair in &report.pairs {
-                if pair.failed.is_empty() {
+            for knowledge in &report.knowledge {
+                if knowledge.failed.is_empty() {
                     say!(
                         "{} {}  {} claim(s)",
                         if report.recorded {
@@ -261,12 +261,16 @@ fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
                         } else {
                             "Would pin"
                         },
-                        pair.id,
-                        pair.pinned.len()
+                        knowledge.id,
+                        knowledge.pinned.len()
                     );
                 }
-                for problem in &pair.failed {
-                    say!("Cannot pin {}  {}", pair.id, problem.reasons.join(", "));
+                for problem in &knowledge.failed {
+                    say!(
+                        "Cannot pin {}  {}",
+                        knowledge.id,
+                        problem.reasons.join(", ")
+                    );
                 }
             }
         }
@@ -372,12 +376,12 @@ fn show_status(ctx: &Ctx) -> Result<i32> {
         return Ok(0);
     }
     let StatusReport {
-        pairs,
+        knowledge,
         diagnostics,
         pending_adoptions: pending,
         distributed,
     } = report;
-    for status in &pairs {
+    for status in &knowledge {
         say!(
             "{} {}  {}",
             ctx.out.currency(status.currency),
@@ -404,7 +408,7 @@ fn show_status(ctx: &Ctx) -> Result<i32> {
     if pending > 0 {
         say!("{pending} interrupted adoption(s) will be completed by the next update.");
     }
-    if pairs.is_empty() && diagnostics.is_empty() && pending == 0 && distributed.is_empty() {
+    if knowledge.is_empty() && diagnostics.is_empty() && pending == 0 && distributed.is_empty() {
         say!("Everything is up to date.");
     }
     Ok(0)

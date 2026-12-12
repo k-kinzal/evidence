@@ -89,7 +89,7 @@ VERSION KIND  AT  AUTHOR  CHANGES  PARENTS
   (removed), or `~KEY` (changed), with nested keys dotted (such as
   `+commands.extract.run`). `subject` indicates that the shared or replayable subject
   snapshot changed; `pin:CLAIM` indicates that a claim's plaintext pin changed;
-  `pins (encrypted)` indicates that encrypted pins changed; and `acquisition` indicates
+  `pins (encrypted)` indicates that encrypted pins changed; and `locator` indicates
   that an acquisition's locator changed. For a `conflict`, lists the conflicting parts
   (such as `subject`). Versions with local-only subjects omit `subject` changes.
 
@@ -100,15 +100,16 @@ VERSION KIND  AT  AUTHOR  CHANGES  PARENTS
 With `--json`, the result key is `log`, containing an array in the same order. Each entry
 has `version` (the full address), `changes`, and `record`. The `record` object contains
 `id`, `kind`, `branch` (branch name), `line` (the branch's immutable identifier),
-`parents`, `path` (evidence file path), `definition`, `dependencies`, and `version`
-(record format version). A confidential definition has an `envelope`. Its text is
-available to a reader with the project key.
+`parents`, `path` (the evidence file, or the template that rendered the definition),
+`definition`, `dependencies`, and `version` (record format version). A confidential
+definition has an `envelope`. Its text is available to a reader with the project key.
 
 When present, `adoption` describes the selected subject, including its snapshot and pins.
-`attachments` groups public object links by extension namespace. For example,
-`attachments.assess` maps assessment run IDs to shared manifest IDs.
-Other optional fields include `at`, `author`, `deleted`, `local_only` (why the subject
-cannot be shared), `needs_run`, `base` (common ancestor), and `conflicts`.
+`derived` groups public object links by extension namespace. For example,
+`derived.assess` maps assessment run IDs to shared manifest IDs. A definition rendered by a
+template has a `derivation` (the template and its revision, the input and its snapshot, and
+the item's key). Other optional fields include `at`, `author`, `deleted`, `local_only` (why
+the subject cannot be shared), `needs_run`, `base` (common ancestor), and `conflicts`.
 
 ## Exit Status
 
@@ -116,7 +117,7 @@ cannot be shared), `needs_run`, `base` (common ancestor), and `conflicts`.
 
 ## Examples
 
-History of a produced pair: the definition was recorded, followed by two accepted runs.
+History of produced knowledge: the definition was recorded, followed by two accepted runs.
 
 ```console
 $ evidence log decisions
@@ -160,7 +161,7 @@ $ evidence log --all notes | head -1
 sha256:4d2a782865de pin  2026-11-28T07:28:54.824452Z  Ada  subject  sha256:5a70b47670b2
 ```
 
-Full record of the newest version in JSON format. `lock.plain` holds the shared snapshot
+Full record of the newest version in JSON format. `adoption.content` holds the shared snapshot
 that peers and fresh checkouts restore.
 
 ```console
@@ -172,6 +173,15 @@ $ evidence --json log notes
         "subject"
       ],
       "record": {
+        "adoption": {
+          "content": {
+            "kind": "public",
+            "snapshot": {
+              "definition": "sha256:10b70665f07b68dfd7b54f98490792cd35c52b091caa52502ea4a049ef4947db",
+              "object": "sha256:af5bbac2cf2fc952fbc5915445443dfb3273394b0e16beb3a95b11283626e574"
+            }
+          }
+        },
         "at": "2026-11-28T06:53:58.022307Z",
         "author": "Ada",
         "branch": "main",
@@ -180,12 +190,6 @@ $ evidence --json log notes
         "id": "notes",
         "kind": "resolve",
         "line": "main",
-        "lock": {
-          "plain": {
-            "definition": "sha256:10b70665f07b68dfd7b54f98490792cd35c52b091caa52502ea4a049ef4947db",
-            "object": "sha256:af5bbac2cf2fc952fbc5915445443dfb3273394b0e16beb3a95b11283626e574"
-          }
-        },
         "parents": [
           "sha256:bc48c35099e479f069c91c59c3df1846fd5816d54244b78a36ede1f18d25f46f"
         ],

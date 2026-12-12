@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "test-module-header-and-fixture"
 at = "lines:1-14"
-from = ["spec.ledger#heading:## Records", "code.evidence.distributed.record#lines:268-291"]
+from = ["spec.ledger#heading:## Records", "code.evidence.distributed.record#lines:296-320"]
 note = "Imports and a fixture record for `notes` on main."
 
 [[evidence]]
@@ -22,7 +22,7 @@ from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:### Branches",
   "code.evidence-ledger.record#lines:70-75",
-  "code.evidence.distributed.record#lines:387-439",
+  "code.evidence.distributed.record#lines:368-483",
   "code.evidence-ledger.record#lines:174-177",
   "code.evidence-ledger.record#lines:183-189",
 ]
@@ -35,7 +35,7 @@ from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.reproduction#heading:## Replay",
   "code.evidence-ledger.record#lines:70-75",
-  "code.evidence.distributed.record#lines:387-439",
+  "code.evidence.distributed.record#lines:368-483",
   "code.evidence-ledger.record#lines:174-177",
 ]
 note = "A conflict needs sorted unique parents, at least two of them, and conflicting parts; a replay object needs 1 to 256 sorted unique inputs that are dependencies; malformed dependencies are refused."

@@ -44,7 +44,7 @@ note = "Cells as text, and typed cells of delimited text: numbers become numbers
 id = "parse"
 at = "lines:194-271"
 from = "spec.extensions.wiki#heading:## Pages"
-note = "Parses each table format, naming empty or extra columns and making duplicated column names unique."
+note = "Parses each table format, naming empty or extra columns and making duplicated column names unique, ignoring ASCII case and skipping suffixed names that are already taken."
 
 [[evidence]]
 id = "sql-name"
@@ -63,7 +63,7 @@ from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:### Tools for Agents",
 ]
-note = "Runs one SQL statement on a copy of the rows in an in-memory database that forbids ATTACH and accepts only read-only statements, returning at most a number of rows."
+note = "Runs one SQL statement on a copy of the rows, under column names made unique and with integers outside SQLite's signed range kept as decimal text, in an in-memory database that forbids ATTACH and accepts only read-only statements, returning at most a number of rows with blobs as their bytes."
 
 [[evidence]]
 id = "tests"

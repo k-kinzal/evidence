@@ -18,8 +18,8 @@ id = "intermediate-bare-peer"
 at = "lines:9-12"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.mod#lines:76-81",
-  "code.evidence.distributed.worktree#lines:1836-1845",
+  "code.evidence.distributed.mod#lines:88-93",
+  "code.evidence.distributed.worktree#lines:2009-2018",
 ]
 note = "The usual shared peer is a bare peer that holds only records and shared content and has no working files, as `init --bare` creates it."
 

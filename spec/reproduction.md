@@ -72,7 +72,7 @@ records without reading their payloads.
 * **Independent execution** runs the declared command (`[commands.<name>].run`, or
   `reproduce.run` with recorded locators) against the recorded input snapshots in an isolated
   scratch workspace and compares the resulting content identity against the adopted snapshot.
-  `evidence reproduce` performs this check without mutating the project and reports each pair as
+  `evidence reproduce` performs this check without mutating the project and reports each piece of knowledge as
   `reproduced` (matching content identity), `mismatch` (different content identity), or
   `non_reproducible` (for editable subjects, unrecorded snapshots, commands declaring
   `reproduce` without `reproduce.run`, missing inputs, or failed execution). A successful
@@ -84,7 +84,7 @@ Selection and materialization use the same frozen snapshot for the lifetime of a
 or run. For a directory this includes every entry and its kind. Equal digests in the blob
 and tree namespaces designate different subjects.
 
-The `observation` field of pair status reports the last local observation. Its values are
+The `observation` field of knowledge status reports the last local observation. Its values are
 `restored_plain`, `restored_project_key`, `restored_from_inputs`, `reacquired`, `executed`,
 `rerun_matched`, and `rerun_differed`. An absent field means this participant has no observation.
 Portable replay state omits it so receiving another participant's result cannot create a local

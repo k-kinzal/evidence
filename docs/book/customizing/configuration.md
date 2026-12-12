@@ -155,7 +155,7 @@ editor validation and completion for these files.
 ## Example: Keeping Drafts Out of the Project
 
 Suppose you keep half-finished notes in a `drafts/` directory with evidence files you're
-still working on. They show up in `evidence status` like any other pair:
+still working on. They show up in `evidence status` like any other knowledge:
 
 ```console
 $ evidence status
@@ -174,6 +174,6 @@ $ evidence status
 …
 ```
 
-`idea` is gone from the output, and the pair is no longer part of the project. For longer
+`idea` is gone from the output, and it is no longer part of the project. For longer
 lists, a `.evidenceignore` file at the project root (using `.gitignore` syntax) does the
 same thing and is often easier to maintain.

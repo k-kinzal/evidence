@@ -11,7 +11,7 @@ Read `../evidence-wiki/conventions.md` first.
 ## 1. Pages to refresh
 
 ```sh
-evidence-wiki check --json     # stale: {id, health, reasons}; uncited: articles without claims
+evidence-wiki check --json     # stale: {id, path, currency, reasons}; uncited: articles without claims
 evidence status                # project diagnostics and evidence that needs attention
 ```
 
@@ -32,8 +32,8 @@ Typical reasons and what to do:
 - **A claim was never pinned**: check it against the source and report the unpinned claim.
 - **The claim's range moved or no longer resolves** (a heading was renamed): fix `at`
   in the evidence file (the status suggestion often names the new range).
-- **A referenced pair is missing**: find what replaced it (`evidence-wiki search`), or remove the
-  claim and mark the text as unsourced in your summary.
+- **A referenced piece of knowledge is missing**: find what replaced it
+  (`evidence-wiki search`), or remove the claim and mark the text as unsourced in your summary.
 - **A production failed** (`failed`): that is the source's problem, not the page's; report
   it, do not edit the page.
 

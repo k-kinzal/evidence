@@ -26,28 +26,28 @@ note = "`evidence init --bare` creates a bare peer that holds only records and s
 
 [[evidence]]
 id = "clone"
-at = "lines:95-151"
+at = "lines:95-161"
 from = "spec.ledger#heading:## Participants and Synchronization"
-note = "`evidence clone REMOTE [DIR]` creates a worktree in an empty directory, records the remote as `origin`, and updates it."
+note = "`evidence clone REMOTE [DIR]` refuses a destination that is not empty, builds the worktree in a staging directory with the remote recorded as `origin`, updates it with the application's item readers, and only then moves it into place."
 
 [[evidence]]
 id = "push"
-at = "lines:153-155"
+at = "lines:163-165"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "`evidence push [REMOTE]` sends records and shared objects."
 
 [[evidence]]
 id = "status-issues"
-at = "lines:172-174"
+at = "lines:182-184"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
 ]
-note = "The Ledger's diagnostics shown by `evidence status`, such as pairs whose content stays local."
+note = "The Ledger's diagnostics shown by `evidence status`, such as knowledge whose content stays local."
 
 [[evidence]]
 id = "update-fetch"
-at = "lines:176-259"
+at = "lines:186-269"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Atomicity",
@@ -57,18 +57,18 @@ note = "An update holds the project lock and recovers the journal before changin
 
 [[evidence]]
 id = "update-adopt-and-record"
-at = "lines:260-273"
+at = "lines:270-283"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.updating#heading:## The Boundary with Reproduction",
   "spec.updating#heading:## Adopting Atomically",
   "spec.ledger#heading:## The Object Store",
 ]
-note = "Adopts, integrates, or holds back each evidence ID, then runs the Core update without the held-back pairs."
+note = "Adopts, integrates, or holds back each evidence ID, then runs the Core update without the held-back evidence IDs."
 
 [[evidence]]
 id = "pin"
-at = "lines:275-308"
+at = "lines:285-318"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.updating#heading:## Updating and Pinning",
@@ -78,49 +78,49 @@ note = "Pinning fetches first, is refused on a bare peer, while a local edit, mi
 
 [[evidence]]
 id = "branches"
-at = "lines:355-358"
+at = "lines:367-370"
 from = "spec.ledger#heading:### Branches"
 note = "Lists the current branch and the participant's branches."
 
 [[evidence]]
 id = "branch-create-delete"
-at = "lines:360-374"
+at = "lines:372-386"
 from = "spec.ledger#heading:### Branches"
 note = "`evidence branch NAME` records the current state and creates a branch from it; `evidence branch -d NAME` deletes it from the participant's list."
 
 [[evidence]]
 id = "switch"
-at = "lines:376-378"
+at = "lines:388-390"
 from = "spec.ledger#heading:### Branches"
 note = "`evidence switch NAME` makes the working files show the branch."
 
 [[evidence]]
 id = "merge-branch"
-at = "lines:380-382"
+at = "lines:392-394"
 from = ["spec.ledger#heading:### Branches", "spec.ledger#heading:### Merging and Conflicts"]
 note = "`evidence merge NAME` integrates another branch into the current one."
 
 [[evidence]]
 id = "resolve"
-at = "lines:384-413"
+at = "lines:396-425"
 from = "spec.ledger#heading:### Merging and Conflicts"
 note = "`evidence resolve ID --take ours|theirs|VERSION` records a `resolve` taking one recorded side of the conflict; without `--take` both sides are written between conflict markers."
 
 [[evidence]]
 id = "revert"
-at = "lines:415-422"
+at = "lines:427-434"
 from = "spec.ledger#heading:## Immutability"
 note = "`evidence revert ID[@VERSION]` takes back an earlier version by recording a new one."
 
 [[evidence]]
 id = "write-operation"
-at = "lines:424-434"
+at = "lines:436-446"
 from = "spec.ledger#heading:## Atomicity"
 note = "Every changing operation requires a worktree, holds the exclusive project lock, and recovers the journal first."
 
 [[evidence]]
 id = "inspect-exports"
-at = "lines:436"
+at = "lines:448"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## The Object Store"]
 note = "Exposes `log`, `diff`, `gc`, and `verify`."
 

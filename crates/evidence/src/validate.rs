@@ -3,15 +3,15 @@
 use jiff::Timestamp;
 
 use crate::exec::find_program;
-use crate::format::{Command, Config, KnowledgeOrigin, Diagnostic, LocatorValue};
+use crate::format::{Command, Config, Diagnostic, KnowledgeOrigin, LocatorValue};
 use crate::layout::{Layer, Layout};
 use crate::snapshot::Resolver;
 use crate::status::{ClaimState, evaluate_claims_at};
 use crate::subject_schema;
-use crate::workspace::{Pair, Workspace};
+use crate::workspace::{Knowledge, Workspace};
 
 /// Validates configuration files, every evidence file, the programs it runs, schemas, and citations.
-/// `only` limits pair checks to the given ids.
+/// `only` limits knowledge checks to the given ids.
 pub(crate) fn validate(
     layout: &Layout,
     ws: &Workspace,
@@ -38,7 +38,7 @@ pub(crate) fn validate_with(
                 .iter()
                 .filter(|d| {
                     d.file.as_ref().is_some_and(|f| {
-                        ws.pairs().iter().any(|p| {
+                        ws.knowledge().iter().any(|p| {
                             only.is_some_and(|o| o.contains(&p.id))
                                 && f.to_string_lossy() == p.evid_rel
                         })
@@ -47,11 +47,11 @@ pub(crate) fn validate_with(
                 .cloned(),
         );
     }
-    for pair in ws.pairs() {
-        if only.is_some_and(|o| !o.contains(&pair.id)) {
+    for knowledge in ws.knowledge() {
+        if only.is_some_and(|o| !o.contains(&knowledge.id)) {
             continue;
         }
-        out.extend(validate_pair(resolver, pair, now));
+        out.extend(validate_knowledge(resolver, knowledge, now));
     }
     out
 }
@@ -81,30 +81,36 @@ fn validate_config(layout: &Layout) -> Vec<Diagnostic> {
     out
 }
 
-fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Diagnostic> {
+fn validate_knowledge(
+    resolver: &Resolver<'_>,
+    knowledge: &Knowledge,
+    now: Timestamp,
+) -> Vec<Diagnostic> {
     let mut out = Vec::new();
-    let file = &pair.evid_rel;
-    for (name, cmd) in &pair.file.commands {
-        for d in check_command_programs(pair, cmd) {
+    let file = &knowledge.evid_rel;
+    for (name, cmd) in &knowledge.definition.commands {
+        for d in check_command_programs(knowledge, cmd) {
             out.push(d.in_file(file).at_pointer(format!("/commands/{name}")));
         }
     }
 
-    let exists = pair.subject_path.exists();
-    if !exists && pair.file.origin() == KnowledgeOrigin::Written {
+    let exists = knowledge.subject_path.exists();
+    if !exists && knowledge.definition.origin() == KnowledgeOrigin::Written {
         out.push(
             Diagnostic::warning(
                 "missing-subject",
-                format!("subject {} does not exist yet", pair.subject_rel),
+                format!("subject {} does not exist yet", knowledge.subject_rel),
             )
             .in_file(file),
         );
     }
-    if pair.file.schema.is_some() {
-        out.extend(subject_schema::check_pair(pair, resolver.ws.root()));
+    if knowledge.definition.schema.is_some() {
+        out.extend(subject_schema::check_knowledge(
+            knowledge,
+            resolver.ws.root(),
+        ));
     }
-    if let Some(snapshot) = pair
-        
+    if let Some(snapshot) = knowledge
         .state
         .as_ref()
         .and_then(|s| s.content.as_ref())
@@ -122,7 +128,7 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
             .in_file(file),
         );
     }
-    for eval in evaluate_claims_at(resolver, pair, now) {
+    for eval in evaluate_claims_at(resolver, knowledge, now) {
         if eval.status.state == ClaimState::Broken {
             out.push(
                 Diagnostic::error(
@@ -142,7 +148,7 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
             );
         }
     }
-    for entry in pair.file.citations() {
+    for entry in knowledge.definition.citations() {
         for query in entry.from.queries() {
             if resolver.select(query).is_ok_and(|found| found.is_empty()) {
                 out.push(
@@ -158,15 +164,15 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
             }
         }
     }
-    if let Some((entry, _, _)) = pair.file.subject_producer() {
+    if let Some((entry, _, _)) = knowledge.definition.subject_producer() {
         for input in entry.from.refs() {
             if input.is_fixed() {
                 continue;
             }
-            let Some(dep) = resolver.ws.resolve_ref(pair, input) else {
+            let Some(dep) = resolver.ws.resolve_ref(knowledge, input) else {
                 continue;
             };
-            if dep.file.origin() == KnowledgeOrigin::Generated
+            if dep.definition.origin() == KnowledgeOrigin::Generated
                 && resolver.current_snapshot(dep).is_none()
             {
                 out.push(
@@ -184,11 +190,11 @@ fn validate_pair(resolver: &Resolver<'_>, pair: &Pair, now: Timestamp) -> Vec<Di
 
 /// Programs that cannot be found are reported as warnings: they may exist only on the machine
 /// that runs `evidence update` (e.g. CI).
-fn check_command_programs(pair: &Pair, cmd: &Command) -> Vec<Diagnostic> {
+fn check_command_programs(knowledge: &Knowledge, cmd: &Command) -> Vec<Diagnostic> {
     let mut out = Vec::new();
     let resolve_dir = |cwd: Option<&str>| match cwd {
-        Some(cwd) if !cwd.contains('{') => pair.evid_dir().join(cwd),
-        _ => pair.evid_dir().to_path_buf(),
+        Some(cwd) if !cwd.contains('{') => knowledge.evid_dir().join(cwd),
+        _ => knowledge.evid_dir().to_path_buf(),
     };
     let mut check = |run: &[String], cwd: Option<&str>| {
         if let Some(program) = run.first()

@@ -34,7 +34,7 @@ run `evidence update` to record changed evidence files and accepted runs, and
 project lock.
 
 Some versions are recorded without a shareable subject: a private editable subject
-without replay inputs, an acquisition without a reconstruction command, a pair whose
+without replay inputs, an acquisition without a reconstruction command, knowledge whose
 replay requires such a subject, or a record whose objects are unavailable. Their records
 are sent anyway so peers learn the versions exist, and each is listed as
 `Local or unavailable  ID (REASON)`. A worktree that adopts such a version receives the

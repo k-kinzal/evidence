@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "test-module-header"
-at = "lines:1-15"
+at = "lines:1-3"
 from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:1-19"]
 note = "Imports the merge module under test."
 
@@ -15,8 +15,8 @@ at = "lines:85-146"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.reproduction#heading:## Reconstruction",
-  "code.evidence.distributed.merge#lines:21-149",
-  "code.evidence.distributed.merge#lines:467-474",
+  "code.evidence.distributed.merge#lines:21-155",
+  "code.evidence.distributed.merge#lines:472-479",
 ]
 note = "Concurrent acquisitions conflict even when their locator values have a numeric or date order. The ancestor's acquisition is kept."
 
@@ -25,21 +25,21 @@ id = "test-independent-definition-changes"
 at = "lines:148-228"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.merge#lines:21-149",
-  "code.evidence.distributed.merge#lines:219-440",
+  "code.evidence.distributed.merge#lines:21-155",
+  "code.evidence.distributed.merge#lines:225-446",
 ]
 note = "Different changes to the title, tags and claims of one definition merge without conflict into a definition containing both, with sorted deduplicated parents, the base, the union of dependencies, and the original comment kept."
 
 [[evidence]]
 id = "test-invalid-combined-definition-conflicts"
-at = "lines:277-321"
-from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:67-148"]
+at = "lines:278-322"
+from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:67-154"]
 note = "Two definitions that each add a command producing the subject yield a conflict on `definition` that keeps a valid definition of one side and both parents."
 
 [[evidence]]
 id = "test-line-merge"
-at = "lines:323-348"
-from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:601-665"]
+at = "lines:324-349"
+from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:606-670"]
 note = "Edits of different lines combine in the original order regardless of side order, edits of the same line differently do not combine, and the line comparison is bounded."
 
 [meta]

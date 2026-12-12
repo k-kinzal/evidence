@@ -26,10 +26,10 @@ from = [
   "code.evidence-wiki.html#lines:827-893",
   "code.evidence-wiki.html#lines:895-966",
   "code.evidence-wiki.html#lines:968-1011",
-  "code.evidence-wiki.html#lines:1083-1135",
-  "code.evidence-wiki.html#lines:1137-1156",
-  "code.evidence-wiki.html#lines:1251-1260",
-  "code.evidence-wiki.html#lines:1650-1674",
+  "code.evidence-wiki.html#lines:1083-1137",
+  "code.evidence-wiki.html#lines:1139-1158",
+  "code.evidence-wiki.html#lines:1253-1262",
+  "code.evidence-wiki.html#lines:1652-1676",
   "code.evidence-wiki.assets.wiki-js#lines:569-598",
 ]
 note = "Where each reader task is answered: the page, the marker and Evidence, the checked date or changed source with a notice above the text, Evidence for, links, See also, categories and tags, search and the lists of pages, and History; the wiki sections of the specification define these elements and the HTML and preview script implement them."
@@ -51,8 +51,8 @@ from = [
   "code.evidence-wiki.html#lines:895-966",
   "code.evidence-wiki.html#lines:968-1011",
   "code.evidence-wiki.html#lines:1013-1081",
-  "code.evidence-wiki.html#lines:1535-1564",
-  "code.evidence-wiki.html#lines:1566-1588",
+  "code.evidence-wiki.html#lines:1537-1566",
+  "code.evidence-wiki.html#lines:1568-1590",
   "code.evidence-wiki.assets.wiki-js#lines:569-598",
 ]
 note = "The Read view at `p/<id>.html` (title, other names, text with markers, Evidence, Evidence for, categories and tags, last change, contents beside the text), the History view at `history/<id>.html`, and how evidence is shown per statement, with tables described by rows and columns; the Pages and Evidence on a Page sections define this, the page, footer, history and quote code implement it, and the rendering, quote and history tests check it."
@@ -82,7 +82,7 @@ id = "rules-frame"
 at = "lines:52-57"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
-  "code.evidence-wiki.html#lines:369-485",
+  "code.evidence-wiki.html#lines:369-487",
   "code.evidence-wiki.assets.wiki-css#lines:55-77",
   "code.evidence-wiki.assets.wiki-css#lines:227-264",
   "code.evidence-wiki.assets.wiki-css#lines:281-323",
@@ -96,7 +96,7 @@ at = "lines:58"
 from = [
   "spec.extensions.wiki#heading:## Pages",
   "test.evidence-wiki.wiki#lines:363-451",
-  "code.evidence-wiki.html#lines:1735-1773",
+  "code.evidence-wiki.html#lines:1737-1775",
 ]
 note = "A page has one title and a differing first heading becomes its lead; the specification takes the title from the evidence file or the first heading, and the leading-heading code implements the lead."
 

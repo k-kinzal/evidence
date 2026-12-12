@@ -16,9 +16,9 @@ use crate::exec::{self, RunContext, RunInput};
 use crate::format::{FromRefs, KnowledgeOrigin};
 use crate::layout::Layout;
 use crate::snapshot::{Resolver, snapshot_filter};
-use crate::workspace::{Pair, Workspace};
+use crate::workspace::{DefinitionSource, Knowledge, Workspace};
 
-/// Reproducibility of one pair's adopted knowledge.
+/// Reproducibility of one piece of adopted knowledge.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum Reproducibility {
@@ -42,9 +42,9 @@ pub enum Reproducibility {
     },
 }
 
-/// Reproduction result for a single pair.
+/// Reproduction result for a single piece of knowledge.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct PairReproduction {
+pub struct KnowledgeReproduction {
     /// Evidence id.
     pub id: String,
     /// Command name, when applicable.
@@ -58,19 +58,19 @@ pub struct PairReproduction {
 /// Aggregate result of [`crate::Project::reproduce`].
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct ReproductionReport {
-    /// Per-pair reproduction results.
-    pub results: Vec<PairReproduction>,
+    /// Reproduction results, one per piece of knowledge.
+    pub results: Vec<KnowledgeReproduction>,
 }
 
 impl ReproductionReport {
-    /// Whether any pair produced a content mismatch.
+    /// Whether any piece of knowledge produced a content mismatch.
     pub fn has_mismatches(&self) -> bool {
         self.results
             .iter()
             .any(|r| matches!(r.status, Reproducibility::Mismatch { .. }))
     }
 
-    /// Whether every checked pair reproduced identically.
+    /// Whether all checked knowledge reproduced identically.
     pub fn all_reproduced(&self) -> bool {
         !self.results.is_empty()
             && self
@@ -83,30 +83,31 @@ impl ReproductionReport {
 pub(crate) fn reproduce(
     layout: &Layout,
     ws: &Workspace,
-    pairs: &[&Pair],
+    knowledge: &[&Knowledge],
 ) -> Result<ReproductionReport> {
     let resolver = Resolver::for_inspection(ws);
-    let mut results = Vec::with_capacity(pairs.len());
-    for pair in pairs {
-        results.push(reproduce_pair(layout, ws, &resolver, pair)?);
+    let mut results = Vec::with_capacity(knowledge.len());
+    for knowledge in knowledge {
+        results.push(reproduce_knowledge(layout, ws, &resolver, knowledge)?);
     }
     Ok(ReproductionReport { results })
 }
 
-fn reproduce_pair(
+fn reproduce_knowledge(
     layout: &Layout,
     ws: &Workspace,
     resolver: &Resolver<'_>,
-    pair: &Pair,
-) -> Result<PairReproduction> {
-    let non_reproducible = |command: Option<String>, reason: String| PairReproduction {
-        id: pair.id.clone(),
+    knowledge: &Knowledge,
+) -> Result<KnowledgeReproduction> {
+    let non_reproducible = |command: Option<String>, reason: String| KnowledgeReproduction {
+        id: knowledge.id.clone(),
         command,
         status: Reproducibility::NonReproducible { reason },
     };
 
     let ledger = layout.ledger();
-    let mut version = ledger.accepted_head(&crate::history::current_line(layout)?, &pair.id)?;
+    let mut version =
+        ledger.accepted_head(&crate::history::current_line(layout)?, &knowledge.id)?;
     let mut adopted = None;
     while let Some(hash) = version {
         let record = ledger
@@ -122,7 +123,7 @@ fn reproduce_pair(
             break;
         }
     }
-    let mut recorded_pair = pair.clone();
+    let mut recorded_knowledge = knowledge.clone();
     if let Some(record) = &adopted {
         let path = layout.root().join(&record.path);
         let Some(file) = crate::format::parse(&record.definition, &path).file else {
@@ -131,28 +132,31 @@ fn reproduce_pair(
                 "recorded definition is unavailable".into(),
             ));
         };
-        recorded_pair.subject_path =
-            crate::workspace::subject_of(&path, &file).unwrap_or_else(|| pair.subject_path.clone());
-        recorded_pair.evid_path = path;
-        recorded_pair.evid_rel.clone_from(&record.path);
-        recorded_pair.derivation.clone_from(&record.derivation);
-        recorded_pair.file = file;
+        recorded_knowledge.subject_path = crate::workspace::subject_of(&path, &file)
+            .unwrap_or_else(|| knowledge.subject_path.clone());
+        recorded_knowledge.evid_path = path;
+        recorded_knowledge.evid_rel.clone_from(&record.path);
+        recorded_knowledge.source = record
+            .derivation
+            .clone()
+            .map_or(DefinitionSource::File, DefinitionSource::Derived);
+        recorded_knowledge.definition = file;
     }
-    let pair = &recorded_pair;
-    if pair.file.origin() == KnowledgeOrigin::Written {
+    let knowledge = &recorded_knowledge;
+    if knowledge.definition.origin() == KnowledgeOrigin::Written {
         return Ok(non_reproducible(
             None,
             "written subject has no automated generation method".into(),
         ));
     }
-    let Some((entry, cmd_name, Some(cmd))) = pair.file.subject_producer() else {
+    let Some((entry, cmd_name, Some(cmd))) = knowledge.definition.subject_producer() else {
         return Ok(non_reproducible(
             None,
             "no command produces this subject".into(),
         ));
     };
     let prod_name = Some(cmd_name.to_owned());
-    let state = pair.state();
+    let state = knowledge.state();
     let Some(content) = &state.content else {
         return Ok(non_reproducible(
             prod_name,
@@ -203,7 +207,7 @@ fn reproduce_pair(
                 }
             }
         } else {
-            match resolver.version_of(pair, input) {
+            match resolver.version_of(knowledge, input) {
                 Ok(v) => v,
                 Err(e) => {
                     return Ok(non_reproducible(
@@ -213,8 +217,8 @@ fn reproduce_pair(
                 }
             }
         };
-        let target_pair = ws.resolve_ref(pair, input);
-        let target_name = target_pair
+        let target_knowledge = ws.resolve_ref(knowledge, input);
+        let target_name = target_knowledge
             .and_then(|p| p.subject_path.file_name())
             .map_or_else(|| "input".to_owned(), |n| n.to_string_lossy().into_owned());
         let dir = tmp.path().join("inputs").join(&name);
@@ -234,7 +238,7 @@ fn reproduce_pair(
             Some(inner) => materialized.join(inner),
             None => materialized,
         };
-        let resolved_id = target_pair.map_or_else(|| input.target.clone(), |p| p.id.clone());
+        let resolved_id = target_knowledge.map_or_else(|| input.target.clone(), |p| p.id.clone());
         run_inputs.push(RunInput {
             id: resolved_id,
             name,
@@ -248,7 +252,7 @@ fn reproduce_pair(
 
     let out_dir = tmp.path().join("out");
     std::fs::create_dir_all(&out_dir).map_err(|e| Error::io(&out_dir, e))?;
-    let file_name = pair.subject_path.file_name().map_or_else(
+    let file_name = knowledge.subject_path.file_name().map_or_else(
         || "subject".to_owned(),
         |n| n.to_string_lossy().into_owned(),
     );
@@ -302,16 +306,20 @@ fn reproduce_pair(
     std::fs::create_dir(&cache).map_err(|e| Error::io(&cache, e))?;
     let root = tmp.path().join("project");
     copy_worktree(layout.root(), &root)?;
-    if let Some(record) = &adopted {
+    if let Some(record) = adopted.as_ref().filter(|r| r.derivation.is_none()) {
         let path = root.join(&record.path);
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| Error::io(parent, e))?;
         }
         std::fs::write(&path, &record.definition).map_err(|e| Error::io(&path, e))?;
     }
-    let dir = root.join(Path::new(&pair.evid_rel).parent().unwrap_or(Path::new("")));
+    let dir = root.join(
+        Path::new(&knowledge.evid_rel)
+            .parent()
+            .unwrap_or(Path::new("")),
+    );
     let ctx = RunContext {
-        id: pair.id.clone(),
+        id: knowledge.id.clone(),
         root,
         dir,
         subject,
@@ -323,7 +331,7 @@ fn reproduce_pair(
     };
     crate::update::write_context(
         &ctx,
-        pair,
+        knowledge,
         cmd_name,
         run_record
             .and_then(|r| r.run.as_deref())
@@ -369,8 +377,8 @@ fn reproduce_pair(
     } else {
         Reproducibility::Mismatch { expected, actual }
     };
-    Ok(PairReproduction {
-        id: pair.id.clone(),
+    Ok(KnowledgeReproduction {
+        id: knowledge.id.clone(),
         command: prod_name,
         status,
     })

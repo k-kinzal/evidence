@@ -8,7 +8,7 @@ id = "schema-and-invariants"
 at = "lines:1-227"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
-  "code.evidence.assessment#lines:21-713",
+  "code.evidence.assessment#lines:21-722",
   "schema.asse",
 ]
 note = "Validates `.asse` v1 TOML serialization, single `[decision]` vs. multiple `[[decision]]` round-trips against `schemas/asse.schema.json`, and parser rejection of broken invariants or unfixed references."
@@ -19,8 +19,8 @@ at = "lines:229-402"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence.attachments#lines:282-333",
-  "code.evidence.store#lines:97-112",
+  "code.evidence.attachments#lines:274-325",
+  "code.evidence.store#lines:120-133",
 ]
 note = "Verifies that `<subject>.asse` recorded by `verify --record` retains evaluated snapshots across working-tree edits and `gc` without mutating Subject Ledger history, enabling independent external re-examination."
 

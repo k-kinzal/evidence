@@ -5,61 +5,61 @@ visibility = "public"
 
 [[evidence]]
 id = "fixture"
-at = "lines:1-81"
+at = "lines:1-82"
 from = ["spec.model#heading:## Claims and Citations", "code.evidence.project"]
-note = "A project whose entry `auth` cites one pair and names a space with a query, with helpers to pin it and read its state."
+note = "A project whose entry `auth` cites one piece of knowledge and names a space with a query, with helpers to pin it and read its state."
 
 [[evidence]]
 id = "a-new-entry-in-the-space-makes-the-pinned-entry-suspect-until-it-is-pinned-again"
-at = "lines:83-127"
+at = "lines:84-128"
 from = ["spec.freshness#heading:## The State of a Claim", "spec.freshness#heading:## Remembering a Judgment", "code.evidence.graph"]
-note = "A new entry selected by the query makes the claim and its pair suspect and is named; pinning records it and matches again. An entry added to a file already in the space counts too."
+note = "A new entry selected by the query makes the claim and its knowledge suspect and is named; pinning records it and matches again. An entry added to a file already in the space counts too."
 
 [[evidence]]
 id = "editing-or-removing-what-was-selected-changes-nothing"
-at = "lines:129-139"
+at = "lines:130-140"
 from = ["spec.freshness#heading:## The State of a Claim", "code.evidence.graph"]
 note = "Rewriting a selected subject or removing a selected entry leaves the claim matched."
 
 [[evidence]]
 id = "files-are-selected-by-directory-and-metadata"
-at = "lines:141-171"
+at = "lines:142-172"
 from = ["spec.interfaces#heading:### Claims and Citations", "code.evidence.graph"]
 note = "Spaces written with `dirs` and `[meta]` values notice only matching files, and an empty space draws a warning."
 
 [[evidence]]
 id = "files-without-an-id-keep-their-identity-when-they-are-first-recorded"
-at = "lines:173-185"
+at = "lines:174-186"
 from = ["spec.freshness#heading:## Remembering a Judgment", "code.evidence.graph"]
 note = "A selected file without an explicit id is pinned by its Ledger ID, so recording it does not look like an addition."
 
 [[evidence]]
 id = "changing-the-query-needs-a-new-pin"
-at = "lines:187-197"
+at = "lines:188-198"
 from = ["spec.freshness#heading:## Remembering a Judgment", "spec.freshness#heading:## The State of a Claim", "code.evidence.graph"]
 note = "A changed query is a changed definition: the claim is stale, not suspect."
 
 [[evidence]]
 id = "a-query-that-selects-no-definite-space-is-broken-and-cannot-be-pinned"
-at = "lines:199-217"
+at = "lines:200-218"
 from = ["spec.interfaces#heading:### Claims and Citations", "spec.freshness#heading:## The State of a Claim", "code.evidence.graph"]
 note = "Invalid GQL, a missing `RETURN`, `LIMIT`, scalar results, and other nodes make the entry broken and block its pin."
 
 [[evidence]]
 id = "a-command-cannot-take-a-query-as-input"
-at = "lines:219-235"
+at = "lines:220-236"
 from = ["spec.interfaces#heading:### Claims and Citations", "code.evidence.graph"]
 note = "A query in the `from` of an entry with `by` is rejected."
 
 [[evidence]]
 id = "selections-are-edges-of-the-graph-but-not-dependencies"
-at = "lines:237-259"
+at = "lines:238-260"
 from = ["spec.model#heading:## The Knowledge Graph", "code.evidence.graph"]
 note = "Selections appear as `SELECTS` edges, are invisible to other queries, and add no dependency."
 
 [[evidence]]
 id = "public-pins-are-encrypted-when-the-space-contains-a-sealed-definition"
-at = "lines:261-280"
+at = "lines:262-281"
 from = ["spec.model#heading:## The Knowledge Graph", "spec.model#heading:## Confidentiality", "code.evidence.graph"]
 note = "A space containing a sealed definition is pinned encrypted, while the subject stays public and the record gains no dependency."
 

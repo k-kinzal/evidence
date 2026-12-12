@@ -10,7 +10,7 @@ from = [
   "spec.extensions.wiki#heading:### The Scheduler",
   "spec.extensions#heading:## What Makes Something an Extension",
 ]
-note = "Agents declared in the configuration run one at a time in the project root, with logs under .evidence/wiki/logs and last runs in .evidence/wiki/agents.json, the wiki's own files."
+note = "Agents declared in the configuration run one at a time in the project root, with logs under .evidence-wiki/logs and last runs in .evidence-wiki/agents.json, the wiki's own files."
 
 [[evidence]]
 id = "limits"
@@ -28,65 +28,65 @@ note = "The record of an agent's last run (start, finish, exit, reason, log) and
 id = "records-file"
 at = "lines:64-91"
 from = "spec.extensions.wiki#heading:### The Scheduler"
-note = "Paths of the run records and logs, and reading and atomically writing .evidence/wiki/agents.json."
+note = "Paths of the run records and logs, and reading and atomically writing .evidence-wiki/agents.json."
 
 [[evidence]]
 id = "run"
-at = "lines:93-175"
+at = "lines:93-182"
 from = "spec.extensions.wiki#heading:### The Scheduler"
-note = "Runs an agent without a shell in the project root with standard input closed, its own env plus the server's variables and EVIDENCE_WIKI_AGENT, logging its output, killing it at its timeout, and recording the result."
+note = "Runs an agent without a shell in the project root with standard input closed, its own env plus the server's variables and EVIDENCE_WIKI_AGENT, logging its output to a newly created log file whose name is unique even for runs started in the same instant, killing it at its timeout, and recording the result."
 
 [[evidence]]
 id = "prune-logs"
-at = "lines:177-195"
+at = "lines:184-202"
 from = "spec.extensions.wiki#heading:### The Scheduler"
 note = "Formats the timeout and keeps only the latest 20 logs of an agent."
 
 [[evidence]]
 id = "last-log"
-at = "lines:197-208"
+at = "lines:204-215"
 from = "spec.extensions.wiki#heading:### The Scheduler"
 note = "The end of an agent's last log, for the agents page."
 
 [[evidence]]
 id = "scheduler-state"
-at = "lines:210-225"
+at = "lines:217-232"
 from = "spec.extensions.wiki#heading:### The Scheduler"
 note = "The scheduler state: agents, the run in progress, the queue, and when the server started."
 
 [[evidence]]
 id = "scheduler-control"
-at = "lines:227-371"
+at = "lines:234-378"
 from = "spec.extensions.wiki#heading:### The Scheduler"
 note = "Creates the scheduler, replaces the agent list when the configuration changes (taking effect without a restart), and queues a run on request."
 
 [[evidence]]
 id = "scheduler-status"
-at = "lines:278-311"
+at = "lines:285-318"
 from = "spec.extensions.wiki#heading:### The Scheduler"
 note = "Every agent with its interval, whether it runs or is queued, its next run, and its last run; and starting the background thread."
 
 [[evidence]]
 id = "scheduler-work"
-at = "lines:313-370"
+at = "lines:320-377"
 from = "spec.extensions.wiki#heading:### The Scheduler"
 note = "The background loop: queues agents that are due (or, at server start, those with at_start that never ran, are overdue, or have no interval) and runs one at a time."
 
 [[evidence]]
 id = "next-run"
-at = "lines:373-390"
+at = "lines:380-397"
 from = "spec.extensions.wiki#heading:### The Scheduler"
 note = "A run is due its interval after the agent last started, or after the server started if it never ran; without an interval only on request."
 
 [[evidence]]
 id = "tests"
-at = "lines:392-468"
+at = "lines:399-475"
 from = [
   "spec.extensions.wiki#heading:### The Scheduler",
-  "code.evidence-wiki.agents#lines:93-175",
-  "code.evidence-wiki.agents#lines:197-208",
+  "code.evidence-wiki.agents#lines:93-182",
+  "code.evidence-wiki.agents#lines:204-215",
   "code.evidence-wiki.agents#lines:64-91",
-  "code.evidence-wiki.agents#lines:373-390",
+  "code.evidence-wiki.agents#lines:380-397",
 ]
 note = "Unit tests: a run receives its environment, is logged and recorded, is killed at its timeout, and records a program that cannot start; runs are scheduled by interval and never without one."
 

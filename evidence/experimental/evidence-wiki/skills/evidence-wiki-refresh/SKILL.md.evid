@@ -17,7 +17,7 @@ id = "pages-to-refresh"
 at = "heading:## 1. Pages to refresh"
 from = [
   "spec.extensions.wiki#heading:### The Maintenance Report",
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
 ]
 note = "Takes stale and uncited pages from the report, broken before stale before uncited, three by default."
 

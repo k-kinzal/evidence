@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:14-20"
+at = "lines:1-20"
 from = "spec.extensions.assess#heading:## Coverage as a Check"
 note = "Module doc, imports of the assessment report types, the exit status of a failed check, and the context shared by the reports."
 
@@ -22,7 +22,7 @@ note = "Targets and the options --used, --from, --files, --broad, --min, and --l
 id = "choose-report"
 at = "lines:47-78"
 from = "spec.extensions.assess#heading:## Coverage as a Check"
-note = "Chooses the report: broad ranges, usage coverage, coverage in detail for a target that selects one pair, and otherwise one row per pair with a total."
+note = "Rejects a --min outside 0 to 100, then chooses the report: broad ranges, usage coverage, coverage in detail for a target that selects one piece of knowledge, and otherwise one row per piece of knowledge with a total."
 
 [[evidence]]
 id = "claim-coverage-detail"
@@ -32,7 +32,7 @@ from = [
   "spec.extensions.assess#heading:## Counted Lines",
   "spec.extensions.assess#heading:## Coverage as a Check",
 ]
-note = "Coverage of one pair: the matched share with and without broad entries, counts, a note when coverage is of an adopted version the working file differs from, broad ranges, segments or every line, and the state of each entry; fails below --min."
+note = "Coverage of one piece of knowledge: the matched share with and without broad entries, counts, a note when coverage is of an adopted version the working file differs from, broad ranges, segments or every line, and the state of each entry; fails below --min."
 
 [[evidence]]
 id = "percent-format"
@@ -54,7 +54,7 @@ from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
 ]
-note = "Claim coverage of several pairs as one row each and a total over all counted lines, with narrow shares; pairs whose coverage cannot be computed are skipped and counted. Inconsistent: every error is reported as a pair without a text subject."
+note = "Claim coverage of several pieces of knowledge as one row each, with every line under --lines, and a total over all counted lines with narrow shares. Subjects that are not text are skipped and counted; any other error is reported and fails the check, as does a matched share below --min."
 
 [[evidence]]
 id = "usage-report"
@@ -64,7 +64,7 @@ from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
 ]
-note = "Usage coverage of the targets, optionally restricted to the claims of --from pairs: rows per pair and per file, the total, broad citations, skipped non-text files with the claims citing them, unresolved citations, citations of other revisions, every line of a single file, and failure below --min of the used share over all targets."
+note = "Usage coverage of the targets, optionally restricted to the claims of the --from knowledge: rows per piece of knowledge and per file, the total, broad citations, skipped non-text files with the claims citing them, unresolved citations, citations of other revisions, every line of a single file, and failure when a named target cannot be counted or the matched share over all targets is below --min."
 
 [[evidence]]
 id = "broad-report"
@@ -73,7 +73,7 @@ from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
 ]
-note = "Lists the broad ranges of the targets and broad citations of them with the configured share and minimum. It fails when one exists or a pair cannot be counted, leaving out subjects that are not text."
+note = "Lists the broad ranges of the targets and broad citations of them with the configured share and minimum. It fails when one exists or a piece of knowledge cannot be counted, leaving out subjects that are not text."
 
 [[evidence]]
 id = "short-id"

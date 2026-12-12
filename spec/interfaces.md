@@ -1,7 +1,7 @@
 # Interfaces
 
 This chapter defines the surfaces through which the model of the earlier chapters is written
-down and operated. A pair definition can be written in an evidence file or supplied by a definition rule. How one participant runs evidence
+down and operated. A definition can be written in an evidence file or rendered by a template. How one participant runs evidence
 is written in configuration. Rust programs use `evidence-client` to operate on a project. The
 `evidence` command uses the same client and provides a terminal interface.
 
@@ -39,7 +39,7 @@ number syntax, trailing content, and nesting deeper than 256 levels.
 
 ## The Evidence File
 
-An evidence file is a TOML document holding the definition of exactly one pair. It is normally
+An evidence file is a TOML document holding the definition of exactly one piece of knowledge. It is normally
 named after its subject with `.evid` appended and sits beside it. Every evidence file begins by
 declaring `"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"`. It
 contains only what its author declares. Adopted versions, pins, and runs are kept in
@@ -48,7 +48,7 @@ never has to be rewritten to record what happened, and every change to it is a c
 definition.
 
 An evidence file may omit `id`; the Ledger issues an opaque `ev_<32hex>` identifier when the
-pair is first adopted, and move tracking preserves that Ledger ID if the file is later moved.
+knowledge is first adopted, and move tracking preserves that Ledger ID if the file is later moved.
 An omitted `visibility` inherits confidentiality from dependencies and the project's
 `store.encryption` default (enabled by default). Setting `visibility = "public"` requires all
 dependencies to be public; `visibility = "confidential"` stores encrypted snapshots using a
@@ -108,12 +108,12 @@ The subject of an evidence file is its own path without `.evid`, unless `subject
 path, relative to the evidence file's directory or absolute (`subject` must be non-empty and
 must not end with `.evid`). A subject outside the project is allowed but draws a warning
 (`subject-outside-project`), because a copy of the project alone does not contain it. Three
-uniqueness rules follow from the model, and each prevents a pair from having two answers to a
+uniqueness rules follow from the model, and each prevents a piece of knowledge from having two answers to a
 question that must have one:
 
 | Rule | Question with a single answer |
 |---|---|
-| a Ledger ID or explicit `id` alias identifies one pair | which history a record belongs to, since history is held per identifier |
+| a Ledger ID or explicit `id` alias identifies one piece of knowledge or template | which history a record belongs to, since history is held per identifier |
 | a subject is described by one effective definition | what the definition of this knowledge is |
 | at most one evidence entry declares `by` | what the present version of generated knowledge is: the version *its* command last produced |
 
@@ -136,9 +136,9 @@ not listed is an error, so a misspelt key cannot silently stop meaning anything.
 | contract | `schema` | optional structural JSON Schema contract: a file path string, an inline JSON Schema object table, or a boolean (`true` or `false`) |
 | confidentiality | `visibility` | optional: `"public"`, `"confidential"`, or `"local"`; omitted inherits from dependencies and `store.encryption` |
 | evidence | `evidence` | optional single `[evidence]` table or `[[evidence]]` array of tables (`id?`, `at?`, `from?`, `by?`, `note?`) |
-| definition rule | `definition_rule` | `"keyed-json"` interprets the current subject as a JSON object mapping stable keys to pair definitions |
+| template | `each` | optional `[each]` table (`from`, `key` or `by`, `id?`): the document becomes a template that renders the other keys once per keyed item of `from`, substituting `${/pointer}` placeholders |
 | generation | `commands` | optional `[commands.<name>]` command lifecycle definitions referenced by `evidence[].by` |
-| metadata | `meta` | optional generic `[meta]` table opaque to Evidence Core; ignored by the freshness of its own pair and by fingerprints; a query can compare its values |
+| metadata | `meta` | optional generic `[meta]` table opaque to Evidence Core; ignored by the freshness of its own knowledge and by fingerprints; a query can compare its values |
 
 #### Subject Schema Validation
 
@@ -159,7 +159,7 @@ preparation):
 - **Enforcement**: automated commands validate candidate outputs before `[commands.<name>.verify]`
   and adoption, failing the run on violation and keeping the previous adopted version. Manual
   (editable) subjects are checked during `status` and validation, reporting `subject-schema`
-  diagnostics (capped at 20 violations per validation) and marking the pair `broken`.
+  diagnostics (capped at 20 violations per validation) and marking the knowledge `broken`.
 
 ### Productions
 
@@ -237,7 +237,7 @@ exact captured input versions rather than reading mutable working files directly
 | `{input.NAME}` | a read-only copy of input `NAME` at the captured version |
 | `{input.NAME.snapshot}` | the snapshot ID of input `NAME` |
 | `{root}`, `{dir}`, `{id}` | the project root, the evidence file's directory, the Ledger evidence ID |
-| `{cache}` | a persistent cache directory for this pair |
+| `{cache}` | a persistent cache directory for this piece of knowledge |
 | `{context}` | a JSON file describing the run and the versions used |
 | `{env.NAME}` | the environment variable `NAME`; a run fails if it is unset |
 | `{locate.KEY}` | in `reproduce.run` only: the recorded locator value `KEY` |
@@ -260,7 +260,7 @@ recorded.
 
 `{env.NAME}` is allowed in commands and rejected in `reproduce.locate` values. Command
 arguments are expanded at run time and not recorded, whereas locator values are recorded after
-the run and published with the pair. Environment variables often hold credentials, and AGENTS.md
+the run and published with the knowledge. Environment variables often hold credentials, and AGENTS.md
 requires that confidential data not leak through derived records.
 
 ### Claims and Citations
@@ -298,12 +298,12 @@ Target resolution follows a fixed order:
    subject path, or project-relative `.evid` path.
 
 A reference to an unknown target is an error (`unknown-ref`), unless it is fixed to a
-`revision`. A fixed revision names content rather than a live pair, and stays meaningful after
-the pair is removed.
+`revision`. A fixed revision names content rather than live knowledge, and stays meaningful after
+the knowledge is removed.
 
 A **query** is a table `{ query = "..." }` in the list form of `from`. It is written in GQL and
 asked of the knowledge graph without its `SELECTS` edges. Every value it
-returns must be an `Evidence` node (a pair) or a `Claim` node (a manual entry), so `RETURN`
+returns must be an `Evidence` node (a piece of knowledge) or a `Claim` node (a manual entry), so `RETURN`
 decides whether a new file or a new entry counts as an addition. `LIMIT` is rejected, because it
 would choose a part of the space for reasons unrelated to its meaning. A query that cannot be
 evaluated makes its entry broken (`query-invalid`). One that selects nothing draws a warning
@@ -312,8 +312,8 @@ evaluated makes its entry broken (`query-invalid`). One that selects nothing dra
 | Space | Query |
 |---|---|
 | every entry that cites `req` | `MATCH (c:Claim)-[:CITES]->(:Evidence {id: 'req'}) RETURN c` |
-| every pair whose subject is under `docs/adr` | `MATCH (e:Evidence) WHERE 'docs/adr' IN e.dirs RETURN e` |
-| every pair its author marked | `MATCH (e:Evidence) WHERE 'auth' IN e.meta.tags RETURN e` |
+| all knowledge whose subject is under `docs/adr` | `MATCH (e:Evidence) WHERE 'docs/adr' IN e.dirs RETURN e` |
+| all knowledge its author marked | `MATCH (e:Evidence) WHERE 'auth' IN e.meta.tags RETURN e` |
 
 Core gives no meaning to `[meta]`. A query compares the values it names, as a `json` selector
 picks a value out of a document Core does not understand. An entry with `by` cannot use a query.
@@ -425,14 +425,14 @@ flowchart LR
     file -- errors --> out
     file -- ok --> project{"project rules<br/><i>fits the project?</i>"}
     project -- errors --> broken["part of the project,<br/>reported as broken"]
-    project -- ok --> pair["part of the project"]
+    project -- ok --> knowledge["part of the project"]
 ```
 
 | Layer | Checks | Examples of codes |
 |---|---|---|
 | schema | TOML syntax; the published JSON Schema (`evid.schema.json`): required `"$schema"` and unknown keys, types, shorthand and object forms of selectors and references, line ranges, durations, snapshot IDs | `toml`, `schema` |
-| file rules | rules within one file that a schema cannot express: supported `$schema` URL, valid IDs, `subject` not ending in `.evid`, single automated subject producer, `at` forbidden with `by`, `from` required for manual entries, named `from` only with `by`, queries only without `by`, unique entry keys and input names, known `by` commands, `reproduce.locate` required for `reproduce.run`, valid placeholders | `version`, `id`, `subject`, `evidence`, `command`, `command-unused`, `duplicate`, `subject-writers`, `reproduce-locate`, `reproduce-placeholder`, `placeholder`, `reference`, `run` |
-| project rules | rules involving other files and present content: unique IDs/aliases and subjects, known references, no self-input, acyclic command inputs, valid subject schemas, resolvable claims, programs on `PATH` | `duplicate-id`, `duplicate-subject`, `unknown-ref`, `self-input`, `cycle`, `schema-file`, `schema-definition`, `subject-schema`, `claim-broken`, `program-not-found`, `missing-subject`, `input-not-ready`, `query-empty` |
+| file rules | rules within one file that a schema cannot express: supported `$schema` URL, valid IDs, `subject` not ending in `.evid`, single automated subject producer, `at` forbidden with `by`, `from` required for manual entries, named `from` only with `by`, queries only without `by`, unique entry keys and input names, known `by` commands, `reproduce.locate` required for `reproduce.run`, valid placeholders, a valid `[each]` and a template that renders a valid definition for any item | `version`, `id`, `subject`, `evidence`, `command`, `command-unused`, `duplicate`, `subject-writers`, `reproduce-locate`, `reproduce-placeholder`, `placeholder`, `reference`, `run`, `template` |
+| project rules | rules involving other files and present content: unique IDs/aliases and subjects, known references, no self-input, acyclic command inputs, valid subject schemas, resolvable claims, programs on `PATH`, templates whose input yields valid items and definitions | `duplicate-id`, `duplicate-subject`, `unknown-ref`, `self-input`, `cycle`, `schema-file`, `schema-definition`, `subject-schema`, `claim-broken`, `program-not-found`, `missing-subject`, `input-not-ready`, `query-empty`, `template` |
 
 The JSON Schemas in `schemas/` are generated from the types Core reads, so an editor that
 validates against them and Evidence agree on what is well formed.
@@ -441,7 +441,7 @@ A file that fails the first two layers cannot be read as a definition at all. It
 the project, and its ID is unknown to the files that cite it. A later layer is not reported until
 the earlier one passes, since its findings about a misread file would be noise. A file that
 passes both layers but does not fit the project is still part of the graph. Its problems are
-reported where they occur, as a broken claim or pair in [the state of a pair](freshness.md), so
+reported where they occur, as a broken claim or piece of knowledge in [the state of knowledge](freshness.md), so
 that one bad citation does not hide the rest of the definition. A cycle among inputs is the
 exception that stops work: no order of generation exists, so `update` refuses to run.
 
@@ -488,7 +488,7 @@ effective value comes from.
 ### What Belongs in Configuration
 
 Configuration decides how one participant works: where objects are kept, how much runs in
-parallel, which peers exist, who is recorded as the author. It never decides what a pair is. The
+parallel, which peers exist, who is recorded as the author. It never decides what a piece of knowledge is. The
 method, the inputs, the manual citations, the structural schema, and the visibility a subject
 requires are written in the evidence file, where they are shared and recorded. A value that
 varies by machine appears in a definition only as a placeholder resolved at run time.
@@ -497,7 +497,7 @@ Configuration therefore changes no method's identity and no run's result.
 | Section | Keys | Concern |
 |---|---|---|
 | `[user]` | `name` | who is recorded as the author of pins and records |
-| `[execution]` | `jobs`, `timeout` | parallel pairs (default: the number of CPUs; `--jobs` overrides) and the default time limit of a command (default: none) |
+| `[execution]` | `jobs`, `timeout` | pieces of knowledge run in parallel (default: the number of CPUs; `--jobs` overrides) and the default time limit of a command (default: none) |
 | `[store]` | `path`, `encryption` | the object store directory (default `.evidence/objects`) and whether new snapshots are encrypted (default `true`) |
 | `[discovery]` | `ignore` | additional gitignore-style patterns of paths that are not part of the project |
 | `[remote.NAME]` | `url` | a peer: a path, a `tls://HOST[:PORT]` URL, or a loopback `tcp://` URL |
@@ -571,9 +571,9 @@ their history, and are defined in [The Ledger](ledger.md).
 | `update [TARGET…]` | brings the targets, or the whole project, up to date in dependency order ([Updating](updating.md)); `--force`, `--isolated`, `--offline`, `--branch`, `--dry-run`, `--jobs` |
 | `update --pin TARGET…` | pins the targets instead of running anything: their manual evidence entries, or the present content of a subject without manual entries |
 | `reproduce [TARGET…]` | re-executes recorded commands in an isolated scratch workspace against recorded inputs and verifies content identity ([Reproduction](reproduction.md)) |
-| `status` | every pair whose state is not `ok` with its reasons, then the diagnostics, Ledger notices, and interrupted adoptions |
+| `status` | all knowledge whose state is not `ok` with its reasons, then the diagnostics, Ledger notices, and interrupted adoptions |
 | `config list\|get\|set\|path` | the effective configuration, one value, a change to one layer, the files of the layers |
-| `log ID` | the history of a pair |
+| `log ID` | the history of a piece of knowledge |
 | `diff ID[@VERSION] [OTHER]` | the difference between two versions, or a version and the working copy |
 | `revert ID[@VERSION]` | restores an earlier version by recording a new one |
 | `branch`, `switch`, `merge`, `resolve` | lists, creates, and deletes branches, changes branch, integrates another branch, settles a conflict |
@@ -585,12 +585,13 @@ nothing into `.evidence/`.
 
 ### Targets
 
-A target names pairs. It is tried first as a Ledger ID, explicit `id` alias, project-relative
+A target names pieces of knowledge. It is tried first as a Ledger ID, explicit `id` alias, project-relative
 subject path, or project-relative `.evid` path. Otherwise it is resolved as a path relative to
-the working directory: the path of a subject or of an evidence file selects that pair, and a
-directory selects every pair whose subject or evidence file lies beneath it. A target that
+the working directory: the path of a subject or of an evidence file selects that knowledge, and a
+directory selects all knowledge whose subject or evidence file lies beneath it. A template, named
+by its evidence ID, alias, or document path, selects all knowledge it renders. A target that
 selects nothing is an error. With `--pin`, `TARGET#ENTRY` selects one manual evidence entry by
-its explicit `id` or derived key. The commands of the Ledger name pairs by evidence ID only,
+its explicit `id` or derived key. The commands of the Ledger name knowledge by evidence ID only,
 optionally with `@VERSION`. History is kept per identifier, and a path says only where a
 subject is now.
 
@@ -616,7 +617,7 @@ reasons indented beneath. With `--json`, a command writes at most one JSON docum
 holding the version of the output shapes and one payload under a key named after what it holds:
 
 ```json
-{ "version": 1, "status": { "pairs": [], "diagnostics": [], "pending_adoptions": 0, "distributed": [] } }
+{ "version": 1, "status": { "knowledge": [], "diagnostics": [], "pending_adoptions": 0, "distributed": [] } }
 ```
 
 A command that fails with `--json` writes `{"version": 1, "error": {"message": "…"}}` to

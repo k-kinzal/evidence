@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "intro"
 at = "lines:1-6"
-from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:187-214"]
+from = ["spec.ledger#heading:### Merging and Conflicts", "code.evidence.distributed.merge#lines:196-223"]
 note = "Branches conflict only when both change the same lines of a subject or the same value of an evidence file differently, as the merge table and the three-way rule state."
 
 [[evidence]]
@@ -15,12 +15,12 @@ at = "lines:8-45"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:61-114",
-  "code.evidence-cli.commands#lines:428-437",
-  "code.evidence.distributed.worktree#lines:2324-2426",
-  "code.evidence.distributed.worktree#lines:723-735",
-  "code.evidence.distributed.merge#lines:555-578",
-  "test.evidence-cli.distributed#lines:1600-1697",
+  "code.evidence-cli.commands#lines:68-121",
+  "code.evidence-cli.commands#lines:439-448",
+  "code.evidence.distributed.worktree#lines:2530-2629",
+  "code.evidence.distributed.worktree#lines:731-743",
+  "code.evidence.distributed.merge#lines:606-629",
+  "test.evidence-cli.distributed#lines:1602-1699",
 ]
 note = "Edits of the same line on two branches make `evidence merge` print `conflict  ID  unresolved subject` and exit 1, with the conflict confined to that ID, as the merge, the conflict issue and its output show and the overlapping-edits test verifies."
 
@@ -30,14 +30,14 @@ at = "heading:### What a Conflict Looks Like"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.merge#lines:113-145",
-  "code.evidence.distributed.worktree#lines:1719-1760",
-  "code.evidence.distributed.inspect#lines:72-124",
-  "code.evidence.distributed.inspect#lines:350-443",
-  "code.evidence.distributed.inspect#lines:471-505",
-  "code.evidence-cli.commands#lines:469-496",
-  "code.evidence.distributed.worktree#lines:2080-2119",
-  "test.evidence-cli.distributed#lines:1600-1697",
+  "code.evidence.distributed.merge#lines:120-154",
+  "code.evidence.distributed.worktree#lines:1891-1904",
+  "code.evidence.distributed.inspect#lines:73-143",
+  "code.evidence.distributed.inspect#lines:403-501",
+  "code.evidence.distributed.inspect#lines:535-569",
+  "code.evidence-cli.commands#lines:480-522",
+  "code.evidence.distributed.worktree#lines:2272-2311",
+  "test.evidence-cli.distributed#lines:1602-1699",
 ]
 note = "A conflict keeps the working files, appears in `status` as `unresolved concurrent versions` and in `log` as a `conflict` record with both sides as parents, `diff` of a conflict compares each side with the base, and creating a branch is refused until it is resolved, as the conflict record, diff of a conflict and branch creation implement."
 
@@ -46,11 +46,11 @@ id = "resolving-with-markers"
 at = "heading:### Resolving with Conflict Markers"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:61-114",
-  "code.evidence.distributed.worktree#lines:2578-2660",
+  "code.evidence-cli.commands#lines:68-121",
+  "code.evidence.distributed.worktree#lines:2777-2864",
   "code.span-select.markdown#lines:67-69",
-  "code.evidence.distributed.mod#lines:255-288",
-  "test.evidence-cli.distributed#lines:1600-1697",
+  "code.evidence.distributed.mod#lines:285-318",
+  "test.evidence-cli.distributed#lines:1602-1699",
 ]
 note = "`evidence resolve ID` writes each side's whole subject between `<<<<<<< evidence VERSION` and `>>>>>>>`, duplicated headings break the claims meanwhile, and pinning the combined text records a `resolve` on the conflict, as marker writing, heading selection and pinning implement."
 
@@ -59,10 +59,10 @@ id = "evidence-file-conflict"
 at = "lines:197-216"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.merge#lines:216-243",
-  "code.evidence.distributed.merge#lines:245-295",
-  "test.evidence.distributed.merge#lines:146-226",
-  "test.evidence-cli.distributed#lines:1740-1790",
+  "code.evidence.distributed.merge#lines:225-258",
+  "code.evidence.distributed.merge#lines:260-310",
+  "test.evidence.distributed.merge#lines:148-228",
+  "test.evidence-cli.distributed#lines:1742-1792",
 ]
 note = "A merge of disjoint changes is clean, while different values of the same definition key make a conflict named after that key, such as `title`, as the per-value definition merge implements and its tests verify."
 
@@ -71,10 +71,10 @@ id = "taking-one-side"
 at = "heading:### Taking One Side"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.mod#lines:364-393",
-  "code.evidence.distributed.worktree#lines:2452-2513",
-  "code.evidence-cli.commands#lines:61-114",
-  "test.evidence-cli.distributed#lines:945-1002",
+  "code.evidence.distributed.mod#lines:396-425",
+  "code.evidence.distributed.worktree#lines:2655-2712",
+  "code.evidence-cli.commands#lines:68-121",
+  "test.evidence-cli.distributed#lines:946-1003",
 ]
 note = "`resolve --take ours|theirs|VERSION` writes the chosen side and records the resolution at once, printing `Resolved ID at VERSION.`; `ours` is the version the working files hold, as the resolve command implements and the resolving test verifies."
 
@@ -83,9 +83,9 @@ id = "combining-by-hand"
 at = "lines:244-319"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:2578-2660",
-  "code.evidence.distributed.inspect#lines:183-249",
-  "test.evidence-cli.distributed#lines:1740-1790",
+  "code.evidence.distributed.worktree#lines:2777-2864",
+  "code.evidence.distributed.inspect#lines:218-286",
+  "test.evidence-cli.distributed#lines:1742-1792",
 ]
 note = "For a definition conflict, `resolve` writes each side as commented lines labelled with its version above the combined definition, and a plain update records the edited definition as a `resolve` on the conflict listing the changed key, as marker writing and capture implement and the definition-conflict test verifies."
 
@@ -94,8 +94,8 @@ id = "ways-to-resolve"
 at = "lines:321-327"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.mod#lines:364-393",
-  "code.evidence.distributed.worktree#lines:2578-2660",
+  "code.evidence.distributed.mod#lines:396-425",
+  "code.evidence.distributed.worktree#lines:2777-2864",
 ]
 note = "Summarizes the three ways to settle a conflict, markers then pin for a subject, markers then update for a definition, or taking one side, as the spec's conflict resolution describes."
 

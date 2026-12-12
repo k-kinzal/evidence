@@ -168,7 +168,7 @@ fn usage_coverage_follows_selected_ranges() {
     let u = &p.json(&["coverage", "--used", "lib"])["usage"];
     assert_eq!(u["counts"]["unused"], 2);
 
-    // Only the entries of the given pairs count.
+    // Only the entries of the given knowledge count.
     let u = &p.json(&["coverage", "--used", "source", "--from", "lib"])["usage"];
     assert_eq!(u["counts"]["matched"], 0);
     p.cmd(&["coverage", "--used", "source", "--min", "50"])
@@ -249,7 +249,7 @@ fn usage_prints_the_selected_file_and_applies_the_aggregate_minimum() {
     ])
     .assert()
     .success()
-    .stdout(predicate::str::contains("total (2 pairs)"))
+    .stdout(predicate::str::contains("total (2 subjects)"))
     .stdout(predicate::str::contains("a.txt"))
     .stdout(predicate::str::contains("b.txt"))
     .stdout(predicate::str::contains("page#three"))
@@ -276,12 +276,12 @@ fn subject_totals_count_covered_lines_and_report_skipped_directory_subjects() {
         .assert()
         .code(1)
         .stdout(predicate::str::contains("12.8%"))
-        .stdout(predicate::str::contains("total (2 pairs)"))
-        .stdout(predicate::str::contains("skipped 1 pair(s)"));
+        .stdout(predicate::str::contains("total (2 subjects)"))
+        .stdout(predicate::str::contains("skipped 1 subject(s)"));
     p.cmd(&["coverage", "page", "source", "lib", "--min", "12"])
         .assert()
         .success()
-        .stdout(predicate::str::contains("total (2 pairs)"));
+        .stdout(predicate::str::contains("total (2 subjects)"));
 }
 
 #[test]

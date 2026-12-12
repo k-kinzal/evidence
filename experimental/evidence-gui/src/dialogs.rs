@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use anyhow::{Context as _, Result, bail, ensure};
 use evidence_assess::{Assess, Provider};
-use evidence_client::{AddOptions, Layer, Template};
+use evidence_client::{AddOptions, Layer, Scaffold};
 use gpui::{
     AnyElement, Context, Focusable, FontWeight, Window, div, point, prelude::*, px, relative, rgb,
     rgba,
@@ -386,13 +386,13 @@ impl Workbench {
             checks: vec![("Use standard output as the subject", false)], preview: false, danger: false,
         }, |values, checks, _| {
             let subject = required(&values[0], "Enter a subject path.")?;
-            let template = Template::parse(values[1].trim()).context("Choose authored, source, or derived.")?;
+            let scaffold = Scaffold::parse(values[1].trim()).context("Choose authored, source, or derived.")?;
             let command = if values[5].trim().is_empty() { Vec::new() } else {
                 serde_json::from_str(&values[5]).context("Enter the command as a JSON array of strings.")?
             };
             Ok(Operation::Add(Box::new(AddOptions {
                 subject: PathBuf::from(subject),
-                template, id: optional(&values[2]), title: optional(&values[3]),
+                scaffold, id: optional(&values[2]), title: optional(&values[3]),
                 evid: optional(&values[4]).map(PathBuf::from), run: command, stdout: checks[0],
                 inputs: values[6].split_whitespace().map(str::to_owned).collect(),
                 interval: optional(&values[7]), tags: values[8].split_whitespace().map(str::to_owned).collect(),

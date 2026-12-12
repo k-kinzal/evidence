@@ -16,7 +16,7 @@ actions!(
         Initialize,
         CloneProject,
         RevealProject,
-        AddPair,
+        AddKnowledge,
         UpdateProject,
         NewBranch,
         ConfigurePeer,
@@ -33,12 +33,12 @@ actions!(
         ShowHistory,
         ShowCoverage,
         ShowAssessments,
-        UpdatePair,
-        PinPair,
+        UpdateKnowledge,
+        PinKnowledge,
         Impact,
         WorkingDiff,
-        ComparePair,
-        CopyPairId,
+        CompareKnowledge,
+        CopyKnowledgeId,
         Minimize,
         Zoom,
         FullScreen,
@@ -63,7 +63,7 @@ struct OpenRecent(PathBuf);
 
 #[derive(Clone, PartialEq, Action)]
 #[action(namespace = desktop, no_json)]
-enum PairAction {
+enum KnowledgeAction {
     Impact(String),
     Update(String),
     Pin(String),
@@ -171,7 +171,7 @@ fn application_menus(recent: &[PathBuf]) -> Vec<Menu> {
             "Project",
             vec![
                 MenuItem::action("Update Project…", UpdateProject),
-                MenuItem::action("Add Evidence…", AddPair),
+                MenuItem::action("Add Evidence…", AddKnowledge),
                 MenuItem::separator(),
                 MenuItem::action("New Branch…", NewBranch),
                 MenuItem::action("Configure Peer…", ConfigurePeer),
@@ -180,7 +180,7 @@ fn application_menus(recent: &[PathBuf]) -> Vec<Menu> {
             ],
         ),
         menu(
-            "Pair",
+            "Evidence",
             vec![
                 submenu(
                     "Inspect",
@@ -196,14 +196,14 @@ fn application_menus(recent: &[PathBuf]) -> Vec<Menu> {
                     "Compare",
                     vec![
                         MenuItem::action("Against Working Copy…", WorkingDiff),
-                        MenuItem::action("Choose Versions…", ComparePair),
+                        MenuItem::action("Choose Versions…", CompareKnowledge),
                     ],
                 ),
                 MenuItem::action("Show Downstream Impact…", Impact),
                 MenuItem::separator(),
-                MenuItem::action("Update Pair…", UpdatePair),
-                MenuItem::action("Pin Evidence…", PinPair),
-                MenuItem::action("Copy Evidence ID", CopyPairId),
+                MenuItem::action("Update Evidence…", UpdateKnowledge),
+                MenuItem::action("Pin Evidence…", PinKnowledge),
+                MenuItem::action("Copy Evidence ID", CopyKnowledgeId),
             ],
         ),
         menu(
@@ -337,12 +337,12 @@ impl Workbench {
                         ),
                         RevisionAction::Revert { .. } => {}
                     }))
-                    .on_action(cx.listener(|v, a: &PairAction, w, cx| match a {
-                        PairAction::Impact(id) => v.show_impact(id.clone(), cx),
-                        PairAction::Update(id) => v.update_form(Some(id.clone()), None, w, cx),
-                        PairAction::Pin(id) => v.pin_form(id.clone(), w, cx),
-                        PairAction::Compare(id) => v.compare_form(id.clone(), w, cx),
-                        PairAction::WorkingDiff(id) => v.show_diff(id.clone(), None, cx),
+                    .on_action(cx.listener(|v, a: &KnowledgeAction, w, cx| match a {
+                        KnowledgeAction::Impact(id) => v.show_impact(id.clone(), cx),
+                        KnowledgeAction::Update(id) => v.update_form(Some(id.clone()), None, w, cx),
+                        KnowledgeAction::Pin(id) => v.pin_form(id.clone(), w, cx),
+                        KnowledgeAction::Compare(id) => v.compare_form(id.clone(), w, cx),
+                        KnowledgeAction::WorkingDiff(id) => v.show_diff(id.clone(), None, cx),
                     }))
             })
             .when(selected, |root| {
@@ -360,12 +360,12 @@ impl Workbench {
                             v.show_impact(id, cx);
                         }
                     }))
-                    .on_action(cx.listener(|v, _: &ComparePair, w, cx| {
+                    .on_action(cx.listener(|v, _: &CompareKnowledge, w, cx| {
                         if let Some(id) = v.selected.clone() {
                             v.compare_form(id, w, cx);
                         }
                     }))
-                    .on_action(cx.listener(|v, _: &CopyPairId, _, cx| {
+                    .on_action(cx.listener(|v, _: &CopyKnowledgeId, _, cx| {
                         if let Some(id) = v.selected.clone() {
                             Self::copy(id, cx);
                         }
@@ -412,15 +412,15 @@ impl Workbench {
                 }))
             })
             .when(edit && worktree, |root| {
-                root.on_action(cx.listener(|v, _: &AddPair, w, cx| v.add_form(w, cx)))
+                root.on_action(cx.listener(|v, _: &AddKnowledge, w, cx| v.add_form(w, cx)))
             })
             .when(edit && known, |root| {
-                root.on_action(cx.listener(|v, _: &PinPair, w, cx| {
+                root.on_action(cx.listener(|v, _: &PinKnowledge, w, cx| {
                     if let Some(id) = v.selected.clone() {
                         v.pin_form(id, w, cx);
                     }
                 }))
-                .on_action(cx.listener(|v, _: &UpdatePair, w, cx| {
+                .on_action(cx.listener(|v, _: &UpdateKnowledge, w, cx| {
                     if let Some(id) = v.selected.clone() {
                         v.update_form(Some(id), None, w, cx);
                     }
@@ -450,7 +450,7 @@ impl Workbench {
         cx.notify();
     }
 
-    pub(crate) fn pair_menu(
+    pub(crate) fn knowledge_menu(
         &mut self,
         id: String,
         at: Point<Pixels>,
@@ -500,12 +500,18 @@ impl Workbench {
                 true,
             ),
             submenu("Inspect", views),
-            MenuItem::action("Show Downstream Impact…", PairAction::Impact(id.clone())),
+            MenuItem::action(
+                "Show Downstream Impact…",
+                KnowledgeAction::Impact(id.clone()),
+            ),
             submenu(
                 "Compare",
                 vec![
-                    MenuItem::action("Against Working Copy…", PairAction::WorkingDiff(id.clone())),
-                    MenuItem::action("Choose Versions…", PairAction::Compare(id.clone())),
+                    MenuItem::action(
+                        "Against Working Copy…",
+                        KnowledgeAction::WorkingDiff(id.clone()),
+                    ),
+                    MenuItem::action("Choose Versions…", KnowledgeAction::Compare(id.clone())),
                 ],
             ),
             submenu("Copy", copy),
@@ -513,8 +519,8 @@ impl Workbench {
         if entry.is_some() && self.editable() && !ws.bare {
             items.extend([
                 MenuItem::separator(),
-                MenuItem::action("Update Pair…", PairAction::Update(id.clone())),
-                MenuItem::action("Pin Evidence…", PairAction::Pin(id.clone())),
+                MenuItem::action("Update Evidence…", KnowledgeAction::Update(id.clone())),
+                MenuItem::action("Pin Evidence…", KnowledgeAction::Pin(id.clone())),
             ]);
         }
         self.open_popup(items, at, window, cx);
@@ -1023,8 +1029,8 @@ mod tests {
 
     #[test]
     fn keyboard_navigation_skips_unavailable_revision_targets() {
-        let compare = RevisionAction::Compare("pair@parent".into(), Some("pair@version".into()));
-        let other = RevisionAction::Compare("pair@other".into(), Some("pair@version".into()));
+        let compare = RevisionAction::Compare("note@parent".into(), Some("note@version".into()));
+        let other = RevisionAction::Compare("note@other".into(), Some("note@version".into()));
         let items = [
             MenuItem::separator().owned(),
             MenuItem::action("Other parent", other).owned(),

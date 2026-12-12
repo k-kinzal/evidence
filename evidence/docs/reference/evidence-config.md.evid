@@ -27,14 +27,14 @@ at = "lines:16-43"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Strict Validation",
-  "code.evidence.layout#lines:26-54",
-  "code.evidence.layout#lines:67-199",
-  "code.evidence.layout#lines:124-139",
-  "code.evidence.layout#lines:289-300",
-  "code.evidence-cli.commands#lines:498-580",
-  "code.evidence.project#lines:69-84",
-  "test.evidence-cli.cli#lines:594-635",
-  "test.evidence-cli.cli#lines:298-346",
+  "code.evidence.layout#lines:26-55",
+  "code.evidence.layout#lines:68-214",
+  "code.evidence.layout#lines:127-143",
+  "code.evidence.layout#lines:296-307",
+  "code.evidence-cli.commands#lines:524-606",
+  "code.evidence.project#lines:82-106",
+  "test.evidence-cli.cli#lines:597-638",
+  "test.evidence-cli.cli#lines:301-349",
 ]
 note = "The layers and their files, the environment sections, the global-only view outside a project, and strict validation that `status` reports as a diagnostic follow the spec's configuration sections and the Core's loader, and the CLI tests check the precedence and the diagnostic."
 
@@ -44,16 +44,16 @@ at = "heading:## Commands"
 from = [
   "spec.interfaces#heading:### Writing Configuration",
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence-cli.commands#lines:499-521",
-  "code.evidence-cli.commands#lines:523-535",
-  "code.evidence-cli.commands#lines:536-557",
-  "code.evidence-cli.commands#lines:498-580",
-  "code.evidence.layout#lines:141-163",
-  "code.evidence.layout#lines:165-198",
-  "code.evidence.layout#lines:302-354",
+  "code.evidence-cli.commands#lines:525-547",
+  "code.evidence-cli.commands#lines:549-561",
+  "code.evidence-cli.commands#lines:562-583",
+  "code.evidence-cli.commands#lines:524-606",
+  "code.evidence.layout#lines:145-167",
+  "code.evidence.layout#lines:169-213",
+  "code.evidence.layout#lines:309-374",
   "code.evidence.format.config#lines:10-42",
-  "test.evidence-cli.cli#lines:594-635",
-  "test.evidence-cli.cli#lines:637-717",
+  "test.evidence-cli.cli#lines:597-638",
+  "test.evidence-cli.cli#lines:640-720",
 ]
 note = "`list` prints only explicitly set values, `get` prints one value or exits 1, `set` writes one layer after validating and keeps formatting, and `path` lists the layer files, as the CLI and the Core's layered configuration implement and the CLI tests check."
 
@@ -63,8 +63,8 @@ at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Writing Configuration",
   "code.evidence-cli.cli#lines:141-169",
-  "code.evidence-cli.commands#lines:536-557",
-  "test.evidence-cli.cli#lines:637-717",
+  "code.evidence-cli.commands#lines:562-583",
+  "test.evidence-cli.cli#lines:640-720",
 ]
 note = "`--show-origin`, `--global` (exclusive with `--local`, required outside a project), and `--local` are the clap options of `list` and `set`."
 
@@ -88,23 +88,23 @@ id = "output"
 at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:499-521",
-  "code.evidence-cli.commands#lines:523-535",
-  "code.evidence-cli.commands#lines:536-557",
-  "code.evidence-cli.commands#lines:498-580",
-  "test.evidence-cli.cli#lines:637-717",
+  "code.evidence-cli.commands#lines:525-547",
+  "code.evidence-cli.commands#lines:549-561",
+  "code.evidence-cli.commands#lines:562-583",
+  "code.evidence-cli.commands#lines:524-606",
+  "test.evidence-cli.cli#lines:640-720",
 ]
-note = "`Set KEY in FILE`, the `path` lines with `(not present)`, and the JSON keys `config`, `value`, and `files` (nothing for `set`) are what the CLI prints, as the path test checks."
+note = "`Set KEY in FILE`, the `path` lines with `(not present)`, and the JSON keys `config` (for `list` and for `set`, with `key` and `path`), `value`, and `files` are what the CLI prints, as the path test checks."
 
 [[evidence]]
 id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:523-535",
-  "code.evidence-cli.commands#lines:536-557",
-  "test.evidence-cli.cli#lines:594-635",
-  "test.evidence-cli.cli#lines:637-717",
+  "code.evidence-cli.commands#lines:549-561",
+  "code.evidence-cli.commands#lines:562-583",
+  "test.evidence-cli.cli#lines:597-638",
+  "test.evidence-cli.cli#lines:640-720",
 ]
 note = "Exit 1 for `get` of an unset key and 2 for an invalid value, failed validation, or `set` outside a project without `--global`, per the exit status table and the CLI tests."
 
@@ -114,14 +114,14 @@ at = "heading:## Examples"
 from = [
   "spec.interfaces#heading:### Writing Configuration",
   "spec.interfaces#heading:### Strict Validation",
-  "code.evidence-cli.commands#lines:499-521",
-  "code.evidence-cli.commands#lines:523-535",
-  "code.evidence.layout#lines:302-354",
+  "code.evidence-cli.commands#lines:525-547",
+  "code.evidence-cli.commands#lines:549-561",
+  "code.evidence.layout#lines:309-374",
   "code.evidence.validate#lines:59-82",
   "code.evidence-ledger.transport.mod",
-  "test.evidence-cli.cli#lines:594-635",
-  "test.evidence-cli.cli#lines:637-717",
-  "test.evidence-cli.cli#lines:298-346",
+  "test.evidence-cli.cli#lines:597-638",
+  "test.evidence-cli.cli#lines:640-720",
+  "test.evidence-cli.cli#lines:301-349",
 ]
 note = "The transcripts show `set` into each layer, TOML or string values, JSON-formatted arrays and tables, origins, environment overrides, rejected values, an unset key exiting 1, the layer paths, and `status` reporting an invalid file that stops `update`, as the CLI and Core implement and the CLI tests check."
 
@@ -130,8 +130,8 @@ id = "files"
 at = "heading:## Files"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence.layout#lines:124-139",
-  "code.evidence.layout#lines:289-300",
+  "code.evidence.layout#lines:127-143",
+  "code.evidence.layout#lines:296-307",
 ]
 note = "The global, project, and local configuration files are the paths of the three layers."
 

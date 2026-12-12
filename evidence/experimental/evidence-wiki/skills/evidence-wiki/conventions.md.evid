@@ -7,7 +7,7 @@ visibility = "public"
 id = "a-page-is-two-files"
 at = "lines:1-31"
 from = ["spec.extensions.wiki#heading:### Skills", "spec.extensions.wiki#heading:## Pages"]
-note = "The shared conventions open with what a page is: a subject plus its evidence file, created with `evidence-wiki new`; every pair is a page shown by its format; new pages go in the pages directory, by kind."
+note = "The shared conventions open with what a page is: a subject plus its evidence file, created with `evidence-wiki new`; every piece of knowledge is a page shown by its format; new pages go in the pages directory, by kind."
 
 [[evidence]]
 id = "the-evidence-file"

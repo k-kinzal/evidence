@@ -281,7 +281,7 @@ pub fn check(wiki: &Wiki) -> Report {
         .sort_by(|a, b| b.currency.cmp(&a.currency).then(a.id.cmp(&b.id)));
     r.stale.truncate(limit);
 
-    // Unpaired Markdown files.
+    // Markdown files without an evidence file.
     r.unpaired = unpaired(wiki, &prefix, limit);
 
     // Categories.
@@ -324,7 +324,7 @@ pub fn check(wiki: &Wiki) -> Report {
     // Unused sources: outside the pages directory, nothing links to them or uses them.
     let used: HashSet<String> = wiki
         .project()
-        .pairs()
+        .knowledge()
         .iter()
         .flat_map(|p| p.edges().into_iter().map(|e| e.id))
         .collect();
@@ -361,8 +361,8 @@ pub fn check(wiki: &Wiki) -> Report {
         }
         let has_producer = wiki
             .project()
-            .pair(&p.id)
-            .is_some_and(|pair| pair.file.subject_producer().is_some());
+            .get(&p.id)
+            .is_some_and(|knowledge| knowledge.definition.subject_producer().is_some());
         if p.in_pages_dir(&prefix)
             && p.kind != PageKind::Category
             && p.claims == 0
@@ -486,7 +486,7 @@ fn unpaired(wiki: &Wiki, prefix: &str, limit: usize) -> Vec<String> {
     }
     let subjects: HashSet<&str> = wiki
         .project()
-        .pairs()
+        .knowledge()
         .iter()
         .map(|p| p.subject_rel.as_str())
         .collect();

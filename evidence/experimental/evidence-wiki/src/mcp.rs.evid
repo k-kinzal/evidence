@@ -81,35 +81,35 @@ note = "Runs one tool from the shell as tools/call does, and lists the tool name
 
 [[evidence]]
 id = "query-tables"
-at = "lines:424-449"
+at = "lines:424-453"
 from = [
   "spec.extensions.wiki#heading:### Tools for Agents",
   "spec.extensions.wiki#heading:## The Server's Security Model",
   "spec.extensions.wiki#heading:## Static Site and Server",
 ]
-note = "Runs one read-only SQL statement over the named table pages, the first also named t."
+note = "Runs one read-only SQL statement over the named table pages, the first also named t, each named by its SQL name or, when two pages would share that name, by its page ID."
 
 [[evidence]]
 id = "overview"
-at = "lines:451-497"
+at = "lines:455-501"
 from = "spec.extensions.wiki#heading:### Tools for Agents"
 note = "Where to start: counts by kind, the home page, categories with sizes and those without a page, tags, and top directories."
 
 [[evidence]]
 id = "read-page-metadata"
-at = "lines:499-612"
+at = "lines:503-616"
 from = "spec.extensions.wiki#heading:### Tools for Agents"
 note = "A page's metadata (ID, path, aliases, categories, tags, description, state of its evidence, links) and its outline."
 
 [[evidence]]
 id = "read-page-content"
-at = "lines:565-612"
+at = "lines:568-616"
 from = "spec.extensions.wiki#heading:### Tools for Agents"
 note = "A page's content by section or in slices of characters; a table as its columns and first rows."
 
 [[evidence]]
 id = "section"
-at = "lines:614-630"
+at = "lines:618-634"
 from = [
   "spec.extensions.wiki#heading:### Tools for Agents",
   "spec.extensions.wiki#heading:## Names and Links",
@@ -118,13 +118,13 @@ note = "The lines of a section found by its anchor or normalized heading text."
 
 [[evidence]]
 id = "browse"
-at = "lines:632-656"
+at = "lines:636-660"
 from = "spec.extensions.wiki#heading:### Tools for Agents"
 note = "The subdirectories and pages directly inside a directory."
 
 [[evidence]]
 id = "links"
-at = "lines:658-704"
+at = "lines:662-708"
 from = [
   "spec.extensions.wiki#heading:### Tools for Agents",
   "spec.extensions.wiki#heading:## Categories",
@@ -134,14 +134,14 @@ note = "Links in both directions, missing targets, categories, members of a cate
 
 [[evidence]]
 id = "evidence"
-at = "lines:706-789"
+at = "lines:710-793"
 from = [
   "spec.extensions.wiki#heading:### Tools for Agents",
   "spec.freshness#heading:## The State of a Claim",
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
 ]
-note = "A page's state as the Core reports it with reasons, every claim with its state, lines, sources, note, and pin time, how the page is produced with its last success, and what cites it."
+note = "A page's currency and origin as the Core reports them with reasons, every claim with its state, lines, sources, note, and pin time, the commands producing the page with their inputs and last success, and what cites it; for a page whose content is withheld, only what cites it."
 
 [meta]
 title = "experimental/evidence-wiki/src/mcp.rs"

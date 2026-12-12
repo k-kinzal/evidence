@@ -17,9 +17,9 @@ from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## Immutability",
-  "code.evidence.distributed.record#lines:84-138",
+  "code.evidence.distributed.record#lines:92-149",
   "code.evidence-ledger.record#lines:70-142",
-  "test.evidence.distributed.record#lines:15-69",
+  "test.evidence.distributed.record#lines:16-70",
 ]
 note = "History is held per evidence ID as a chain of records naming their parents by hash, so rewriting changes every later ID and changes are only added; the Git comparison follows the vision's per-identifier history."
 
@@ -29,14 +29,14 @@ at = "lines:32-108"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## History",
-  "code.evidence.distributed.record#lines:18-36",
-  "code.evidence.distributed.inspect#lines:42-70",
-  "code.evidence.distributed.inspect#lines:136-181",
-  "code.evidence.distributed.inspect#lines:183-249",
-  "code.evidence.distributed.worktree#lines:2538-2568",
-  "code.evidence-cli.commands#lines:439-467",
+  "code.evidence.distributed.record#lines:19-37",
+  "code.evidence.distributed.inspect#lines:43-71",
+  "code.evidence.distributed.inspect#lines:161-216",
+  "code.evidence.distributed.inspect#lines:218-286",
+  "code.evidence.distributed.worktree#lines:2737-2767",
+  "code.evidence-cli.commands#lines:450-478",
   "code.evidence-cli.cli#lines:75-95",
-  "test.evidence-cli.distributed#lines:1532-1598",
+  "test.evidence-cli.distributed#lines:1534-1600",
 ]
 note = "`log ID` prints each version newest first with its short ID, kind, self-reported time, author, changed parts, and parents; the seven record kinds, `--branch`, and `--all` are those of the record model and the `log` command."
 
@@ -46,10 +46,10 @@ at = "heading:### Full Identifiers"
 from = [
   "spec.ledger#heading:## Records",
   "spec.interfaces#heading:### Output",
-  "code.evidence.distributed.worktree#lines:2515-2536",
-  "code.evidence.distributed.record#lines:84-138",
-  "code.evidence-cli.commands#lines:439-467",
-  "test.evidence.distributed.worktree#lines:147-197",
+  "code.evidence.distributed.worktree#lines:2714-2735",
+  "code.evidence.distributed.record#lines:92-149",
+  "code.evidence-cli.commands#lines:450-478",
+  "test.evidence.distributed.worktree#lines:146-196",
 ]
 note = "A version is named by an unambiguous prefix of its identity, and `log --json` shows the full record with its definition text, dependencies, and parents."
 
@@ -58,8 +58,8 @@ id = "comparing-versions"
 at = "lines:149-205"
 from = [
   "doc.reference.evidence-diff#heading:## Description",
-  "code.evidence.distributed.inspect#lines:72-124",
-  "code.evidence.distributed.inspect#lines:126-134",
+  "code.evidence.distributed.inspect#lines:73-143",
+  "code.evidence.distributed.inspect#lines:145-159",
 ]
 note = "The two optional revisions distinguish a diff against the worktree, against the current version, or between two historical versions."
 
@@ -68,12 +68,12 @@ id = "definitions-subjects-and-pins"
 at = "heading:### Definitions, Subjects, and Pins"
 from = [
   "spec.ledger#heading:## History",
-  "code.evidence.distributed.inspect#lines:183-249",
-  "code.evidence.distributed.inspect#lines:445-469",
-  "code.evidence-cli.commands#lines:469-496",
+  "code.evidence.distributed.inspect#lines:218-286",
+  "code.evidence.distributed.inspect#lines:503-533",
+  "code.evidence-cli.commands#lines:480-522",
   "code.evidence-cli.cli#lines:75-95",
-  "test.evidence-cli.distributed#lines:1386-1447",
-  "test.evidence-cli.distributed#lines:1532-1598",
+  "test.evidence-cli.distributed#lines:1388-1449",
+  "test.evidence-cli.distributed#lines:1534-1600",
 ]
 note = "`diff` prints changed definition values, the subject diff, claims whose selection changed, and changed pins, and `--definition`, `--subject`, and `--stat` restrict it as `show_diff` does."
 

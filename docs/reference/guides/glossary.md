@@ -21,7 +21,7 @@ declaring `[commands.<name>.reproduce]`. Another peer receives the acquisition's
 
 ## Adoption
 
-Making the result of a run, or a recorded version, the current version of a pair. Adoption
+Making the result of a run, or a recorded version, the current version of a piece of knowledge. Adoption
 writes the subject and run record together through the [journal](#journal), so the update
 happens either completely or not at all. A run that fails, violates `schema`, or fails
 [`[commands.<name>.verify]`](#verify) adopts nothing.
@@ -100,23 +100,23 @@ the client's address in `extensions.daemon.write`. See [The Daemon](../../book/s
 
 ## Definition
 
-The declaration that describes a pair's subject, evidence entries, and commands. It can be
-written in an evidence file or supplied by a definition rule. Its adopted revisions are kept
-in the pair's history. Confidential definitions are sealed for transfer.
+The declaration that describes a subject, its evidence entries, and its commands. It is
+written in an evidence file or rendered by a [template](#template). Its adopted revisions are
+kept in the knowledge's history. Confidential definitions are sealed for transfer.
 [Recording Knowledge](../../book/basics/recording-knowledge.md).
 
-## Definition rule
+## Derivation
 
-A declaration that supplies pair definitions from the current version of a subject. The
-`keyed-json` rule gives each member a stable identity scoped to that rule. A **definition
-derivation** records the rule pair, its definition revision, the collection snapshot and storage
-class, and the member key. [Evidence File Format](evid-format.md#definition_rule).
+The evidence for a definition rendered by a [template](#template): the template and its
+revision, the input and the exact snapshot its items came from, the snapshot's storage class,
+and the item's key. [Evidence File Format](evid-format.md#templates-each).
 
 ## Dependency
 
-A [pair](#pair) that another pair relies on: the [inputs](#input) of its productions, the
-[references](#reference) of its claims.
-Dependencies determine the execution order of `evidence update`, which pairs become
+[Knowledge](#knowledge) that other knowledge relies on: the [inputs](#input) of its productions, the
+[references](#reference) of its claims, and, for knowledge rendered by a [template](#template), the
+template's input. Rendered knowledge also depends on its template.
+Dependencies determine the execution order of `evidence update`, which knowledge becomes
 [stale](#stale) when something changes, and the [storage policy](#storage-policy) of new
 snapshots. `evidence graph` displays them as edges.
 
@@ -139,14 +139,14 @@ claims. Contrast [produced subject](#produced-subject).
 A TOML file whose name ends in `.evid` that binds one [subject](#subject) to its
 `"$schema"`, optional `id`, `format`, `schema`, `visibility`, `[evidence]` / `[[evidence]]`
 declarations, `[commands.<name>]` lifecycles, and `[meta]`. It is usually a sidecar,
-`<subject>.evid`. It supplies the definition of a [pair](#pair). See
+`<subject>.evid`. It supplies the definition of a piece of [knowledge](#knowledge). See
 [Evidence File Format](evid-format.md).
 
 ## Evidence ID
 
-The identifier of a pair: either an explicit `id` declared in the evidence file (lowercase
+The identifier of a piece of knowledge or a template: either an explicit `id` declared in the evidence file (lowercase
 letters, digits, `.`, `_`, and `-`, unique within the project) or an opaque `ev_<32hex>`
-identifier issued by Ledger when `id` is omitted. References can address a pair by ID or
+identifier issued by Ledger when `id` is omitted. References can address knowledge by ID or
 by path; each evidence ID has its own history of [records](#record).
 
 ## Extension
@@ -165,16 +165,16 @@ moves, so later changes to the referenced subject do not make the claim stale. S
 
 ## Health
 
-The state `evidence status` reports for a [pair](#pair): `due` (an interval elapsed),
+The state `evidence status` reports for a piece of [knowledge](#knowledge): `due` (an interval elapsed),
 `suspect` (a query of a claim selects something new),
 `stale` (something changed since it was recorded), `modified` (a produced subject was
 changed outside Evidence), `failed` (the last attempt of a production failed), `missing`
-(the subject does not exist), or `broken` (something cannot be resolved). Pairs with
-health `ok` are not listed. See [Checking Status](../../book/basics/checking-status.md).
+(the subject does not exist), or `broken` (something cannot be resolved). Knowledge with
+health `ok` is not listed. See [Checking Status](../../book/basics/checking-status.md).
 
 ## Input
 
-A [reference](#reference) in an automated evidence entry's `from` naming a pair the
+A [reference](#reference) in an automated evidence entry's `from` naming knowledge the
 command reads. The command receives a read-only copy of the version captured for the run
 through `{input}` (single input) or `{input.NAME}`, and a change to the input's selected
 part makes the command [stale](#stale). Inputs are also dependencies for the subject's
@@ -183,7 +183,7 @@ part makes the command [stale](#stale). Inputs are also dependencies for the sub
 ## Interval
 
 The `interval` in `[commands.<name>.refresh]`: the minimum time between runs by a plain
-`evidence update`. Once the interval has elapsed since the last successful run, the pair's
+`evidence update`. Once the interval has elapsed since the last successful run, the knowledge's
 [health](#health) becomes `due`. Without a refresh interval, a command runs only when
 something it depends on changes or when explicitly requested. See
 [`[commands.<name>.refresh]`](evid-format.md#commandsnamerefresh).
@@ -195,6 +195,13 @@ The staging area under `.evidence/journal/` through which Evidence makes an
 written, and only then are the files moved into place. An interrupted adoption is rolled
 back if it stopped before the marker and completed by the next command if it stopped after
 the marker. See [The Journal](../../book/internals/journal.md).
+
+## Knowledge
+
+A subject together with its [definition](#definition), under one [Evidence ID](#evidence-id).
+Knowledge is what the graph connects, what is updated and pinned, and what has a history. Its
+definition is written in its own [evidence file](#evidence-file) or rendered by a
+[template](#template). [Recording Knowledge](../../book/basics/recording-knowledge.md).
 
 ## Ledger
 
@@ -210,7 +217,7 @@ consensus: each receiving peer decides what to adopt. See
 Describes a version whose content other peers cannot restore or rebuild: a command with
 `[commands.<name>.reproduce]` but no `reproduce.run`, or a subject with
 `visibility = "local"`. Its record is still transferred with the reason; `evidence status`
-lists such pairs as `local-only`. See
+lists such knowledge as `local-only`. See
 [Acquisitions and Reconstruction](../../book/distributed/acquisitions.md).
 
 ## Locator
@@ -246,11 +253,6 @@ The name `evidence clone` assigns to the peer it cloned from, written as
 `remote.origin.url` in the new worktree's local configuration layer. See
 [remote](#remote).
 
-## Pair
-
-A subject and the definition that describes it. Its Ledger ID identifies its history across
-changes to its content or definition. [Recording Knowledge](../../book/basics/recording-knowledge.md).
-
 ## Peer
 
 Another holder of a project's [records](#record): a [worktree](#worktree) or a
@@ -277,7 +279,7 @@ expanded when the command runs. Write a literal brace as `{{` or `}}`. See
 
 A [subject](#subject) written by an automated command (`evidence.by` referencing
 `[commands.<name>]`). Its current version is the one the last successful run adopted;
-editing it by hand makes the pair `modified`, and the next update replaces it. Contrast
+editing it by hand makes the knowledge `modified`, and the next update replaces it. Contrast
 [editable subject](#editable-subject).
 
 ## Production
@@ -304,7 +306,8 @@ content. Reconstruction makes an acquisition reproducible on other peers. See
 ## Record
 
 One immutable version in the history of an [evidence ID](#evidence-id). A record holds the
-public [definition](#definition), the branch, its parents (the preceding records), its
+[definition](#definition) (sealed when it is confidential) and, for a rendered definition, its
+[derivation](#derivation), as well as the branch, its parents (the preceding records), its
 dependencies, and how its content can be restored. It is identified by the hash of its
 content, so altering any past record would change every subsequent identifier. Its kind is
 `define`, `run`, `pin`, `merge`, `conflict`, `resolve`, or `revert`, and its timestamp and
@@ -312,7 +315,7 @@ author are self-reported. See [Records](../../book/internals/records.md).
 
 ## Reference
 
-A pointer in `evidence.from` to another pair: either a shorthand string
+A pointer in `evidence.from` to other knowledge: either a shorthand string
 `<target>[:<path>][@sha256:...][#<selector>]` or a table `{ ref = "...", path = "...", revision = "...", at = ... }`. A reference follows the current version of its target unless
 it names a [fixed revision](#fixed-revision). See [References](evid-format.md#references).
 
@@ -352,15 +355,15 @@ same ID on every peer regardless of how it is stored, split, or encrypted. See
 
 ## Stale
 
-The [health](#health) of a pair when something has changed since it was last recorded: an
-input, a production or claim definition, a claimed or referenced range, the pair's storage
+The [health](#health) of a piece of knowledge when something has changed since it was last recorded: an
+input, a production or claim definition, a claimed or referenced range, its storage
 requirements, or a claim that was never pinned. `evidence update` runs stale productions;
 stale claims on editable subjects wait for review and a new [pin](#pin). See
 [Checking Status](../../book/basics/checking-status.md).
 
 ## Storage policy
 
-How a new snapshot is stored: encrypted or plaintext. It is determined per pair from its
+How a new snapshot is stored: encrypted or plaintext. It is determined per piece of knowledge from its
 `visibility` field (`"public"`, `"confidential"`, or `"local"`), `store.encryption`, and
 its dependencies: content derived from confidential or unknown sources is encrypted, and
 plaintext is used only when every dependency is plaintext. See
@@ -373,6 +376,13 @@ The file or directory an evidence file describes: a report, a dataset, a page, o
 directory tree. Its path is the evidence file's path without `.evid` unless `subject`
 specifies otherwise. A subject is either an [editable subject](#editable-subject) or a
 [produced subject](#produced-subject).
+
+## Template
+
+An evidence document with an `[each]` table. It renders one [definition](#definition) per keyed
+item of its input and records each definition in the Ledger, so no evidence file is written for
+them. A template has an Evidence ID and a history of its own definitions, but no subject.
+[Evidence File Format](evid-format.md#templates-each).
 
 ## Upstream
 

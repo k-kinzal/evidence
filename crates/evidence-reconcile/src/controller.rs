@@ -7,7 +7,7 @@ use anyhow::{Context, Result, bail};
 use evidence::SyncOptions;
 use evidence::format::Severity;
 use evidence::state::RunStatus;
-use evidence::{ClaimState, Error, Currency, Project, UpdateOptions};
+use evidence::{ClaimState, Currency, Error, Project, UpdateOptions};
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
@@ -39,12 +39,12 @@ impl ReconcileState {
     }
 }
 
-/// A pair that needs attention according to Core after an update.
+/// A piece of knowledge that needs attention according to Core after an update.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AttentionItem {
     /// Evidence ID.
     pub id: String,
-    /// Core's pair currency.
+    /// Core's currency for the knowledge.
     pub currency: String,
     /// Claim IDs whose citations need review.
     pub claims: Vec<String>,
@@ -70,7 +70,7 @@ pub struct ReconcileCycle {
     pub restored: usize,
     /// Count of errors while loading definitions.
     pub definition_errors: usize,
-    /// Pairs and citations still needing attention.
+    /// Knowledge and citations still needing attention.
     pub attention: Vec<AttentionItem>,
     /// Error of the update as a whole, if it stopped early.
     pub error: Option<String>,
@@ -118,24 +118,24 @@ fn update(root: &Path, sync: bool) -> evidence::Result<ReconcileCycle> {
     let attention: BTreeMap<_, _> = project
         .statuses()
         .into_iter()
-        .filter(|pair| pair.currency != Currency::Ok)
-        .map(|pair| {
+        .filter(|knowledge| knowledge.currency != Currency::Ok)
+        .map(|knowledge| {
             let item = AttentionItem {
-                id: pair.id.clone(),
-                currency: pair.currency.as_str().to_owned(),
-                claims: pair
+                id: knowledge.id.clone(),
+                currency: knowledge.currency.as_str().to_owned(),
+                claims: knowledge
                     .claims
                     .into_iter()
                     .filter(|claim| claim.state != ClaimState::Matched)
                     .map(|claim| claim.id)
                     .collect(),
-                reasons: pair
+                reasons: knowledge
                     .reasons
                     .into_iter()
                     .map(|reason| reason.message)
                     .collect(),
             };
-            (pair.id, item)
+            (knowledge.id, item)
         })
         .collect();
     let definition_errors = project
@@ -271,9 +271,9 @@ fn finish_passes(store: &Store, jobs: &mut BTreeMap<PathBuf, Job>) -> Result<()>
         .collect();
     for path in finished {
         if let Some(Job::Running { revision, worker }) = jobs.remove(&path) {
-            let cycle = worker
-                .join()
-                .unwrap_or_else(|_| ReconcileCycle::error(ReconcileState::Failed, "worker panicked"));
+            let cycle = worker.join().unwrap_or_else(|_| {
+                ReconcileCycle::error(ReconcileState::Failed, "worker panicked")
+            });
             jobs.insert(path.clone(), finish(store, &path, revision, cycle)?);
         }
     }

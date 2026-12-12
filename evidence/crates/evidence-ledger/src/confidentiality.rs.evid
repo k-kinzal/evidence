@@ -37,8 +37,14 @@ from = [
 note = "Implements production Argon2id possession KDF, framed dependency content hashing, and `EVGRNT01` `ConfidentialGrant` publish/open."
 
 [[evidence]]
+id = "dual-wrap-bodies"
+at = "lines:561-823"
+from = ["agents#heading:#### Security", "spec.ledger#heading:## Confidentiality"]
+note = "Implements `DualWrapBody`: a confidential typed stream is encrypted once under a random DEK that is wrapped for the participant master key and/or for holders of the exact dependency streams, and either wrap can open it."
+
+[[evidence]]
 id = "confidentiality-unit-tests"
-at = "lines:561-803"
+at = "lines:825-1067"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "formal.ledger.confidentiality#lines:22-148",

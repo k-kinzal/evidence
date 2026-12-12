@@ -452,7 +452,7 @@ fn verify_records_self_contained_per_subject_asse_files_and_decision_stays_state
     let rec_json = output_value(&rec_out, 0);
     let requests = rec_worker.join().unwrap();
     assert_eq!(requests.len(), 3);
-    assert_eq!(rec_json["pairs"].as_array().unwrap().len(), 2);
+    assert_eq!(rec_json["knowledge"].as_array().unwrap().len(), 2);
 
     // Every generated `.asse` file validates against `schemas/asse.schema.json`.
     let validator = jsonschema::validator_for(&asse_schema()).unwrap();

@@ -11,7 +11,7 @@ from = [
   "spec.ledger#heading:## Peer transport",
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
-  "code.evidence-ledger.transport.mod#lines:524-964",
+  "code.evidence-ledger.transport.mod#lines:517-946",
   "code.evidence-ledger.transport.reconcile#lines:17-180",
   "code.evidence.distributed.store#lines:75-481",
 ]
@@ -24,7 +24,7 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Peer transport",
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
-  "code.evidence-ledger.transport.mod#lines:34-522",
+  "code.evidence-ledger.transport.mod#lines:34-515",
   "code.evidence-ledger.transport.reconcile#lines:17-180",
 ]
 note = "Drives client-side `Peer::from_stream` (`fetch`, `get`, `offer`, `offer_branch`) against both raw bytes and structure-aware adversarial `Reply::Range` / `Reply::Found` / `Reply::Branches` server sequences."

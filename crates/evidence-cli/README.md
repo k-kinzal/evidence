@@ -12,8 +12,9 @@ same operations through [`evidence-client`](../evidence-client/README.md).
 | `evidence log ID` / `diff TARGET [OTHER]` | Inspect recorded history and changes |
 | `evidence gc` | Check records and objects and remove unreferenced snapshots |
 | `evidence update [TARGET…]` | Recover interrupted updates, synchronize members, restore shared snapshots, and refresh productions in dependency order |
+| `evidence reproduce [TARGET…]` | Re-execute recorded commands in an isolated workspace and verify that they produce the same content |
 | `evidence status` | Show evidence that needs attention, interrupted updates, and diagnostics for definitions and configuration |
-| `evidence graph [QUERY]` | Show the property graph of the definitions, or query it with read-only GQL |
+| `evidence graph [QUERY]` | Show the property graph of the definitions, or query it with read-only GQL (the `evidence-graph` extension) |
 | `evidence config list [--show-origin]` / `get` / `set [--global\|--local]` / `path` | Work with the configuration layers |
 | `evidence <name> …` | Run `evidence-<name>` from `PATH` |
 
@@ -30,8 +31,8 @@ extension name belong to the extension. The built-ins also accept `--json`,
 The built-ins use exit code `2` when a command cannot run and `1` for failed updates
 or missing configuration keys queried with `config get`. A completed `status` inspection
 exits with `0` and reports issues in its output. Its JSON result is
-`{"version": 1, "status": {"pairs": [], "diagnostics": [], "pending_adoptions": 0, "distributed": []}}`
-when everything is current. Each pair listed has a health other than `ok`.
+`{"version": 1, "status": {"knowledge": [], "diagnostics": [], "pending_adoptions": 0, "distributed": []}}`
+when everything is current. Each piece of knowledge listed has a state other than `ok`.
 
 ## Graph queries
 
@@ -44,9 +45,11 @@ evidence graph "MATCH (e:Evidence) RETURN e.id AS id ORDER BY id"
 
 - `Evidence` nodes expose the definition fields including `meta`, the `.evid` path (`evid`), the
   resolved subject path (`resolved_subject`), the directories containing it (`dirs`), and its
-  content mode (`content`).
+  origin (`origin`, `written` or `generated`).
 - `HAS_COMMAND` and `HAS_CLAIM` connect evidence to its declarations.
-  `INPUT` connects a production to an evidence node. `CITES` connects a claim to its source.
+  `INPUT` connects a command to an evidence node. `CITES` connects a claim to its source.
+  `Template` nodes are templates: `READS` connects one to its input, and `DEFINED_BY`
+  connects rendered evidence to its template.
   `SELECTS` connects a claim to what a query in its `from` selects.
   Reference edges carry the declared fields such as `ref`, `at`, `path`, and `revision`.
   A missing target has the label `Unresolved`.

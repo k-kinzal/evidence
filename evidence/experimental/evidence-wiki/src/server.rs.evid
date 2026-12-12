@@ -46,7 +46,7 @@ from = [
   "spec.extensions.wiki#heading:### The Scheduler",
   "spec.model#heading:## Confidentiality",
 ]
-note = "Listens on the configured address (127.0.0.1:4000 by default), starts the scheduler with EVIDENCE_WIKI_URL and EVIDENCE_WIKI_MCP, and answers requests on worker threads.  Deviates: when listening on another interface, the content of confidential knowledge is served to anyone who can reach it."
+note = "Opens the publication view of the wiki, in which the content of knowledge that is not public is withheld, listens on the given or configured address (127.0.0.1:4000 by default), starts the scheduler with EVIDENCE_WIKI_URL and EVIDENCE_WIKI_MCP, and answers requests on worker threads."
 
 [[evidence]]
 id = "html-headers"

@@ -24,13 +24,13 @@ note = "A missing directory and an address already in use each end the daemon wi
 
 [[evidence]]
 id = "test-daemon-fixture"
-at = "lines:84-130"
+at = "lines:120-130"
 from = [
   "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-daemon.main#lines:20-26",
   "code.evidence-ledger.transport.mod",
 ]
-note = "A bare peer configured to receive pushes to main from loopback, served by a daemon process that is waited for until it accepts connections and killed when dropped."
+note = "The transfer test configures a bare peer to receive pushes to main from loopback and serves it with a daemon process that the `start_daemon` helper waits for until it accepts connections and kills when dropped."
 
 [[evidence]]
 id = "test-push-and-fetch-through-daemon"
@@ -41,8 +41,8 @@ from = [
   "spec.extensions.daemon#heading:## Fetching Records",
   "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.project#lines:455-458",
-  "code.evidence.project#lines:423-426",
+  "code.evidence.project#lines:481-484",
+  "code.evidence.project#lines:449-452",
 ]
 note = "Two worktrees name the daemon as a tcp remote; each pinned version pushed by one is fetched and restored by the other with the same history, and the bare peer gets no working files."
 
@@ -52,7 +52,7 @@ at = "lines:187-213"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.extensions.daemon#heading:## Fetching Records",
-  "code.evidence.distributed.mod#lines:83-131",
+  "code.evidence.distributed.mod#lines:95-161",
   "code.evidence-ledger.transport.mod",
 ]
 note = "Cloning the daemon's tcp address creates a worktree that holds the latest version and the same history as the author."

@@ -5,9 +5,11 @@ use std::path::{Path, PathBuf};
 
 use crate::format::diagnostic::Diagnostic;
 use crate::format::evid::{
-    Command, EVID_SCHEMA_URL, EvidenceFile, ExecSpec, FromRefs, LocatorValue, SubjectSchema,
+    Command, EVID_SCHEMA_URL, Each, EvidenceFile, ExecSpec, FromRefs, LocatorValue, SubjectSchema,
+    TemplateDocument,
 };
 use crate::format::template::{self, Placeholder};
+use span_select::Selector;
 
 /// Suffix of evidence files.
 pub(crate) const EVID_SUFFIX: &str = ".evid";
@@ -35,8 +37,10 @@ pub fn evid_path(subject: &Path) -> PathBuf {
 /// Result of parsing an evidence file.
 #[derive(Debug, Clone)]
 pub struct Parsed {
-    /// The parsed declaration.
+    /// The parsed definition, when the document is a valid definition.
     pub file: Option<EvidenceFile>,
+    /// The parsed template, when the document is a valid template (`[each]`).
+    pub template: Option<TemplateDocument>,
     /// Problems found (errors and warnings).
     pub diagnostics: Vec<Diagnostic>,
 }
@@ -47,9 +51,25 @@ impl Parsed {
         self.diagnostics.iter().any(Diagnostic::is_error)
     }
 
+    /// Whether the document is a valid definition or template.
+    pub fn is_valid(&self) -> bool {
+        self.file.is_some() || self.template.is_some()
+    }
+
+    /// The identifier or alias the document declares for itself: `each.id` of a template,
+    /// `id` of a definition.
+    pub fn declared_id(&self) -> Option<&str> {
+        match (&self.file, &self.template) {
+            (Some(file), _) => file.id.as_deref(),
+            (None, Some(template)) => template.each.id.as_deref(),
+            (None, None) => None,
+        }
+    }
+
     pub(crate) fn only(diagnostics: Vec<Diagnostic>) -> Self {
         Self {
             file: None,
+            template: None,
             diagnostics,
         }
     }
@@ -89,7 +109,7 @@ pub fn parse(text: &str, path: &Path) -> Parsed {
         }
     };
     let lines = Lines { text, doc: &doc };
-    let json = match toml_edit::de::from_document::<serde_json::Value>(doc.clone().into_mut()) {
+    let mut json = match toml_edit::de::from_document::<serde_json::Value>(doc.clone().into_mut()) {
         Ok(json) => json,
         Err(e) => {
             return Parsed::only(vec![Diagnostic::error("toml", e.to_string()).in_file(path)]);
@@ -99,6 +119,36 @@ pub fn parse(text: &str, path: &Path) -> Parsed {
     let evidence_array = json
         .get("evidence")
         .is_some_and(serde_json::Value::is_array);
+    if let Some(fields) = json.as_object_mut()
+        && let Some(each) = fields.remove("each")
+    {
+        let template = match serde_json::from_value::<Each>(each) {
+            Ok(each) => Some(TemplateDocument {
+                each,
+                body: std::mem::take(fields),
+            }),
+            Err(e) => {
+                diagnostics.push(
+                    Diagnostic::error("template", format!("each: {e}"))
+                        .in_file(path)
+                        .at_pointer("/each"),
+                );
+                None
+            }
+        };
+        if let Some(template) = &template {
+            diagnostics.extend(
+                check_template_document(template, evidence_array)
+                    .into_iter()
+                    .map(|d| lines.locate(d, path)),
+            );
+        }
+        return Parsed {
+            file: None,
+            template: template.filter(|_| !diagnostics.iter().any(Diagnostic::is_error)),
+            diagnostics,
+        };
+    }
     let file = match serde_json::from_value::<EvidenceFile>(json) {
         Ok(file) => Some(file),
         Err(e) => {
@@ -115,11 +165,116 @@ pub fn parse(text: &str, path: &Path) -> Parsed {
     }
     Parsed {
         file: file.filter(|_| !diagnostics.iter().any(Diagnostic::is_error)),
+        template: None,
         diagnostics,
     }
 }
 
-/// File-local semantic rules.
+/// Rules of a template document (`[each]`).
+fn check_each(template: &TemplateDocument, out: &mut Vec<Diagnostic>) {
+    let each = &template.each;
+    let err = |msg: String, ptr: &str| Diagnostic::error("template", msg).at_pointer(ptr);
+    if let Some(id) = &each.id
+        && !valid_id(id)
+    {
+        out.push(err(format!("invalid template id `{id}`"), "/each/id"));
+    }
+    match (&each.key, &each.by) {
+        (Some(key), None) => {
+            if let Err(message) = evidence_template::check_pointer(key) {
+                out.push(err(message, "/each/key"));
+            }
+            if each
+                .from
+                .at
+                .as_ref()
+                .is_some_and(|at| !matches!(at, Selector::Json(_)))
+            {
+                out.push(err(
+                    "`each.key` reads JSON items; select them with a `json:` selector".into(),
+                    "/each/from",
+                ));
+            }
+        }
+        (None, Some(by)) => {
+            if by.trim().is_empty() {
+                out.push(err("`each.by` names no item reader".into(), "/each/by"));
+            }
+            if each.from.at.is_some() {
+                out.push(err(
+                    "an item reader receives the whole input; remove the selector".into(),
+                    "/each/from",
+                ));
+            }
+        }
+        _ => out.push(err(
+            "set exactly one of `each.key` and `each.by`".into(),
+            "/each",
+        )),
+    }
+    if template
+        .body
+        .get("subject")
+        .and_then(serde_json::Value::as_str)
+        .is_none_or(|s| s.trim().is_empty())
+    {
+        out.push(err(
+            "a template needs an explicit `subject`, usually with a `${/pointer}` placeholder"
+                .into(),
+            "/subject",
+        ));
+    }
+}
+
+/// Rules of a template: `[each]`, and the definition it renders, with each placeholder
+/// standing for an arbitrary item value.
+fn check_template_document(template: &TemplateDocument, evidence_array: bool) -> Vec<Diagnostic> {
+    let mut out = Vec::new();
+    check_each(template, &mut out);
+    match probe(&template.body) {
+        Ok(probe) => out.extend(check(&probe, evidence_array)),
+        Err((message, pointer)) => {
+            let error = Diagnostic::error("schema", message);
+            out.push(match pointer {
+                Some(pointer) => error.at_pointer(&pointer),
+                None => error,
+            });
+        }
+    }
+    out
+}
+
+/// The definition a template renders when every placeholder reads `item`. A placeholder
+/// where the definition expects another type or value is left out: it is checked once an
+/// item is substituted.
+fn probe(
+    body: &serde_json::Map<String, serde_json::Value>,
+) -> Result<EvidenceFile, (String, Option<String>)> {
+    let mut value = serde_json::Value::Object(body.clone());
+    let placeholders = evidence_template::placeholder_paths(&value);
+    evidence_template::erase(&mut value, "item");
+    if let Ok(file) = serde_json::from_value(value.clone()) {
+        return Ok(file);
+    }
+    let mismatches = crate::format::schema::definition_mismatches(&value);
+    for path in placeholders.iter().filter(|p| mismatches.contains(p)) {
+        let Some((parent, name)) = path.rsplit_once('/') else {
+            continue;
+        };
+        if let Some(serde_json::Value::Object(fields)) = value.pointer_mut(parent) {
+            fields.remove(&name.replace("~1", "/").replace("~0", "~"));
+        }
+    }
+    serde_json::from_value(value).map_err(|e| {
+        let pointer = mismatches
+            .into_iter()
+            .filter(|m| !placeholders.contains(m))
+            .max_by_key(String::len);
+        (e.to_string(), pointer)
+    })
+}
+
+/// File-local semantic rules of a definition.
 pub(crate) fn check(file: &EvidenceFile, evidence_array: bool) -> Vec<Diagnostic> {
     let mut out = Vec::new();
     let err = |code, msg: String, ptr: &str| Diagnostic::error(code, msg).at_pointer(ptr);

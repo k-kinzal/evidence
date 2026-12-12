@@ -29,7 +29,7 @@ from = [
   "spec.extensions.graph",
   "code.evidence-graph.lib",
   "code.evidence.graph",
-  "test.evidence-cli.cli#lines:285-299",
+  "test.evidence-graph.cli#lines:245-278",
 ]
 note = "The graph is built in memory from the loaded definitions only and writes nothing, as the graph module and the read-only test show."
 
@@ -42,7 +42,7 @@ from = [
   "code.evidence-graph.lib",
   "code.evidence.graph",
 ]
-note = "Evidence nodes carry Core fields and resolved paths. Productions and claims get their own nodes. References to one unknown ID share a node."
+note = "Evidence nodes carry Core fields, resolved paths, and their origin. Templates, commands, and claims get their own nodes. References to one unknown ID share a node."
 
 [[evidence]]
 id = "edges"
@@ -52,9 +52,10 @@ from = [
   "spec.model#heading:## The Knowledge Graph",
   "code.evidence-graph.lib",
   "code.evidence.graph",
-  "test.evidence-cli.cli#lines:775-777",
+  "test.evidence-graph.cli",
+  "test.evidence.query#lines:238-261",
 ]
-note = "Graph edges expose the reference fields of inputs and citations, and `SELECTS` edges the query that selects their target. The tests check them."
+note = "Graph edges expose the reference fields of inputs and citations, `SELECTS` edges the query that selects their target, `DEFINED_BY` edges the derivation of rendered knowledge, and `READS` edges the template's `each.from`. The tests check the reference and `SELECTS` edges."
 
 [[evidence]]
 id = "queries"
@@ -84,9 +85,9 @@ at = "heading:## Configuration"
 from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.format.config#lines:85-92",
-  "code.evidence.workspace#lines:175-259",
+  "code.evidence.workspace#lines:249-342",
 ]
-note = "`discovery.ignore` adds patterns of paths skipped when evidence files are found, so ignored pairs never reach the graph."
+note = "`discovery.ignore` adds patterns of paths skipped when evidence files are found, so ignored knowledge never reaches the graph."
 
 [[evidence]]
 id = "output"
@@ -96,7 +97,7 @@ from = [
   "code.evidence-graph.lib",
   "code.evidence.graph",
   "code.evidence-graph.main",
-  "code.evidence-cli.output#lines:70-80",
+  "code.evidence-cli.output#lines:72-82",
 ]
 note = "Graph results use DOT, scalar results use a table, and RETURN with no matched rows prints the column headers."
 
@@ -113,7 +114,7 @@ note = "An empty result succeeds; a query that cannot be compiled or a project t
 
 [[evidence]]
 id = "examples-full-graph"
-at = "lines:97-121"
+at = "lines:100-124"
 from = [
   "spec.model#heading:## The Knowledge Graph",
   "code.evidence-graph.lib",
@@ -125,19 +126,19 @@ note = "The full DOT graph of a small project with one node line per node and on
 
 [[evidence]]
 id = "examples-scalar-tables"
-at = "lines:123-150"
+at = "lines:126-153"
 from = ["code.evidence-graph.lib", "code.evidence.graph", "code.evidence-graph.main"]
 note = "Queries returning only scalars print a tab-separated table of JSON cells named by alias or `colN`, as the query and `run` code produce and the typed-values test checks."
 
 [[evidence]]
 id = "examples-path-subgraph"
-at = "lines:152-163"
+at = "lines:155-166"
 from = ["code.evidence-graph.lib", "code.evidence.graph", "code.evidence-graph.main"]
 note = "A returned path selects its nodes and edges, printed as a DOT subgraph."
 
 [[evidence]]
 id = "examples-json-and-read-only"
-at = "lines:168-204"
+at = "lines:168-203"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-graph.lib",

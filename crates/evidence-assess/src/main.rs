@@ -8,7 +8,8 @@ use anyhow::Result;
 use clap::{Parser, Subcommand, value_parser};
 use evidence::{Extension, Project};
 use evidence_assess::{
-    Assess, AssessReport, AssessRequest, DecisionResult, DecisionStatus, Provider, VerifiedPair,
+    Assess, AssessReport, AssessRequest, DecisionResult, DecisionStatus, Provider,
+    VerifiedKnowledge,
 };
 
 #[derive(Debug, Parser)]
@@ -52,7 +53,7 @@ struct Args {
 enum Command {
     /// Verify targets according to policy and optionally issue `.asse` evaluation reports.
     Verify {
-        /// Evidence IDs, paths, or directories (omit to verify every pair in the project).
+        /// Evidence IDs, paths, or directories (omit to verify all knowledge in the project).
         targets: Vec<String>,
         /// Issue `<subject>.asse` sidecar evaluation reports in the project.
         #[arg(long)]
@@ -149,8 +150,8 @@ fn run(args: Args) -> Result<bool> {
     };
     let report = assess.call(&args.directory, request)?;
     match &report {
-        AssessReport::Verify { passed, pairs } => {
-            print_verify(&report, pairs, args.json)?;
+        AssessReport::Verify { passed, knowledge } => {
+            print_verify(&report, knowledge, args.json)?;
             Ok(*passed)
         }
         AssessReport::Decision { passed, results } => {
@@ -166,16 +167,20 @@ fn run(args: Args) -> Result<bool> {
     }
 }
 
-fn print_verify(report: &AssessReport, pairs: &[VerifiedPair], json_output: bool) -> Result<()> {
+fn print_verify(
+    report: &AssessReport,
+    knowledge: &[VerifiedKnowledge],
+    json_output: bool,
+) -> Result<()> {
     let mut stdout = io::stdout().lock();
     if json_output {
         serde_json::to_writer_pretty(&mut stdout, report)?;
         writeln!(stdout)?;
         return Ok(());
     }
-    for pair in pairs {
-        let status = if pair.passed { "ok" } else { "fail" };
-        let cov_summary = pair.report.coverage.as_ref().map_or_else(
+    for knowledge in knowledge {
+        let status = if knowledge.passed { "ok" } else { "fail" };
+        let cov_summary = knowledge.report.coverage.as_ref().map_or_else(
             || "coverage n/a".into(),
             |c| {
                 format!(
@@ -186,8 +191,8 @@ fn print_verify(report: &AssessReport, pairs: &[VerifiedPair], json_output: bool
                 )
             },
         );
-        writeln!(stdout, "{status:<4}  {}  {cov_summary}", pair.id)?;
-        for dec in &pair.report.decision {
+        writeln!(stdout, "{status:<4}  {}  {cov_summary}", knowledge.id)?;
+        for dec in &knowledge.report.decision {
             for entry in &dec.evidence {
                 let verdict = match (entry.status, entry.label, entry.probabilities) {
                     (DecisionStatus::Assessed, Some(label), Some(probs)) => {
@@ -195,16 +200,16 @@ fn print_verify(report: &AssessReport, pairs: &[VerifiedPair], json_output: bool
                     }
                     _ => "refused".into(),
                 };
-                writeln!(stdout, "      {}#{}  {verdict}", pair.id, entry.key())?;
+                writeln!(stdout, "      {}#{}  {verdict}", knowledge.id, entry.key())?;
             }
         }
-        if let Some(path) = &pair.recorded {
+        if let Some(path) = &knowledge.recorded {
             writeln!(stdout, "      recorded {}", path.display())?;
         }
-        if let Some(path) = &pair.output {
+        if let Some(path) = &knowledge.output {
             writeln!(stdout, "      wrote {}", path.display())?;
         }
-        for reason in &pair.reasons {
+        for reason in &knowledge.reasons {
             writeln!(stdout, "      reason: {reason}")?;
         }
     }

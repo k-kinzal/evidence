@@ -15,7 +15,7 @@ at = "lines:5-40"
 from = [
   "spec.extensions.completions",
   "code.evidence-completions.main#lines:17-20",
-  "code.evidence-completions.evidence-bash#lines:29-36",
+  "code.evidence-completions.evidence-bash#lines:38-44",
   "code.evidence-completions._evidence#lines:1",
   "code.evidence-completions._evidence#lines:29-37",
   "code.evidence-completions.evidence-fish#lines:38-48",

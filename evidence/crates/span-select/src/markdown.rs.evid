@@ -17,14 +17,14 @@ note = "Leading `#`s followed by a space restrict the match to that level; witho
 
 [[evidence]]
 id = "resolve"
-at = "lines:67-69"
+at = "lines:67-98"
 from = ["spec.interfaces#heading:## Selectors", "spec.model#heading:## Parts of Knowledge"]
 note = "Selects the heading line up to the next heading of the same or a higher level, and fails when no heading or more than one matches."
 
 [[evidence]]
 id = "test-subsections"
-at = "lines:100-140"
-from = ["spec.interfaces#heading:## Selectors", "code.span-select.markdown#lines:67-69"]
+at = "lines:100-114"
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.markdown#lines:67-98"]
 note = "Checks that a section includes its subsections and ends at the next heading of its level."
 
 [[evidence]]
@@ -33,7 +33,7 @@ at = "lines:116-120"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.markdown#lines:1-46",
-  "code.span-select.markdown#lines:67-69",
+  "code.span-select.markdown#lines:67-98",
 ]
 note = "Checks that the last section runs to the end and that a heading inside a code block is not one."
 
@@ -46,13 +46,14 @@ note = "Checks that a level prefix restricts the match and that a missing headin
 [[evidence]]
 id = "test-ambiguous"
 at = "lines:132-139"
-from = ["spec.interfaces#heading:## Selectors", "code.span-select.markdown#lines:67-69"]
+from = ["spec.interfaces#heading:## Selectors", "code.span-select.markdown#lines:67-98"]
 note = "Checks that a heading occurring twice is rejected as ambiguous."
 
 [[evidence]]
 id = "heading-outline"
 at = "lines:48-54"
 from = "spec.interfaces#heading:## Selectors"
+note = "Lists the headings in document order, each prefixed with as many `#`s as its level, in the form a heading selector accepts."
 
 [meta]
 title = "crates/span-select/src/markdown.rs"

@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-5"
+at = "lines:1-8"
 from = ["spec.reproduction#heading:## Replay", "spec.ledger#heading:## Identity"]
 note = "A deterministic stream of a directory snapshot in the object store, with limits on tree size and depth."
 

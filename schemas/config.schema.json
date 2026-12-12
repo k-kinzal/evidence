@@ -30,7 +30,7 @@
       "description": "`[execution]`",
       "properties": {
         "jobs": {
-          "description": "Maximum number of pairs updated in parallel. Defaults to the number of CPUs.",
+          "description": "Maximum number of subjects updated in parallel. Defaults to the number of CPUs.",
           "format": "uint",
           "minimum": 0,
           "type": "integer"

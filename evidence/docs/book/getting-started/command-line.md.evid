@@ -12,12 +12,12 @@ from = [
   "spec.interfaces#heading:### Output",
   "spec.interfaces#heading:## Extensions",
   "code.evidence-cli.cli#lines:8-28",
-  "code.evidence-cli.commands#lines:23-32",
-  "code.evidence.layout#lines:385-392",
-  "code.evidence-cli.extensions#lines:15-29",
-  "code.evidence-cli.output#lines:70-80",
-  "test.evidence-cli.cli#lines:637-717",
-  "test.evidence-cli.cli#lines:119-227",
+  "code.evidence-cli.commands#lines:30-39",
+  "code.evidence.layout#lines:386-394",
+  "code.evidence-cli.extensions#lines:15-28",
+  "code.evidence-cli.output#lines:72-82",
+  "test.evidence-cli.cli#lines:640-720",
+  "test.evidence-cli.cli#lines:122-230",
 ]
 note = "Extensions run as `evidence NAME`, the project is the nearest directory upward containing `.evidence/`, `-C` selects another starting directory, and `--json` is a global option of every built-in command."
 

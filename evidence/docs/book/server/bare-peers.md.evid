@@ -9,9 +9,9 @@ at = "lines:1-12"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence.distributed.worktree#lines:1836-1845",
+  "code.evidence.distributed.worktree#lines:2009-2018",
   "code.evidence-ledger.shared#lines:24-43",
-  "code.evidence-ledger.shared#lines:368-674",
+  "code.evidence-ledger.shared#lines:368-682",
 ]
 note = "A bare peer holds records and shareable objects but no working files, so pushes only add to it, and content sealed with a project key is never shared, as the Ledger's participants and confidentiality and the shared object stores define."
 
@@ -20,12 +20,12 @@ id = "creating-a-bare-peer"
 at = "heading:## Creating a Bare Peer"
 from = [
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-cli.commands#lines:168-177",
-  "code.evidence.distributed.mod#lines:76-81",
-  "code.evidence.distributed.worktree#lines:1836-1845",
-  "code.evidence-ledger.objects.store#lines:835-841",
+  "code.evidence-cli.commands#lines:175-184",
+  "code.evidence.distributed.mod#lines:88-93",
+  "code.evidence.distributed.worktree#lines:2009-2018",
+  "code.evidence-ledger.objects.store#lines:818-841",
   "code.evidence.distributed.store#lines:1011-1016",
-  "code.evidence-ledger.shared#lines:368-674",
+  "code.evidence-ledger.shared#lines:368-682",
   "code.evidence-ledger.objects.chunks#lines:1-11",
   "code.evidence-ledger.objects.chunks#lines:253-332",
   "code.evidence-ledger.transport.mod",
@@ -38,9 +38,9 @@ id = "does-and-refuses"
 at = "heading:## What a Bare Peer Does and Refuses"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.mod#lines:255-288",
-  "code.evidence.distributed.mod#lines:404-414",
-  "code.evidence.distributed.inspect#lines:42-70",
+  "code.evidence.distributed.mod#lines:285-318",
+  "code.evidence.distributed.mod#lines:436-446",
+  "code.evidence.distributed.inspect#lines:43-71",
 ]
 note = "Reading commands work in a bare peer, pinning is refused with `a bare peer has no working subjects to pin`, and every other changing operation with `this operation requires a worktree`, as the pin and write guards implement."
 
@@ -58,12 +58,12 @@ id = "mirroring"
 at = "heading:## Mirroring Another Peer"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.mod#lines:67-74",
-  "code.evidence.distributed.mod#lines:156-239",
-  "code.evidence.distributed.worktree#lines:557-596",
-  "code.evidence.distributed.worktree#lines:1892-1952",
-  "code.evidence.distributed.worktree#lines:2011-2021",
-  "test.evidence-daemon.cli#lines:84-130",
+  "code.evidence.distributed.mod#lines:79-86",
+  "code.evidence.distributed.mod#lines:186-269",
+  "code.evidence.distributed.worktree#lines:565-604",
+  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:2193-2203",
+  "test.evidence-daemon.cli#lines:120-273",
 ]
 note = "A bare peer with remotes fetches records and their objects on `update` (main unless `--branch`), can be cloned like any peer, and pushes all its records across branches, as the update of a bare peer and push implement."
 

@@ -5,38 +5,38 @@ visibility = "public"
 
 [[evidence]]
 id = "imports-and-options"
-at = "lines:1-49"
+at = "lines:1-50"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.extensions.assess#heading:## Evaluators and Credentials",
-  "code.evidence-assess.lib#lines:36-53",
+  "code.evidence-assess.lib#lines:38-55",
 ]
 note = "Standalone CLI binary options for project directory, Decision provider/endpoint/model/credential overrides, concurrency, timeout, JSON output, and `--allow-confidential`."
 
 [[evidence]]
 id = "commands"
-at = "lines:51-93"
+at = "lines:52-94"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.lib#lines:55-86",
+  "code.evidence-assess.lib#lines:57-87",
 ]
 note = "Exposes `verify` (with `--record`, `--output`, and policy overrides) alongside stateless `coverage` and `decision` subcommands."
 
 [[evidence]]
 id = "exit-status-and-dispatch"
-at = "lines:95-161"
+at = "lines:96-168"
 from = [
   "spec.extensions.assess#heading:## Exit Statuses",
-  "code.evidence-assess.lib#lines:218-256",
-  "code.evidence-assess.coverage#lines:47-70",
+  "code.evidence-assess.lib#lines:239-298",
+  "code.evidence-assess.coverage#lines:47-78",
 ]
-note = "Maps CLI subcommands to coverage or `Assess::call`, returning exit status 0 on pass, 1 on verification/decision failure, and 2 on invalid input, configuration, or transport error."
+note = "Maps CLI subcommands to coverage or `Assess::call`, returning exit status 0 on pass, 1 on verification/decision failure, and 2 on invalid input, configuration, or transport error; the library-only `Coverage` and `Report` results are printed as JSON."
 
 [[evidence]]
 id = "output"
-at = "lines:163-229"
+at = "lines:170-258"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.interfaces#heading:### Output",

@@ -41,19 +41,19 @@ re-examine the evaluation independently**.
 
 ### verify
 
-Evaluates whole subject pairs (all pairs when `<target>...` is omitted) according to project
+Evaluates whole pieces of knowledge (all knowledge when `<target>...` is omitted) according to project
 policy (`[extensions.assess]` in `config.toml` / `config.local.toml`), per-subject overrides
 (`[meta.assess]` in `<subject>.evid`), and command-line flags:
 
 1. Resolves the present version (`snapshot`) and canonical `.evid` declaration fingerprint
-   (`definition`, excluding `[meta]`) of each target pair.
+   (`definition`, excluding `[meta]`) of each target.
 2. Evaluates structural `[coverage]` on text subjects (unless disabled by `--no-coverage` or
    `coverage = false`), recording `matched`, `suspect`, `stale`, `broken`, `uncovered`, and
    `narrow_matched` non-blank line counts, `uncovered_lines`, and any `broad` selections on
    the subject or its cited `from` references.
 3. Evaluates manual citation entries (`[[evidence]]` without `by`) with the configured
    Decision API (unless disabled by `--no-decision`, `decision = false`, or the absence of
-   manual citations). Entries are grouped only within the same subject pair when their cited
+   manual citations). Entries are grouped only within the same piece of knowledge when their cited
    excerpts match in order, so each `<subject>.asse` file is completely self-contained.
 4. Checks active policy gates (`min`, `narrow_min`, `allow_broad = false`, `allow_labels`, and
    evaluator refusals).
@@ -73,14 +73,14 @@ Each counted (non-blank) line of a text subject receives one status: `matched`, 
 `stale`, `broken`, or `uncovered` (with `broken > stale > suspect > matched > uncovered` when ranges overlap).
 The *backed* share is `matched` divided by counted lines; the *narrow* share excludes broad
 entries. `--used` reverses the question to measure which lines of a source are selected by
-manual citations across the project (`--from` narrows citing pairs, `--files` expands
+manual citations across the project (`--from` narrows citing knowledge, `--files` expands
 directory subjects). `--broad` lists claim ranges and references exceeding
 `broad_share` in files with at least `broad_min_lines` counted lines, exiting with `1` if any
 exist.
 
 ### decision
 
-Stateless Decision API evaluation of pairs, paths, directories, or individual entries narrowed
+Stateless Decision API evaluation of evidence IDs, paths, directories, or individual entries narrowed
 with `#<entry>` (`summary#alice`). Sends the extracted statement and cited excerpts in
 separate `claims` and `citations` fields and prints the classification (`supported`,
 `partial`, `insufficient`, `contradicted` with `P(supported)`, or `refused`) without writing
@@ -132,7 +132,7 @@ disk.
 ### verify
 
 `<target>...`
-: Whole-subject Evidence IDs, paths, or directories (omit to verify all pairs). Use `decision`
+: Whole-subject Evidence IDs, paths, or directories (omit to verify all knowledge). Use `decision`
   for `#<entry>` selections.
 
 `--record`

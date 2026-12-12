@@ -9,3 +9,4 @@
 /lock
 /config.local.toml
 /distributed/local/
+/.config-write.lock

@@ -4,8 +4,8 @@ So far, you've used Evidence to keep knowledge current. `evidence status` answer
 question very well: *is everything consistent with what it rests on?* Once a project
 grows, you start asking questions that status doesn't answer:
 
-- *If this dataset changes, what is affected?* In a project with hundreds of pairs, you
-  want the answer before you make the change, not from the status afterward.
+- *If this dataset changes, what is affected?* In a project with hundreds of pieces of
+  knowledge, you want the answer before you make the change, not from the status afterward.
 - *How much of this report is actually backed by citations?* A document whose claims are
   all `ok` might still have long passages that cite nothing.
 - *Do the citations support what the claims say?* Evidence guarantees that a claim was

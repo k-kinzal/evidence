@@ -53,15 +53,88 @@
       ],
       "type": "object"
     },
-    "DefinitionRule": {
-      "description": "How a subject supplies definitions to its workspace.",
-      "oneOf": [
-        {
-          "const": "keyed-json",
-          "description": "Each member of a JSON object binds a stable key to one definition.",
+    "Definition": {
+      "additionalProperties": false,
+      "description": "Declarative evidence file binding a subject to its schema contract, confidentiality boundary, evidence declarations, and command lifecycles.",
+      "properties": {
+        "$schema": {
+          "const": "https://evidence-cli.github.io/schemas/v1/evid.schema.json",
+          "description": "Schema URL declaring the `.evid` format version.",
+          "type": "string"
+        },
+        "commands": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Command"
+          },
+          "description": "Command lifecycle definitions referenced by `evidence[].by`.",
+          "type": "object"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceSet",
+          "description": "Evidence declarations: single `[evidence]` or multiple `[[evidence]]`."
+        },
+        "format": {
+          "$ref": "#/$defs/Format",
+          "description": "Subject format. Inferred from the subject's path when omitted."
+        },
+        "id": {
+          "description": "Optional explicit identifier or alias. When omitted, Ledger issues an opaque ID and\nreferences address the subject by path.",
+          "maxLength": 128,
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "type": "string"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "description": "Generic metadata opaque to Core.",
+          "type": "object"
+        },
+        "schema": {
+          "$ref": "#/$defs/SubjectSchema",
+          "description": "Structural schema contract the subject must satisfy (file path or inline JSON Schema)."
+        },
+        "subject": {
+          "description": "Where the subject lives: a path relative to this evidence file's directory, or\nabsolute. Defaults to this file's own path without `.evid` (the sidecar layout).",
+          "minLength": 1,
+          "type": "string"
+        },
+        "visibility": {
+          "$ref": "#/$defs/VisibilityPolicy",
+          "description": "Confidentiality and distribution boundary for snapshots of this subject.\nOmitted inherits from dependencies and project defaults."
+        }
+      },
+      "required": [
+        "$schema"
+      ],
+      "title": "Evidence file",
+      "type": "object"
+    },
+    "Each": {
+      "additionalProperties": false,
+      "description": "The items a template is evaluated for (`[each]`).",
+      "properties": {
+        "by": {
+          "description": "Name of an item reader provided by the application, instead of `key`.",
+          "type": "string"
+        },
+        "from": {
+          "$ref": "#/$defs/Reference",
+          "description": "The knowledge whose version supplies the items. With `key`, an optional `json:`\nselector picks the array inside a JSON subject."
+        },
+        "id": {
+          "description": "The template's own identifier or alias. When omitted, Ledger issues an opaque ID.\nThe top-level `id` is the alias of each rendered definition instead.",
+          "maxLength": 128,
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "type": "string"
+        },
+        "key": {
+          "description": "JSON Pointer to each item's key: a nonempty string or an integer.",
           "type": "string"
         }
-      ]
+      },
+      "required": [
+        "from"
+      ],
+      "type": "object"
     },
     "EvidenceEntry": {
       "additionalProperties": false,
@@ -253,6 +326,11 @@
         }
       ],
       "description": "A locator entry: a value or a command printing the value."
+    },
+    "Placeholder": {
+      "description": "A `${/pointer}` placeholder, replaced by the item's value.",
+      "pattern": "\\$\\{/[^}]*\\}",
+      "type": "string"
     },
     "Reference": {
       "anyOf": [
@@ -549,6 +627,886 @@
       ],
       "description": "Subject structural schema contract (`schema`)."
     },
+    "Template": {
+      "additionalProperties": false,
+      "description": "A template: `[each]` names the items, and every other key is the definition rendered for each item. Strings may contain `${/pointer}` placeholders, replaced by the item's value at that JSON Pointer.",
+      "properties": {
+        "$schema": {
+          "const": "https://evidence-cli.github.io/schemas/v1/evid.schema.json",
+          "description": "Schema URL declaring the `.evid` format version.",
+          "type": "string"
+        },
+        "commands": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TemplateCommand"
+          },
+          "description": "Command lifecycle definitions referenced by `evidence[].by`.",
+          "type": "object"
+        },
+        "each": {
+          "$ref": "#/$defs/Each"
+        },
+        "evidence": {
+          "$ref": "#/$defs/TemplateEvidenceSet",
+          "description": "Evidence declarations: single `[evidence]` or multiple `[[evidence]]`."
+        },
+        "format": {
+          "$ref": "#/$defs/TemplateFormat",
+          "description": "Subject format. Inferred from the subject's path when omitted."
+        },
+        "id": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "pattern": "^[a-z0-9][a-z0-9._-]*$",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Optional explicit identifier or alias. When omitted, Ledger issues an opaque ID and\nreferences address the subject by path."
+        },
+        "meta": {
+          "additionalProperties": true,
+          "description": "Generic metadata opaque to Core.",
+          "type": "object"
+        },
+        "schema": {
+          "$ref": "#/$defs/TemplateSubjectSchema",
+          "description": "Structural schema contract the subject must satisfy (file path or inline JSON Schema)."
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Where the subject lives: a path relative to this evidence file's directory, or\nabsolute. Defaults to this file's own path without `.evid` (the sidecar layout)."
+        },
+        "visibility": {
+          "$ref": "#/$defs/TemplateVisibilityPolicy",
+          "description": "Confidentiality and distribution boundary for snapshots of this subject.\nOmitted inherits from dependencies and project defaults."
+        }
+      },
+      "required": [
+        "$schema",
+        "each",
+        "subject"
+      ],
+      "title": "Template",
+      "type": "object"
+    },
+    "TemplateCommand": {
+      "additionalProperties": false,
+      "description": "Command lifecycle definition (`[commands.<name>]`).",
+      "properties": {
+        "cwd": {
+          "description": "Working directory, relative to the `.evid` directory. Defaults to its directory.",
+          "type": "string"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Extra environment variables for the program.",
+          "type": "object"
+        },
+        "refresh": {
+          "$ref": "#/$defs/TemplateRefreshPolicy",
+          "description": "Optional refresh schedule (excluded from the method fingerprint)."
+        },
+        "reproduce": {
+          "$ref": "#/$defs/TemplateReproduceCommand",
+          "description": "Optional reproduction lifecycle: record version locators and reacquire specific versions."
+        },
+        "run": {
+          "description": "Program and arguments (executed without a shell).",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "stdin": {
+          "description": "File fed to the program's standard input (relative to the `.evid` directory).",
+          "type": "string"
+        },
+        "stdout": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Capture standard output directly to `{output}`."
+        },
+        "timeout": {
+          "$ref": "#/$defs/TemplateInterval",
+          "description": "Kill the program after this long (default: `execution.timeout` from config)."
+        },
+        "verify": {
+          "$ref": "#/$defs/TemplateVerifyCommand",
+          "description": "Optional procedural check run on every candidate subject before adoption."
+        }
+      },
+      "required": [
+        "run"
+      ],
+      "type": "object"
+    },
+    "TemplateEvidenceEntry": {
+      "additionalProperties": false,
+      "description": "One evidence declaration: manual citation (`from`) or automated production/acquisition (`by`).",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/TemplateSelector",
+          "description": "Range of the subject this evidence applies to. Omitted means the whole subject."
+        },
+        "by": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9][a-z0-9._-]*$",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Name of the `[commands.<name>]` lifecycle that produces or acquires the subject."
+        },
+        "from": {
+          "$ref": "#/$defs/TemplateFromRefs",
+          "description": "Knowledge this entry rests on: citations for manual entries, inputs for automated ones."
+        },
+        "id": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Optional explicit identifier for this entry."
+        },
+        "note": {
+          "description": "Free-form note explaining the grounds.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "TemplateEvidenceSet": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TemplateEvidenceEntry"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/TemplateEvidenceEntry"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "Single `[evidence]` declaration or array of `[[evidence]]` declarations."
+    },
+    "TemplateFormat": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "const": "json",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "JSON document."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "jsonl",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "JSON Lines (one JSON value per line); schemas apply to each line."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "toml",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "TOML document."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "yaml",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "YAML document."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "xml",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "XML document."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "html",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "HTML document."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "csv",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Comma-separated records."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "tsv",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Tab-separated records."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "markdown",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Markdown text."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "text",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Plain text."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "directory",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "A directory."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "binary",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Opaque binary data."
+        }
+      ],
+      "description": "Subject format."
+    },
+    "TemplateFromRefs": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TemplateReference"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/TemplateGround"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/TemplateReference"
+          },
+          "type": "object"
+        }
+      ],
+      "description": "One reference, a list of references and queries, or a map of named references (for automated commands)."
+    },
+    "TemplateGraphQuery": {
+      "additionalProperties": false,
+      "description": "A GQL query over the evidence graph whose `RETURN` selects `Evidence` or `Claim` nodes\n(manual entries only).",
+      "properties": {
+        "query": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "GQL text."
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "TemplateGround": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TemplateGraphQuery",
+          "description": "A space of knowledge: whatever the query selects."
+        },
+        {
+          "$ref": "#/$defs/TemplateReference",
+          "description": "One piece of knowledge."
+        }
+      ],
+      "description": "One element of a `from` list."
+    },
+    "TemplateInterval": {
+      "anyOf": [
+        {
+          "pattern": "^\\s*[0-9]+\\s*[a-zA-Z]+(\\s*[0-9]+\\s*[a-zA-Z]+)*\\s*$",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/Placeholder"
+        }
+      ],
+      "description": "Duration such as `30m`, `6h`, `1d`, `2weeks`."
+    },
+    "TemplateLineRange": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "pattern": "^\\s*[1-9][0-9]*\\s*(-\\s*[1-9][0-9]*\\s*)?$",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ]
+        }
+      ],
+      "description": "1-based inclusive line range: `N` or `START-END`."
+    },
+    "TemplateLocatorValue": {
+      "anyOf": [
+        {
+          "description": "A fixed value; placeholders except `{env.NAME}` are expanded.",
+          "type": "string"
+        },
+        {
+          "description": "A command (no shell) whose trimmed standard output is the value.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "A locator entry: a value or a command printing the value."
+    },
+    "TemplateReference": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Shorthand reference (`target[:path][@sha256:<64hex>][#<selector>]`)."
+        },
+        {
+          "$ref": "#/$defs/TemplateReferenceObject"
+        }
+      ],
+      "description": "Reference to another piece of knowledge: shorthand string (`target[:path][@sha256:...][#selector]`) or full object."
+    },
+    "TemplateReferenceObject": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/TemplateSelector",
+          "description": "Part of the referenced subject; only changes of this part count."
+        },
+        "path": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "For directory subjects: path of the file inside the directory."
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Target path or explicit alias ID."
+        },
+        "revision": {
+          "$ref": "#/$defs/TemplateSnapshotIdSchema",
+          "description": "Fixed version (`sha256:...`). Without it, follows the current version."
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "type": "object"
+    },
+    "TemplateRefreshPolicy": {
+      "additionalProperties": false,
+      "description": "Refresh policy (`[commands.<name>.refresh]`).",
+      "properties": {
+        "interval": {
+          "$ref": "#/$defs/TemplateInterval",
+          "description": "Minimum time between runs on a plain `evidence update`."
+        }
+      },
+      "required": [
+        "interval"
+      ],
+      "type": "object"
+    },
+    "TemplateReproduceCommand": {
+      "additionalProperties": false,
+      "description": "Reproduction phase (`[commands.<name>.reproduce]`): locate observed versions and reacquire them.",
+      "properties": {
+        "cwd": {
+          "description": "Working directory during reacquisition.",
+          "type": "string"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Extra environment variables during reacquisition.",
+          "type": "object"
+        },
+        "locate": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TemplateLocatorValue"
+          },
+          "description": "Version locators evaluated after each successful `run`: fixed strings or commands.",
+          "type": "object"
+        },
+        "run": {
+          "description": "Command that reacquires a previously recorded version using `{locate.KEY}` placeholders.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "stdin": {
+          "description": "File fed to standard input during reacquisition.",
+          "type": "string"
+        },
+        "stdout": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Capture standard output to `{output}` during reacquisition."
+        },
+        "timeout": {
+          "$ref": "#/$defs/TemplateInterval",
+          "description": "Timeout for reacquisition."
+        }
+      },
+      "type": "object"
+    },
+    "TemplateSelector": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "pattern": "^(lines:\\s*[1-9][0-9]*\\s*(-\\s*[1-9][0-9]*\\s*)?|(heading|xpath|css|csv|tsv|text|marker):.+|(json|jsonl|yaml|toml):.*)$",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Shorthand selector (`lines:10-20`, `heading:## Title`, `json:/a/0`, `marker:name`, …)."
+        },
+        {
+          "$ref": "#/$defs/TemplateSelectorObject"
+        }
+      ],
+      "description": "Names a part of a document: shorthand `<kind>:<value>` string or single-key object."
+    },
+    "TemplateSelectorObject": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "description": "A 1-based inclusive line range.",
+          "properties": {
+            "lines": {
+              "$ref": "#/$defs/TemplateLineRange"
+            }
+          },
+          "required": [
+            "lines"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A Markdown section by heading text. Leading `#`s, if given, also constrain the level.",
+          "properties": {
+            "heading": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "heading"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 JSON Pointer.",
+          "properties": {
+            "json": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "json"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into JSON Lines, treated as an array of nonblank records.",
+          "properties": {
+            "jsonl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "jsonl"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into a JSON-compatible YAML document.",
+          "properties": {
+            "yaml": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "yaml"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into a TOML document.",
+          "properties": {
+            "toml": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "toml"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An `XPath` 1.0 expression selecting one XML node with a source range.",
+          "properties": {
+            "xpath": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "xpath"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A CSS selector matching one source-backed HTML element.",
+          "properties": {
+            "css": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "css"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A CSV fragment: `row=2`, `row=2-4`, or `cell=2,3`.",
+          "properties": {
+            "csv": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "csv"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A TSV fragment with the same coordinates as CSV and tab-separated fields.",
+          "properties": {
+            "tsv": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tsv"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A percent-encoded text directive matching one excerpt of the source.",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Lines between a `span:NAME` marker line and a `/span:NAME` marker line.",
+          "properties": {
+            "marker": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "marker"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TemplateSnapshotIdSchema": {
+      "anyOf": [
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/Placeholder"
+        }
+      ],
+      "description": "Content id: `sha256:` followed by 64 lowercase hex characters."
+    },
+    "TemplateSubjectSchema": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Path to a JSON Schema file (relative to the `.evid` directory, or project root)."
+        },
+        {
+          "additionalProperties": true,
+          "description": "Inline JSON Schema object written as TOML.",
+          "type": "object"
+        },
+        {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Boolean JSON Schema (`true` accepts every value, `false` rejects every value)."
+        }
+      ],
+      "description": "Subject structural schema contract (`schema`)."
+    },
+    "TemplateVerifyCommand": {
+      "additionalProperties": false,
+      "description": "Optional verification step (`[commands.<name>.verify]`).",
+      "properties": {
+        "cwd": {
+          "description": "Working directory, relative to the `.evid` directory.",
+          "type": "string"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Extra environment variables.",
+          "type": "object"
+        },
+        "run": {
+          "description": "Program and arguments. `{output}` names the candidate subject.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "stdin": {
+          "description": "File fed to standard input (relative to the `.evid` directory).",
+          "type": "string"
+        },
+        "timeout": {
+          "$ref": "#/$defs/TemplateInterval",
+          "description": "Timeout for verification."
+        }
+      },
+      "required": [
+        "run"
+      ],
+      "type": "object"
+    },
+    "TemplateVisibilityPolicy": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "const": "public",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Public plaintext snapshots (requires all dependencies to be public)."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "confidential",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Encrypted confidential snapshots, unlocked by the project key or exact dependency possession."
+        },
+        {
+          "anyOf": [
+            {
+              "const": "local",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Keep accepted snapshots on the originating worktree; never transfer content bytes."
+        }
+      ],
+      "description": "Confidentiality and distribution boundary declared in an evidence file."
+    },
     "VerifyCommand": {
       "additionalProperties": false,
       "description": "Optional verification step (`[commands.<name>.verify]`).",
@@ -609,61 +1567,18 @@
   },
   "$id": "https://evidence-cli.github.io/schemas/v1/evid.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "additionalProperties": false,
-  "description": "Declarative evidence file binding a subject to its schema contract, confidentiality boundary, evidence declarations, and command lifecycles.",
-  "properties": {
-    "$schema": {
-      "const": "https://evidence-cli.github.io/schemas/v1/evid.schema.json",
-      "description": "Schema URL declaring the `.evid` format version.",
-      "type": "string"
-    },
-    "commands": {
-      "additionalProperties": {
-        "$ref": "#/$defs/Command"
-      },
-      "description": "Command lifecycle definitions referenced by `evidence[].by`.",
-      "type": "object"
-    },
-    "definition_rule": {
-      "$ref": "#/$defs/DefinitionRule",
-      "description": "Interpret the subject as a keyed collection of pair definitions."
-    },
-    "evidence": {
-      "$ref": "#/$defs/EvidenceSet",
-      "description": "Evidence declarations: single `[evidence]` or multiple `[[evidence]]`."
-    },
-    "format": {
-      "$ref": "#/$defs/Format",
-      "description": "Subject format. Inferred from the subject's path when omitted."
-    },
-    "id": {
-      "description": "Optional explicit identifier or alias. When omitted, Ledger issues an opaque ID and\nreferences address the subject by path.",
-      "maxLength": 128,
-      "pattern": "^[a-z0-9][a-z0-9._-]*$",
-      "type": "string"
-    },
-    "meta": {
-      "additionalProperties": true,
-      "description": "Generic metadata opaque to Core.",
-      "type": "object"
-    },
-    "schema": {
-      "$ref": "#/$defs/SubjectSchema",
-      "description": "Structural schema contract the subject must satisfy (file path or inline JSON Schema)."
-    },
-    "subject": {
-      "description": "Where the subject lives: a path relative to this evidence file's directory, or\nabsolute. Defaults to this file's own path without `.evid` (the sidecar layout).",
-      "minLength": 1,
-      "type": "string"
-    },
-    "visibility": {
-      "$ref": "#/$defs/VisibilityPolicy",
-      "description": "Confidentiality and distribution boundary for snapshots of this subject.\nOmitted inherits from dependencies and project defaults."
-    }
+  "description": "An evidence file declares one definition. With `[each]` it is a template that renders one definition per keyed item of its input.",
+  "else": {
+    "$ref": "#/$defs/Definition"
   },
-  "required": [
-    "$schema"
-  ],
+  "if": {
+    "required": [
+      "each"
+    ]
+  },
+  "then": {
+    "$ref": "#/$defs/Template"
+  },
   "title": "Evidence file",
   "type": "object"
 }

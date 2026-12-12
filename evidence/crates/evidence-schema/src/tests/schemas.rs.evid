@@ -6,7 +6,7 @@ visibility = "public"
 [evidence]
 id = "unit-tests"
 from = ["code.evidence-schema.main", "spec.interfaces#heading:## Validation"]
-note = "Verifies writing, checking, and removing orphaned schema files in temporary directories."
+note = "Verifies writing, checking, and removing orphaned schema files in temporary directories while other files and directories stay, and that a write that cannot complete leaves the published schemas as they were."
 
 [meta]
 title = "crates/evidence-schema/src/tests/schemas.rs"

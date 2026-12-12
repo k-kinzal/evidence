@@ -11,11 +11,11 @@ from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## Maintenance by Agents",
 ]
-note = "The Wiki renders included pairs as pages and adds publication, maintenance tools and scheduled agents."
+note = "The Wiki renders included knowledge as pages and adds publication, maintenance tools and scheduled agents."
 
 [[evidence]]
 id = "modules"
-at = "lines:17-31"
+at = "lines:17-35"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.extensions.wiki#lines:1-10",

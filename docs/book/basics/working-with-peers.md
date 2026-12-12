@@ -177,7 +177,7 @@ $ echo "erin,2" >> data/scores.csv
 $ evidence update --pin scores
 Pinned scores  0 claim(s)
 $ evidence update reports/
-note      nothing to run: `summary` has no productions (its editable subject is maintained separately)
+note      nothing to run: `summary` has no automated command (its editable subject is maintained separately)
 unchanged top/rank  subject unchanged sha256:f87165e305b0  requested
 changed   total/sum  subject changed sha256:932ab0a0e419  requested
 changed   card/render  subject changed sha256:d0df14500ebd  requested
@@ -252,9 +252,9 @@ To inspect the peer without changing anything, use `--dry-run`:
 ```console
 $ evidence update --dry-run card
 Received 3 record(s).
-incoming  card  would adopt definition with productions render
+incoming  card  would adopt definition with command render
 incoming  scores  would adopt definition
-incoming  total  would adopt definition with productions sum
+incoming  total  would adopt definition with command sum
 would run card/render    requested
 ```
 

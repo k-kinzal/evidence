@@ -1,4 +1,4 @@
-//! The wiki over an Evidence project: each included pair is a page.
+//! The wiki over an Evidence project: each included piece of knowledge is a page.
 //!
 //! A page's title, description, tags, and author come from `[meta]` of its evidence file;
 //! `[meta.wiki]` adds aliases, categories, and the kind of page. Names (`[[Name]]`, categories)
@@ -470,21 +470,20 @@ impl Wiki {
     /// Opens the authorized revision for the response or export.
     pub(crate) fn file_bytes(&self, rel: &str) -> Option<Vec<u8>> {
         let file = self.servable_file(rel)?;
-        if let Some((pair, inner)) = self
+        if let Some((knowledge, inner)) = self
             .project
-            .pairs()
+            .knowledge()
             .iter()
-            .filter_map(|pair| {
-                file.strip_prefix(&pair.subject_path)
+            .filter_map(|knowledge| {
+                file.strip_prefix(&knowledge.subject_path)
                     .ok()
-                    .map(|inner| (pair, inner))
+                    .map(|inner| (knowledge, inner))
             })
-            .max_by_key(|(pair, _)| pair.subject_path.components().count())
+            .max_by_key(|(knowledge, _)| knowledge.subject_path.components().count())
         {
             let inspection = self.project.inspect();
-            let subject = inspection.working_subject(&pair.id).ok()?;
-            if self.publishing
-                && subject.storage() != Some(evidence::state::SnapshotStorage::Plain)
+            let subject = inspection.working_subject(&knowledge.id).ok()?;
+            if self.publishing && subject.storage() != Some(evidence::state::SnapshotStorage::Plain)
             {
                 return None;
             }
@@ -503,28 +502,28 @@ impl Wiki {
         let public = self.publishing.then(|| self.project.public_subjects());
         let protected_paths: Vec<_> = self
             .project
-            .pairs()
+            .knowledge()
             .iter()
-            .filter(|pair| {
+            .filter(|knowledge| {
                 public
                     .as_ref()
-                    .is_some_and(|ids| !ids.contains(pair.id.as_str()))
+                    .is_some_and(|ids| !ids.contains(knowledge.id.as_str()))
             })
-            .flat_map(|pair| {
-                let canonical = pair.subject_path.canonicalize().ok();
-                std::iter::once(pair.subject_path.clone()).chain(canonical)
+            .flat_map(|knowledge| {
+                let canonical = knowledge.subject_path.canonicalize().ok();
+                std::iter::once(knowledge.subject_path.clone()).chain(canonical)
             })
             .collect();
         let mut pages: Vec<Page> = self
             .project
-            .pairs()
+            .knowledge()
             .iter()
             .filter(|p| !excluded(&p.subject_rel))
-            .map(|pair| {
+            .map(|knowledge| {
                 let withheld = protected_paths
                     .iter()
-                    .any(|path| pair.subject_path.starts_with(path));
-                load_page(&self.project, pair, withheld)
+                    .any(|path| knowledge.subject_path.starts_with(path));
+                load_page(&self.project, knowledge, withheld)
             })
             .collect::<Result<_>>()?;
         self.publication_files.take();
@@ -689,15 +688,20 @@ fn read_companion(root: &std::path::Path, rel: &str) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
-fn load_page(project: &evidence::Project, pair: &evidence::Pair, withheld: bool) -> Result<Page> {
-    let f = &pair.file;
-    let page_meta = PageMeta::read(f).with_context(|| format!("{}: metadata", pair.evid_rel))?;
+fn load_page(
+    project: &evidence::Project,
+    knowledge: &evidence::Knowledge,
+    withheld: bool,
+) -> Result<Page> {
+    let f = &knowledge.definition;
+    let page_meta =
+        PageMeta::read(f).with_context(|| format!("{}: metadata", knowledge.evid_rel))?;
     let wiki = page_meta.wiki;
     let meta = (!withheld)
-        .then(|| std::fs::metadata(&pair.subject_path).ok())
+        .then(|| std::fs::metadata(&knowledge.subject_path).ok())
         .flatten();
-    let format = pair.format();
-    let path = pair.subject_rel.clone();
+    let format = knowledge.format();
+    let path = knowledge.subject_rel.clone();
     let view = match &meta {
         None if withheld => View::Withheld,
         None => View::Missing,
@@ -715,7 +719,7 @@ fn load_page(project: &evidence::Project, pair: &evidence::Pair, withheld: bool)
     let text = if readable {
         project
             .inspect()
-            .working_subject(&pair.id)
+            .working_subject(&knowledge.id)
             .ok()
             .and_then(|subject| subject.bytes(None).ok())
             .map(|b| String::from_utf8_lossy(&b).into_owned())
@@ -766,7 +770,7 @@ fn load_page(project: &evidence::Project, pair: &evidence::Pair, withheld: bool)
         .and_then(|t| jiff::Timestamp::try_from(t).ok())
         .map(|t| t.strftime("%Y-%m-%d %H:%M").to_string());
     Ok(Page {
-        id: pair.id.clone(),
+        id: knowledge.id.clone(),
         title,
         kind: wiki.kind.unwrap_or(PageKind::Article),
         aliases: wiki.aliases,
@@ -774,7 +778,7 @@ fn load_page(project: &evidence::Project, pair: &evidence::Pair, withheld: bool)
         tags: page_meta.tags,
         description: page_meta.description,
         path,
-        evid: pair.evid_rel.clone(),
+        evid: knowledge.evid_rel.clone(),
         view,
         hidden: wiki.hidden,
         author: page_meta.author,

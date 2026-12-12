@@ -23,9 +23,9 @@ id = "synopsis"
 at = "heading:## Synopsis"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence.layout#lines:67-199",
-  "code.evidence.layout#lines:124-139",
-  "code.evidence.layout#lines:289-300",
+  "code.evidence.layout#lines:68-214",
+  "code.evidence.layout#lines:127-143",
+  "code.evidence.layout#lines:296-307",
 ]
 note = "The three global locations, the project and local files, and `EVIDENCE_SECTION__KEY` are the layers the spec draws and the loader reads."
 
@@ -35,11 +35,12 @@ at = "lines:18-31"
 from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.interfaces#heading:### Strict Validation",
-  "code.evidence.format.schema#lines:1-4",
-  "code.evidence.format.schema#lines:12-32",
+  "code.evidence.format.schema#lines:1-9",
+  "code.evidence.format.schema#lines:29-33",
+  "code.evidence.format.schema#lines:180-186",
   "test.evidence.format",
 ]
-note = "Configuration is layered TOML plus the environment, has a JSON Schema generated from the Core's types with its `$id`, and decides how one participant works rather than what a pair is, as the spec and the schema code say and the schema test checks."
+note = "Configuration is layered TOML plus the environment, has a JSON Schema generated from the Core's types with its `$id`, and decides how one participant works rather than what a piece of knowledge is, as the spec and the schema code say and the schema test checks."
 
 [[evidence]]
 id = "layers"
@@ -47,10 +48,10 @@ at = "heading:### Layers"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "code.evidence.layout#lines:13-18",
-  "code.evidence.layout#lines:67-199",
-  "code.evidence.layout#lines:124-139",
-  "code.evidence.distributed.mod#lines:83-131",
-  "test.evidence-cli.cli#lines:594-635",
+  "code.evidence.layout#lines:68-214",
+  "code.evidence.layout#lines:127-143",
+  "code.evidence.distributed.mod#lines:95-161",
+  "test.evidence-cli.cli#lines:597-638",
 ]
 note = "The global, project, and local files, their merge order key by key, the global-only view outside a project, the local file listed in `.evidence/.gitignore`, and `clone` writing `remote.origin.url` locally follow the spec and the loader, Git rules, and clone code, and the CLI test checks the precedence."
 
@@ -59,8 +60,8 @@ id = "environment-variables"
 at = "heading:### Environment Variables"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence.layout#lines:67-199",
-  "test.evidence-cli.cli#lines:594-635",
+  "code.evidence.layout#lines:68-214",
+  "test.evidence-cli.cli#lines:597-638",
 ]
 note = "Only variables whose first segment names a section are configuration, with `__` separating keys, so `EVIDENCE_LOG` and `EVIDENCE_CONFIG_DIR` are not, as the spec and the loader's section filter define and the CLI test checks."
 
@@ -69,14 +70,14 @@ id = "reading-and-writing-values"
 at = "heading:### Reading and Writing Values"
 from = [
   "spec.interfaces#heading:### Writing Configuration",
-  "code.evidence-cli.commands#lines:499-521",
-  "code.evidence-cli.commands#lines:523-535",
-  "code.evidence-cli.commands#lines:536-557",
-  "code.evidence-cli.commands#lines:498-580",
-  "code.evidence.layout#lines:165-198",
-  "code.evidence.layout#lines:302-354",
-  "test.evidence-cli.cli#lines:594-635",
-  "test.evidence-cli.cli#lines:637-717",
+  "code.evidence-cli.commands#lines:526-547",
+  "code.evidence-cli.commands#lines:548-561",
+  "code.evidence-cli.commands#lines:562-583",
+  "code.evidence-cli.commands#lines:524-606",
+  "code.evidence.layout#lines:169-214",
+  "code.evidence.layout#lines:309-374",
+  "test.evidence-cli.cli#lines:597-638",
+  "test.evidence-cli.cli#lines:640-720",
 ]
 note = "`config set` per layer with TOML-or-string values, formatting kept and validation before writing, `get` exiting 1 for an unset key, `list` showing only set keys, and `path` with `(not present)` follow Writing Configuration and the CLI and loader code, and the CLI tests check them."
 
@@ -85,9 +86,9 @@ id = "showing-origins"
 at = "heading:### Showing Origins"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence-cli.commands#lines:499-521",
-  "code.evidence.layout#lines:165-198",
-  "test.evidence-cli.cli#lines:594-635",
+  "code.evidence-cli.commands#lines:526-547",
+  "code.evidence.layout#lines:169-214",
+  "test.evidence-cli.cli#lines:597-638",
 ]
 note = "`--show-origin` appends the layer and file of each value, as the loader's origin lookup and the list printing implement and the CLI test checks."
 
@@ -97,9 +98,9 @@ at = "heading:### Validation"
 from = [
   "spec.interfaces#heading:### Strict Validation",
   "code.evidence.validate#lines:59-82",
-  "code.evidence.project#lines:69-84",
+  "code.evidence.project#lines:82-106",
   "code.evidence.error#lines:3-53",
-  "test.evidence-cli.cli#lines:298-346",
+  "test.evidence-cli.cli#lines:301-349",
 ]
 note = "Every layer is checked against the schema and reported by `status` as `config` diagnostics, while unknown keys and wrong types stop other commands with exit 2, as Strict Validation and the validation and loader code define and the status test checks."
 
@@ -111,7 +112,7 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.pin#lines:124-133",
-  "code.evidence-cli.commands#lines:439-467",
+  "code.evidence-cli.commands#lines:450-478",
 ]
 note = "`user.name` is an optional string recorded as the self-reported author of records and pins and shown by `log`, as the configuration type and the spec's History section say."
 
@@ -121,7 +122,7 @@ at = "heading:### execution.jobs"
 from = [
   "spec.updating#heading:## Order and Parallelism",
   "code.evidence.format.config#lines:53-63",
-  "code.evidence.update#lines:254-268",
+  "code.evidence.update#lines:255-273",
 ]
 note = "`execution.jobs` defaults to the number of CPUs, is overridden by `--jobs`, and 0 counts as 1, as Order and Parallelism and the update's job count define."
 
@@ -132,10 +133,10 @@ from = [
   "spec.updating#heading:## When a Run Fails",
   "spec.interfaces#heading:### Durations",
   "code.evidence.format.config#lines:53-63",
-  "code.evidence.update#lines:650-900",
-  "code.evidence.exec#lines:135-181",
-  "code.evidence.exec#lines:349-378",
-  "test.evidence.project#lines:2071-2110",
+  "code.evidence.update#lines:757-1037",
+  "code.evidence.exec#lines:173-219",
+  "code.evidence.exec#lines:387-428",
+  "test.evidence.project#lines:2021-2060",
 ]
 note = "`execution.timeout` is the default time limit of a command, a locator command, a reproduction, or a `verify` check, overridden by their own `timeout`, and an exceeded limit kills the command and fails the run, as the update and runner code implement and the timeout test checks."
 
@@ -145,8 +146,8 @@ at = "heading:### store.path"
 from = [
   "spec.ledger#heading:## The Object Store",
   "code.evidence.format.config#lines:65-83",
-  "code.evidence.layout#lines:444-475",
-  "test.evidence.project#lines:366-416",
+  "code.evidence.layout#lines:466-497",
+  "test.evidence.project#lines:360-407",
 ]
 note = "`store.path` places the object store, default `.evidence/objects`, relative to the root and with its own ignore rules, as the Object Store section and the store layout define and the configured-store test checks."
 
@@ -157,8 +158,8 @@ from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.model#heading:## Confidentiality",
   "code.evidence.format.config#lines:65-83",
-  "code.evidence.storage_policy#lines:28-62",
-  "test.evidence.project#lines:366-416",
+  "code.evidence.storage_policy#lines:29-63",
+  "test.evidence.project#lines:360-407",
 ]
 note = "`store.encryption` defaults to `true`; with it the storage policy and dependencies decide plaintext, and without it new content is plaintext, as the Confidentiality section and the storage decision define."
 
@@ -168,7 +169,7 @@ at = "heading:### discovery.ignore"
 from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.format.config#lines:85-92",
-  "code.evidence.workspace#lines:158-234",
+  "code.evidence.workspace#lines:222-342",
 ]
 note = "`discovery.ignore` adds gitignore-style patterns to `.evidenceignore` files and the always-skipped hidden paths, and an invalid pattern is an error naming it, as the spec and the discovery code define."
 
@@ -178,7 +179,7 @@ at = "heading:### extensions.assess.coverage.broad_share"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.format.config#lines:18-42",
-  "code.evidence-assess.coverage#lines:422-486",
+  "code.evidence-assess.coverage#lines:466-545",
 ]
 note = "`extensions.assess.coverage.broad_share` (0 to 1, default 0.5) makes a range broad and excluded from narrow coverage, as Broad Ranges and the coverage configuration define."
 
@@ -188,7 +189,7 @@ at = "heading:### extensions.assess.coverage.broad_min_lines"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.format.config#lines:18-42",
-  "code.evidence-assess.coverage#lines:422-486",
+  "code.evidence-assess.coverage#lines:466-545",
 ]
 note = "`extensions.assess.coverage.broad_min_lines` (default 40) exempts short files from being broad, and the `--broad` report prints the share and minimum, as the coverage configuration and the broad report implement and the coverage test checks."
 
@@ -200,9 +201,9 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.format.config#lines:94-108",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.worktree#lines:544-555",
-  "code.evidence.distributed.worktree#lines:1619-1677",
-  "test.evidence-cli.distributed#lines:384-445",
+  "code.evidence.distributed.worktree#lines:552-563",
+  "code.evidence.distributed.worktree#lines:2048-2127",
+  "test.evidence-cli.distributed#lines:385-446",
 ]
 note = "`remote.NAME.url` is a path or `tls://HOST[:PORT]` with default port 7467, every remote is fetched from unless offline, and `push` without a name uses the sole remote, as the spec and the transport and push code define and the distributed test checks."
 
@@ -212,8 +213,8 @@ at = "lines:262-276"
 from = [
   "spec.ledger#heading:### Branches",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:487-502",
-  "test.evidence-cli.distributed#lines:384-445",
+  "code.evidence.distributed.worktree#lines:495-510",
+  "test.evidence-cli.distributed#lines:385-446",
 ]
 note = "`branch.NAME.remote` lets only local records and those received from that remote advance the branch, as the spec and the upstream restriction implement and the distributed test checks."
 
@@ -268,7 +269,7 @@ at = "heading:### gc.auto"
 from = [
   "spec.ledger#heading:## The Object Store",
   "code.evidence.format.config#lines:110-122",
-  "code.evidence.distributed.inspect#lines:598-600",
+  "code.evidence.distributed.inspect#lines:663-688",
 ]
 note = "`gc.auto` (default false) runs the gc check after a non-dry-run update once 1024 records are held and the last check is more than a day old, as the Object Store section and the auto-collection code define."
 
@@ -288,9 +289,9 @@ id = "files"
 at = "heading:## Files"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
-  "code.evidence-wiki.config#lines:31-72",
+  "code.evidence-wiki.config#lines:34-75",
 ]
-note = "Extensions keep their own configuration; `evidence wiki init` creates `.evidence/wiki.toml`, which is outside this schema, as the wiki's specification and configuration code say."
+note = "Extensions keep their own configuration; `evidence wiki init` creates `.evidence-wiki/wiki.toml`, which is outside this schema, as the wiki's specification and configuration code say."
 
 [[evidence]]
 id = "see-also"

@@ -522,9 +522,9 @@ fn read_page(wiki: &Wiki, i: usize, args: &Value) -> String {
         let _ = writeln!(out, "description: {d}");
     }
     if p.view != View::Withheld
-        && let Some(pair) = wiki.project().pair(&p.id)
+        && let Some(knowledge) = wiki.project().get(&p.id)
     {
-        let s = wiki.project().status(pair);
+        let s = wiki.project().status(knowledge);
         let _ = writeln!(
             out,
             "evidence: {} ({} claims; call `evidence` for sources)",
@@ -710,12 +710,12 @@ fn links(wiki: &Wiki, i: usize, dir: &str) -> Value {
 fn evidence(wiki: &Wiki, i: usize) -> Value {
     let p = wiki.page(i);
     if p.view == View::Withheld {
-        return json!({"id": p.id, "content": "withheld", "cited_by": wiki.project().dependents(&p.id).iter().map(|pair| &pair.id).collect::<Vec<_>>()});
+        return json!({"id": p.id, "content": "withheld", "cited_by": wiki.project().dependents(&p.id).iter().map(|knowledge| &knowledge.id).collect::<Vec<_>>()});
     }
-    let Some(pair) = wiki.project().pair(&p.id) else {
+    let Some(knowledge) = wiki.project().get(&p.id) else {
         return json!({"id": p.id, "error": "no evidence file"});
     };
-    let s = wiki.project().status(pair);
+    let s = wiki.project().status(knowledge);
     let title = |id: &str| wiki.by_id(id).map(|t| wiki.page(t).title.clone());
     let claims: Vec<Value> = s
         .claims
@@ -738,7 +738,7 @@ fn evidence(wiki: &Wiki, i: usize) -> Value {
             })
         })
         .collect();
-    let producer = pair.file.subject_producer();
+    let producer = knowledge.definition.subject_producer();
     let productions: Vec<Value> = s
         .commands
         .iter()
@@ -751,14 +751,14 @@ fn evidence(wiki: &Wiki, i: usize) -> Value {
                     .refs()
                     .into_iter()
                     .map(|r| {
-                        pair.resolve_target(r.target())
+                        knowledge
+                            .resolve_target(r.target())
                             .unwrap_or(r.target())
                             .to_owned()
                     })
                     .collect::<Vec<_>>()
             });
-            let locator = pair
-                
+            let locator = knowledge
                 .state
                 .as_ref()
                 .and_then(|st| st.runs.get(&prod.name))

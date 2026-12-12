@@ -17,6 +17,7 @@ yaml = ["span-select/yaml"]
 
 [dependencies]
 evidence-ledger.workspace = true
+evidence-template.workspace = true
 frogql = { version = "0.6", default-features = false }
 ignore.workspace = true
 jiff.workspace = true

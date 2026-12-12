@@ -52,13 +52,25 @@ categories = ["..."]
 hidden = true | false
 ```
 
+A template adds `[each]`, and its other keys may contain `${/pointer}` placeholders:
+
+```toml
+[each]
+id = "<template id>"             # optional; Ledger issues ev_<32hex> when omitted
+from = "<reference>"             # the knowledge whose version supplies the items
+key = "<JSON Pointer>"           # each item's key; or
+by = "<item reader name>"        # an item reader supplied by the application
+```
+
 ## Description
 
 An evidence file is a TOML document that binds one subject to its structural schema
 contract, confidentiality boundary, evidence declarations (manual citations or automated
-command lifecycles), and optional metadata. A subject and its evidence file together form
-a *pair*. Every key in the format is described below, along with how Evidence uses it and
-the diagnostics reported when a value is invalid.
+command lifecycles), and optional metadata. The subject and its definition together are one
+piece of *knowledge*. When definitions follow mechanically from data, a single
+[template](#templates-each) renders one definition per item instead. Every key in the format is
+described below, along with how Evidence uses it and the diagnostics reported when a value is
+invalid.
 
 The JSON Schema for the format is `schemas/v1/evid.schema.json` in the Evidence repository
 (`$id`: `https://evidence-cli.github.io/schemas/v1/evid.schema.json`). It is generated from
@@ -69,7 +81,7 @@ against the rest of the project (unknown references, cycles, subject schemas).
 `evidence status` lists every problem; see [Diagnostics](#diagnostics).
 
 An evidence file holds only the *definition*: what you write. Everything Evidence records
-about the pair (run records, adopted versions, pins, and failed attempts) is stored under
+about the knowledge (run records, adopted versions, pins, and failed attempts) is stored under
 `.evidence/`, never in the evidence file, so the file remains hand-editable and
 reviewable. A change to the definition is also recorded: `evidence update` writes a
 `define` record to the evidence ID's history (see
@@ -128,91 +140,15 @@ lowercase letters, digits, `.`, `_`, and `-`, starting with a letter or digit (a
 bytes).
 
 When `id` is omitted, Ledger issues an opaque identifier of the form `ev_<32hex>` when the
-file is registered, and other evidence files address the pair by its subject path (relative
+file is registered, and other evidence files address the knowledge by its subject path (relative
 to the referencing `.evid` directory using `./` or `../`, or relative to the project root).
-When `id` is set, commands, references, and history can address the pair by that ID as well
+When `id` is set, commands, references, and history can address the knowledge by that ID as well
 as by path. Renaming an explicit `id` starts a new history. A second file with the same ID
 is an error:
 
 ```text
 error[duplicate-id] b/y.md.evid: id `same` is already used by a/x.md.evid
 ```
-
-### `definition_rule`
-
-Set `definition_rule = "keyed-json"` to supply pair definitions from the current subject.
-For example, `checkouts.json.evid` can declare this rule and use an ordinary command to produce
-`checkouts.json` from a repository inventory. The command writes a JSON object keyed by stable
-repository IDs. A one-repository result could look like this.
-
-```json
-{
-  "repo-42": {
-    "id": "guide-checkout",
-    "subject": "repos/guide",
-    "format": "directory",
-    "evidence": { "by": "clone" },
-    "commands": {
-      "clone": {
-        "run": ["git", "clone", "--", "https://example.org/team/guide.git", "{output}"],
-        "reproduce": {}
-      }
-    }
-  }
-}
-```
-
-To generate this collection from a JSON array of `id` and `url` fields, give the inventory
-and the mapping script ordinary definitions, for example `repos.json.evid` and `mapping.jq.evid`.
-Use this definition for `checkouts.json.evid`.
-
-```toml
-"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
-definition_rule = "keyed-json"
-
-[evidence]
-by = "expand"
-from = { inventory = "./repos.json", mapping = "./mapping.jq" }
-
-[commands.expand]
-run = ["jq", "-f", "{input.mapping}", "{input.inventory}"]
-stdout = true
-```
-
-The corresponding `mapping.jq` builds one acquisition definition per repository.
-
-```jq
-map({
-  key: (.id | tostring),
-  value: {
-    subject: ("repos/" + (.id | tostring)),
-    format: "directory",
-    evidence: {by: "clone"},
-    commands: {clone: {run: ["git", "clone", "--", .url, "{output}"], reproduce: {}}}
-  }
-}) | from_entries
-```
-
-Directory snapshots retain the checked-out files. Evidence excludes Git's internal `.git`
-directory when adopting the result.
-
-Member keys are nonempty, unique strings scoped to the rule pair. Each value uses the normal
-definition fields and must supply a project-contained `subject`. A member inherits the v1
-`$schema` when omitted. Relative paths and command working directories use the directory
-of the rule declaration. For a Git acquisition that should support refetching a specific
-commit, supply the usual locator and reacquisition commands under `reproduce`.
-
-A project-wide `evidence update` evaluates the adopted collection and runs new or changed
-members in the same update. An empty object retires all members. Retirement keeps the working
-subjects and their previous versions. Edit or regenerate the collection to change membership.
-The member's optional `id` gives it a convenient reference alias. Its persistent identity comes
-from the rule pair and key, including when the key returns after an absence.
-
-Core exposes the member's `derivation` in its pair view and status. The knowledge graph exposes the
-relation as `(member:Evidence)-[:DEFINED_BY]->(rule:Evidence)`. For a derived member the
-`evid` address is logical. Core provides an actual definition document in the isolated run
-context for commands that read `evidence_file`. Dry runs can plan from an existing collection.
-A first generated collection becomes available when its producing command actually runs.
 
 ### `subject`
 
@@ -309,14 +245,97 @@ depending on a confidential or unknown source fails before adoption. See
 The remaining top-level keys are tables and arrays of tables, each described in its own
 section: [`[evidence]` / `[[evidence]]`](#evidence) for manual citations and automated
 generation; [`[commands.<name>]`](#commands) for command lifecycles, verification,
-reproduction, and refresh schedules; and [`[meta]`](#meta) for generic metadata opaque to
-Evidence Core.
+reproduction, and refresh schedules; [`[meta]`](#meta) for generic metadata opaque to
+Evidence Core; and [`[each]`](#templates-each), which makes the document a template.
 
 Unknown keys are errors:
 
 ```text
 error[schema] w.md.evid: unknown field `colour`
 ```
+
+## Templates (`[each]`)
+
+When definitions follow mechanically from data, such as one checkout per repository in an
+inventory, write one template instead of one evidence file per item. A document with an
+`[each]` table is a template. Evidence evaluates it against the current version of the
+knowledge named in `each.from`. It renders one definition per item and records each definition
+in the Ledger. No evidence file is written for them.
+
+Suppose `repos.json.evid` fetches an inventory such as
+`{"repositories":[{"id":42,"url":"https://example.org/team/guide.git"}]}`. The template
+`checkouts.evid` declares a checkout per repository:
+
+```toml
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+subject = "repos/${/id}"
+format = "directory"
+
+[each]
+from = "./repos.json#json:/repositories"
+key = "/id"
+
+[evidence]
+by = "clone"
+
+[commands.clone]
+run = ["git", "clone", "--", "${/url}", "{output}"]
+
+[commands.clone.reproduce]
+```
+
+A project-wide `evidence update` fetches the inventory, evaluates the template, and runs the
+new checkout in the same update. For ID `42`, the rendered knowledge owns the directory
+`repos/42`. The inventory's own evidence file says nothing about the checkouts. The dependency is
+declared by the template that relies on the inventory.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `each.from` | [reference](#references) | The knowledge whose version supplies the items. With `key`, an optional `json:` selector picks the array inside a JSON subject; the default is the whole subject. |
+| `each.key` | JSON Pointer | Each item's key: a nonempty string or an integer (written as a decimal string). Keys must be unique. |
+| `each.by` | string | The name of an item reader supplied by the application, used instead of `key`. |
+| `each.id` | string | Optional alias of the template itself. |
+
+Everything outside `[each]` describes the definition of every item. In its strings,
+`${/pointer}` inserts the string, number, or boolean at that JSON Pointer in the item as text,
+for example `${/remote/url}`. A placeholder can stand for any value of the definition,
+including a fixed choice such as `visibility = "${/visibility}"` or `format = "${/format}"`.
+Where the definition expects a boolean or a number, a string that is exactly one placeholder
+takes the item's own value, as in `stdout = "${/capture}"`. Substituted command arguments stay
+literal even when they contain braces. Placeholders such as `{output}` are expanded when the
+command runs. The top-level `id` is each item's alias, so it needs a placeholder. A template
+must declare `subject`, and relative paths in it resolve against the template's directory.
+
+Evidence checks the template when it is discovered, with each placeholder standing for an
+arbitrary value, so a mistake is reported before any item exists. A value that a placeholder
+supplies is checked for each item, and an item whose value does not fit fails the evaluation.
+The JSON Schema accepts a placeholder wherever a template has a value, so an editor validates
+templates as well.
+
+Each rendered definition has its own Ledger ID, derived from the template's Ledger ID and the
+key, and its own history. Reordering items, renaming the subject path, or editing the template
+keeps the ID. A new version of the definition is recorded only when the rendered definition
+changes. A key that disappears retires its knowledge and keeps its working subject and
+history. Reintroducing the key continues the same history. Deleting the template retires
+everything it rendered. If the input is not valid, keys repeat, or a rendered definition is
+invalid, the whole evaluation fails and nothing changes. A generated input that would fail the
+evaluation is not adopted.
+
+The rendered knowledge's `derivation` records the template and its revision, the input and the
+exact snapshot its items came from, the snapshot's storage class, and the key. The graph exposes
+`(knowledge:Evidence)-[:DEFINED_BY]->(template:Template)-[:READS]->(input:Evidence)`. Naming the
+template in `evidence update checkouts.evid` selects everything it rendered. Rendered knowledge
+from a confidential input is confidential and cannot request `visibility = "public"`. Rendered
+knowledge from a local input is local. A template may read knowledge that another template
+rendered.
+
+A Rust application can read other input formats by implementing Core's `ItemReader` trait. It
+returns the keyed items of the exact input bytes. The application registers the reader with
+`ItemReaders::register` and opens the project with `Project::open_with_readers`. A `Client`
+exposes the same registry through `item_readers_mut()`. A template selects the reader with
+`each.by = "my-app/sections-v1"`. Use a new name when the reader's meaning changes. A participant
+without the reader can still inspect the recorded definitions and their history.
+Updating reports the missing reader and keeps the recorded knowledge.
 
 ## Evidence
 
@@ -494,7 +513,7 @@ reporting the reason next to the result:
 - Its `refresh.interval` elapsed (`interval 2s elapsed since ...`).
 - The produced subject on disk differs from the adopted version (`subject differs from the adopted version ...`).
 
-Naming the pair as a target (`evidence update raw`) runs it even when it is current
+Naming the knowledge as a target (`evidence update raw`) runs it even when it is current
 (`requested`), and `--force` runs every selected command (`forced`). Commands run in
 dependency order, so each command runs after the commands that write its inputs. A run
 whose output matches the adopted version byte for byte is reported as `unchanged` and
@@ -504,7 +523,7 @@ A run writes to a temporary path. Its result is checked against `schema` (when d
 and `[commands.<name>.verify]` (when declared) and adopted only if all checks pass and the
 command exits with status `0`; adoption of the subject and run record happens atomically.
 A failed attempt is recorded separately and leaves the adopted version and run record
-unchanged; `evidence status` reports the pair as `failed` until a run succeeds.
+unchanged; `evidence status` reports the knowledge as `failed` until a run succeeds.
 
 ### `run`, `stdout`, `stdin`, `env`, `cwd`, `timeout`
 
@@ -590,7 +609,7 @@ run = ["fetch-report", "--version", "{locate.version}", "--output", "{output}"]
 
 An optional refresh schedule. `interval` is a [duration](#durations) setting the minimum
 time between runs by a plain `evidence update`. Once the interval has elapsed since the
-last successful run, the pair's health becomes `due` and the next update runs it.
+last successful run, the knowledge's health becomes `due` and the next update runs it.
 
 ```toml
 [commands.fetch.refresh]
@@ -645,7 +664,7 @@ See [Wikis](../../book/tools/wikis.md) and [evidence wiki](../evidence-wiki.md).
 
 ## References
 
-A reference points from an evidence entry's `from` to another pair (whether for a manual
+A reference points from an evidence entry's `from` to other knowledge (whether for a manual
 citation or an automated command input). It has a shorthand string form and an object form.
 
 ### Shorthand String Form
@@ -691,7 +710,7 @@ from = [
 ]
 ```
 
-A target that names no pair is an error (`unknown-ref`) unless the reference fixes a
+A target that names no knowledge is an error (`unknown-ref`) unless the reference fixes a
 `revision` that exists in the object store.
 
 ### Selectors on References
@@ -853,7 +872,7 @@ each `env` value, `cwd`, `stdin`, and `reproduce.locate` of commands and `verify
 | `{root}` | The project root. | |
 | `{dir}` | Directory of the evidence file. | |
 | `{id}` | The evidence ID. | |
-| `{cache}` | Persistent cache directory for this pair, preserved between runs. | |
+| `{cache}` | Persistent cache directory for this piece of knowledge, preserved between runs. | |
 | `{context}` | JSON file describing the run (see below). | |
 | `{input}` | Read-only copy of the single declared input. | Requires exactly one `from` input. |
 | `{input.snapshot}` | Snapshot ID of the single declared input. | Requires exactly one `from` input. |
@@ -889,7 +908,7 @@ prefer one structured description to many arguments.
 | `title` | `[meta].title`, when set as a string. |
 | `subject` | Same as `{subject}`. |
 | `subject_snapshot` | Snapshot ID of the current subject version, when there is one. |
-| `evidence_file` | Path of the evidence file. |
+| `evidence_file` | Path of the evidence file, or of a copy of the rendered definition when a template rendered it. |
 | `output` | Same as `{output}`. |
 | `inputs` | One object per input: `id`, `name`, materialized `path`, `snapshot`, `storage` (`plain`, `encrypted`, or `null`), declared `reference`, and `fixed`. |
 | `previous` | From earlier runs, when available: the adopted `snapshot` and the command's last `locator` values. |
@@ -922,6 +941,7 @@ is still used.
 | `schema` | error | The file does not match the JSON Schema: a missing or unknown key, a wrong type, or an invalid selector, reference, line range, duration, or revision. |
 | `schema-file` | error | A `schema` file path could not be read. |
 | `schema-definition` | error | A `schema` declaration is empty or not a valid JSON Schema. |
+| `subject-schema` | error | A subject violates its declared `schema`. |
 | `id` | error | An evidence ID, entry ID, or command name is invalid. |
 | `subject` | error | `subject` is empty or names an evidence file. |
 | `evidence` | error | A manual entry is missing `from`, or an automated entry sets `at`. |
@@ -930,13 +950,14 @@ is still used.
 | `subject-writers` | error | More than one evidence entry sets `by`. |
 | `duplicate` | error | Two manual entries share a key, or two inputs share a name. |
 | `reference` | error | Named `from = { ... }` map used on a manual citation, or a query used as a command input. |
+| `template` | error | A template's `[each]` is invalid, its input cannot be read, its item reader is not registered, or an item renders an invalid definition. |
 | `self-input` | error | An automated command takes the current version of its own subject as an input. |
 | `cycle` | error | Automated commands form a dependency loop. |
 | `run` | error | `run`, or a locator command, has no program. |
 | `placeholder` | error | An unknown, misplaced, or malformed placeholder. |
 | `reproduce-locate` | error | `reproduce.run` declared without any `reproduce.locate` entry. |
 | `reproduce-placeholder` | error | `reproduce.run` uses a `{locate.KEY}` key that does not exist. |
-| `unknown-ref` | error | A non-fixed reference names no pair. |
+| `unknown-ref` | error | A non-fixed reference names no knowledge. |
 | `duplicate-id` | error | Another evidence file already uses the ID. |
 | `duplicate-subject` | error | Another evidence file already describes the subject. |
 | `subject-outside-project` | warning | The subject lies outside the project. |

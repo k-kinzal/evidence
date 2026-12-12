@@ -15,7 +15,7 @@ note = "Defines `AssessmentFile` (`$schema`, optional `subject`, `snapshot`, `de
 
 [[evidence]]
 id = "coverage-assessment"
-at = "lines:158-292"
+at = "lines:158-301"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Claim Coverage",
@@ -25,7 +25,7 @@ note = "Defines `[coverage]` non-blank line counts (`matched`, `suspect`, `stale
 
 [[evidence]]
 id = "decision-assessment"
-at = "lines:294-659"
+at = "lines:303-668"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
@@ -35,7 +35,7 @@ note = "Defines `[decision]` / `[[decision]]` (`DecisionSet`, `DecisionAssessmen
 
 [[evidence]]
 id = "asse-schema"
-at = "lines:661-713"
+at = "lines:670-722"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.interfaces#heading:## Validation",

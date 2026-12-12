@@ -7,8 +7,8 @@ use std::path::PathBuf;
 use evidence::format::EVID_SCHEMA_URL;
 use evidence::state::{RunStatus, State};
 use evidence::{
-    ClaimState, ClaimStatus, Currency, PairStatus, PinOptions, PinReport, Project, UpdateOptions,
-    UpdateReport,
+    ClaimState, ClaimStatus, Currency, KnowledgeStatus, PinOptions, PinReport, Project,
+    UpdateOptions, UpdateReport,
 };
 
 fn evid(body: &str) -> String {
@@ -63,9 +63,9 @@ impl Fx {
             .unwrap()
     }
 
-    fn status(&self, id: &str) -> PairStatus {
+    fn status(&self, id: &str) -> KnowledgeStatus {
         let p = self.project();
-        p.status(p.pair(id).unwrap())
+        p.status(p.get(id).unwrap())
     }
 
     fn claim(&self, id: &str, claim: &str) -> ClaimStatus {
@@ -85,7 +85,7 @@ impl Fx {
     }
 
     fn state(&self, id: &str) -> State {
-        self.project().pair(id).unwrap().state()
+        self.project().get(id).unwrap().state()
     }
 
     fn snapshot(&self, id: &str) -> String {
@@ -366,10 +366,7 @@ from = [{{ ref = "manual", path = "sections/door.md", revision = "{revision}" }}
     }
 
     fx.write("manual/hours.md", "Open every day.\n");
-    assert_eq!(
-        fx.claim("directions", "current").state,
-        ClaimState::Matched
-    );
+    assert_eq!(fx.claim("directions", "current").state, ClaimState::Matched);
     let fixed = fx.claim("directions", "fixed");
     assert_eq!(fixed.state, ClaimState::Matched);
     assert_eq!(fixed.notices[0].detail, Some("other-revision"));
@@ -385,10 +382,7 @@ from = [{{ ref = "manual", path = "sections/door.md", revision = "{revision}" }}
     assert_eq!(fixed.notices[0].detail, Some("fragment-differs"));
 
     std::fs::remove_file(fx.root.join("manual/sections/door.md")).unwrap();
-    assert_eq!(
-        fx.claim("directions", "current").state,
-        ClaimState::Broken
-    );
+    assert_eq!(fx.claim("directions", "current").state, ClaimState::Broken);
     assert!(fx.codes("directions", "current").contains(&"unreadable"));
     let fixed = fx.claim("directions", "fixed");
     assert_eq!(fixed.state, ClaimState::Matched);
@@ -714,7 +708,7 @@ fn pin_runs_nothing_and_dry_run_writes_nothing() {
         })
         .unwrap();
     assert!(dry.dry_run && !dry.recorded);
-    assert_eq!(dry.pairs[0].pinned.len(), 2);
+    assert_eq!(dry.knowledge[0].pinned.len(), 2);
     assert_eq!(fx.read("note.md.evid"), note_before);
     fx.project()
         .at(later)
@@ -757,10 +751,10 @@ fn pinning_clears_only_claim_reasons() {
         ..UpdateOptions::default()
     };
     fx.project().at(later).update(&opts).unwrap();
-    let codes = |st: &PairStatus| st.reasons.iter().map(|r| r.code).collect::<Vec<_>>();
+    let codes = |st: &KnowledgeStatus| st.reasons.iter().map(|r| r.code).collect::<Vec<_>>();
     let before = {
         let p = fx.project().at(later);
-        codes(&p.status(p.pair("doc").unwrap()))
+        codes(&p.status(p.get("doc").unwrap()))
     };
     for c in ["run-failed", "due", "input-changed", "claim-stale"] {
         assert!(before.contains(&c), "{c} in {before:?}");
@@ -775,7 +769,7 @@ fn pinning_clears_only_claim_reasons() {
         .unwrap();
     let after = {
         let p = fx.project().at(later);
-        codes(&p.status(p.pair("doc").unwrap()))
+        codes(&p.status(p.get("doc").unwrap()))
     };
     assert!(!after.contains(&"claim-stale"), "{after:?}");
     for c in ["run-failed", "due", "input-changed"] {
@@ -848,7 +842,7 @@ fn a_broken_claim_blocks_every_pin() {
     let before = fx.read("note.md.evid");
     let report = fx.pin(&["note"]);
     assert!(!report.recorded);
-    assert_eq!(report.pairs[0].failed[0].claim.as_deref(), Some("b"));
+    assert_eq!(report.knowledge[0].failed[0].claim.as_deref(), Some("b"));
     assert_eq!(
         fx.read("note.md.evid"),
         before,
@@ -920,7 +914,7 @@ fn whole_references_keep_the_fixed_bytes_when_the_current_subject_is_missing() {
 }
 
 #[test]
-fn removing_a_pair_referenced_only_by_revision() {
+fn removing_a_knowledge_referenced_only_by_revision() {
     let fx = Fx::new();
     fx.req_and_design("\"req\"");
     fx.pin(&["design"]);
@@ -985,18 +979,18 @@ from = [{ ref = "normal" }]
     );
     let p = fx.project();
     assert_eq!(
-        p.pairs()
+        p.knowledge()
             .iter()
-            .map(|pair| pair.id.as_str())
+            .map(|knowledge| knowledge.id.as_str())
             .collect::<Vec<_>>(),
         ["same", "claim", "normal", "orphan"]
     );
-    assert_eq!(p.pair("same").unwrap().subject_rel, "a.txt");
+    assert_eq!(p.get("same").unwrap().subject_rel, "a.txt");
     let found = p.select(&["visible".into()]).unwrap();
     assert_eq!(
         found
             .iter()
-            .map(|pair| pair.id.as_str())
+            .map(|knowledge| knowledge.id.as_str())
             .collect::<Vec<_>>(),
         ["claim", "normal", "orphan"]
     );
@@ -1004,19 +998,19 @@ from = [{ ref = "normal" }]
         p.find("visible")
             .unwrap_err()
             .to_string()
-            .contains("matches 3 pairs (claim, normal, orphan)")
+            .contains("matches 3 subjects (claim, normal, orphan)")
     );
     assert_eq!(
         p.dependencies("claim")
             .iter()
-            .map(|pair| pair.id.as_str())
+            .map(|knowledge| knowledge.id.as_str())
             .collect::<Vec<_>>(),
         ["normal"]
     );
     assert_eq!(
         p.downstream("normal")
             .iter()
-            .map(|pair| pair.id.as_str())
+            .map(|knowledge| knowledge.id.as_str())
             .collect::<Vec<_>>(),
         ["claim"]
     );

@@ -19,7 +19,7 @@ at = "heading:## When a Replay Object Is Created"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
-  "code.evidence.replay#lines:24-114",
+  "code.evidence.replay#lines:31-111",
 ]
 note = "Replay has a bounded prerequisite set, needs an encrypted input without a plain copy, and excludes list and self-dependent cases."
 
@@ -29,10 +29,10 @@ at = "heading:## Opening a Version"
 from = [
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.reproduction#heading:## Waiting for Content",
-  "code.evidence.replay#lines:373-437",
-  "code.evidence.replay#lines:527-546",
-  "code.evidence.distributed.mod#lines:83-131",
-  "test.evidence-cli.cli#lines:834-967",
+  "code.evidence.replay#lines:316-381",
+  "code.evidence.replay#lines:469-488",
+  "code.evidence.distributed.mod#lines:95-161",
+  "test.evidence-cli.cli#lines:836-973",
 ]
 note = "A clone restores public content and leaves replay versions waiting with `needs the exact input versions` and exit 1, and once the exact inputs are present the next update restores them without running anything."
 
@@ -41,9 +41,9 @@ id = "the-wrong-bytes"
 at = "heading:## The Wrong Bytes"
 from = [
   "spec.reproduction#heading:## Waiting for Content",
-  "code.evidence.replay#lines:590-599",
-  "test.evidence.distributed.worktree#lines:71-145",
-  "test.evidence.unit.replay_integrity#lines:6-101",
+  "code.evidence.replay#lines:532-541",
+  "test.evidence.distributed.worktree#lines:71-144",
+  "test.evidence.unit.replay_integrity#lines:8-87",
 ]
 note = "Different input bytes derive a different key, a failed authentication is indistinguishable from missing inputs, and the version keeps waiting."
 
@@ -53,9 +53,9 @@ at = "heading:## Rebuilt Inputs"
 from = [
   "spec.reproduction#heading:## Reconstruction",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.replay#lines:484-516",
-  "test.evidence-cli.distributed#lines:1792-1969",
-  "test.evidence-cli.cli#lines:1116-1173",
+  "code.evidence.replay#lines:422-458",
+  "test.evidence-cli.distributed#lines:1794-1975",
+  "test.evidence-cli.cli#lines:1125-1182",
 ]
 note = "An input reacquired through `reproduce` opens a dependent version when its digest matches the recorded snapshot, and Git and peers supply the same manifests, as Reconstruction and Sharing Through Git state."
 

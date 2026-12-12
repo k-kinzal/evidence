@@ -6,7 +6,7 @@ visibility = "public"
 [evidence]
 id = "crate-dependency-boundaries"
 from = ["agents#heading:## Architecture", "spec.overview#heading:## Components"]
-note = "Enforces the crate dependency DAG defined in `AGENTS.md`, including forbidding `xtask`, legacy crate names, and `evidence-cli` depending on `evidence-ledger`."
+note = "Enforces the crate dependency DAG defined in `AGENTS.md`, including forbidding `xtask`, legacy crate names, and `evidence-cli` depending on Core or `evidence-ledger`, and scans production sources for layer leaks: Core tokens in the Ledger, coverage in `span-select`, Extension names in Core, a Client exposing `Project`, and applications bypassing the Client."
 
 [meta]
 title = "crates/evidence/tests/architecture.rs"

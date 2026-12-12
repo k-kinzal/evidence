@@ -119,7 +119,7 @@ pub fn init(dir: &Path, opts: &InitOptions) -> Result<Written> {
         "invalid wiki pages directory"
     );
     let pages = root.join(prefix);
-    if let Some(home) = project.pair("home") {
+    if let Some(home) = project.get("home") {
         out.kept
             .extend([home.subject_rel.clone(), home.evid_rel.clone()]);
     } else {
@@ -335,7 +335,11 @@ pub fn new_page(cwd: &Path, opts: &NewPage) -> Result<Created> {
         );
     }
     let evid = PathBuf::from(format!("{}.evid", abs.display()));
-    if project.pairs().iter().any(|pair| pair.subject_path == abs) {
+    if project
+        .knowledge()
+        .iter()
+        .any(|knowledge| knowledge.subject_path == abs)
+    {
         bail!("{rel_path} already has an evidence definition");
     }
     if evid.exists() {
@@ -348,7 +352,7 @@ pub fn new_page(cwd: &Path, opts: &NewPage) -> Result<Created> {
     if !valid_id(&id) {
         bail!("`{id}` is not a valid id (lowercase letters, digits, `.`, `_`, `-`); pass --id");
     }
-    if project.pair(&id).is_some() {
+    if project.get(&id).is_some() {
         bail!("the id `{id}` is taken; pass --id");
     }
     if opts.title.trim().is_empty() {
@@ -376,7 +380,7 @@ pub fn new_page(cwd: &Path, opts: &NewPage) -> Result<Created> {
         categories: &opts.categories,
     });
     let existed = project.record(|tx| {
-        if tx.pair(&id).is_some()
+        if tx.get(&id).is_some()
             || evid
                 .try_exists()
                 .map_err(|e| evidence::Error::Invalid(e.to_string()))?

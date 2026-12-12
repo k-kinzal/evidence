@@ -15,13 +15,13 @@ at = "lines:7-12"
 from = [
   "spec.overview#heading:## Components",
   "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence.format.schema#lines:26-40",
+  "code.evidence.format.schema#lines:29-178",
 ]
 note = "The format modules define declarations, configuration, validation, and placeholder syntax."
 
 [[evidence]]
 id = "public-formats"
-at = "lines:14-28"
+at = "lines:14-29"
 from = [
   "spec.overview#heading:## Components",
   "spec.interfaces#heading:## Validation",

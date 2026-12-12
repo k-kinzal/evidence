@@ -93,10 +93,10 @@ fn public(dir: &Path, id: &str, text: &str) {
 fn relay_manifest(relay: &Path, version: &Value) -> PathBuf {
     let object: evidence_client::ObjectId =
         version["record"]["adoption"]["content"]["snapshot"]["object"]
-        .as_str()
-        .unwrap()
-        .parse()
-        .unwrap();
+            .as_str()
+            .unwrap()
+            .parse()
+            .unwrap();
     let hex = object.to_hex();
     relay
         .join(".evidence/objects/public/v1/manifest")
@@ -571,7 +571,7 @@ fn incoming_snapshot_preserves_an_untracked_subject_until_it_is_moved() {
 }
 
 #[test]
-fn incoming_snapshot_respects_a_missing_subject_owned_by_another_pair() {
+fn incoming_snapshot_respects_a_missing_subject_owned_by_another_knowledge() {
     let test = Test::new();
     let author = test.init("author", false);
     let reader = test.init("reader", false);
@@ -1238,7 +1238,11 @@ fn switching_a_branch_hides_its_definitions_until_it_is_checked_out_again() {
     );
     let client = evidence_client::Client::new(&repo);
     assert_eq!(
-        client.pair_status("proposal").unwrap().currency.as_str(),
+        client
+            .knowledge_status("proposal")
+            .unwrap()
+            .currency
+            .as_str(),
         "ok"
     );
 }
@@ -1910,10 +1914,7 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
     let client = evidence_client::Client::new(&clone);
     assert!(client.verify_store().unwrap().corrupt.is_empty());
     fs::remove_file(&manifest).unwrap();
-    assert_eq!(
-        client.verify_store().unwrap().corrupt,
-        [replay.to_string()]
-    );
+    assert_eq!(client.verify_store().unwrap().corrupt, [replay.to_string()]);
     assert_eq!(
         fs::read_to_string(clone.join("derived/item.txt")).unwrap(),
         "original data from source\n"
@@ -2339,7 +2340,10 @@ run = ["cp", "{{input.{input}}}", "{{output}}"]
     test.run(&author, &["update", "--offline"]).success();
     let leaf = || test.json(&author, &["log", "leaf"])["log"][0].clone();
     let before = leaf();
-    assert_eq!(before["record"]["adoption"]["content"]["kind"], "confidential");
+    assert_eq!(
+        before["record"]["adoption"]["content"]["kind"],
+        "confidential"
+    );
     assert!(before["record"]["local_only"].is_null());
 
     fs::write(&definition, &acquired).unwrap();

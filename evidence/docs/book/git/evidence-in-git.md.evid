@@ -8,8 +8,8 @@ id = "intro"
 at = "lines:1-3"
 from = [
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence.storage_policy#lines:28-62",
-  "code.evidence.storage_policy#lines:94-139",
+  "code.evidence.storage_policy#lines:29-63",
+  "code.evidence.storage_policy#lines:98-147",
 ]
 note = "Git carries the records and snapshot manifests that peers exchange, with one accepted revision per evidence ID on each branch."
 
@@ -20,7 +20,7 @@ from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "code.evidence.layout#lines:13-18",
   "code.evidence-ledger.shared#lines:65-212",
-  "code.evidence.adoption#lines:1-18",
+  "code.evidence.adoption#lines:1-21",
 ]
 note = "Git shares immutable records, branch heads and shared objects. Participant keys, receipts and indexes are local."
 
@@ -31,10 +31,10 @@ from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
   "code.evidence.layout#lines:13-15",
-  "code.evidence.layout#lines:402-417",
-  "code.evidence.layout#lines:419-436",
-  "code.evidence.layout#lines:588-611",
-  "code.evidence.layout#lines:432-447",
+  "code.evidence.layout#lines:403-419",
+  "code.evidence.layout#lines:421-449",
+  "code.evidence.layout#lines:590-613",
+  "code.evidence.layout#lines:434-449",
   "test.evidence-cli.cli",
 ]
 note = "`init` creates an empty `.evidence/`; the first changing operation appends the local-state ignore rules and the `binary -filter -ident` attributes and creates the owner-only `private/` with its own `*` ignore, as `writable`, the Git rules and the project key implement and the protection tests verify."
@@ -47,8 +47,8 @@ from = [
   "code.evidence-ledger.shared#lines:65-212",
   "code.evidence-ledger.objects.chunks#lines:1-11",
   "code.evidence-ledger.objects.chunks#lines:428-447",
-  "test.evidence-cli.cli#lines:1032-1114",
-  "test.evidence-cli.cli#lines:1116-1173",
+  "test.evidence-cli.cli#lines:1038-1123",
+  "test.evidence-cli.cli#lines:1125-1182",
 ]
 note = "A portable checkout includes definitions intended for publication, branch heads, the records they name, shared objects, configuration and Git rules."
 
@@ -58,8 +58,8 @@ at = "heading:## Subjects: Commit, Restore, or Keep Out"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence.adoption#lines:31-83",
-  "code.evidence.distributed.worktree#lines:1486-1536",
+  "code.evidence.adoption#lines:34-174",
+  "code.evidence.distributed.worktree#lines:1548-1601",
   "code.evidence.layout#lines:13-18",
 ]
 note = "A public subject can be tracked alongside its accepted snapshot. A private subject's recovery grant determines which participants can restore it."
@@ -70,12 +70,11 @@ at = "heading:## Restoring a Fresh Checkout"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
-  "code.evidence-cli.commands#lines:361-426",
-  "code.evidence.distributed.worktree#lines:1685-1699",
-  "code.evidence.distributed.worktree#lines:1648-1699",
-  "code.evidence.adoption#lines:255-263",
-  "test.evidence-cli.cli#lines:1032-1114",
-  "test.evidence-cli.cli#lines:993-1030",
+  "code.evidence-cli.commands#lines:372-437",
+  "code.evidence.distributed.worktree#lines:1820-1872",
+  "code.evidence.adoption#lines:381-383",
+  "test.evidence-cli.cli#lines:1038-1123",
+  "test.evidence-cli.cli#lines:999-1036",
 ]
 note = "An offline update follows each selected record, verifies its objects and restores accessible versions. Confidential versions require the appropriate grant."
 
@@ -85,8 +84,8 @@ at = "heading:## Git and Peers Together"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.reproduction#heading:## What a Record Offers",
-  "code.evidence.distributed.worktree#lines:1298-1337",
-  "code.evidence.adoption#lines:31-83",
+  "code.evidence.distributed.worktree#lines:1342-1383",
+  "code.evidence.adoption#lines:34-174",
 ]
 note = "Git and peer transfer identify the same immutable record by its canonical bytes. An external acquisition carries a reconstruction contract."
 

@@ -17,30 +17,30 @@ note = "What a build reports (pages and copied files) and the helper that writes
 
 [[evidence]]
 id = "build-output-directory"
-at = "lines:31-71"
+at = "lines:31-79"
 from = "spec.extensions.wiki#heading:## Static Site and Server"
-note = "Starts a static build: refuses the project root as output directory, overwrites what it writes, removes nothing, and collects the files the pages show or link to."
+note = "Starts a static build from the publication view of the wiki: refuses the project root as output directory, reads the inventory of the previous export, and stages every file it writes in a temporary directory inside the output, recording the pages and files it publishes."
 
 [[evidence]]
 id = "build-pages"
-at = "lines:72-86"
+at = "lines:80-94"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## Rendering and Safety",
   "spec.model#heading:## Confidentiality",
 ]
-note = "Writes the home page, listings, categories, tags, search page, maintenance report, and each page with its history.  Deviates: the content of confidential knowledge is written into the site like any other, and no page says its content is withheld."
+note = "Stages the home page, listings, categories, tags, search page, maintenance report, and each page with its history; in the publication view a page whose subject is not public shows that its content is withheld."
 
 [[evidence]]
 id = "build-assets-and-files"
-at = "lines:87-121"
+at = "lines:95-180"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## Rendering and Safety",
   "spec.extensions.wiki#heading:## Search and Grep",
   "spec.model#heading:## Confidentiality",
 ]
-note = "Writes the embedded assets and the browser search index, and copies only the project files that pages show or link to under files/.  Deviates: a linked file is copied whatever the confidentiality of its content."
+note = "Stages the embedded assets, the browser search index, the servable public project files that pages show or link to under files/, and the new inventory; then moves the staged files into place and withdraws files of the previous export that are no longer published, restoring the previous files if a step fails."
 
 [meta]
 title = "experimental/evidence-wiki/src/export.rs"

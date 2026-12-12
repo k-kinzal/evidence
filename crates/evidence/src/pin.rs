@@ -1,7 +1,7 @@
 //! Records the versions a manual evidence entry was confirmed against.
 //!
 //! [`build`] creates pins from versions provided by the caller. Explicit pinning updates
-//! only the requested pins and commits all planned pairs together or not at all.
+//! only the requested pins and commits all planned knowledge together or not at all.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -13,13 +13,13 @@ use serde::Serialize;
 use crate::adoption::AdoptedSubjects;
 use crate::error::{Error, Result};
 use crate::fingerprint;
-use crate::format::{KnowledgeOrigin, EvidenceEntry, Reference};
-use crate::state::{PinRecord, PinnedContent, PinnedReference, PinnedTarget, SnapshotStorage};
+use crate::format::{EvidenceEntry, KnowledgeOrigin, Reference};
 use crate::layout::Layout;
 use crate::snapshot::{ResolveError, Resolver, Version, capture, disk_snapshot};
+use crate::state::{PinRecord, PinnedContent, PinnedReference, PinnedTarget, SnapshotStorage};
 use crate::status::ANCHOR_LIMIT;
 use crate::storage_policy;
-use crate::workspace::{Pair, Workspace};
+use crate::workspace::{Knowledge, Workspace};
 
 /// Who and what recorded a pin.
 pub(crate) struct PinSource<'a> {
@@ -33,7 +33,7 @@ pub(crate) struct PinSource<'a> {
 /// object store.
 pub(crate) fn build(
     resolver: &Resolver<'_>,
-    pair: &Pair,
+    knowledge: &Knowledge,
     entry: &EvidenceEntry,
     subject: &Version,
     text: Option<&str>,
@@ -81,7 +81,9 @@ pub(crate) fn build(
             Ok((version, fragment)) => evidence.push(PinnedReference {
                 directory: version.object().kind == evidence_ledger::objects::ObjectKind::Tree,
                 key: reference.key(),
-                target_id: pair.resolve_target(&reference.target).map(str::to_owned),
+                target_id: knowledge
+                    .resolve_target(&reference.target)
+                    .map(str::to_owned),
                 snapshot: version.snapshot(),
                 storage: version.storage(),
                 fragment,
@@ -92,7 +94,7 @@ pub(crate) fn build(
     let mut selected = BTreeSet::new();
     for query in entry.from.queries() {
         match resolver.select(query) {
-            Ok(found) => selected.extend(found.into_iter().filter(|t| t.id != pair.id)),
+            Ok(found) => selected.extend(found.into_iter().filter(|t| t.id != knowledge.id)),
             Err(e) => problems.push(format!("query `{query}`: {e}")),
         }
     }
@@ -161,16 +163,16 @@ pub struct PinnedClaim {
 /// An evidence entry that could not be pinned.
 #[derive(Debug, Clone, Serialize)]
 pub struct PinFailure {
-    /// Entry key (`None`: the whole pair).
+    /// Entry key (`None`: the whole piece of knowledge).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub claim: Option<String>,
     /// Why.
     pub reasons: Vec<String>,
 }
 
-/// Pins of one pair.
+/// Pins of one piece of knowledge.
 #[derive(Debug, Clone, Serialize)]
-pub struct PairPins {
+pub struct KnowledgePins {
     /// Evidence id.
     pub id: String,
     /// Entries pinned (or, in a dry run or when anything failed, that would be pinned).
@@ -186,18 +188,18 @@ pub struct PinReport {
     pub dry_run: bool,
     /// Whether the pins were recorded (false in a dry run and when anything failed).
     pub recorded: bool,
-    /// Per pair.
-    pub pairs: Vec<PairPins>,
+    /// Per piece of knowledge.
+    pub knowledge: Vec<KnowledgePins>,
 }
 
 impl PinReport {
     /// Whether any entry could not be pinned.
     pub fn has_failures(&self) -> bool {
-        self.pairs.iter().any(|p| !p.failed.is_empty())
+        self.knowledge.iter().any(|p| !p.failed.is_empty())
     }
 }
 
-/// A target split into the pair part and an optional entry key.
+/// A target split into the evidence ID part and an optional entry key.
 fn split_target<'t>(
     ws: &Workspace,
     layout: &Layout,
@@ -208,16 +210,16 @@ fn split_target<'t>(
         return (target, None);
     }
     match target.rsplit_once('#') {
-        Some((pair, entry)) if !entry.is_empty() => (pair, Some(entry)),
+        Some((knowledge, entry)) if !entry.is_empty() => (knowledge, Some(entry)),
         _ => (target, None),
     }
 }
 
 struct Planned<'a> {
-    pair: &'a Pair,
+    knowledge: &'a Knowledge,
     /// The evidence file text the pins are computed from.
     text: String,
-    /// The captured subject of an editable pair.
+    /// The captured subject of editable knowledge.
     captured: Option<ObjectId>,
     /// Referenced editable subjects verified at commit time against disk changes.
     referenced_editables: Vec<(std::path::PathBuf, String, ObjectId)>,
@@ -250,24 +252,24 @@ pub(crate) fn pin(
         .clone()
         .or_else(|| layout.config().config.user.name.clone());
 
-    // Pair -> selected entry keys (None: all).
-    let mut selection: Vec<(&Pair, Option<Vec<String>>)> = Vec::new();
+    // Evidence ID -> selected entry keys (None: all).
+    let mut selection: Vec<(&Knowledge, Option<Vec<String>>)> = Vec::new();
     for target in &opts.targets {
-        let (pair_part, entry_key) = split_target(&ws, layout, cwd, target);
-        let pairs = ws.select(layout, cwd, &[pair_part.to_owned()])?;
-        for pair in pairs {
+        let (knowledge_part, entry_key) = split_target(&ws, layout, cwd, target);
+        let knowledge = ws.select(layout, cwd, &[knowledge_part.to_owned()])?;
+        for knowledge in knowledge {
             if let Some(key) = entry_key
-                && pair.file.citation(key).is_none()
+                && knowledge.definition.citation(key).is_none()
             {
-                return Err(Error::NotFound(format!("{}#{key}", pair.id)));
+                return Err(Error::NotFound(format!("{}#{key}", knowledge.id)));
             }
-            match selection.iter_mut().find(|(p, _)| p.id == pair.id) {
+            match selection.iter_mut().find(|(p, _)| p.id == knowledge.id) {
                 Some((_, sel)) => match (sel.as_mut(), entry_key) {
                     (Some(list), Some(k)) => list.push(k.to_owned()),
                     (_, None) => *sel = None,
                     (None, Some(_)) => {}
                 },
-                None => selection.push((pair, entry_key.map(|k| vec![k.to_owned()]))),
+                None => selection.push((knowledge, entry_key.map(|k| vec![k.to_owned()]))),
             }
         }
     }
@@ -276,34 +278,36 @@ pub(crate) fn pin(
         ..PinReport::default()
     };
     let mut planned: Vec<Planned<'_>> = Vec::new();
-    for (pair, only) in &selection {
-        let mut out = PairPins {
-            id: pair.id.clone(),
+    for (knowledge, only) in &selection {
+        let mut out = KnowledgePins {
+            id: knowledge.id.clone(),
             pinned: Vec::new(),
             failed: Vec::new(),
         };
-        let text = pair.definition_text()?;
-        let entries: Vec<_> = pair
-            .file
+        let text = knowledge.definition_text()?;
+        let entries: Vec<_> = knowledge
+            .definition
             .citations()
             .into_iter()
             .filter(|entry| only.as_ref().is_none_or(|ids| ids.contains(&entry.key())))
             .collect();
         let needs_text = entries.iter().any(|e| e.at.is_some());
-        let subject = match subject_for_pin(&resolver, pair, !entries.is_empty(), needs_text) {
+        let subject = match subject_for_pin(&resolver, knowledge, !entries.is_empty(), needs_text) {
             Ok(s) => s,
             Err(why) => {
                 out.failed.push(PinFailure {
                     claim: None,
                     reasons: vec![why],
                 });
-                report.pairs.push(out);
+                report.knowledge.push(out);
                 continue;
             }
         };
         let (mut version, body) = subject;
-        if pair.file.origin() == KnowledgeOrigin::Written && pair.file.schema.is_some() {
-            let reasons = match crate::subject_schema::prepare(pair, layout.root()) {
+        if knowledge.definition.origin() == KnowledgeOrigin::Written
+            && knowledge.definition.schema.is_some()
+        {
+            let reasons = match crate::subject_schema::prepare(knowledge, layout.root()) {
                 Ok(Some(schema)) => match resolver.text(&version, None) {
                     Ok(text) => schema.check_text(&text),
                     Err(error) => vec![error.to_string()],
@@ -316,42 +320,42 @@ pub(crate) fn pin(
                     claim: None,
                     reasons,
                 });
-                report.pairs.push(out);
+                report.knowledge.push(out);
                 continue;
             }
         }
         let mut references = BTreeMap::new();
         let mut referenced_editables = Vec::new();
         for reference in entries.iter().flat_map(|entry| entry.from.refs()) {
-            let resolved_id = pair.resolve_target(&reference.target);
-            if resolved_id != Some(pair.id.as_str()) || reference.is_fixed() {
+            let resolved_id = knowledge.resolve_target(&reference.target);
+            if resolved_id != Some(knowledge.id.as_str()) || reference.is_fixed() {
                 let resolved = references
                     .entry((reference.target.as_str(), reference.version()))
-                    .or_insert_with(|| resolver.version_of(pair, reference));
+                    .or_insert_with(|| resolver.version_of(knowledge, reference));
                 if !reference.is_fixed()
                     && let Ok(ver) = resolved
-                    && let Some(ref_pair) = ws.resolve_ref(pair, reference)
-                    && ref_pair.file.origin() == KnowledgeOrigin::Written
+                    && let Some(ref_knowledge) = ws.resolve_ref(knowledge, reference)
+                    && ref_knowledge.definition.origin() == KnowledgeOrigin::Written
                 {
                     referenced_editables.push((
-                        ref_pair.subject_path.clone(),
-                        ref_pair.subject_rel.clone(),
+                        ref_knowledge.subject_path.clone(),
+                        ref_knowledge.subject_rel.clone(),
                         ver.snapshot(),
                     ));
                 }
             }
         }
-        let mut deps = storage_policy::subject_dependencies(pair, &mut |r| match references
+        let mut deps = storage_policy::subject_dependencies(knowledge, &mut |r| match references
             .get(&(r.target.as_str(), r.version()))
         {
             Some(version) => version.as_ref().ok().and_then(Version::storage),
-            None => storage_policy::reference_storage(&resolver, pair, r),
+            None => storage_policy::reference_storage(&resolver, knowledge, r),
         });
         for ((target, _), version) in &references {
-            let dep_id = pair.resolve_target(target).unwrap_or(target);
+            let dep_id = knowledge.resolve_target(target).unwrap_or(target);
             deps.add(dep_id, version.as_ref().ok().and_then(Version::storage));
         }
-        let publish_plain = match deps.decide(&resolver, pair) {
+        let publish_plain = match deps.decide(&resolver, knowledge) {
             Ok(class) => {
                 if let Version::Captured { storage, .. } | Version::Frozen(_, storage) =
                     &mut version
@@ -365,7 +369,7 @@ pub(crate) fn pin(
                     claim: None,
                     reasons: vec![e.to_string()],
                 });
-                report.pairs.push(out);
+                report.knowledge.push(out);
                 continue;
             }
         };
@@ -383,7 +387,7 @@ pub(crate) fn pin(
                 .map_err(|e| ResolveError::Unreadable(e.to_string()))
         };
         let version_of = |r: &Reference| -> std::result::Result<Version, ResolveError> {
-            if pair.resolve_target(&r.target) == Some(pair.id.as_str()) && !r.is_fixed() {
+            if knowledge.resolve_target(&r.target) == Some(knowledge.id.as_str()) && !r.is_fixed() {
                 return Ok(version.clone());
             }
             references
@@ -402,7 +406,7 @@ pub(crate) fn pin(
             let key = entry.key();
             match build(
                 &resolver,
-                pair,
+                knowledge,
                 entry,
                 &version,
                 body.as_deref(),
@@ -433,9 +437,9 @@ pub(crate) fn pin(
                 }),
             }
         }
-        report.pairs.push(out);
+        report.knowledge.push(out);
         planned.push(Planned {
-            pair,
+            knowledge,
             text,
             captured,
             referenced_editables,
@@ -456,12 +460,11 @@ pub(crate) fn pin(
 /// the adopted version of a produced one, which must be what the working file holds.
 fn subject_for_pin(
     resolver: &Resolver<'_>,
-    pair: &Pair,
+    knowledge: &Knowledge,
     read_text: bool,
     require_text: bool,
 ) -> std::result::Result<(Version, Option<String>), String> {
-    if pair
-        
+    if knowledge
         .state
         .as_ref()
         .is_some_and(|state| state.pins_locked)
@@ -470,38 +473,37 @@ fn subject_for_pin(
             "the existing shared pins are encrypted; open them before pinning again".into(),
         );
     }
-    if pair.file.origin() == KnowledgeOrigin::Generated {
-        let adopted = pair
-            
+    if knowledge.definition.origin() == KnowledgeOrigin::Generated {
+        let adopted = knowledge
             .state
             .as_ref()
             .and_then(|s| s.content.as_ref())
             .map(|c| c.snapshot)
-            .ok_or_else(|| format!("`{}` has not been produced yet", pair.id))?;
-        match disk_snapshot(&pair.subject_path) {
+            .ok_or_else(|| format!("`{}` has not been produced yet", knowledge.id))?;
+        match disk_snapshot(&knowledge.subject_path) {
             None => {
                 return Err(format!(
                     "the working file {} is missing; `evidence update {}` restores the adopted version",
-                    pair.subject_rel, pair.id
+                    knowledge.subject_rel, knowledge.id
                 ));
             }
             Some(s) if s != adopted => {
                 return Err(format!(
                     "the working file {} differs from the adopted version {}; it is not a \
                      command result and cannot be pinned (restore it with `evidence update {}`)",
-                    pair.subject_rel,
+                    knowledge.subject_rel,
                     adopted.short(),
-                    pair.id
+                    knowledge.id
                 ));
             }
             Some(_) => {}
         }
     }
-    let version = match pair.file.origin() {
-        KnowledgeOrigin::Generated => resolver.current(pair),
+    let version = match knowledge.definition.origin() {
+        KnowledgeOrigin::Generated => resolver.current(knowledge),
         KnowledgeOrigin::Written => capture(
-            &pair.subject_path,
-            &pair.subject_rel,
+            &knowledge.subject_path,
+            &knowledge.subject_rel,
             SnapshotStorage::Encrypted,
         ),
     }
@@ -518,7 +520,7 @@ fn subject_for_pin(
     Ok((version, text))
 }
 
-/// Records the planned pins of every pair together, refusing on any conflict.
+/// Records the planned pins of all knowledge together, refusing on any conflict.
 fn commit(
     work: &mut crate::history::Worktree,
     layout: &Layout,
@@ -534,40 +536,40 @@ fn commit(
         if resolver.keep(&pin.subject)?.object() != pin.subject.object() {
             return Err(Error::Conflict(format!(
                 "{} changed while pinning",
-                pin.pair.subject_rel
+                pin.knowledge.subject_rel
             )));
         }
         if let Some(plain) = crate::plain::publish(
             layout,
             resolver.store,
-            pin.pair,
+            pin.knowledge,
             (pin.subject.object(), pin.subject.storage()),
         )? {
-            published.insert(&pin.pair.id, plain);
+            published.insert(&pin.knowledge.id, plain);
             lock.staged_public
-                .insert(pin.pair.id.clone(), pin.subject.snapshot());
+                .insert(pin.knowledge.id.clone(), pin.subject.snapshot());
         }
     }
     let mut transitions = Vec::new();
     for p in planned {
-        let current = p.pair.definition_text()?;
+        let current = p.knowledge.definition_text()?;
         let subject_moved = p
             .captured
-            .is_some_and(|c| disk_snapshot(&p.pair.subject_path) != Some(c));
+            .is_some_and(|c| disk_snapshot(&p.knowledge.subject_path) != Some(c));
         if current != p.text
             || subject_moved
             || resolver
                 .ws
-                .definition_revisions(p.pair)
+                .definition_revisions(p.knowledge)
                 .any(|(path, hash)| std::fs::read(path).map_or(true, |b| ObjectId::of(&b) != *hash))
         {
             tx.abort();
             return Err(Error::Conflict(format!(
                 "{} changed while pinning; nothing was recorded",
                 if subject_moved {
-                    &p.pair.subject_rel
+                    &p.knowledge.subject_rel
                 } else {
-                    &p.pair.evid_rel
+                    &p.knowledge.evid_rel
                 }
             )));
         }
@@ -583,17 +585,17 @@ fn commit(
             tx.abort();
             return Err(Error::Conflict(format!(
                 "{} changed while pinning; nothing was recorded",
-                p.pair.subject_rel
+                p.knowledge.subject_rel
             )));
         }
         let version = Some((p.subject.object(), p.subject.storage()));
-        let previous = lock.shared(&p.pair.id);
-        let plain = published.get(&p.pair.id).copied();
+        let previous = lock.shared(&p.knowledge.id);
+        let plain = published.get(&p.knowledge.id).copied();
         let mut state = lock
-            .state(layout, &p.pair.id)
+            .state(layout, &p.knowledge.id)
             .and_then(crate::protection::writable)
-            .map_err(|e| Error::Invalid(format!("{}: {e}", p.pair.evid_rel)))?;
-        state.definition_source.clone_from(&p.pair.derivation);
+            .map_err(|e| Error::Invalid(format!("{}: {e}", p.knowledge.evid_rel)))?;
+        state.definition_source = p.knowledge.derivation().cloned();
         for (key, record) in &p.pins {
             state.pins.insert(key.clone(), record.clone());
         }
@@ -621,25 +623,25 @@ fn commit(
                 .then_some(prev_conf)
                 .flatten()
                 .map(|replay| (replay, &state));
-            crate::replay::publish(layout, resolver, p.pair, &state, version, prior)?
+            crate::replay::publish(layout, resolver, p.knowledge, &state, version, prior)?
                 .or_else(|| p.pins.is_empty().then_some(prev_conf.cloned()).flatten())
                 .map(crate::adoption::SharedContent::Confidential)
         };
         lock.stage_state(
             layout,
             &mut tx,
-            &p.pair.id,
+            &p.knowledge.id,
             &p.text,
             &state,
             content,
-            crate::snapshot::executable(&p.pair.subject_path),
+            crate::snapshot::executable(&p.knowledge.subject_path),
         )?;
         transitions.push(work.stage_subject(
-            p.pair,
+            p.knowledge,
             &p.text,
             Some(p.subject.snapshot()),
             Some(p.subject.object()),
-            lock.entry(&p.pair.id),
+            lock.entry(&p.knowledge.id),
             crate::history::RecordKind::Pin,
             now,
             &mut tx,
@@ -657,11 +659,12 @@ fn commit(
 pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) -> Result<()> {
     let ws = Workspace::load(layout)?;
     let resolver = Resolver::for_inspection(&ws);
-    let pair = ws
+    let knowledge = ws
         .get(target)
         .ok_or_else(|| Error::NotFound(target.into()))?;
-    let text = pair.definition_text()?;
-    let (version, body) = subject_for_pin(&resolver, pair, true, true).map_err(Error::Invalid)?;
+    let text = knowledge.definition_text()?;
+    let (version, body) =
+        subject_for_pin(&resolver, knowledge, true, true).map_err(Error::Invalid)?;
     let captured = match &version {
         Version::Captured { snapshot, .. } => Some(*snapshot),
         Version::Frozen(snapshot, _) => Some(snapshot.root.digest),
@@ -674,17 +677,17 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
         run: None,
     };
     let version_of = |r: &Reference| {
-        resolver.version_of(pair, r).and_then(|v| {
+        resolver.version_of(knowledge, r).and_then(|v| {
             resolver
                 .keep(&v)
                 .map_err(|e| ResolveError::Unreadable(e.to_string()))
         })
     };
     let mut pins = BTreeMap::new();
-    for entry in pair.file.citations() {
+    for entry in knowledge.definition.citations() {
         let record = build(
             &resolver,
-            pair,
+            knowledge,
             entry,
             &stored,
             body.as_deref(),
@@ -700,7 +703,7 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
         layout,
         &resolver,
         &[Planned {
-            pair,
+            knowledge,
             text,
             captured,
             referenced_editables: Vec::new(),

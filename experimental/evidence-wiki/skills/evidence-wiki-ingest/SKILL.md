@@ -6,8 +6,8 @@ argument-hint: "[source id …]"
 
 # /evidence-wiki-ingest — from sources to pages
 
-Sources are pairs outside the pages directory: raw downloads, derived tables, documents.
-The wiki shows them as tables or text, but readers need pages that explain them. Read
+Sources are the pieces of knowledge outside the pages directory: raw downloads, derived tables,
+documents. The wiki shows them as tables or text, but readers need pages that explain them. Read
 `../evidence-wiki/conventions.md` first.
 
 ## 1. Pick sources

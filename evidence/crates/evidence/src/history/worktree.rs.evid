@@ -45,13 +45,13 @@ note = "Opens the worktree with its record store, its records, and its local vie
 
 [[evidence]]
 id = "stage-and-save-view"
-at = "lines:371-401"
+at = "lines:376-406"
 from = "spec.ledger#heading:## Atomicity"
 note = "Writes the local view through a journal transaction, alone or together with the files of an adoption."
 
 [[evidence]]
 id = "author-record"
-at = "lines:476-482"
+at = "lines:487-493"
 from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -60,13 +60,13 @@ note = "Stores a record written by this participant and marks it as its own."
 
 [[evidence]]
 id = "branch-remote-restriction"
-at = "lines:484-499"
+at = "lines:495-510"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "With `branch.NAME.remote`, only the participant's own records and records received from that remote can advance the branch."
 
 [[evidence]]
 id = "heads"
-at = "lines:501-527"
+at = "lines:512-538"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Branches",
@@ -76,25 +76,25 @@ note = "The heads of each evidence ID on a branch line: versions no other versio
 
 [[evidence]]
 id = "current-heads"
-at = "lines:537-539"
-from = ["spec.ledger#heading:### Branches", "code.evidence.distributed.worktree#lines:501-527"]
+at = "lines:548-550"
+from = ["spec.ledger#heading:### Branches", "code.evidence.distributed.worktree#lines:512-538"]
 note = "The heads of the current branch, falling back to the starting versions the branch was created from."
 
 [[evidence]]
 id = "connect-remotes"
-at = "lines:541-552"
+at = "lines:552-563"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "Opens a peer for every configured `remote.NAME.url`, refusing invalid remote names."
 
 [[evidence]]
 id = "fetch-from-remotes"
-at = "lines:554-593"
+at = "lines:565-604"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "Fetches a branch's records from every remote, telling each what it already received from it, stores only the records it lacks, parents first, and marks which remote they came from."
 
 [[evidence]]
 id = "prepared-dry-run"
-at = "lines:609-671"
+at = "lines:620-682"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
@@ -103,7 +103,7 @@ note = "Decides per evidence ID in the targets and their dependencies what an up
 
 [[evidence]]
 id = "prepared-integrate-forks"
-at = "lines:672-719"
+at = "lines:683-730"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
@@ -113,16 +113,16 @@ note = "Joins several heads with a merge or conflict record of its own, once the
 
 [[evidence]]
 id = "prepared-conflict"
-at = "lines:720-732"
+at = "lines:731-743"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.updating#heading:## The Boundary with Reproduction",
 ]
-note = "An ID in conflict keeps its working files and is held back from the update and reported; its base content is offered to the update in its place, and it waits when the base cannot be read. Deviates: dependents of a conflicted ID are not held back when the base is readable; they see the base version."
+note = "An ID whose head is a conflict keeps its working files, is reported, and waits; through the waiting set it and everything that depends on it are held back from the update."
 
 [[evidence]]
 id = "prepared-adopt"
-at = "lines:733-773"
+at = "lines:744-784"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
@@ -132,7 +132,7 @@ note = "Adopts a version that descends from the applied one once its objects are
 
 [[evidence]]
 id = "prepared-propagate-waiting"
-at = "lines:775-800"
+at = "lines:786-811"
 from = [
   "spec.reproduction#heading:## Waiting for Content",
   "spec.updating#heading:## The Boundary with Reproduction",
@@ -141,25 +141,25 @@ note = "Everything that depends on a waiting version waits as well, transitively
 
 [[evidence]]
 id = "conflict-parents"
-at = "lines:803-823"
+at = "lines:814-834"
 from = ["spec.ledger#heading:### Merging and Conflicts", "spec.ledger#heading:## History"]
 note = "The versions to join: the heads, with an existing conflict replaced by its disagreeing parents, keeping only those no other descends from."
 
 [[evidence]]
 id = "compare-derived"
-at = "lines:825-921"
+at = "lines:836-931"
 from = ["spec.ledger#heading:### Merging and Conflicts", "spec.reproduction#heading:## Replay"]
 note = "Concurrent encrypted results of the same definition and replay inputs are not a conflict: the receiver keeps one it can open, the smallest identity among several, and waits while it can open none."
 
 [[evidence]]
 id = "fetch-objects"
-at = "lines:976-978"
+at = "lines:986-988"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "Copies the objects a record names into the exchanged store, from the worktree's shared stores or from the first peer that has each part."
 
 [[evidence]]
 id = "install-objects"
-at = "lines:1019-1030"
+at = "lines:1029-1040"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
@@ -169,16 +169,16 @@ note = "Installs a record's objects into the worktree's shared stores; pins seal
 
 [[evidence]]
 id = "apply-refuses-local-edits"
-at = "lines:1056-1158"
+at = "lines:1066-1191"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
 ]
-note = "Applying a version is refused when its paths are unsafe, when an unrecorded edit of the evidence file is in the way, or when the subject or evidence path collides with another pair."
+note = "Applying a version is refused when its paths are unsafe, when an unrecorded edit of the definition is in the way, or when the subject or evidence path collides with another piece of knowledge; a rendered definition is never written to its template's path."
 
 [[evidence]]
 id = "apply-subject-decision"
-at = "lines:1161-1217"
+at = "lines:1193-1249"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
@@ -187,19 +187,19 @@ note = "Decides whether the subject is replaced or withdrawn, and refuses when t
 
 [[evidence]]
 id = "apply-transaction"
-at = "lines:1163-1211"
+at = "lines:1250-1383"
 from = ["spec.ledger#heading:## Atomicity", "spec.ledger#heading:## Sharing Through Git and Peers"]
-note = "The transaction stages a materialization or removal and updates the applied view and selected record together."
+note = "The transaction stages the materialization or removal of the subject, the evidence file unless the definition is rendered, the record, and the applied view together."
 
 [[evidence]]
 id = "capture-detect-changes"
-at = "lines:1377-1430"
+at = "lines:1414-1486"
 from = ["spec.ledger#heading:## Records", "spec.ledger#heading:### Merging and Conflicts"]
-note = "Recording edited definitions starts from every pair with a portable path, leaves out conflicts still being resolved, and refuses a definition that changed since discovery."
+note = "Recording edited definitions starts from every template and every piece of knowledge with a portable path, leaves out conflicts still being resolved, and refuses a definition or a template input that changed since discovery."
 
 [[evidence]]
 id = "capture-acquisition-entry"
-at = "lines:1431-1479"
+at = "lines:1487-1541"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.reproduction#heading:## What a Record Offers",
@@ -209,23 +209,23 @@ note = "Withdraws shared content that the edited definition no longer allows: an
 
 [[evidence]]
 id = "capture-whether-to-record"
-at = "lines:1519-1527"
+at = "lines:1580-1590"
 from = ["spec.ledger#heading:## Immutability", "spec.ledger#heading:### Merging and Conflicts"]
-note = "A new record is written only when the definition, its path, the content offered, the reason it stays local, or its links changed."
+note = "A new record is written only when the definition, its derivation, its path, the content offered, the reason it stays local, or its links changed."
 
 [[evidence]]
 id = "capture-build-record"
-at = "lines:1528-1564"
+at = "lines:1591-1631"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
 ]
-note = "Builds the record: branch name and line, the previous version or the conflict as parent, the kind (`resolve` or `define`), self-reported time and author, dependencies from inputs, citations, and replay inputs, the content offer, and the reason it stays local."
+note = "Builds the record: branch name and line, the previous version or the conflict as parent, the kind (`resolve` or `define`), self-reported time and author, the derivation of rendered knowledge, dependencies from inputs, citations, and replay inputs, the content offer, and the reason it stays local."
 
 [[evidence]]
 id = "capture-author-and-apply"
-at = "lines:257-317"
+at = "lines:262-322"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## The Object Store",
@@ -234,19 +234,34 @@ note = "Stores the record and notes it as the version the files hold, keeping th
 
 [[evidence]]
 id = "capture-deletions"
-at = "lines:1565-1597"
+at = "lines:1632-1675"
 from = "spec.ledger#heading:## Immutability"
-note = "Removing an applied evidence file records a version marked deleted whose parent is the last version; the subject file is left where it is."
+note = "Removing an applied evidence file or template, or retiring the key of rendered knowledge, records a version marked deleted whose parent is the last version; the subject file is left where it is."
+
+[[evidence]]
+id = "capture-templates"
+at = "lines:1678-1756"
+from = [
+  "spec.model#heading:## Pieces of Knowledge",
+  "spec.ledger#heading:## History",
+]
+note = "Records a changed template document as a define (or resolve) version with its input as dependency and no adoption, refusing a document that changed since discovery and skipping one whose text, path, and input are already recorded."
+
+[[evidence]]
+id = "member-retired"
+at = "lines:1758-1776"
+from = "spec.model#heading:## Pieces of Knowledge"
+note = "Rendered knowledge that is no longer rendered is retired only when its template was evaluated without it or the template itself was removed, so a failed evaluation retires nothing."
 
 [[evidence]]
 id = "capture-commit"
-at = "lines:1351-1366"
+at = "lines:1385-1403"
 from = "spec.ledger#heading:## Atomicity"
 note = "The worktree discovers local changes against its selected records."
 
 [[evidence]]
 id = "local-only-reason"
-at = "lines:1600-1642"
+at = "lines:1778-1818"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
@@ -255,31 +270,31 @@ note = "Identifies acquisitions without reconstruction, private editable subject
 
 [[evidence]]
 id = "issues-local-only"
-at = "lines:1645-1696"
+at = "lines:1820-1872"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
 ]
-note = "Propagates local-only reasons through the replay inputs so every affected pair names an unavailable prerequisite."
+note = "Propagates local-only reasons through the replay inputs so every affected piece of knowledge names an unavailable prerequisite."
 
 [[evidence]]
 id = "issues-conflicts-and-corruption"
-at = "lines:1715-1756"
+at = "lines:1891-1917"
 from = ["spec.ledger#heading:### Merging and Conflicts", "spec.ledger#heading:## The Object Store"]
 note = "Status also reports forked or conflicted evidence IDs and the objects the last `evidence gc` found corrupt."
 
 [[evidence]]
 id = "worktree-missing"
-at = "lines:1745-1747"
+at = "lines:1921-1923"
 from = [
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
-  "code.evidence.distributed.worktree#lines:1019-1030",
+  "code.evidence.distributed.worktree#lines:1029-1040",
 ]
 note = "Whether a version's subject is absent from the working files."
 
 [[evidence]]
 id = "load-view"
-at = "lines:1777-1800"
+at = "lines:1953-1976"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.distributed.worktree#lines:47-82",
@@ -288,13 +303,13 @@ note = "Loads the worktree's local view, defaulting to branch main with nothing 
 
 [[evidence]]
 id = "replacement"
-at = "lines:323-333"
+at = "lines:328-338"
 from = "spec.reproduction#heading:## How a Recipient Obtains Content"
 note = "The applied version of an ID, and the working content that version is still replacing, so that a recovered version never replaces content the worktree did not apply."
 
 [[evidence]]
 id = "issue-helper"
-at = "lines:1801-1808"
+at = "lines:1978-1984"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.distributed.worktree#lines:25-45",
@@ -303,25 +318,25 @@ note = "Adds a diagnostic for an evidence ID."
 
 [[evidence]]
 id = "subject-path"
-at = "lines:1810-1823"
+at = "lines:1986-1999"
 from = ["spec.ledger#heading:## Records", "spec.interfaces#heading:### One Subject per File"]
 note = "The subject path of a version, from its definition's `subject` or the evidence file name."
 
 [[evidence]]
 id = "bare-peer"
-at = "lines:1833-1842"
+at = "lines:2009-2018"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "A bare peer is marked in `.evidence/` and holds only records and shared content."
 
 [[evidence]]
 id = "targets"
-at = "lines:1843-1869"
+at = "lines:2020-2046"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "Named targets select those evidence IDs and what they depend on; targets unknown locally are kept as IDs so they can be fetched."
 
 [[evidence]]
 id = "push"
-at = "lines:1891-1951"
+at = "lines:2067-2127"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Structure Without Content",
@@ -331,13 +346,13 @@ note = "`evidence push [REMOTE]` offers the current branch's records (all record
 
 [[evidence]]
 id = "local-snapshots"
-at = "lines:1954-2008"
+at = "lines:2130-2191"
 from = "spec.ledger#heading:## The Object Store"
-note = "The private content of versions that cannot be transferred, which collection retains."
+note = "The snapshots collection retains for the worktree's records: the private content of versions that cannot be transferred, their shared plaintext and run snapshots, and the input snapshot a rendered definition was read from; dropping history keeps only branch starting versions and unapplied heads."
 
 [[evidence]]
 id = "restore"
-at = "lines:923-974"
+at = "lines:933-984"
 from = [
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.updating#heading:## The Boundary with Reproduction",
@@ -346,43 +361,43 @@ note = "Recreates the content of a version from its local copy, its shared plain
 
 [[evidence]]
 id = "branch-list"
-at = "lines:2010-2020"
+at = "lines:2193-2203"
 from = "spec.ledger#heading:### Branches"
 note = "The participant's branches: its own, those named by records, and main, without deleted ones."
 
 [[evidence]]
 id = "branch-spec"
-at = "lines:2022-2087"
+at = "lines:2205-2270"
 from = "spec.ledger#heading:### Branches"
-note = "Resolves a branch name to its line; a name that belongs to more than one line is refused rather than guessed."
+note = "Resolves a branch name to its line, preferring the participant's own branch of that name; a name that still belongs to more than one line is refused rather than guessed."
 
 [[evidence]]
 id = "create-branch"
-at = "lines:2089-2128"
+at = "lines:2272-2311"
 from = "spec.ledger#heading:### Branches"
 note = "`evidence branch NAME` starts from the current version of every evidence ID, only when nothing is forked or in conflict, with a line derived from the name, the starting versions, and random bytes."
 
 [[evidence]]
 id = "delete-branch"
-at = "lines:2130-2137"
+at = "lines:2313-2320"
 from = ["spec.ledger#heading:### Branches", "spec.ledger#heading:## Immutability"]
 note = "`evidence branch -d NAME` removes a branch from the participant's own list; its records remain."
 
 [[evidence]]
 id = "record-unresolved"
-at = "lines:2139-2162"
+at = "lines:2322-2345"
 from = "spec.ledger#heading:### Merging and Conflicts"
 note = "Before resolving, joins forked heads of the ID into a merge or conflict record."
 
 [[evidence]]
 id = "find-conflict"
-at = "lines:2179-2190"
+at = "lines:2364-2375"
 from = "spec.ledger#heading:### Merging and Conflicts"
 note = "The recorded conflict that is the single head of an ID."
 
 [[evidence]]
 id = "check-clean"
-at = "lines:2192-2227"
+at = "lines:2377-2411"
 from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -391,79 +406,79 @@ note = "Refuses when a working file holds an edit that has not been recorded."
 
 [[evidence]]
 id = "switch"
-at = "lines:2229-2342"
+at = "lines:2413-2528"
 from = ["spec.ledger#heading:### Branches", "spec.ledger#heading:## Atomicity"]
-note = "`evidence switch NAME` is refused with unrecorded edits or unresolved versions on the target; it applies the target's versions, removes the evidence files of pairs absent on the target (leaving their subjects), and restores available content."
+note = "`evidence switch NAME` is refused with unrecorded edits or unresolved versions on the target; it applies the target's versions, removes the evidence files of knowledge absent on the target (leaving their subjects), and restores available content."
 
 [[evidence]]
 id = "merge-branch"
-at = "lines:2344-2443"
+at = "lines:2530-2629"
 from = ["spec.ledger#heading:### Branches", "spec.ledger#heading:### Merging and Conflicts"]
 note = "`evidence merge NAME` integrates the other branch evidence ID by evidence ID, joining versions not already contained with a merge or conflict, then adopts and restores what is not held back."
 
 [[evidence]]
 id = "revert"
-at = "lines:2445-2467"
+at = "lines:2631-2653"
 from = "spec.ledger#heading:## Immutability"
 note = "`evidence revert ID` takes back the version before the current one, or the base after a merge; `ID@VERSION` a named version."
 
 [[evidence]]
 id = "adopt-version"
-at = "lines:2469-2526"
+at = "lines:2655-2712"
 from = ["spec.ledger#heading:## Immutability", "spec.ledger#heading:### Merging and Conflicts"]
 note = "Records a `revert` or `resolve` that repeats the content of the chosen version with the replaced version as its parent, then applies and restores it."
 
 [[evidence]]
 id = "version-prefix"
-at = "lines:2528-2549"
+at = "lines:2714-2735"
 from = "spec.ledger#heading:## Immutability"
 note = "A version is named by an unambiguous prefix of its identity among the versions of that ID."
 
 [[evidence]]
 id = "log-order"
-at = "lines:2551-2581"
+at = "lines:2737-2767"
 from = "spec.ledger#heading:## History"
 note = "The versions of an ID reachable on a branch (or all of them), from the newest, ordered by the chain of parents only."
 
 [[evidence]]
 id = "default-version"
-at = "lines:2583-2589"
+at = "lines:2769-2775"
 from = "spec.ledger#heading:## History"
 note = "The single head of an ID; refused when it has concurrent versions."
 
 [[evidence]]
 id = "resolve-markers"
-at = "lines:2591-2673"
+at = "lines:2777-2864"
 from = ["spec.ledger#heading:### Merging and Conflicts", "spec.ledger#heading:## Atomicity"]
-note = "`evidence resolve ID` writes both sides between conflict markers, definitions as comments and plaintext subjects as text, in one transaction; locked, binary or directory subjects require `--take`."
+note = "`evidence resolve ID` writes both sides between conflict markers, definitions as comments and plaintext subjects as text, in one transaction; locked, binary or directory subjects, and a conflicting rendered definition, require `--take`."
 
 [[evidence]]
 id = "unit-tests-module"
-at = "lines:2676-2678"
+at = "lines:2867-2869"
 from = "spec.ledger#heading:## Participants and Synchronization"
 note = "Includes the unit tests kept in `tests/worktree.rs`."
 
 [[evidence]]
 id = "linked-history"
-at = "lines:595-607"
+at = "lines:606-618"
 from = ["spec.extensions#heading:### Derived Records", "spec.ledger#heading:## History"]
 note = "Finds object links in the applied ancestry of one Evidence ID."
 
 [[evidence]]
 id = "adopt-links"
-at = "lines:1487-1518"
+at = "lines:1548-1579"
 from = ["spec.extensions#heading:### Derived Records", "code.evidence.attachments"]
-note = "Adds registered public links only when their owning pair does not already have those links in its history."
+note = "Adds registered public links only when their owning evidence ID does not already have those links in its history."
 
 [[evidence]]
 id = "stage-subject"
-at = "lines:196-255"
+at = "lines:196-260"
 from = ["spec.ledger#heading:## Atomicity", "spec.model#heading:## The Knowledge Graph"]
 note = "Records the new version of a subject that a run or a pin adopts, in the same transaction as its content."
 
 [[evidence]]
 id = "worktree-issues"
-at = "lines:1600-1741"
+at = "lines:1778-1918"
 from = ["spec.ledger#heading:## Participants and Synchronization", "spec.model#heading:## Confidentiality"]
 note = "Why a version cannot leave this worktree, followed along replay inputs, and the conflicts and corrupt objects status reports."
 

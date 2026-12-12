@@ -6,18 +6,18 @@ it react when the table changes, and see what Evidence records along the way.
 
 ## Editable and Produced Knowledge
 
-Every pair in a project is one of two kinds, and the difference drives almost everything
-Evidence does.
+Every piece of knowledge in a project is one of two kinds, and the difference drives almost
+everything Evidence does.
 
-An **editable** pair has a subject that you write yourself. `scores` is editable: you type
-the rows by hand. Because Evidence can't check where the content came from, it only keeps
-the versions you explicitly mark as worth keeping with `--pin`.
+A piece of **editable** knowledge has a subject that you write yourself. `scores` is
+editable: you type the rows by hand. Because Evidence can't check where the content came
+from, it only keeps the versions you explicitly mark as worth keeping with `--pin`.
 
-A **produced** pair has a subject written by a command. Its evidence file contains a
-*production*: the command to run and the other knowledge it reads, called its *inputs*. The
-production itself is the evidence—anyone can see exactly how the subject was created and
-reproduce it. You never pin a produced subject; instead, Evidence decides when to run the
-production and records each result it adopts.
+A piece of **produced** knowledge has a subject written by a command. Its evidence file
+contains a *production*: the command to run and the other knowledge it reads, called its
+*inputs*. The production itself is the evidence—anyone can see exactly how the subject was
+created and reproduce it. You never pin a produced subject; instead, Evidence decides when
+to run the production and records each result it adopts.
 
 If you've used a build system such as Make, a production will feel familiar: it's a rule
 with inputs and an output. Two differences set Evidence apart. First, a build system
@@ -47,8 +47,8 @@ by running its production and adopting the result.*
 
 ## Your First Production
 
-Add a pair that holds the team's total. You write only the evidence file; the production
-will generate the subject, `reports/total.txt`:
+Add a piece of knowledge that holds the team's total. You write only the evidence file; the
+production will generate the subject, `reports/total.txt`:
 
 ```sh
 mkdir reports
@@ -192,8 +192,9 @@ unrecorded edits, use `evidence diff`, which you'll meet in
 
 ## A Chain of Productions
 
-Productions can also read the results of other productions. Add two more pairs: one finds
-the top scorer, and the other turns both results into a one-line score card:
+Productions can also read the results of other productions. Add two more pieces of
+knowledge: one finds the top scorer, and the other turns both results into a one-line score
+card:
 
 ```sh
 cat > reports/top.txt.evid <<'EOF'
@@ -307,7 +308,7 @@ running the command, Evidence replaces these placeholders:
 | `{id}` | The evidence ID |
 | `{root}` | The project root |
 | `{dir}` | The directory of the evidence file |
-| `{cache}` | A cache directory for this pair that is kept between runs |
+| `{cache}` | A cache directory for this knowledge that is kept between runs |
 | `{context}` | A JSON file describing the run |
 | `{env.NAME}` | The environment variable `NAME`, which must be set |
 | `{locate.KEY}` | A recorded locator value (in `reproduce.run` only) |
@@ -375,8 +376,8 @@ With `[commands.rank.verify]`, the empty result is rejected:
 
 ```console
 $ evidence update
- WARN failed id=top production=rank error=verification failed: `test` exited with code 1
-failed    top/rank    the production definition changed since the last run
+ WARN failed id=top command=rank error=verification failed: `test` exited with code 1
+failed    top/rank    the command definition changed since the last run
           verification failed: `test` exited with code 1
 $ cat reports/top.txt
 alice
@@ -462,7 +463,7 @@ $ evidence update --force card
 unchanged card/render  subject unchanged sha256:c3cc4f996727  forced
 ```
 
-A directory as a target selects every pair under it:
+A directory as a target selects every piece of knowledge under it:
 
 ```console
 $ evidence update reports/
@@ -494,5 +495,6 @@ because a peer can't re-run a download and expect the same bytes.
 [Acquisitions and Reconstruction](../distributed/acquisitions.md) explains how Evidence
 handles them.
 
-You now have three produced pairs that keep themselves current. Next, you'll add knowledge
-that no command can generate: a document you write yourself that cites these results.
+You now have three pieces of produced knowledge that keep themselves current. Next, you'll
+add knowledge that no command can generate: a document you write yourself that cites these
+results.

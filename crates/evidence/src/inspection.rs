@@ -1,9 +1,9 @@
 //! Resolves the versions, files and selections that make up the evidence graph.
 
 use crate::format::{ObjectId, RefVersion};
-use crate::state::SnapshotStorage;
 use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot};
-use crate::{Error, Pair, Result, status};
+use crate::state::SnapshotStorage;
+use crate::{Error, Knowledge, Result, status};
 
 /// A reader that reuses resolved versions across subjects and citations.
 pub struct Inspection<'a> {
@@ -27,12 +27,12 @@ impl<'a> Inspection<'a> {
 
     /// Resolves a current or fixed subject, with its storage and bytes from the same version.
     pub fn subject(&self, id: &str, revision: RefVersion) -> Result<SubjectSnapshot<'_, 'a>> {
-        let pair = self.resolver.ws.get(id);
+        let knowledge = self.resolver.ws.get(id);
         let version = match revision {
             RefVersion::Current => self
                 .resolver
-                .current(pair.ok_or_else(|| Error::NotFound(id.into()))?),
-            RefVersion::Revision(revision) => self.resolver.fixed(pair, revision),
+                .current(knowledge.ok_or_else(|| Error::NotFound(id.into()))?),
+            RefVersion::Revision(revision) => self.resolver.fixed(knowledge, revision),
         }
         .map_err(|error| Error::Invalid(format!("`{id}`: {error}")))?;
         Ok(SubjectSnapshot {
@@ -44,20 +44,20 @@ impl<'a> Inspection<'a> {
     /// Captures the live working copy, including manual changes to a generated subject.
     /// The returned bytes and version are frozen together for presentation.
     pub fn working_subject(&self, id: &str) -> Result<SubjectSnapshot<'_, 'a>> {
-        let pair = self
+        let knowledge = self
             .resolver
             .ws
             .get(id)
             .ok_or_else(|| Error::NotFound(id.into()))?;
-        if pair.file.origin() == crate::format::KnowledgeOrigin::Written {
+        if knowledge.definition.origin() == crate::format::KnowledgeOrigin::Written {
             return self.subject(id, RefVersion::Current);
         }
-        let class = pair
+        let class = knowledge
             .state
             .as_ref()
             .and_then(|s| s.content.as_ref())
             .map_or(crate::state::SnapshotStorage::Encrypted, |c| c.storage);
-        let version = crate::snapshot::capture(&pair.subject_path, id, class)
+        let version = crate::snapshot::capture(&knowledge.subject_path, id, class)
             .map_err(|e| Error::Invalid(e.to_string()))?;
         Ok(SubjectSnapshot {
             resolver: &self.resolver,
@@ -142,9 +142,9 @@ impl<'a> Inspection<'a> {
             .collect()
     }
 
-    /// Resolves the claim ranges and current freshness of a pair against the same reader.
-    pub fn claims(&self, pair: &Pair) -> Vec<ClaimSelection> {
-        status::evaluate_claims_at(&self.resolver, pair, self.now)
+    /// Resolves the claim ranges and current freshness of a piece of knowledge against the same reader.
+    pub fn claims(&self, knowledge: &Knowledge) -> Vec<ClaimSelection> {
+        status::evaluate_claims_at(&self.resolver, knowledge, self.now)
     }
 }
 
@@ -261,57 +261,62 @@ fn files_of(resolver: &Resolver<'_>, version: &Version) -> Result<Vec<Option<Str
     Ok(out.into_iter().map(Some).collect())
 }
 
-/// Core's read-only view of a pair's definition, state, status, and direct relationships.
+/// Core's read-only view of a piece of knowledge: its definition, state, status, and direct relationships.
 #[derive(Debug, Clone, serde::Serialize)]
-pub struct PairView {
+pub struct KnowledgeView {
     /// Evidence id.
     pub id: String,
-    /// Project-relative definition address. Rule-derived addresses are logical.
+    /// Project-relative definition address. Addresses of template-rendered definitions are logical.
     pub evid: String,
     /// Subject path relative to the project root.
     pub subject: String,
     /// Subject format.
     pub format: crate::format::Format,
-    /// Grounds for a definition provided by a rule.
+    /// Grounds of a definition rendered by a template.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub derivation: Option<crate::DefinitionDerivation>,
-    /// Pair definition as understood by Core.
+    pub derivation: Option<crate::Derivation>,
+    /// Definition as understood by Core.
     pub definition: crate::format::Definition,
-    /// Loaded worktree state for this pair, if any has been recorded.
+    /// Loaded worktree state for this knowledge, if any has been recorded.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub state: Option<crate::state::State>,
     /// Current freshness status.
-    pub status: crate::PairStatus,
-    /// Direct dependencies of this pair.
+    pub status: crate::KnowledgeStatus,
+    /// Direct dependencies of this knowledge.
     pub dependencies: Vec<crate::Edge>,
-    /// Pairs that depend on this one, with the relation they use.
+    /// Knowledge that depends on this one, with the relation they use.
     pub dependents: Vec<crate::Edge>,
     /// Whether a produced subject on disk differs from its adopted snapshot.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub working_differs: bool,
 }
 
-impl PairView {
+impl KnowledgeView {
     /// Returns the loaded worktree state, or an empty default.
     pub fn state(&self) -> crate::state::State {
         self.state.clone().unwrap_or_default()
     }
 
-    pub(crate) fn new(ws: &crate::workspace::Workspace, pair: &Pair, now: jiff::Timestamp) -> Self {
-        let status = status::status(ws, pair, now);
-        let working_differs = pair.file.origin() == crate::format::KnowledgeOrigin::Generated
-            && pair
+    pub(crate) fn new(
+        ws: &crate::workspace::Workspace,
+        knowledge: &Knowledge,
+        now: jiff::Timestamp,
+    ) -> Self {
+        let status = status::status(ws, knowledge, now);
+        let working_differs = knowledge.definition.origin()
+            == crate::format::KnowledgeOrigin::Generated
+            && knowledge
                 .state
                 .as_ref()
                 .and_then(|s| s.content.as_ref())
-                .is_some_and(|c| disk_snapshot(&pair.subject_path) != Some(c.snapshot));
+                .is_some_and(|c| disk_snapshot(&knowledge.subject_path) != Some(c.snapshot));
         let dependents = ws
-            .dependents(&pair.id)
+            .dependents(&knowledge.id)
             .iter()
             .flat_map(|d| {
                 d.edges()
                     .into_iter()
-                    .filter(|e| e.id == pair.id)
+                    .filter(|e| e.id == knowledge.id)
                     .map(|e| crate::Edge {
                         id: d.id.clone(),
                         ..e
@@ -319,15 +324,15 @@ impl PairView {
             })
             .collect();
         Self {
-            id: pair.id.clone(),
-            evid: pair.evid_rel.clone(),
-            subject: pair.subject_rel.clone(),
-            format: pair.format(),
-            derivation: pair.derivation.clone(),
-            definition: pair.file.evidence_definition(),
-            state: pair.state.clone(),
+            id: knowledge.id.clone(),
+            evid: knowledge.evid_rel.clone(),
+            subject: knowledge.subject_rel.clone(),
+            format: knowledge.format(),
+            derivation: knowledge.derivation().cloned(),
+            definition: knowledge.definition.evidence_definition(),
+            state: knowledge.state.clone(),
             status,
-            dependencies: pair.edges(),
+            dependencies: knowledge.edges(),
             dependents,
             working_differs,
         }

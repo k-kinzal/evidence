@@ -43,7 +43,7 @@ impl PageMeta {
 
 /// How a subject appears in a wiki (`[meta.wiki]`).
 ///
-/// Every pair is a page of the wiki. This table adds wiki-specific settings alongside the
+/// Every piece of knowledge is a page of the wiki. This table adds wiki-specific settings alongside the
 /// title, description, tags, and author in `[meta]`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

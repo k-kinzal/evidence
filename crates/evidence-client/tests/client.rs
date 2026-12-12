@@ -30,15 +30,15 @@ impl Extension for Other {
     }
 }
 
-struct PairCount;
+struct KnowledgeCount;
 
-impl Extension for PairCount {
+impl Extension for KnowledgeCount {
     type Request = ();
     type Response = usize;
     type Error = Error;
 
     fn call(&self, directory: &Path, (): ()) -> EvResult<usize> {
-        Ok(Client::new(directory).snapshot()?.pairs.len())
+        Ok(Client::new(directory).snapshot()?.knowledge.len())
     }
 }
 
@@ -54,7 +54,7 @@ fn dispatches_a_typed_extension_in_the_clients_directory() -> Result<(), Box<dyn
 
     // Heterogeneous typed registration directly on Client
     let root_handle = nested_client.register(Root);
-    let count_handle = nested_client.register(PairCount);
+    let count_handle = nested_client.register(KnowledgeCount);
     assert_eq!(nested_client.call(root_handle, PathBuf::new())?, root);
     assert_eq!(nested_client.call(count_handle, ())?, 0);
 
@@ -114,9 +114,7 @@ fn extension_registry_rejects_empty_and_backslash_names() -> Result<(), Box<dyn 
 #[test]
 fn client_facade_covers_status_diff_filters_revert_and_config()
 -> Result<(), Box<dyn std::error::Error>> {
-    use evidence_client::{
-        AddOptions, Layer, PinOptions, SyncOptions, Template, UpdateOptions,
-    };
+    use evidence_client::{AddOptions, Layer, PinOptions, Scaffold, SyncOptions, UpdateOptions};
 
     let temp = tempfile::tempdir()?;
     let outside = Client::new(temp.path());
@@ -143,7 +141,7 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
     let added = client.add(&AddOptions {
         subject: PathBuf::from("notes.txt"),
         evid: None,
-        template: Template::Authored,
+        scaffold: Scaffold::Authored,
         id: Some("notes".into()),
         title: None,
         run: vec![],
@@ -171,8 +169,8 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
     let status = client.status()?;
     assert_eq!(status.pending_adoptions, 0);
     assert!(
-        status.pairs.is_empty(),
-        "Currency::Ok pairs must be filtered out"
+        status.knowledge.is_empty(),
+        "Currency::Ok knowledge must be filtered out"
     );
     assert!(status.diagnostics.is_empty());
 
@@ -247,7 +245,7 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
     std::fs::write(pending_dir.join("COMMITTED"), b"")?;
     let pending = client.status()?;
     assert_eq!(pending.pending_adoptions, 1);
-    assert!(pending.pairs.is_empty());
+    assert!(pending.knowledge.is_empty());
     for err in [
         client.reproduce(&[]).unwrap_err(),
         client.branches().unwrap_err(),

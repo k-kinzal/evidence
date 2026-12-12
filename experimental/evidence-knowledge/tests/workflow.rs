@@ -263,7 +263,10 @@ fn reconcile_regenerates_and_keeps_the_previous_graph_on_rejection() {
     fs::write(fixture.root.join("notes.txt"), bad).unwrap();
     fixture.control(Control::Trigger(fixture.root.clone()));
     let rejected = fixture.pass();
-    assert!(matches!(rejected.state, ReconcileState::Failed), "{rejected:?}");
+    assert!(
+        matches!(rejected.state, ReconcileState::Failed),
+        "{rejected:?}"
+    );
     let preserved = fixture.context("graph", "2026-11-30");
     assert_eq!(preserved["snapshot"], new_graph["snapshot"]);
     assert_eq!(preserved["currency"], "failed");

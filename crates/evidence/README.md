@@ -9,8 +9,8 @@ for record histories, synchronization, object storage, and atomic adoption.
 or tell it to change something. What the caller never has to know:
 
 - where the project root and its `.evidence/` directory are, and how configuration layers merge;
-- how pairs are discovered and how the dependency graph is built;
-- how ids and paths resolve to pairs;
+- how knowledge is discovered and how the dependency graph is built;
+- how ids and paths resolve to knowledge;
 - the clock, the project lock, and the object store layout;
 - how commands run, and how results are checked, stored, and propagated.
 
@@ -19,11 +19,11 @@ or tell it to change something. What the caller never has to know:
 | API | Behavior |
 |---|---|
 | `Extension` | Define the typed request, response, and error for an operation an application can register and call through `evidence-client`. |
-| `Project::add` and `Project::remove` | Create an evidence definition or remove the selected definition and its member definitions. Removal preserves subjects. The historical `keep_subject` argument has no effect. The project refreshes its loaded workspace after a successful operation. |
-| `Project::show` and `PairView` | Read Core's view of the declaration (`definition`), loaded worktree state (`state`), currency status, and direct relationships. JSON omits absent optional fields and omits `working_differs` when false. That flag compares a generated subject on disk to its adopted snapshot. |
+| `Project::add` and `Project::remove` | Create an evidence definition or remove the selected knowledge. Removal deletes a subject inside the project unless `keep_subject` is set, and keeps subjects outside it. Knowledge rendered by a template is removed through its template's input. The project refreshes its loaded workspace after a successful operation. |
+| `Project::show` and `KnowledgeView` | Read Core's view of the declaration (`definition`), loaded worktree state (`state`), currency status, and direct relationships. JSON omits absent optional fields and omits `working_differs` when false. That flag compares a generated subject on disk to its adopted snapshot. |
 | `Project::inspect` | Resolve current or fixed subject versions (`SubjectSnapshot`), content and storage, and the ranges and freshness of claims. |
-| `Project::record_derived` | Capture exact claim inputs and atomically adopt opaque derived payloads with their evidence inputs and companion files. |
-| `Project::history` | Read local run and pin events oldest first. The ID also works after its pair is removed. `version_log` reads the separate causal Ledger history. |
+| `Project::record` and `RecordTransaction::record_derived` | Capture exact claim inputs and atomically adopt opaque derived payloads with their evidence inputs and companion files. |
+| `Project::version_log` and `Project::version_diff` | Read the causal Ledger history of an evidence ID, which also works after its knowledge is removed, and compare a recorded version with another or with the worktree. |
 | `Project::verify_store` | Check local objects and the shared roots in the Git lockfile. `StoreCheck` gives the count checked and sorted, deduplicated corrupt IDs. `Project::gc` also verifies the local Ledger replica. |
 | `Project::prune_store` | Keep snapshots required by current definitions and state, fixed citations, and registered derived records. Passing `true` for `drop_history` also permits dropping snapshots kept solely by local run/pin history. The history events and Ledger records are preserved. The default retention policy for CLI garbage collection keeps local history snapshots. |
 | `Project::fingerprint` | A process-local change hint over paths and metadata. A changed value prompts `reload`. Use snapshot IDs for content identity. |
@@ -69,17 +69,17 @@ assert_eq!(notes.text(None)?, "Written by hand.\n");
 
 | Ask | Change |
 |-----|--------|
-| `pairs`, `pair`, `find`, `select`, `problems` | `update` (with `UpdateOptions`: targets, force, isolated, dry run) |
+| `knowledge`, `get`, `find`, `select`, `problems` | `update` (with `UpdateOptions`: targets, force, isolated, dry run) |
 | `status`, `statuses`, `show`, `inspect`, `validate` | `pin` (with `PinOptions`: targets, by, dry run) |
 | `dependencies`, `dependents`, `downstream` | `add`, `remove` |
-| `history`, `open_object`, `snapshot_text`, `verify_store` | `gc`, `prune_store` |
+| `open_object`, `snapshot_text`, `verify_store` | `gc`, `prune_store` |
 | `branches`, `version_log`, `version_diff` | `change_branch`, `switch_branch`, `merge_branch`, `resolve_version`, `revert_version` |
 | `config`, `fingerprint` | `reload` |
 
 Worktree updates take `&mut self`, hold the project lock, and leave the project reloaded.
 Derived record transactions share that lock. `Project::at(time)` evaluates freshness at a fixed time.
 
-The result types (`PairStatus`, `UpdateReport`, `PinReport`, …) serialize to
+The result types (`KnowledgeStatus`, `UpdateReport`, `PinReport`, …) serialize to
 the CLI's `--json` output.
 
 The `format` module is the public API of the declarative file formats, and `state` holds worktree runtime state.
@@ -113,7 +113,7 @@ The public surface is defined in `lib.rs`, with public `format` and `state` modu
 |--------|-------|
 | `project` | The `Project` facade: sequencing, target resolution, and the clock |
 | `layout` | Project discovery, configuration layers with origins, and the paths of the Ledger stores |
-| `workspace` | Discovery (honors `.evidenceignore`; never enters directory subjects), typed edges (`input`, `claim`), the command graph and its levels |
+| `workspace`, `derivation` | Discovery (honors `.evidenceignore`; never enters directory subjects), definitions rendered by templates, typed edges (`input`, `claim`), the command graph and its levels |
 | `update`, `exec`, `reproduce`, `subject_schema`, `snapshot` | Runs, reproduction, inputs and outputs, checks, locators, and snapshots |
 | `history` | Evidence record schema, merge and adoption policy, branches, diffs, GC, and peer synchronization |
 | `status`, `inspection`, `pin`, `fingerprint`, `graph` | Currency and reasons; claim evaluation against `Current` and `Revision` references, resolved claim selections, pins, GQL property graph |
@@ -133,9 +133,10 @@ need a Unix-like system.
   - intervals;
   - failures that keep the last good result;
   - fixed revisions;
-  - productions that write claims;
   - directory sources with git locators;
-  - members;
+  - confidentiality of snapshots and pins;
+  - validation;
+  - version history and merges;
   - pruning;
   - locking.
 - `tests/format.rs`: parser diagnostics and the generated schemas.

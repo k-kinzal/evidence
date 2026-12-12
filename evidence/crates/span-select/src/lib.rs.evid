@@ -5,76 +5,76 @@ visibility = "public"
 
 [[evidence]]
 id = "crate-docs"
-at = "lines:1-51"
+at = "lines:1-25"
 from = ["spec.interfaces#heading:## Selectors", "spec.model#heading:## Parts of Knowledge"]
-note = "Lists the selector kinds and what each selects, and describes resolution into a span and coverage from spans."
+note = "Lists the selector kinds and what each selects, and describes resolution into a span and re-anchoring of previously selected content."
 
 [[evidence]]
 id = "modules-and-exports"
-at = "lines:30-35"
+at = "lines:29-48"
 from = "spec.overview#heading:## Components"
 note = "The modules of the generic crate and its public types."
 
 [[evidence]]
 id = "select-error"
-at = "lines:53-116"
+at = "lines:50-113"
 from = ["spec.interfaces#heading:## Selectors", "spec.model#heading:## Parts of Knowledge"]
-note = "The ways resolution fails: a range past the end, a heading that is missing or ambiguous, invalid JSON or pointers, missing pointers, bad markers, and content that is missing or ambiguous."
+note = "The ways resolution fails: a parser omitted from the build, a range past the end, a heading that is missing or ambiguous, invalid JSON or pointers, missing pointers, a document or selection the format cannot interpret, no match or several, a part without one contiguous source range, bad markers, and content that is missing or ambiguous."
 
 [[evidence]]
 id = "line-range"
-at = "lines:118-159"
+at = "lines:115-156"
 from = "spec.interfaces#heading:## Selectors"
 note = "A 1-based inclusive range written `N` or `START-END`; a zero or reversed range is invalid as written."
 
 [[evidence]]
 id = "line-range-serde"
-at = "lines:161-184"
+at = "lines:158-181"
 from = "spec.interfaces#heading:## Selectors"
 note = "Reads a range as an integer (`lines = 16`) or as text (`lines = \"40-58\"`)."
 
 [[evidence]]
 id = "line-range-schema"
-at = "lines:186-201"
+at = "lines:183-198"
 from = ["spec.interfaces#heading:## Validation", "spec.overview#heading:## Components"]
 note = "The JSON Schema of a line range, generated with the types so that schema and parser agree."
 
 [[evidence]]
 id = "selector"
-at = "lines:208-239"
+at = "lines:205-236"
 from = "spec.interfaces#heading:## Selectors"
 note = "The selector enum defines the keys and payloads of the single-key selector table."
 
 [[evidence]]
 id = "display"
-at = "lines:276-293"
+at = "lines:273-290"
 from = "spec.interfaces#heading:## Selectors"
 note = "A short textual form of each selector for messages."
 
 [[evidence]]
 id = "span"
-at = "lines:408-441"
+at = "lines:405-438"
 from = "spec.model#heading:## Parts of Knowledge"
 note = "The single part a selector resolves to, as a byte range and its line range."
 
 [[evidence]]
 id = "resolve"
-at = "lines:497-559"
+at = "lines:494-556"
 from = ["spec.interfaces#heading:## Selectors", "spec.model#heading:## Parts of Knowledge"]
 note = "Resolves a selector against a document to exactly one span or fails."
 
 [[evidence]]
 id = "find-unique"
-at = "lines:561-599"
+at = "lines:558-599"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Sameness of Content",
 ]
-note = "Finds the place where pinned text now lies, only when it occurs exactly once."
+note = "Finds the place where pinned text now lies, only when it occurs exactly once (overlapping occurrences count), falling back to lines compared with surrounding whitespace trimmed."
 
 [[evidence]]
 id = "comparison-content"
-at = "lines:503-524"
+at = "lines:500-521"
 from = [
   "spec.freshness#heading:## Sameness of Content",
   "spec.interfaces#heading:### Structured Data Pointers",

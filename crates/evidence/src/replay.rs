@@ -20,12 +20,10 @@ use evidence_ledger::objects::{
 };
 
 use crate::format::Command;
-use crate::state::{
-    ConfidentialSnapshot, PendingSnapshot, PendingSource, SnapshotStorage, State,
-};
 use crate::layout::{Layout, RESERVED_PATH_NAMES};
 use crate::snapshot::{Resolver, disk_snapshot};
-use crate::workspace::{Pair, Workspace};
+use crate::state::{ConfidentialSnapshot, PendingSnapshot, PendingSource, SnapshotStorage, State};
+use crate::workspace::{Knowledge, Workspace};
 use crate::{Error, Result};
 
 const STATE_LIMIT: u64 = 4 * 1024 * 1024;
@@ -33,19 +31,19 @@ const STATE_LIMIT: u64 = 4 * 1024 * 1024;
 pub(crate) fn publish(
     layout: &Layout,
     resolver: &Resolver<'_>,
-    pair: &Pair,
+    knowledge: &Knowledge,
     state: &State,
     subject: Option<(ObjectRef, Option<SnapshotStorage>)>,
     previous: Option<(&ConfidentialSnapshot, &State)>,
 ) -> Result<Option<ConfidentialSnapshot>> {
     if !layout.config().config.store.encryption_enabled()
-        || pair.outside_project
-        || pair.file.is_local_only()
+        || knowledge.outside_project
+        || knowledge.definition.is_local_only()
     {
         return Ok(None);
     }
-    if pair
-        .file
+    if knowledge
+        .definition
         .subject_producer()
         .and_then(|(_, _, cmd)| cmd)
         .is_some_and(Command::has_reproduce)
@@ -58,7 +56,7 @@ pub(crate) fn publish(
 
     let store = resolver.store;
     let encrypted = store.scoped(evidence_ledger::objects::Storage::Encrypted);
-    let inputs_plan = plan_input_wrap(resolver, pair, state);
+    let inputs_plan = plan_input_wrap(resolver, knowledge, state);
     let input_ids: Vec<String> = inputs_plan
         .as_ref()
         .map_or_else(Vec::new, |(ids, _)| ids.clone());
@@ -69,7 +67,7 @@ pub(crate) fn publish(
 
     if let Some((replay, old_state)) = previous
         && contains(layout, replay)
-        && same_basis(&pair.id, old_state, state)
+        && same_basis(&knowledge.id, old_state, state)
         && replay.inputs == input_ids
         && replay.project_key_wrap.is_some() == has_project_key
         && replay.inputs_wrap.is_some() == inputs_plan.is_some()
@@ -94,7 +92,7 @@ pub(crate) fn publish(
     };
     let sealed = seal_dual_wrap(
         &layout.shared_objects(),
-        &pair.id,
+        &knowledge.id,
         object.kind,
         &metadata,
         body,
@@ -116,27 +114,27 @@ type SnapshotSource = (Store, ObjectId, ObjectKind);
 
 fn plan_input_wrap(
     resolver: &Resolver<'_>,
-    pair: &Pair,
+    knowledge: &Knowledge,
     state: &State,
 ) -> Option<(Vec<String>, Vec<SnapshotSource>)> {
-    if pair
-        .file
+    if knowledge
+        .definition
         .subject_producer()
         .and_then(|(_, _, cmd)| cmd)
         .is_some_and(Command::uses_previous_subject)
     {
         return None;
     }
-    let deps = dependencies(&pair.id, state)?;
+    let deps = dependencies(&knowledge.id, state)?;
     if deps.is_empty() || deps.len() > 256 {
         return None;
     }
-    if pair
-        .file
+    if knowledge
+        .definition
         .citations()
         .into_iter()
         .flat_map(|entry| entry.from.refs())
-        .any(|r| pair.resolve_target(&r.target) == Some(pair.id.as_str()) && r.is_fixed())
+        .any(|r| knowledge.resolve_target(&r.target) == Some(knowledge.id.as_str()) && r.is_fixed())
     {
         return None;
     }
@@ -148,18 +146,18 @@ fn plan_input_wrap(
     {
         return None;
     }
-    for reference in pair
-        .file
+    for reference in knowledge
+        .definition
         .citations()
         .into_iter()
         .flat_map(|entry| entry.from.refs())
     {
-        let resolved_id = pair.resolve_target(&reference.target);
-        if resolved_id == Some(pair.id.as_str()) && !reference.is_fixed() {
+        let resolved_id = knowledge.resolve_target(&reference.target);
+        if resolved_id == Some(knowledge.id.as_str()) && !reference.is_fixed() {
             continue;
         }
         let target_id = resolved_id?;
-        let version = resolver.version_of(pair, reference).ok()?;
+        let version = resolver.version_of(knowledge, reference).ok()?;
         if !deps.get(target_id).is_some_and(|(id, storage, tree)| {
             *id == version.snapshot()
                 && *storage == version.storage()
@@ -234,7 +232,10 @@ fn dependencies(id: &str, state: &State) -> Option<Dependencies> {
         std::collections::btree_map::Entry::Occupied(entry) => *entry.get() == snapshot,
     };
     if let Some(source) = &state.definition_source
-        && !add(&source.rule, (source.snapshot, Some(source.storage), false))
+        && !add(
+            &source.input,
+            (source.snapshot, Some(source.storage), false),
+        )
     {
         return None;
     }
@@ -274,7 +275,7 @@ pub(crate) enum SnapshotProof {
 impl SnapshotProof {
     pub(crate) fn new(
         layout: &Layout,
-        pair: &Pair,
+        knowledge: &Knowledge,
         snapshot: ObjectRef,
         storage: Option<SnapshotStorage>,
     ) -> Result<Self> {
@@ -284,7 +285,7 @@ impl SnapshotProof {
         let key = layout
             .key()
             .ok_or_else(|| Error::Invalid("missing key for confidential acquisition".into()))?;
-        let envelope = Envelope::seal(key, &("evidence-acquisition/v1", &pair.id), &snapshot)?;
+        let envelope = Envelope::seal(key, &("evidence-acquisition/v1", &knowledge.id), &snapshot)?;
         Ok(Self::Project(envelope))
     }
 
@@ -327,50 +328,51 @@ pub(crate) fn restore_available(
     let mut restored = HashSet::new();
     loop {
         let mut round = Vec::new();
-        for pair in ws.pairs() {
-            if only.is_some_and(|scope| !scope.contains(&pair.id))
-                || !safe_subject(layout.root(), &pair.subject_path)
+        for knowledge in ws.knowledge() {
+            if only.is_some_and(|scope| !scope.contains(&knowledge.id))
+                || !safe_subject(layout.root(), &knowledge.subject_path)
             {
                 continue;
             }
-            if restored.contains(&pair.id) {
+            if restored.contains(&knowledge.id) {
                 continue;
             }
             let replacement;
-            let pending =
-                if let Some(pending) = pair.state.as_ref().and_then(|s| s.pending.as_ref()) {
-                    pending
-                } else if work.replacement(&pair.id).is_some() {
-                    let Some(value) = crate::adoption::AdoptedSubjects::for_id(layout, &pair.id)?
-                        .pending(&pair.id)?
-                    else {
-                        continue;
-                    };
-                    replacement = value;
-                    &replacement
-                } else {
+            let pending = if let Some(pending) =
+                knowledge.state.as_ref().and_then(|s| s.pending.as_ref())
+            {
+                pending
+            } else if work.replacement(&knowledge.id).is_some() {
+                let Some(value) = crate::adoption::AdoptedSubjects::for_id(layout, &knowledge.id)?
+                    .pending(&knowledge.id)?
+                else {
                     continue;
                 };
+                replacement = value;
+                &replacement
+            } else {
+                continue;
+            };
             let PendingSource::Confidential(replay) = &pending.source else {
                 continue;
             };
-            if !replay.valid() || replay.inputs.iter().any(|id| id == &pair.id) {
+            if !replay.valid() || replay.inputs.iter().any(|id| id == &knowledge.id) {
                 return Err(Error::Invalid(format!(
                     "invalid replay input list for `{}`",
-                    pair.id
+                    knowledge.id
                 )));
             }
-            let Some(state) = restore(work, ws, pair, pending, replay, tried)? else {
+            let Some(state) = restore(work, ws, knowledge, pending, replay, tried)? else {
                 continue;
             };
-            round.push((pair.id.clone(), state));
+            round.push((knowledge.id.clone(), state));
         }
         if round.is_empty() {
             break;
         }
         for (id, state) in round {
-            if let Some(pair) = ws.get_mut(&id) {
-                pair.state = Some(state);
+            if let Some(knowledge) = ws.get_mut(&id) {
+                knowledge.state = Some(state);
             }
             restored.insert(id);
         }
@@ -424,13 +426,13 @@ fn input_files(
 ) -> Result<Option<Vec<DependencyStream>>> {
     let mut files = Vec::new();
     for id in ids {
-        let Some(pair) = ws
+        let Some(knowledge) = ws
             .get(id)
             .filter(|p| safe_subject(layout.root(), &p.subject_path))
         else {
             return Ok(None);
         };
-        let path = &pair.subject_path;
+        let path = &knowledge.subject_path;
         let input = match fs::symlink_metadata(path) {
             Ok(meta) if meta.is_file() => DependencyStream {
                 file: File::open(path).map_err(|e| Error::io(path, e))?,
@@ -467,13 +469,13 @@ pub(crate) fn staging_dir(layout: &Layout) -> Result<tempfile::TempDir> {
 fn restore(
     work: &mut crate::history::Worktree<'_>,
     ws: &Workspace,
-    pair: &Pair,
+    knowledge: &Knowledge,
     pending: &PendingSnapshot,
     replay: &ConfidentialSnapshot,
     tried: &mut BTreeMap<String, ObjectId>,
 ) -> Result<Option<State>> {
     let layout = work.layout;
-    let Some((state, actual)) = decode(layout, ws, &pair.id, replay, tried)? else {
+    let Some((state, actual)) = decode(layout, ws, &knowledge.id, replay, tried)? else {
         return Ok(None);
     };
     let tmp = staging_dir(layout)?;
@@ -481,7 +483,7 @@ fn restore(
     ws.store()
         .scoped(evidence_ledger::objects::Storage::Encrypted)
         .materialize_ref(actual, &body)?;
-    commit_restored(work, pair, pending, actual.digest, &body, &state)?;
+    commit_restored(work, knowledge, pending, actual.digest, &body, &state)?;
     Ok(Some(state))
 }
 
@@ -545,7 +547,13 @@ fn unwrap_dek(
     replay: &ConfidentialSnapshot,
     tried: &mut BTreeMap<String, ObjectId>,
     verify_parts: &impl Fn() -> evidence_ledger::Result<bool>,
-) -> Result<Option<(EncryptionKey, crate::state::SubjectObservation, Vec<DependencyStream>)>> {
+) -> Result<
+    Option<(
+        EncryptionKey,
+        crate::state::SubjectObservation,
+        Vec<DependencyStream>,
+    )>,
+> {
     // 1. Try participant master key wrap first when a key is available.
     if let Some(hex_wrap) = &replay.project_key_wrap
         && let Some(master) = layout.key()
@@ -567,13 +575,8 @@ fn unwrap_dek(
             verify_parts()?;
             return Ok(None);
         };
-        let (marker, dek) = unwrap_dual_wrap_possession(
-            id,
-            replay.object,
-            &replay.inputs,
-            hex_wrap,
-            &mut inputs,
-        )?;
+        let (marker, dek) =
+            unwrap_dual_wrap_possession(id, replay.object, &replay.inputs, hex_wrap, &mut inputs)?;
         if tried.insert(id.to_owned(), marker) == Some(marker) {
             return Ok(None);
         }
@@ -708,42 +711,42 @@ fn replaceable(path: &Path) -> Result<bool> {
 
 pub(crate) fn commit_restored(
     work: &mut crate::history::Worktree<'_>,
-    pair: &Pair,
+    knowledge: &Knowledge,
     pending: &PendingSnapshot,
     snapshot: ObjectId,
     staged: &Path,
     state: &State,
 ) -> Result<()> {
     let layout = work.layout;
-    let disk = disk_snapshot(&pair.subject_path);
+    let disk = disk_snapshot(&knowledge.subject_path);
     let replace = disk.is_some()
         && disk != Some(snapshot)
-        && work.replacement(&pair.id) == disk
-        && replaceable(&pair.subject_path)?;
-    if fs::symlink_metadata(&pair.subject_path).is_ok_and(|m| m.is_symlink())
-        || pair.subject_path.exists() && disk != Some(snapshot) && !replace
+        && work.replacement(&knowledge.id) == disk
+        && replaceable(&knowledge.subject_path)?;
+    if fs::symlink_metadata(&knowledge.subject_path).is_ok_and(|m| m.is_symlink())
+        || knowledge.subject_path.exists() && disk != Some(snapshot) && !replace
     {
         return Err(Error::Conflict(format!(
             "{} has local content; refusing to replace it with a recovered version",
-            pair.subject_rel
+            knowledge.subject_rel
         )));
     }
-    let lock = crate::adoption::AdoptedSubjects::for_id(layout, &pair.id)?;
-    if lock.pending(&pair.id)?.as_ref() != Some(pending) {
+    let lock = crate::adoption::AdoptedSubjects::for_id(layout, &knowledge.id)?;
+    if lock.pending(&knowledge.id)?.as_ref() != Some(pending) {
         return Err(Error::Conflict(format!(
             "{} changed while recovering its accepted version",
-            pair.evid_rel
+            knowledge.evid_rel
         )));
     }
     let mut transaction = layout.journal().begin("replay")?;
     let result = (|| {
-        if !pair.subject_path.exists() || replace {
-            crate::snapshot::check_replaceable(&pair.subject_path)?;
-            crate::snapshot::restore_executable(staged, lock.entry(&pair.id).executable)?;
-            transaction.stage_path(&pair.subject_path, staged)?;
+        if !knowledge.subject_path.exists() || replace {
+            crate::snapshot::check_replaceable(&knowledge.subject_path)?;
+            crate::snapshot::restore_executable(staged, lock.entry(&knowledge.id).executable)?;
+            transaction.stage_path(&knowledge.subject_path, staged)?;
         }
-        work.stage_materialized(&pair.id, snapshot, &mut transaction)?;
-        lock.stage_restored_state(layout, &mut transaction, &pair.id, state)
+        work.stage_materialized(&knowledge.id, snapshot, &mut transaction)?;
+        lock.stage_restored_state(layout, &mut transaction, &knowledge.id, state)
     })();
     if let Err(error) = result {
         transaction.abort();

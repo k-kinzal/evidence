@@ -25,7 +25,7 @@ note = "Errors for I/O, invalid configuration (which stops commands), object sto
 
 [[evidence]]
 id = "request-errors"
-at = "lines:24-53"
+at = "lines:33-53"
 from = [
   "spec.interfaces#heading:### Targets",
   "spec.updating#heading:## Order and Parallelism",
@@ -33,7 +33,7 @@ from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.interfaces#heading:### Exit Status",
 ]
-note = "Errors for a target that selects nothing, a cycle among inputs, the project lock held by another process, invalid requests and arguments, and a file that changed while a pin was being made."
+note = "Errors for a selected file that is not text, a target that selects nothing, a cycle among inputs, the project lock held by another process, invalid requests and arguments, and content that changed, or would be overwritten, while it was being updated."
 
 [[evidence]]
 id = "error-helpers"

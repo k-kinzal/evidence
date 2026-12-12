@@ -69,7 +69,7 @@ note = "`gc` verifies and collects the object store."
 id = "commands-graph-and-extension"
 at = "lines:96-111"
 from = ["spec.interfaces#heading:### Commands", "spec.interfaces#heading:## Extensions"]
-note = "`update`, `status`, `graph [QUERY]`, `config`, and the catch-all that makes every other name an Extension."
+note = "`update`, `reproduce [TARGET…]`, `status`, `config`, and the catch-all that makes every other name, such as `graph`, an Extension."
 
 [[evidence]]
 id = "update-args"

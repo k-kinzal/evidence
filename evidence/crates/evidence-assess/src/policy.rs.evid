@@ -22,7 +22,7 @@ from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Evaluators and Credentials",
 ]
-note = "Validates coverage thresholds (`broad_share`, `broad_min_lines`, `min`, `narrow_min`, `disallow_broad`) and Decision defaults (`provider`, `model`, `endpoint`, `questions_per_request`, `allow_partial`) and merges per-pair overrides."
+note = "Defaults and validates coverage settings (`broad_share`, `broad_min_lines`, `min`, `narrow_min`, `allow_broad`) and Decision settings (`provider`, `endpoint`, `model`, `api_key_env`, `questions_per_request`, `jobs`, `timeout`, `allow_labels`), and merges the `[meta.assess]` overrides of each piece of knowledge."
 
 [meta]
 title = "crates/evidence-assess/src/policy.rs"

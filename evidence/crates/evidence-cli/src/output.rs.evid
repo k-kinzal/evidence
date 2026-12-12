@@ -17,25 +17,25 @@ note = "The ANSI styles used for status words."
 
 [[evidence]]
 id = "color-decision"
-at = "lines:35-81"
+at = "lines:35-83"
 from = "spec.interfaces#heading:### Global Options"
 note = "Colors are used with `always`, never with `never`, and with `auto` only on a terminal without `NO_COLOR`."
 
 [[evidence]]
 id = "health-word"
-at = "lines:61-68"
-from = ["spec.interfaces#heading:### Output", "spec.freshness#heading:## The State of a Pair"]
-note = "The fixed-width status word of a pair's state, colored by severity."
+at = "lines:61-70"
+from = ["spec.interfaces#heading:### Output", "spec.freshness#heading:## The State of Knowledge"]
+note = "The fixed-width status word for the state of a piece of knowledge, colored by severity."
 
 [[evidence]]
 id = "json-envelope"
-at = "lines:70-80"
+at = "lines:72-82"
 from = "spec.interfaces#heading:### Output"
 note = "Writes one JSON document `{\"version\": 1, \"<key>\": payload}` to standard output."
 
 [[evidence]]
 id = "output-streams"
-at = "lines:83-99"
+at = "lines:85-101"
 from = "spec.interfaces#heading:### Output"
 note = "Results go to standard output and warnings and errors to standard error."
 

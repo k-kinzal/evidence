@@ -3,7 +3,8 @@
 //! Target architecture (strict one-way DAG):
 //! - `evidence-ledger`: no internal workspace dependencies
 //! - `span-select`: no internal workspace dependencies
-//! - `evidence` (Core): `evidence-ledger`, `span-select`
+//! - `evidence-template`: portable template evaluation, no internal dependencies
+//! - `evidence` (Core): `evidence-ledger`, `span-select`, `evidence-template`
 //! - Extensions (`assess`, `daemon`, `reconcile`, `completions`, `graph`, `wiki`, `knowledge`):
 //!   `evidence` only (never `evidence-client`, `evidence-ledger`, or `span-select`)
 //! - `evidence-client`: `evidence`
@@ -24,7 +25,11 @@ fn workspace_dependency_directions_match_agents_architecture() {
     let allowed_internal: &[(&str, &[&str])] = &[
         ("evidence-ledger", &[]),
         ("span-select", &[]),
-        ("evidence", &["evidence-ledger", "span-select"]),
+        ("evidence-template", &[]),
+        (
+            "evidence",
+            &["evidence-ledger", "span-select", "evidence-template"],
+        ),
         ("evidence-client", &["evidence"]),
         ("evidence-cli", &["evidence-client"]),
         // Extensions -> Core (`evidence`) strictly, with zero side-channel internal dependencies.
@@ -229,10 +234,7 @@ fn lower_layers_do_not_leak_upper_layer_concepts_or_bypass_client() {
     }
 
     // 5. Applications (CLI / GUI) must not import or invoke Core Project or internal assess report fns.
-    for app_dir in [
-        "crates/evidence-cli/src",
-        "experimental/evidence-gui/src",
-    ] {
+    for app_dir in ["crates/evidence-cli/src", "experimental/evidence-gui/src"] {
         let mut app_files = Vec::new();
         walk_rs_sources(&root.join(app_dir), &mut app_files);
         for file in app_files {

@@ -12,7 +12,7 @@ from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "code.evidence-wiki.lib#lines:1-35",
 ]
-note = "The `evidence-wiki` Extension presents every pair as a page that is served or built and shows each statement's evidence and currency, as the wiki's pages and evidence sections and crate documentation state."
+note = "The `evidence-wiki` Extension presents every piece of knowledge as a page that is served or built and shows each statement's evidence and currency, as the wiki's pages and evidence sections and crate documentation state."
 
 [[evidence]]
 id = "a-wiki-over-a-project"
@@ -22,13 +22,13 @@ from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "code.evidence-wiki.wiki#lines:1-20",
   "code.evidence-wiki.wiki#lines:249-286",
-  "code.evidence-wiki.wiki#lines:744-792",
+  "code.evidence-wiki.wiki#lines:748-796",
   "code.evidence-wiki.html#lines:602-659",
   "code.evidence-wiki.html#lines:968-1011",
-  "code.evidence-wiki.html#lines:1566-1588",
+  "code.evidence-wiki.html#lines:1568-1590",
   "test.evidence-wiki.wiki#lines:1195-1298",
 ]
-note = "Pages come from pairs and their evidence files with the `[meta.wiki]` table, claims become numbered markers with quoted passages and their checked or changed state, and the wiki re-reads files rather than keeping state of its own."
+note = "Pages come from subjects and their evidence files with the `[meta.wiki]` table, claims become numbered markers with quoted passages and their checked or changed state, and the wiki re-reads files rather than keeping state of its own."
 
 [[evidence]]
 id = "setting-up-a-wiki"
@@ -36,9 +36,9 @@ at = "heading:## Setting Up a Wiki"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence-wiki.scaffold#lines:94-150",
+  "code.evidence-wiki.scaffold#lines:94-168",
 ]
-note = "Wiki init creates its config, home pair, local ignore rule and optional skills. The example then declares the front page plaintext and pins it."
+note = "Wiki init creates its config, home page, local ignore rule and optional skills. The example then declares the front page plaintext and pins it."
 
 [[evidence]]
 id = "pages-and-sources"
@@ -49,12 +49,12 @@ from = [
   "spec.extensions.wiki#heading:## Search and Grep",
   "code.evidence-wiki.main#lines:125-167",
   "code.evidence-wiki.main#lines:375-424",
-  "code.evidence-wiki.scaffold#lines:188-214",
-  "code.evidence-wiki.scaffold#lines:216-271",
-  "code.evidence-wiki.scaffold#lines:273-377",
+  "code.evidence-wiki.scaffold#lines:193-223",
+  "code.evidence-wiki.scaffold#lines:227-282",
+  "code.evidence-wiki.scaffold#lines:284-407",
   "code.evidence-wiki.wiki#lines:323-373",
-  "code.evidence-wiki.mcp#lines:499-612",
-  "code.evidence-wiki.search#lines:137-216",
+  "code.evidence-wiki.mcp#lines:503-616",
+  "code.evidence-wiki.search#lines:140-219",
   "test.evidence-wiki.cli#lines:35-160",
   "test.evidence-wiki.wiki#lines:100-142",
   "test.evidence-wiki.wiki#lines:144-174",
@@ -93,8 +93,8 @@ from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## Rendering and Safety",
   "spec.extensions.wiki#heading:## The Server's Security Model",
-  "code.evidence-wiki.export#lines:31-71",
-  "code.evidence-wiki.export#lines:72-86",
+  "code.evidence-wiki.export#lines:31-79",
+  "code.evidence-wiki.export#lines:80-94",
   "code.evidence-wiki.html#lines:45-48",
   "code.evidence-wiki.html#lines:77-100",
   "code.evidence-wiki.server#lines:101-179",

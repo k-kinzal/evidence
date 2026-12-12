@@ -143,7 +143,7 @@ nothing is stale—Evidence didn't have to take your word for it; it verified th
 
 ## Reverting Produced Knowledge
 
-You can revert a produced pair too, though think carefully about what you want first. A
+You can revert produced knowledge too, though think carefully about what you want first. A
 revert restores the old result while leaving its inputs unchanged. Here's what happens if
 you revert `total` right now:
 
@@ -169,8 +169,8 @@ produced result, change what it's produced from (its inputs or its production) a
 
 ## Removing Knowledge
 
-To remove a pair from the project, delete its evidence file. The next `evidence update`
-records the removal as a `define` record with every field removed:
+To remove a piece of knowledge from the project, delete its evidence file. The next
+`evidence update` records the removal as a `define` record with every field removed:
 
 ```console
 $ rm reports/card.txt.evid
@@ -184,8 +184,8 @@ Evidence doesn't delete the subject, `reports/card.txt`—it simply becomes an o
 untracked file that you can delete yourself if you don't need it. If anything still refers
 to the removed ID, status reports that reference as `broken`.
 
-To bring a removed pair back, restore its evidence file (from Git or your own copy). The
-pair returns as a new version on top of the removal:
+To bring removed knowledge back, restore its evidence file (from Git or your own copy). The
+knowledge returns as a new version on top of the removal:
 
 ```console
 $ evidence status
@@ -197,7 +197,7 @@ changed   card/render  subject changed sha256:c3cc4f996727  never run; run `evid
 
 ## When a Revert Is Refused
 
-Because `evidence revert` overwrites your files, it refuses to run if the pair has
+Because `evidence revert` overwrites your files, it refuses to run if the knowledge has
 unrecorded edits:
 
 ```console

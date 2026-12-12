@@ -7,7 +7,7 @@ visibility = "public"
 id = "test-module-header-and-options"
 at = "lines:1-21"
 from = ["spec.interfaces#heading:### One Subject per File", "code.evidence.add#lines:14-64"]
-note = "Imports the project API and builds the options for scaffolding an evidence file from a template, with every optional field empty."
+note = "Imports the project API and builds the options for scaffolding an evidence file of a chosen scaffold, with every optional field empty."
 
 [[evidence]]
 id = "test-adds-editable-definition-without-changing-subject"
@@ -17,10 +17,10 @@ from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "code.evidence.add#lines:14-38",
   "code.evidence.add#lines:66-99",
-  "code.evidence.add#lines:66-231",
-  "code.evidence.project#lines:505-510",
+  "code.evidence.add#lines:66-242",
+  "code.evidence.project#lines:551-556",
 ]
-note = "Adding a definition for an existing hand-written subject writes the sidecar `<subject>.evid` with an ID derived from the file name, a quoted title and tags, no production, and a commented claim scaffold, and leaves the subject's bytes untouched; template names parse to their templates."
+note = "Adding a definition for an existing hand-written subject writes the sidecar `<subject>.evid` with an ID derived from the file name, a quoted title and tags, no production, and a commented claim scaffold, and leaves the subject's bytes untouched; scaffold names parse to their scaffolds."
 
 [[evidence]]
 id = "test-authored-template-adds-production-for-command-or-inputs"
@@ -29,47 +29,47 @@ from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.interfaces#heading:### Productions",
   "spec.updating#heading:## Collecting the Result",
-  "code.evidence.add#lines:66-231",
+  "code.evidence.add#lines:66-242",
 ]
-note = "The authored template with a command adds a `generate` production that writes the subject, and the next update produces it; with inputs but no command it adds a placeholder program writing to `{output}` and creates no subject."
+note = "The authored scaffold with a command adds a `generate` production that writes the subject, and the next update produces it; with inputs but no command it adds a placeholder program writing to `{output}` and creates no subject."
 
 [[evidence]]
 id = "test-derived-definition-with-separate-path"
-at = "lines:140-182"
+at = "lines:140-185"
 from = [
   "spec.interfaces#heading:### One Subject per File",
   "spec.interfaces#heading:### Productions",
   "spec.updating#heading:## What a Run Sees",
-  "code.evidence.add#lines:66-231",
-  "code.evidence.add#lines:233-250",
+  "code.evidence.add#lines:66-242",
+  "code.evidence.add#lines:244-261",
 ]
 note = "A derived definition placed at a separate evidence-file path records `subject` relative to that file, gets a `transform` production with its inputs, `stdout`, and interval, and an update writes the subject from the input."
 
 [[evidence]]
 id = "test-preserves-existing-files-and-refuses-invalid-definitions"
-at = "lines:184-242"
+at = "lines:187-245"
 from = [
   "spec.interfaces#heading:### One Subject per File",
   "spec.interfaces#heading:### Keys by Concept",
   "spec.interfaces#heading:## Validation",
   "code.evidence.add#lines:66-99",
-  "code.evidence.add#lines:66-231",
+  "code.evidence.add#lines:66-242",
 ]
 note = "Adding is refused, writing nothing and leaving the existing evidence file intact, when the sidecar exists, the ID is already used or malformed, the evidence-file name is not `<name>.evid`, the file would lie outside the project, or the new definition would not validate."
 
 [[evidence]]
 id = "test-adds-and-removes-definition-for-outside-subject"
-at = "lines:244-266"
+at = "lines:247-269"
 from = [
   "spec.interfaces#heading:### One Subject per File",
   "spec.ledger#heading:## Immutability",
-  "code.evidence.add#lines:233-250",
+  "code.evidence.add#lines:244-261",
   "code.evidence.remove#lines:30-51",
-  "code.evidence.remove#lines:30-86",
-  "code.evidence.remove#lines:88-128",
-  "code.evidence.project#lines:512-525",
+  "code.evidence.remove#lines:30-92",
+  "code.evidence.remove#lines:94-134",
+  "code.evidence.project#lines:558-571",
 ]
-note = "A definition for a subject outside the project stores the absolute subject path and is marked as outside; removing the pair deletes only the evidence file and keeps the outside subject in place."
+note = "A definition for a subject outside the project stores the absolute subject path and is marked as outside; removing the knowledge deletes only the evidence file and keeps the outside subject in place."
 
 [meta]
 title = "crates/evidence/tests/add.rs"

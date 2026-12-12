@@ -6,25 +6,25 @@ visibility = "public"
 [[evidence]]
 id = "test-module-header"
 at = "lines:1-12"
-from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:58"]
-note = "Acceptance tests of project workflows (updates, pins, revisions, coverage), written against the public types the Core exports."
+from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:59"]
+note = "Acceptance tests of project workflows (updates, pins, and revisions), written against the public types the Core exports."
 
 [[evidence]]
 id = "test-fixture-project"
 at = "lines:18-113"
 from = [
   "spec.overview#heading:## Components",
-  "code.evidence.project#lines:42-114",
-  "code.evidence.project#lines:199-207",
-  "code.evidence.project#lines:403-433",
+  "code.evidence.project#lines:42-142",
+  "code.evidence.project#lines:245-253",
+  "code.evidence.project#lines:449-479",
 ]
-note = "A temporary project opened through `Project`, with helpers to write files, update, pin under a given name, and read pair status, claim status and reason codes, recorded state, and the present snapshot; plus a requirements document and a design citing it."
+note = "A temporary project opened through `Project`, with helpers to write files, update, pin under a given name, and read knowledge status, claim status and reason codes, recorded state, and the present snapshot; plus a requirements document and a design citing it."
 
 [[evidence]]
 id = "test-fixture-produced-and-note"
 at = "lines:115-135"
-from = ["spec.freshness#heading:## A Running Example", "code.evidence.update#lines:93-118"]
-note = "Finds a pair's run in an update report, and builds a produced `raw` copied from outside the project with a hand-written `note` whose two claims cite JSON Pointers into it."
+from = ["spec.freshness#heading:## A Running Example", "code.evidence.update#lines:95-120"]
+note = "Finds the run of a piece of knowledge in an update report, and builds a produced `raw` copied from outside the project with a hand-written `note` whose two claims cite JSON Pointers into it."
 
 [[evidence]]
 id = "test-editing-produced-subject-keeps-adopted-version"
@@ -32,10 +32,10 @@ at = "lines:137-163"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
-  "code.evidence.snapshot#lines:416-458",
-  "code.evidence.status#lines:696-908",
+  "code.evidence.snapshot#lines:416-463",
+  "code.evidence.status#lines:710-922",
 ]
-note = "Editing a hand-written subject changes its present version, while editing a produced file leaves the adopted version as the present one, reports the pair modified, and keeps the claims citing it matched without touching any pin."
+note = "Editing a hand-written subject changes its present version, while editing a produced file leaves the adopted version as the present one, reports the knowledge modified, and keeps the claims citing it matched without touching any pin."
 
 [[evidence]]
 id = "test-subject-run-keeps-hand-written-pins-stale"
@@ -43,8 +43,8 @@ at = "lines:165-200"
 from = [
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.update#lines:1028-1242",
-  "code.evidence.status#lines:696-908",
+  "code.evidence.update#lines:1141-1364",
+  "code.evidence.status#lines:710-922",
 ]
 note = "When a run adopts a new subject, the hand-written claim about it keeps its pin, is not pinned by the run, and becomes stale naming both the changed claimed part and the changed cited part."
 
@@ -55,9 +55,9 @@ from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence.fingerprint#lines:20-35",
-  "code.evidence.status#lines:696-908",
+  "code.evidence.status#lines:710-922",
 ]
-note = "Reformatting a claim's definition (whitespace, comments, inline tables) keeps it matched, while changing its note, its cited pair, or adding a citation makes it stale with `definition-changed`."
+note = "Reformatting a claim's definition (whitespace, comments, inline tables) keeps it matched, while changing its note, its cited knowledge, or adding a citation makes it stale with `definition-changed`."
 
 [[evidence]]
 id = "test-update-never-pins-hand-written-claims"
@@ -65,9 +65,9 @@ at = "lines:242-259"
 from = [
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## Remembering a Judgment",
-  "code.evidence.status#lines:696-908",
+  "code.evidence.status#lines:710-922",
 ]
-note = "An update runs nothing for a hand-written pair and leaves its claims unpinned; after pinning, a changed selector is `definition-changed` even after a forced update."
+note = "An update runs nothing for hand-written knowledge and leaves its claims unpinned; after pinning, a changed selector is `definition-changed` even after a forced update."
 
 [[evidence]]
 id = "test-editing-claimed-part-stales-current-and-fixed-claims"
@@ -75,223 +75,223 @@ at = "lines:261-281"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Sameness of Content",
-  "code.evidence.status#lines:696-908",
+  "code.evidence.status#lines:710-922",
 ]
 note = "Editing the claimed part makes a claim stale with `subject-changed` whether its citation follows the present version or is fixed to a revision."
 
 [[evidence]]
 id = "test-current-and-fixed-citations-respond-differently"
-at = "lines:283-396"
+at = "lines:283-325"
 from = [
   "spec.freshness#heading:## Sameness of Content",
   "spec.freshness#heading:## The Present Version",
-  "spec.freshness#heading:## The State of a Pair",
-  "code.evidence.status#lines:696-908",
-  "code.evidence.status#lines:910-968",
+  "spec.freshness#heading:## The State of Knowledge",
+  "code.evidence.status#lines:710-922",
+  "code.evidence.status#lines:924-982",
 ]
 note = "A change outside a cited section affects neither claim; a change inside it makes the following claim stale while the fixed one stays matched with a `fragment-differs` notice; removing the section breaks the following claim and gives the fixed one a `range-missing` notice."
 
 [[evidence]]
 id = "test-unavailable-fixed-revision-is-broken"
-at = "lines:398-416"
+at = "lines:392-410"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence.snapshot#lines:287-330",
-  "code.evidence.snapshot#lines:483-531",
+  "code.evidence.snapshot#lines:488-540",
 ]
 note = "A citation fixed to a revision that was never stored is broken with `revision-missing`, even when the working file has exactly that content."
 
 [[evidence]]
 id = "test-moved-sections-suggest-line-ranges"
-at = "lines:418-441"
+at = "lines:412-435"
 from = [
   "spec.freshness#heading:## Sameness of Content",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.status#lines:696-908",
-  "code.evidence.pin#lines:31-120",
+  "code.evidence.status#lines:710-922",
+  "code.evidence.pin#lines:31-122",
 ]
 note = "After sections are reordered, a heading-selected claim stays matched, a line-selected claim is stale with a suggested new range where its pinned text now is, and the definition is not rewritten."
 
 [[evidence]]
 id = "test-fixed-revisions-move-only-by-definition"
-at = "lines:443-493"
+at = "lines:437-487"
 from = [
   "spec.model#heading:## Claims and Citations",
   "spec.freshness#heading:## The Present Version",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
-  "code.evidence.pin#lines:31-120",
-  "code.evidence.snapshot#lines:533-560",
-  "code.evidence.update#lines:672-925",
+  "code.evidence.pin#lines:31-122",
+  "code.evidence.snapshot#lines:542-571",
+  "code.evidence.update#lines:757-1037",
 ]
 note = "Fixed citations and fixed inputs keep naming their revision through forced updates and new pins; only editing the revision in the definition moves them, which makes the claim `definition-changed` until it is pinned again."
 
 [[evidence]]
 id = "test-pinning-one-claim-changes-nothing-else"
-at = "lines:495-512"
+at = "lines:489-506"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.interfaces#heading:### Targets",
-  "code.evidence.pin#lines:200-214",
-  "code.evidence.pin#lines:229-454",
+  "code.evidence.pin#lines:202-216",
+  "code.evidence.pin#lines:231-457",
 ]
-note = "Pinning one claim by `ID#CLAIM` records only that claim's pin and runs nothing: other pins, the recorded content and runs, and the cited produced pair stay as they were."
+note = "Pinning one claim by `ID#CLAIM` records only that claim's pin and runs nothing: other pins, the recorded content and runs, and the cited produced knowledge stay as they were."
 
 [[evidence]]
 id = "test-modified-produced-file-cannot-be-pinned"
-at = "lines:514-531"
+at = "lines:508-525"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
-  "code.evidence.pin#lines:456-520",
-  "code.evidence.pin#lines:229-454",
+  "code.evidence.pin#lines:459-521",
+  "code.evidence.pin#lines:231-457",
 ]
-note = "A pin request against a generated subject whose file is not its adopted version is refused as a whole, records nothing, and leaves the pair modified."
+note = "A pin request against a generated subject whose file is not its adopted version is refused as a whole, records nothing, and leaves the knowledge modified."
 
 [[evidence]]
 id = "test-failed-verification-keeps-previous-result"
-at = "lines:533-553"
+at = "lines:527-547"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
-  "code.evidence.update#lines:862-1279",
+  "code.evidence.update#lines:958-1400",
   "code.evidence.update",
 ]
-note = "A candidate that the `verify` command rejects is not adopted: the file and recorded content stay at the previous result and the pair is reported failed."
+note = "A candidate that the `verify` command rejects is not adopted: the file and recorded content stay at the previous result and the knowledge is reported failed."
 
 [[evidence]]
 id = "test-recorded-inputs-are-the-versions-used"
-at = "lines:555-584"
+at = "lines:549-578"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
-  "code.evidence.snapshot#lines:707-744",
-  "code.evidence.update#lines:672-925",
-  "code.evidence.status#lines:603-667",
+  "code.evidence.snapshot#lines:718-755",
+  "code.evidence.update#lines:757-1037",
+  "code.evidence.status#lines:613-681",
 ]
-note = "A command that edits its input's original while running still reads and records the captured version, and the pair is then both successfully run and stale with `input-changed`."
+note = "A command that edits its input's original while running still reads and records the captured version, and the knowledge is then both successfully run and stale with `input-changed`."
 
 [[evidence]]
 id = "test-skipped-runs-change-nothing"
-at = "lines:586-602"
-from = ["spec.updating#heading:## Choosing What Runs", "code.evidence.update#lines:467-530"]
+at = "lines:580-596"
+from = ["spec.updating#heading:## Choosing What Runs", "code.evidence.update#lines:533-608"]
 note = "An update with no reason to run anything runs nothing and leaves the evidence file untouched."
 
 [[evidence]]
 id = "test-generated-sets-replace-the-namespace"
-at = "lines:604-615"
+at = "lines:598-609"
 from = [
   "spec.updating#heading:## Collecting the Result",
-  "spec.freshness#heading:## The State of a Pair",
-  "code.evidence.update#lines:1028-1242",
+  "spec.freshness#heading:## The State of Knowledge",
+  "code.evidence.update#lines:1141-1364",
 ]
 note = "The update report contains the number of fetched records only when some arrived."
 
 [[evidence]]
 id = "test-fixture-requirements-design-pipeline"
-at = "lines:617-646"
+at = "lines:611-640"
 from = "spec.model#heading:## Claims and Citations"
 note = "Fetched requirements, a fetched design source, and a design produced from that source with a hand-written claim citing the login requirement."
 
 [[evidence]]
 id = "test-citation-changes-do-not-run-dependent-productions"
-at = "lines:648-687"
+at = "lines:642-681"
 from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## Propagation",
-  "code.evidence.update#lines:467-530",
-  "code.evidence.workspace#lines:747-777",
+  "code.evidence.update#lines:533-608",
+  "code.evidence.workspace#lines:1169-1199",
 ]
-note = "Refetching a cited pair makes the citing claim stale but does not run the citing pair's production; changing that production's input runs it, and the run pins no hand-written claim."
+note = "Refetching cited knowledge makes the citing claim stale but does not run the production of the citing knowledge; changing that production's input runs it, and the run pins no hand-written claim."
 
 [[evidence]]
 id = "test-pin-runs-nothing-and-dry-run-writes-nothing"
-at = "lines:689-735"
+at = "lines:683-729"
 from = [
   "spec.updating#heading:## Updating and Pinning",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.pin#lines:229-454",
+  "code.evidence.pin#lines:231-457",
 ]
 note = "A dry-run pin reports what it would pin and writes nothing; a real pin runs no due production; pinning without targets is an error."
 
 [[evidence]]
 id = "test-pinning-clears-only-claim-reasons"
-at = "lines:737-784"
+at = "lines:731-778"
 from = [
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
   "spec.updating#heading:## Updating and Pinning",
-  "code.evidence.status#lines:295-298",
+  "code.evidence.status#lines:298-301",
 ]
-note = "Pinning a pair that is failed, due, stale by input, and has a stale claim removes only the claim reason; the production reasons remain."
+note = "Pinning knowledge that is failed, due, stale by input, and has a stale claim removes only the claim reason; the production reasons remain."
 
 [[evidence]]
 id = "test-differences-from-fixed-revisions-are-notices"
-at = "lines:786-807"
+at = "lines:780-801"
 from = [
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.status#lines:910-968",
+  "code.evidence.status#lines:924-982",
 ]
-note = "When the present version of a pair cited at a fixed revision differs, the pair stays ok and carries a `reference-current-diff` notice."
+note = "When the present version of knowledge cited at a fixed revision differs, the citing knowledge stays ok and carries a `reference-current-diff` notice."
 
 [[evidence]]
 id = "test-produced-citations-use-adopted-version"
-at = "lines:809-836"
+at = "lines:803-830"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.updating#heading:## What a Run Sees",
-  "code.evidence.snapshot#lines:416-458",
-  "code.evidence.update#lines:672-925",
+  "code.evidence.snapshot#lines:416-463",
+  "code.evidence.update#lines:757-1037",
 ]
 note = "Citations of produced knowledge and runs that read it both resolve to its adopted version, not to an edit of its file."
 
 [[evidence]]
 id = "test-broken-claim-blocks-every-pin"
-at = "lines:838-857"
-from = ["spec.freshness#heading:## Remembering a Judgment", "code.evidence.pin#lines:229-454"]
+at = "lines:832-851"
+from = ["spec.freshness#heading:## Remembering a Judgment", "code.evidence.pin#lines:231-457"]
 note = "A pin request in which one claim is broken records nothing, not even the claims that could be pinned, and names the broken claim."
 
 [[evidence]]
 id = "test-prune-keeps-what-definitions-need"
-at = "lines:859-885"
+at = "lines:853-879"
 from = [
   "spec.ledger#heading:## The Object Store",
-  "code.evidence.store#lines:92-121",
-  "code.evidence.project#lines:599-606",
+  "code.evidence.store#lines:106-133",
+  "code.evidence.project#lines:645-652",
 ]
 note = "Pruning the store with history dropped keeps pinned snapshots and revisions named by fixed citations, so an unpinned claim on such a revision is stale rather than broken."
 
 [[evidence]]
 id = "test-fixed-whole-reference-without-subject"
-at = "lines:887-920"
+at = "lines:881-914"
 from = ["spec.freshness#heading:## The State of a Claim", "spec.interfaces#heading:### Claims and Citations"]
 note = "A claim fixed to a revision stays matched when the cited file is gone, with a notice."
 
 [[evidence]]
 id = "test-removing-a-pair-referenced-by-revision"
-at = "lines:922-949"
+at = "lines:916-943"
 from = ["spec.interfaces#heading:### Claims and Citations", "spec.model#heading:## The Knowledge Graph"]
-note = "A pair whose current version is cited cannot be removed; one cited only by revision can, and the claim stays matched."
+note = "Knowledge whose current version is cited cannot be removed; one cited only by revision can, and the claim stays matched."
 
 [[evidence]]
 id = "test-discovery"
-at = "lines:951-1042"
+at = "lines:945-1036"
 from = ["spec.interfaces#heading:## Validation", "spec.interfaces#heading:### One Subject per File"]
 note = "Ignored paths are not discovered, targets select by directory, and repeated IDs and unknown references are errors."
 
 [[evidence]]
 id = "test-definition-edited-during-run"
-at = "lines:1044-1085"
+at = "lines:1038-1079"
 from = "spec.ledger#heading:## Atomicity"
 note = "A definition edited while its command runs is kept, and nothing of the run is adopted."
 
 [[evidence]]
 id = "test-fixed-inputs"
-at = "lines:1087-1136"
+at = "lines:1081-1130"
 from = "spec.interfaces#heading:### Productions"
 note = "An input fixed to a revision is read as that revision even when forced, and only a changed definition runs the command again."
 
 [[evidence]]
 id = "test-pinning-an-unknown-claim"
-at = "lines:1138-1154"
+at = "lines:1132-1148"
 from = "spec.freshness#heading:## Remembering a Judgment"
 note = "Pinning an unknown entry is an error and records nothing."
 

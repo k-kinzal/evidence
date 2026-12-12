@@ -11,61 +11,62 @@ note = "A scanner that keeps byte positions, so the selected value is returned w
 
 [[evidence]]
 id = "scanner-basics"
-at = "lines:16-39"
+at = "lines:16-41"
 from = "spec.interfaces#heading:## Selectors"
 note = "Whitespace, lookahead, and the error for a document that is not JSON."
 
 [[evidence]]
 id = "string"
-at = "lines:43-111"
+at = "lines:43-114"
 from = "spec.interfaces#heading:## Selectors"
-note = "Decodes JSON strings with every escape and surrogate pairs, so pointer tokens are compared with decoded member names."
+note = "Decodes JSON strings with every escape and surrogate pairs, requiring exactly four hexadecimal digits in each `\\u` escape, so pointer tokens are compared with decoded member names."
 
 [[evidence]]
 id = "value"
-at = "lines:113-225"
+at = "lines:116-228"
 from = "spec.interfaces#heading:## Selectors"
-note = "Skips one JSON value and returns its source range. Unspecified: numbers are scanned loosely and only the values on the pointer's path are parsed, so some documents that are not JSON still resolve."
+note = "Scans one JSON value strictly (number grammar, literals, nesting up to 256 levels, duplicate object keys rejected) and returns its source range."
 
 [[evidence]]
 id = "child"
-at = "lines:227-279"
+at = "lines:230-290"
 from = "spec.interfaces#heading:## Selectors"
-note = "Moves to the member or array element named by one pointer token; array indexes with leading zeros name nothing. Unspecified: with duplicate member names the first is taken instead of failing as ambiguous."
+note = "Moves to the member or array element named by one pointer token; array indexes with leading zeros name nothing."
 
 [[evidence]]
 id = "tokens"
-at = "lines:289-318"
+at = "lines:292-321"
 from = "spec.interfaces#heading:## Selectors"
 note = "Splits an RFC 6901 pointer into tokens, decoding `~0` and `~1`, and rejects malformed pointers."
 
 [[evidence]]
 id = "resolve"
-at = "lines:320-343"
+at = "lines:323-346"
 from = "spec.interfaces#heading:## Selectors"
-note = "Resolves a pointer to the byte range of the value it names, or fails when it names nothing."
+note = "Validates the whole document as one JSON value without trailing content, then resolves a pointer to the byte range of the value it names, or fails when it names nothing."
 
 [[evidence]]
 id = "test-locates-values"
-at = "lines:345-356"
+at = "lines:348-373"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.json#lines:43-111",
-  "code.span-select.json#lines:227-279",
-  "code.span-select.json#lines:289-343",
+  "code.span-select.json#lines:43-114",
+  "code.span-select.json#lines:230-290",
+  "code.span-select.json#lines:292-346",
 ]
 note = "Checks values at nested pointers, escaped tokens, escaped member names, and the empty pointer."
 
 [[evidence]]
 id = "test-missing-and-invalid"
-at = "lines:387-402"
+at = "lines:375-405"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.json#lines:227-279",
-  "code.span-select.json#lines:289-318",
-  "code.span-select.json#lines:113-225",
+  "code.span-select.json#lines:230-290",
+  "code.span-select.json#lines:292-321",
+  "code.span-select.json#lines:116-228",
+  "code.span-select.json#lines:323-346",
 ]
-note = "Checks that missing elements, leading zeros, malformed pointers, and truncated documents fail."
+note = "Checks that documents that are not strict JSON (a leading zero, an incomplete exponent, a duplicate key, trailing content) fail even when the selected value is valid, and that missing elements, leading-zero indexes, malformed pointers, and truncated documents fail."
 
 [meta]
 title = "crates/span-select/src/json.rs"

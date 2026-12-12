@@ -23,15 +23,15 @@ fn kind(directory: bool) -> ObjectKind {
 /// a definition (even without any state).
 fn referenced_snapshots(ws: &Workspace) -> HashSet<Root> {
     let mut out = HashSet::new();
-    for pair in ws.pairs() {
-        if let Some(source) = &pair.derivation {
+    for knowledge in ws.knowledge() {
+        if let Some(source) = &knowledge.derivation() {
             out.insert((
                 source.snapshot,
                 Some(ObjectKind::Blob),
                 Some(source.storage.into()),
             ));
         }
-        for entry in &pair.file.evidence {
+        for entry in &knowledge.definition.evidence {
             out.extend(
                 entry
                     .from
@@ -40,7 +40,7 @@ fn referenced_snapshots(ws: &Workspace) -> HashSet<Root> {
                     .filter_map(|r| r.revision().map(|id| (id, None, None))),
             );
         }
-        let Some(state) = &pair.state else {
+        let Some(state) = &knowledge.state else {
             continue;
         };
         if let Some(source) = &state.definition_source {
@@ -57,8 +57,8 @@ fn referenced_snapshots(ws: &Workspace) -> HashSet<Root> {
                 .map(|c| (c.snapshot, Some(kind(c.directory)), Some(c.storage.into()))),
         );
         if let Some(c) = &state.previous_subject
-            && pair
-                .file
+            && knowledge
+                .definition
                 .subject_producer()
                 .and_then(|(_, _, cmd)| cmd)
                 .is_some_and(crate::format::Command::uses_previous_subject)
@@ -128,8 +128,6 @@ pub(crate) fn prune_locked(
     let derived = crate::derived::load(layout)?;
     roots.extend(crate::derived::roots(&derived).map(|(id, class)| (id, None, class)));
     let retentions = crate::derived::load_retentions(layout)?;
-    roots.extend(
-        crate::derived::retention_roots(&retentions).map(|(id, class)| (id, None, class)),
-    );
+    roots.extend(crate::derived::retention_roots(&retentions).map(|(id, class)| (id, None, class)));
     Ok(layout.store()?.prune_roots(roots)?)
 }

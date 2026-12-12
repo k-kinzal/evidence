@@ -5,12 +5,12 @@ visibility = "public"
 
 [evidence]
 id = "text-directive"
-at = "lines:1-67"
+at = "lines:1-71"
 from = [
   "spec.interfaces#heading:### Text Fragments",
   "spec.freshness#heading:## Sameness of Content",
 ]
-note = "Decodes a text directive and rejects any selection without a unique exact source match."
+note = "Decodes a text directive, also in the compact form without the `#:~:text=` prefix, and rejects any selection without a unique exact source match."
 
 [meta]
 title = "crates/span-select/src/text_fragment.rs"

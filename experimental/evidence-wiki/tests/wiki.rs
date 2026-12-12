@@ -338,7 +338,7 @@ hidden = true
     let report = check::check(&wiki);
     assert_eq!(report.summary.pages, 4);
     assert_eq!(report.summary.articles, 4);
-    let private = wiki.project().pair("private").unwrap();
+    let private = wiki.project().get("private").unwrap();
     assert_eq!(wiki.project().status(private).currency.as_str(), "broken");
     assert!(report.stale.iter().all(|page| page.id != "private"));
     assert_eq!(report.ambiguous.len(), 1, "{report:?}");

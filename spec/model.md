@@ -11,9 +11,14 @@ total `total` generated from it, and a hand-written report `summary` that cites 
 classDiagram
     direction LR
     class Project
-    class Pair {
+    class Knowledge {
         Ledger ID
         alias ID?
+    }
+    class Template {
+        Ledger ID
+        alias ID?
+        each
     }
     class Subject {
         format
@@ -45,17 +50,19 @@ classDiagram
         revision?
         at?
     }
-    Project "1" o-- "*" Pair
-    Pair "1" -- "1" Subject
-    Pair "1" -- "1" Definition
+    Project "1" o-- "*" Knowledge
+    Project "1" o-- "*" Template
+    Knowledge "1" -- "1" Subject
+    Knowledge "1" -- "1" Definition
     EvidenceFile --> Definition : declares
-    DefinitionRule --> Definition : derives by key
+    Template --> Definition : renders one per item
+    Template --> Knowledge : reads items from
     Subject "1" -- "*" Version : has had
     Definition "1" *-- "*" EvidenceEntry : evidence
     Definition "1" *-- "*" Command : commands
     EvidenceEntry "1" *-- "*" Reference : from
     EvidenceEntry "0..1" --> "0..1" Command : by
-    Reference "*" --> "1" Pair : resolves to
+    Reference "*" --> "1" Knowledge : resolves to
 ```
 
 ## Pieces of Knowledge
@@ -82,44 +89,63 @@ be addressed as a whole by omitting a selector. A subject may also declare a **s
 contract (a JSON Schema file path, an inline JSON Schema object, or a boolean schema) when its
 format is JSON, JSON Lines, TOML, YAML, CSV, TSV, or Markdown.
 
-A **pair** binds a subject to a **definition**. A definition declares the subject, its evidence
-entries, and any commands. An **evidence file** is the portable TOML representation. It declares
-`"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"` and normally sits next
-to the subject with `.evid` appended to its name.
+A piece of **knowledge** is a subject together with its **definition**, under one Ledger
+ID. A definition declares the subject, its evidence entries, and any commands. Knowledge is
+what the graph connects, what is updated and pinned, and what has a history.
 
-A **definition rule** supplies a keyed collection of definitions. A pair opts in with
-`definition_rule = "keyed-json"`. Its current subject is a JSON object mapping stable member
-keys to definitions. The current version of a generated collection is its last adopted snapshot.
-For an editable collection it is the captured worktree version. Each member has its own pair
-history, identified by the rule pair's Ledger ID and the member key. Renaming an alias or
-subject path preserves this identity. A missing key retires the definition and leaves the
-subject on disk. Reintroducing the key continues the same history.
+A definition has one of two sources:
 
-A **definition derivation** identifies the rule pair, its definition revision, the collection
-snapshot and storage class, and the member key. These explain why a member has its definition.
-Its own evidence entries explain the content of its subject. A change to another member can
-therefore change membership without changing this member's command fingerprint. Rule evaluation
-uses the same confidentiality boundary as its source. How to declare a collection is described
-in the [evidence file reference](../docs/reference/guides/evid-format.md#definition_rule).
+- An **evidence file** is a definition written by hand. It is the portable TOML representation,
+  declares `"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"`, and
+  normally sits next to its subject with `.evid` appended to the subject's name.
+- A **template** renders definitions mechanically. When a definition is fully determined by
+  data, writing one evidence file per item adds nothing, so a template is written once instead.
 
-Every pair has a **Ledger ID** under which its history is kept. When an evidence file omits
-`id`, the Ledger issues a fresh opaque identifier (`ev_` followed by 32 lowercase hexadecimal
-characters) upon first adoption. An author may optionally declare an explicit `id` as a
-human-readable alias that is unique within the project. Other pairs reference a target using
-relative paths (`./` or `../` from the declaring evidence file's directory), a Ledger ID, an
-explicit `id` alias, or a project-relative subject or `.evid` path. Move tracking preserves a
-pair's Ledger ID when its files are moved, matching active Ledger heads by exact `.evid` path,
-explicit `id`, or definition digest against disappeared heads.
+A template is an evidence document with an `[each]` table. `each.from` references the knowledge
+whose version supplies the **items**, and `each.key` (a JSON Pointer) or `each.by` (an item
+reader supplied by the application) gives each item a stable **key**. The rest of the document
+is the definition of every item, with `${/pointer}` placeholders replaced by the item's values.
+A template is not knowledge: it has no subject, and nothing cites it. It has a Ledger ID and a
+history of its own definitions, which `each.id` may alias.
 
-An evidence file contains only the **definition** of the pair, which is what its author declares,
-plus an optional `[meta]` table that is opaque to Evidence Core. What is learned while working
-with the pair, such as the versions that were adopted, the judgments that were pinned, and the
-runs that failed, is recorded separately, in the project's `.evidence/` directory. A definition
-can therefore be edited by hand at any time without corrupting what has been recorded, and a
-change to it is itself recorded as a new version of the pair.
+A definition rendered by a template is generated knowledge whose content is a definition. Its
+**derivation** is its evidence: the template and its revision, the input and the exact snapshot
+the items were read from, its storage class, and the key. The derivation explains why the
+knowledge has its definition. Its own evidence entries explain the content of its subject. The
+rendered definition is recorded in the Ledger and never written to the worktree. Paths in it are
+relative to the template's directory.
 
-A **project** is a directory that contains `.evidence/`. Its pairs come from the evidence documents discovered below it and their definition rules.
-File discovery skips hidden and ignored paths and the contents of directory subjects.
+The Ledger ID of rendered knowledge is derived from the template's Ledger ID and the key, so
+reordering items, renaming the subject path, editing the template, or changing other items keeps
+it. A new version of the definition is recorded only when the rendered definition itself changes.
+A key that disappears retires its knowledge and leaves the subject on disk. Reintroducing the key
+continues the same history. Removing the template retires all of its knowledge. An evaluation
+that fails, because the input is invalid, keys repeat, or a rendered definition is invalid,
+changes nothing. A template reads the input's last adopted version when the input is generated,
+and its captured worktree version when it is editable. Rendered knowledge is confidential when
+its input is, and local when its input is local. A template may read knowledge that another
+template rendered. The declaration is described in the
+[evidence file reference](../docs/reference/guides/evid-format.md#templates-each).
+
+Every piece of knowledge and every template has a **Ledger ID** under which its history is kept.
+When an evidence file omits `id`, the Ledger issues a fresh opaque identifier (`ev_` followed by
+32 lowercase hexadecimal characters) upon first adoption. An author may optionally declare an
+explicit `id` as a human-readable alias that is unique within the project. Other knowledge
+references a target using relative paths (`./` or `../` from the declaring evidence file's
+directory), a Ledger ID, an explicit `id` alias, or a project-relative subject or `.evid` path.
+Move tracking preserves a Ledger ID when an evidence file is moved, matching active Ledger heads
+by exact `.evid` path, explicit `id`, or definition digest against disappeared heads.
+
+An evidence file contains only the **definition**, which is what its author declares, plus an
+optional `[meta]` table that is opaque to Evidence Core. What is learned while working with the
+knowledge, such as the versions that were adopted, the judgments that were pinned, and the runs
+that failed, is recorded separately, in the project's `.evidence/` directory. A definition can
+therefore be edited by hand at any time without corrupting what has been recorded, and a change
+to it is itself recorded as a new version.
+
+A **project** is a directory that contains `.evidence/`. Its knowledge comes from the evidence
+files and templates discovered below it. File discovery skips hidden and ignored paths and the
+contents of directory subjects.
 
 ## Versions and Identity
 
@@ -155,11 +181,11 @@ pointing to a command lifecycle in `[commands.<name>]`. The command defines how 
 produced or acquired (`run` and its execution settings), an optional procedural check
 (`[commands.<name>.verify]`), an optional external reproduction lifecycle
 (`[commands.<name>.reproduce]`), and an optional refresh schedule (`[commands.<name>.refresh]`).
-The entry's `from` field declares the pairs the command reads as **inputs**. One execution of a
+The entry's `from` field declares the knowledge the command reads as **inputs**. One execution of a
 command is a **run**, and a successful run whose result passes schema and verification checks
 **adopts** that result as the new version of the subject. At most one automated entry may
 produce a given subject, and an automated entry always produces the whole subject (it cannot set
-`at`). A pair is generated (*produced*) when an evidence entry declares `by`, and written by
+`at`). Knowledge is generated (*produced*) when an evidence entry declares `by`, and written by
 hand (*editable*) otherwise.
 
 A command that brings data in from outside the project declares `[commands.<name>.reproduce]`.
@@ -210,7 +236,7 @@ and [Interfaces](interfaces.md) defines how selectors are written.
 
 A manual evidence entry (a **claim**) states that a part of a subject (selected by `at`, or the
 whole subject when `at` is omitted) rests on parts of other knowledge given in `from`
-(**citations** or **references**). Each reference names a target pair (by relative path, Ledger
+(**citations** or **references**). Each reference names the target knowledge (by relative path, Ledger
 ID, explicit `id` alias, or project-relative path), and may narrow it to a part with a selector
 (`#<selector>` or `at`), to one file of a directory subject (`:<path>` or `path`), or both. An
 entry can also carry an optional `id` and a `note`, which records why its author believes the
@@ -254,15 +280,15 @@ declaration. [Verification](verification.md) defines what an examination can res
 
 ## The Knowledge Graph
 
-The relationships between pairs form the **knowledge graph** of the project. The graph has four
+The relationships between pieces of knowledge form the **knowledge graph** of the project. The graph has four
 kinds of edge, and they mean different things:
 
 | Edge | From | To | Means | Can form a cycle |
 |---|---|---|---|---|
-| `definition` | a derived pair | the rule pair at the evaluated collection snapshot | this rule supplied the pair definition | no |
-| `input` | an automated command entry (`by`) | a pair named in `from` | generating this knowledge needs that knowledge first | no |
-| `claim` | a manual evidence entry | a pair named in `from` | this part was judged against that knowledge | yes, including to the entry's own pair |
-| `selects` | a manual evidence entry | a pair or a manual entry its query selects | this may bear on the judgment | yes, except to the entry's own pair |
+| `definition` | rendered knowledge | its template, and its input at the evaluated snapshot | this template rendered the definition from this input | no |
+| `input` | an automated command entry (`by`) | a piece of knowledge named in `from` | generating this knowledge needs that knowledge first | no |
+| `claim` | a manual evidence entry | a piece of knowledge named in `from` | this part was judged against that knowledge | yes, including to the entry's own knowledge |
+| `selects` | a manual evidence entry | a piece of knowledge or a manual entry its query selects | this may bear on the judgment | yes, except to the entry's own knowledge |
 
 ```mermaid
 flowchart LR
@@ -275,13 +301,13 @@ Inputs order the work of generating knowledge, which is why they must not form a
 Citations never cause anything to be generated. They only determine which judgments a change
 affects, so they may point anywhere, including to another part of the same subject.
 
-A `selects` edge is weaker than the other two. An input or a citation says that the knowledge
+A `selects` edge is weaker than the others. An input or a citation says that the knowledge
 depends on the other; a selection says only that it might. It therefore takes no part in the
 order of generation, in reproduction, in the dependency IDs of a record, or in the
 confidentiality of the subject. A query is asked of the graph without `selects` edges, so the
 result of one query never depends on another.
 
-From the graph, three questions can be answered for every pair: what it depends on, what depends
+From the graph, three questions can be answered for every piece of knowledge: what it depends on, what depends
 on it, and everything that lies downstream of it. The rest of the system is built on these
 answers.
 
@@ -289,7 +315,7 @@ answers.
 
 Some knowledge may not be shown to everyone who holds the project. The model separates the
 **structure** of the graph from the **content** of subjects. Structure is always visible: which
-pairs exist, their dependency IDs, and their record history. Content may be confidential, and
+pieces of knowledge exist, their dependency IDs, and their record history. Content may be confidential, and
 confidentiality follows the graph.
 
 ```mermaid

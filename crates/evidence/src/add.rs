@@ -11,10 +11,10 @@ use crate::format::document::{self, valid_id};
 use crate::layout::Layout;
 use crate::workspace::{Workspace, inside, normalize};
 
-/// Starting point of a new evidence file. A template only decides what is written.
+/// Starting point of a new evidence file. A scaffold only decides what is written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
 #[serde(rename_all = "snake_case")]
-pub enum Template {
+pub enum Scaffold {
     /// A command `fetch` with a reproduction lifecycle (`[commands.fetch.reproduce]`).
     Source,
     /// A command `transform` that derives the subject from inputs.
@@ -25,7 +25,7 @@ pub enum Template {
     Authored,
 }
 
-impl Template {
+impl Scaffold {
     /// Parses `source`, `derived`, or `authored`.
     pub fn parse(name: &str) -> Option<Self> {
         match name {
@@ -45,8 +45,8 @@ pub struct AddOptions {
     /// Where to write the evidence file. Defaults to `<subject>.evid` next to the subject;
     /// elsewhere, the file records the subject's location in `subject`.
     pub evid: Option<PathBuf>,
-    /// Template.
-    pub template: Template,
+    /// Scaffold.
+    pub scaffold: Scaffold,
     /// Optional explicit id / alias (when omitted, Ledger issues an opaque ID).
     pub id: Option<String>,
     /// Title (written under `[meta]`).
@@ -99,13 +99,24 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
         .then(|| subject_entry(layout, &evid, &subject));
 
     let ws = Workspace::load(layout)?;
-    if let Some(pair) = ws.pairs().iter().find(|p| p.subject_path == subject) {
+    if let Some(template) = ws.templates().iter().find(|t| t.path == evid) {
         return Err(Error::Invalid(format!(
-            "subject already declared in {}",
-            pair.evid_rel
+            "{} is already a template",
+            template.rel
         )));
     }
-    if evid.starts_with(&subject) || ws.pairs().iter().any(|p| evid.starts_with(&p.subject_path)) {
+    if let Some(knowledge) = ws.knowledge().iter().find(|p| p.subject_path == subject) {
+        return Err(Error::Invalid(format!(
+            "subject already declared in {}",
+            knowledge.evid_rel
+        )));
+    }
+    if evid.starts_with(&subject)
+        || ws
+            .knowledge()
+            .iter()
+            .any(|p| evid.starts_with(&p.subject_path))
+    {
         return Err(Error::Invalid(format!(
             "{} is inside a subject",
             evid.display()
@@ -157,7 +168,7 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
         if opts.stdout {
             text.push_str("stdout = true\n");
         }
-        if matches!(opts.template, Template::Source) {
+        if matches!(opts.scaffold, Scaffold::Source) {
             text.push_str(&format!("\n[commands.{name}.reproduce]\nlocate = {{}}\n"));
         }
         if let Some(i) = &opts.interval {
@@ -167,10 +178,10 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
             ));
         }
     };
-    match opts.template {
-        Template::Source => emit_command(&mut text, "fetch"),
-        Template::Derived => emit_command(&mut text, "transform"),
-        Template::Authored => {
+    match opts.scaffold {
+        Scaffold::Source => emit_command(&mut text, "fetch"),
+        Scaffold::Derived => emit_command(&mut text, "transform"),
+        Scaffold::Authored => {
             if !opts.run.is_empty() || !opts.inputs.is_empty() {
                 emit_command(&mut text, "generate");
             }
@@ -206,7 +217,7 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
         .flat_map(|f| f.evidence.iter())
         .flat_map(|entry| entry.from.refs())
         .map(|r| match ws.resolve_target(evid_dir, &r.target) {
-            Some(pair) => Ok(pair.id.clone()),
+            Some(knowledge) => Ok(knowledge.id.clone()),
             None if valid_id(&r.target) => Ok(r.target.clone()),
             None => Err(Error::Invalid(format!(
                 "cannot resolve dependency path {}",

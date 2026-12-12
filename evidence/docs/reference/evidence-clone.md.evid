@@ -15,7 +15,7 @@ at = "heading:## Name"
 from = [
   "spec.interfaces#heading:### Commands",
   "code.evidence-cli.cli#lines:51-57",
-  "code.evidence.distributed.mod#lines:83-131",
+  "code.evidence.distributed.mod#lines:95-161",
 ]
 note = "`clone` creates a working copy from a peer and updates it, as the command table and the Core's clone say."
 
@@ -33,11 +33,11 @@ from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.reproduction#heading:## Waiting for Content",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
-  "code.evidence.distributed.mod#lines:83-131",
-  "code.evidence.distributed.mod#lines:156-239",
-  "code.evidence.distributed.worktree#lines:1604-1646",
-  "test.evidence-cli.distributed#lines:146-188",
-  "test.evidence-cli.distributed#lines:1140-1194",
+  "code.evidence.distributed.mod#lines:95-161",
+  "code.evidence.distributed.mod#lines:186-269",
+  "code.evidence.distributed.worktree#lines:1778-1818",
+  "test.evidence-cli.distributed#lines:147-189",
+  "test.evidence-cli.distributed#lines:1141-1195",
 ]
 note = "The steps (resolve REMOTE, name the destination after its last component or `evidence`, refuse a non-empty one, initialize, write `remote.origin.url` to the local layer, update `main`) are those of the Core's clone, and content that stays local arrives as structure only and leaves dependents waiting, as the synchronization and reproduction chapters define and the clone tests verify."
 
@@ -49,7 +49,7 @@ from = [
   "spec.extensions.daemon#heading:## What the Daemon Serves",
   "code.evidence-cli.cli#lines:51-57",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.mod#lines:76-131",
+  "code.evidence.distributed.mod#lines:88-161",
   "doc.reference.setup#heading:## Global Options",
 ]
 note = "REMOTE is a project path or `tls://HOST[:PORT]` with port 7467 by default, any other scheme is refused, and DESTINATION defaults to a name taken from REMOTE, as the peer transport and the Core's clone show."
@@ -60,7 +60,7 @@ at = "heading:## Configuration"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### What Belongs in Configuration",
-  "code.evidence.distributed.mod#lines:83-131",
+  "code.evidence.distributed.mod#lines:95-161",
   "code.evidence.format.config#lines:53-83",
   "code.evidence.format.config#lines:94-108",
 ]
@@ -71,10 +71,10 @@ id = "output"
 at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:33-60",
-  "code.evidence-cli.commands#lines:284-354",
-  "code.evidence-cli.commands#lines:298-316",
-  "test.evidence-cli.distributed#lines:146-188",
+  "code.evidence-cli.commands#lines:40-67",
+  "code.evidence-cli.commands#lines:295-365",
+  "code.evidence-cli.commands#lines:309-327",
+  "test.evidence-cli.distributed#lines:147-189",
 ]
 note = "`Cloned evidence project in ROOT` is followed by the update's report, and with `--json` only the `update` envelope is written, as the CLI's clone dispatch shows."
 
@@ -83,10 +83,10 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:284-354",
-  "code.evidence.distributed.mod#lines:83-131",
+  "code.evidence-cli.commands#lines:295-365",
+  "code.evidence.distributed.mod#lines:95-161",
   "code.evidence-ledger.transport.mod",
-  "test.evidence-cli.distributed#lines:146-188",
+  "test.evidence-cli.distributed#lines:147-189",
 ]
 note = "A failed update exits 1, and a non-empty destination or a missing peer exits 2, as the exit status table, the clone code, and the clone test show."
 
@@ -96,11 +96,11 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.reproduction#heading:## Waiting for Content",
-  "code.evidence.distributed.mod#lines:83-131",
-  "code.evidence.distributed.worktree#lines:1604-1646",
-  "code.evidence-cli.commands#lines:298-316",
-  "test.evidence-cli.distributed#lines:146-188",
-  "test.evidence-cli.distributed#lines:1140-1194",
+  "code.evidence.distributed.mod#lines:95-161",
+  "code.evidence.distributed.worktree#lines:1778-1818",
+  "code.evidence-cli.commands#lines:309-327",
+  "test.evidence-cli.distributed#lines:147-189",
+  "test.evidence-cli.distributed#lines:1141-1195",
   "test.evidence-daemon.cli#lines:187-213",
 ]
 note = "Clones of a bare peer, a worktree, and a daemon restore the shared subject, a clone of private subjects reports `missing-object` and `waiting` and exits 1, and an occupied destination is refused, as the clone, daemon, and private-snapshot tests verify."

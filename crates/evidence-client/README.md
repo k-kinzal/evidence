@@ -31,22 +31,22 @@ receives the client's directory.
 use std::path::Path;
 use evidence_client::{Client, Error, Extension};
 
-struct PairCount;
+struct KnowledgeCount;
 
-impl Extension for PairCount {
+impl Extension for KnowledgeCount {
     type Request = ();
     type Response = usize;
     type Error = Error;
 
     fn call(&self, directory: &Path, (): ()) -> Result<usize, Error> {
-        Ok(Client::new(directory).snapshot()?.pairs.len())
+        Ok(Client::new(directory).snapshot()?.knowledge.len())
     }
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut client = Client::new("my-project");
-    let count = client.register(PairCount);
-    println!("{} pairs", client.call(count, ())?);
+    let count = client.register(KnowledgeCount);
+    println!("{} pieces of knowledge", client.call(count, ())?);
     Ok(())
 }
 ```

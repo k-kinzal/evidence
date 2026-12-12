@@ -54,7 +54,7 @@ impl Fixture {
     #[allow(dead_code)]
     pub(crate) fn currency(&self, id: &str) -> Currency {
         let p = self.project();
-        p.status(p.pair(id).unwrap()).currency
+        p.status(p.get(id).unwrap()).currency
     }
 
     /// upstream/vulns.json (outside evidence) -> raw (fetched with `cp`) -> high (filtered with

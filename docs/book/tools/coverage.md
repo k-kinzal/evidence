@@ -81,23 +81,23 @@ matched      11 | Erin scored the most points, 11.
   claim matched  leader                   lines 9-11
 ```
 
-Without a target, `coverage` reports on every pair in the project—one row each, with a
-total at the end:
+Without a target, `coverage` reports on every piece of knowledge in the project—one row
+each, with a total at the end:
 
 ```console
 $ evidence assess coverage
-backed   narrow   lines  broad  pair
+backed   narrow   lines  broad  id
   0.0%     0.0%       5      0  scores
   0.0%     0.0%       1      0  card
  66.7%    66.7%       6      0  summary
   0.0%     0.0%       1      0  top
   0.0%     0.0%       1      0  total
- 28.6%    28.6%      14      0  total (5 pairs)
+ 28.6%    28.6%      14      0  total (5 subjects)
 ```
 
 `backed` is the share of non-blank lines covered by matched claims. `narrow` leaves out
 broad claims, which are explained [below](#broad-claims). `lines` counts the non-blank
-lines, and `broad` counts the broad ranges. Notice that the produced pairs show 0%:
+lines, and `broad` counts the broad ranges. Notice that the produced knowledge shows 0%:
 coverage measures manual citations, and `card`, `top`, and `total` have none—their
 evidence is their command lifecycle. A project-wide figure is therefore meaningful only
 for documents you expect to carry citations. To measure just those, pass them as targets:
@@ -120,8 +120,8 @@ matched       5 | erin,11
 
 Only Erin's row is cited, because the summary's only reference to the table is for the
 leader. `used` counts the lines selected by any claim, while `matched` counts only those
-selected by current claims. Pass `--from PAIR` to count only the claims from specific
-pairs. For a directory subject, `--files` outputs one row per file.
+selected by current claims. Pass `--from TARGET` to count only the claims from specific
+pieces of knowledge. For a directory subject, `--files` outputs one row per file.
 
 Low usage isn't necessarily a problem—a table can rightly be cited one row at a time.
 Usage coverage is most useful on sources meant to be covered thoroughly, such as a

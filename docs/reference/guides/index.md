@@ -31,7 +31,7 @@ about the environment ("Which peer should I push to?" or "Why did this command t
 
 [Evidence File Format](evid-format.md) is the complete reference for `.evid` files. It
 covers every top-level key (`"$schema"`, `id`, `subject`, `format`, `schema`,
-`visibility`) and table (`[evidence]` / `[[evidence]]`, `[commands.<name>]`, `[meta]`);
+`visibility`) and table (`[evidence]` / `[[evidence]]`, `[commands.<name>]`, `[each]`, `[meta]`);
 when a command runs and how verification, reproduction, and refresh schedules work; how
 citations are pinned and when they become stale; the shorthand and object forms of
 references and selectors; every placeholder; and every diagnostic code that

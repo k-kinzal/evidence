@@ -19,7 +19,7 @@ arise when two peers record different versions of the same ID and
 [evidence merge](evidence-merge.md) combines branches that changed the same part. When
 they cannot be combined automatically, a `conflict` version is recorded: its parents are
 the conflicting sides, its base is their common ancestor, and it lists the conflicting
-parts (`subject`, `definition`, `acquisition`, and so on).
+parts (`subject`, `definition`, `locator`, and so on).
 [evidence status](evidence-status.md) reports the ID as `conflict`, and
 `evidence diff ID` shows what each side changed.
 
@@ -48,7 +48,9 @@ Edit the files into their final form, remove the markers, and run
 `evidence update --pin ID`, which records the result as a `resolve` version. Pinning is
 refused while markers remain. Subject markers can only be written for plaintext text
 subjects; for binary, directory, encrypted, or locked snapshots, use `--take`. Writing
-markers is refused if the evidence file or subject has unrecorded edits.
+markers is refused if the evidence file or subject has unrecorded edits. For knowledge
+rendered by a template, markers are written only when the subject alone conflicts; any
+other conflict is settled in the template or with `--take`.
 
 ## Options
 
@@ -114,15 +116,15 @@ $ evidence diff notes
 side sha256:17694c08cf2d
 side sha256:8e131fb6d685
 side sha256:17694c08cf2d
---- a/notes.txt.evid
-+++ b/notes.txt.evid
+--- a/notes.txt
++++ b/notes.txt
 @@ -1,1 +1,1 @@
 -Ship in May.
 +Ship in July.
 
 side sha256:8e131fb6d685
---- a/notes.txt.evid
-+++ b/notes.txt.evid
+--- a/notes.txt
++++ b/notes.txt
 @@ -1,1 +1,1 @@
 -Ship in May.
 +Ship in August.

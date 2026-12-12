@@ -44,7 +44,7 @@ first with `evidence update --branch BRANCH`. Switching does not run productions
 run `evidence update` afterward if any productions on the branch are due.
 
 A subject left in place in step 7 is untracked on the new branch. Switching back to the
-branch that tracks that pair is refused with
+branch that tracks that subject is refused with
 `record or preserve local edits before replacing FILE` until the subject file is moved
 aside.
 
@@ -108,7 +108,7 @@ $ cat notes.txt
 Ship in June.
 ```
 
-A pair that exists only on `draft` disappears from the worktree on `main`, but its subject
+Knowledge that exists only on `draft` disappears from the worktree on `main`, but its subject
 remains on disk and must be moved aside before switching back.
 
 ```console

@@ -54,7 +54,7 @@ note = "Counted lines of a range are those that are not blank; a share of no cou
 
 [[evidence]]
 id = "claim-coverage-lines"
-at = "lines:163-281"
+at = "lines:163-284"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
@@ -63,7 +63,7 @@ note = "Gives every line of the present version the status of the entries coveri
 
 [[evidence]]
 id = "claim-coverage-report"
-at = "lines:266-280"
+at = "lines:269-283"
 from = "spec.extensions.assess#heading:## Claim Coverage"
 note = "The matched share counts matched lines alone."
 

@@ -30,7 +30,7 @@ See [evidence init](reference/evidence-init.md) and [evidence clone](reference/e
 ## Define Knowledge
 
 Each piece of knowledge is defined in an evidence file next to its subject—for example,
-`reports/triage.md` is paired with `reports/triage.md.evid`. See the
+`reports/triage.md` is described by `reports/triage.md.evid`. See the
 [Evidence File Format](reference/guides/evid-format.md) for the complete list of keys.
 
 Generate a subject with a command, refreshing it at most once every six hours:
@@ -49,7 +49,7 @@ run = ["curl", "-fsS", "https://example.com/findings.json", "-o", "{output}"]
 interval = "6h"
 ```
 
-Generate a subject from another pair:
+Generate a subject from other knowledge:
 
 ```toml
 "$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
@@ -115,7 +115,7 @@ Anywhere a command accepts a target, you can pass any of these:
 
 ## Update Knowledge
 
-Check which pairs need attention, along with any file or configuration diagnostics:
+Check which knowledge needs attention, along with any file or configuration diagnostics:
 
 ```sh
 evidence status
@@ -274,7 +274,7 @@ evidence switch main
 evidence merge draft
 ```
 
-Write conflict markers into the working files of a conflicted pair:
+Write conflict markers into the working files of conflicted knowledge:
 
 ```sh
 evidence resolve triage

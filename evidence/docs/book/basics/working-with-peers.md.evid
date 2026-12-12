@@ -19,9 +19,9 @@ from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.record#lines:84-138",
+  "code.evidence.distributed.record#lines:92-149",
   "code.evidence-ledger.fs#lines:32-55",
-  "code.evidence.distributed.worktree#lines:736-776",
+  "code.evidence.distributed.worktree#lines:744-784",
   "code.evidence-ledger.tests.record#lines:89-131",
 ]
 note = "Records carry the definition text, dependencies, parents, and how content is restored, with content in separate objects; a transfer only adds and the receiver decides per evidence ID, and the per-ID history is the one the Ledger keeps."
@@ -32,13 +32,13 @@ at = "heading:## Setting Up a Shared Peer"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.interfaces#heading:### Writing Configuration",
-  "code.evidence-cli.commands#lines:33-60",
-  "code.evidence-cli.commands#lines:168-177",
-  "code.evidence-cli.commands#lines:536-557",
-  "code.evidence.distributed.mod#lines:76-81",
-  "code.evidence.distributed.mod#lines:83-131",
-  "code.evidence.distributed.worktree#lines:1892-1952",
-  "test.evidence-cli.distributed#lines:146-188",
+  "code.evidence-cli.commands#lines:40-67",
+  "code.evidence-cli.commands#lines:175-184",
+  "code.evidence-cli.commands#lines:562-583",
+  "code.evidence.distributed.mod#lines:88-93",
+  "code.evidence.distributed.mod#lines:95-161",
+  "code.evidence.distributed.worktree#lines:2067-2127",
+  "test.evidence-cli.distributed#lines:147-189",
 ]
 note = "`init --bare` creates a bare peer, `config set --local remote.origin.url` configures it, `push` reports records and object parts sent, and `clone` names the copy, records `origin`, and restores subjects without running."
 
@@ -50,11 +50,11 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.format.config#lines:94-108",
   "code.evidence.layout#lines:13-18",
-  "code.evidence-cli.commands#lines:500-521",
-  "code.evidence-cli.commands#lines:523-535",
-  "code.evidence.distributed.mod#lines:76-131",
+  "code.evidence-cli.commands#lines:526-547",
+  "code.evidence-cli.commands#lines:549-561",
+  "code.evidence.distributed.mod#lines:88-161",
   "code.evidence-ledger.transport.mod",
-  "test.evidence-cli.cli#lines:594-635",
+  "test.evidence-cli.cli#lines:597-638",
 ]
 note = "A peer is the configuration entry `remote.NAME.url`, a path or `tls://HOST[:PORT]`, shown by `config list --show-origin` and `config get`; the local layer is ignored by Git, and `clone` stores the canonical absolute path of its origin."
 
@@ -64,10 +64,10 @@ at = "heading:## Adding a Peer"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:1892-1952",
-  "code.evidence.distributed.worktree#lines:544-555",
-  "code.evidence.distributed.worktree#lines:557-596",
-  "test.evidence-cli.distributed#lines:384-445",
+  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:552-563",
+  "code.evidence.distributed.worktree#lines:565-604",
+  "test.evidence-cli.distributed#lines:385-446",
 ]
 note = "Any number of `remote.NAME.url` entries may be set; with several, `push` without a name is refused with `choose a remote configured as remote.NAME.url`, while updates fetch from every remote."
 
@@ -78,14 +78,14 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence-cli.commands#lines:33-60",
-  "code.evidence.distributed.worktree#lines:1892-1952",
-  "code.evidence.distributed.worktree#lines:1604-1646",
-  "code.evidence-ledger.shared#lines:368-674",
-  "code.evidence.storage_policy#lines:28-62",
-  "code.evidence-cli.commands#lines:346-353",
-  "test.evidence-cli.distributed#lines:1140-1194",
-  "test.evidence.distributed.worktree#lines:199-243",
+  "code.evidence-cli.commands#lines:40-67",
+  "code.evidence.distributed.worktree#lines:2067-2127",
+  "code.evidence.distributed.worktree#lines:1778-1818",
+  "code.evidence-ledger.shared#lines:368-682",
+  "code.evidence.storage_policy#lines:29-63",
+  "code.evidence-cli.commands#lines:357-364",
+  "test.evidence-cli.distributed#lines:1141-1195",
+  "test.evidence.distributed.worktree#lines:198-242",
 ]
 note = "`push` sends the current branch's records the peer lacks with their shared objects, adds nothing when repeated, never overwrites concurrent versions, and lists content that stays local (`Local or unavailable`) with its reason; plaintext follows the dependencies' storage."
 
@@ -95,14 +95,14 @@ at = "heading:## Receiving Changes"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
-  "code.evidence.distributed.mod#lines:156-239",
-  "code.evidence.distributed.worktree#lines:612-674",
-  "code.evidence.distributed.worktree#lines:1847-1873",
+  "code.evidence.distributed.mod#lines:186-269",
+  "code.evidence.distributed.worktree#lines:620-682",
+  "code.evidence.distributed.worktree#lines:2020-2046",
   "code.evidence.distributed.store#lines:1161-1179",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.update#lines:195-420",
-  "code.evidence-cli.commands#lines:284-354",
-  "test.evidence-cli.distributed#lines:190-242",
+  "code.evidence.update#lines:195-486",
+  "code.evidence-cli.commands#lines:295-365",
+  "test.evidence-cli.distributed#lines:191-243",
 ]
 note = "Status reads only local records; `update --dry-run` fetches and reports incoming versions without restoring or running; an update for targets fetches only them and their dependencies, and restores accepted versions without running."
 
@@ -112,14 +112,14 @@ at = "heading:## Working Offline"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
-  "code.evidence.distributed.mod#lines:67-74",
-  "code.evidence.distributed.mod#lines:133-217",
-  "code.evidence.distributed.mod#lines:335-338",
-  "code.evidence.distributed.mod#lines:340-362",
-  "code.evidence.distributed.mod#lines:372-393",
-  "code.evidence.distributed.worktree#lines:544-555",
+  "code.evidence.distributed.mod#lines:79-86",
+  "code.evidence.distributed.mod#lines:231-269",
+  "code.evidence.distributed.mod#lines:367-370",
+  "code.evidence.distributed.mod#lines:372-394",
+  "code.evidence.distributed.mod#lines:396-425",
+  "code.evidence.distributed.worktree#lines:552-563",
   "code.evidence-ledger.transport.mod",
-  "test.evidence.distributed.worktree#lines:245-551",
+  "test.evidence.distributed.worktree#lines:244-550",
 ]
 note = "Offline update skips fetching remote records. Status and log inspect local state. Branch and resolution operations can look to peers for missing objects."
 
@@ -129,13 +129,13 @@ at = "heading:## Record Your Work Before You Update"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.mod#lines:255-288",
-  "code.evidence.distributed.worktree#lines:675-722",
-  "code.evidence.distributed.merge#lines:20-65",
-  "code.evidence.distributed.merge#lines:503-553",
-  "code.evidence.distributed.merge#lines:555-578",
-  "test.evidence-cli.distributed#lines:530-570",
-  "test.evidence-cli.distributed#lines:835-943",
+  "code.evidence.distributed.mod#lines:285-318",
+  "code.evidence.distributed.worktree#lines:683-730",
+  "code.evidence.distributed.merge#lines:21-66",
+  "code.evidence.distributed.merge#lines:554-604",
+  "code.evidence.distributed.merge#lines:606-629",
+  "test.evidence-cli.distributed#lines:531-571",
+  "test.evidence-cli.distributed#lines:836-944",
 ]
 note = "An unrecorded edit is never replaced, `update --pin` fetches unless `--offline`, and concurrent recorded edits of different lines of a plaintext subject are joined by a `merge` record with both heads as parents and no time or author."
 
@@ -147,9 +147,9 @@ from = [
   "spec.interfaces#heading:### Writing Configuration",
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-cli.cli#lines:141-169",
-  "code.evidence-cli.commands#lines:498-580",
-  "code.evidence-cli.commands#lines:499-521",
-  "test.evidence-cli.cli#lines:637-717",
+  "code.evidence-cli.commands#lines:524-606",
+  "code.evidence-cli.commands#lines:525-547",
+  "test.evidence-cli.cli#lines:640-720",
 ]
 note = "No command renames or removes a remote; `config path` lists the layer files, the remote tables are edited by hand, and records already received stay because a transfer only adds."
 

@@ -105,16 +105,16 @@ Built-in commands locate the project from the working directory, so they automat
 operate on the same project the user targeted. Every JSON response is an object containing
 `"version": 1` and a single result key, such as `status`, `log`, or `graph`.
 
-For a more practical example, this extension lists every pair that needs attention—one per
-line—in a format that's easy to read or pipe into other tools:
+For a more practical example, this extension lists every piece of knowledge that needs
+attention—one per line—in a format that's easy to read or pipe into other tools:
 
 ```sh
 #!/bin/sh
-# evidence-todo: list evidence that needs attention, one line per pair.
+# evidence-todo: list evidence that needs attention, one line per piece of knowledge.
 evidence status --json | python3 -c '
 import json, sys
-for pair in json.load(sys.stdin)["status"]["pairs"]:
-    print(pair["health"], pair["id"])
+for entry in json.load(sys.stdin)["status"]["knowledge"]:
+    print(entry["currency"], entry["id"])
 '
 ```
 

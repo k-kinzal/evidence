@@ -11,9 +11,9 @@ note = "Module documentation and imports of project-wide diagnostics."
 
 [[evidence]]
 id = "validate"
-at = "lines:13-22"
+at = "lines:13-57"
 from = ["spec.interfaces#heading:## Validation", "spec.interfaces#heading:### Strict Validation"]
-note = "Collects the configuration diagnostics, the diagnostics found while reading evidence files, and the project rules of each pair, optionally only for chosen pairs."
+note = "Collects the configuration diagnostics, the diagnostics found while reading evidence files, and the project rules of each piece of knowledge, optionally only for chosen targets."
 
 [[evidence]]
 id = "validate-config"
@@ -23,52 +23,52 @@ note = "Validates every configuration layer against the configuration schema and
 
 [[evidence]]
 id = "validate-pair-programs"
-at = "lines:87-91"
+at = "lines:90-95"
 from = "spec.interfaces#heading:## Validation"
 note = "Checks the programs of every command, pointing at its table."
 
 [[evidence]]
 id = "missing-subject"
-at = "lines:93-102"
+at = "lines:97-106"
 from = "spec.interfaces#heading:## Validation"
 note = "A hand-written subject that does not exist yet is a warning."
 
 [[evidence]]
 id = "subject-schema"
-at = "lines:103-105"
+at = "lines:107-112"
 from = ["spec.interfaces#heading:## Validation", "spec.updating#heading:## Conditions for Adoption"]
 note = "Checks the schema definition and any present subject through the same schema compiler used during update."
 
 [[evidence]]
 id = "snapshot-missing"
-at = "lines:106-124"
+at = "lines:113-130"
 from = ["spec.freshness#heading:## The Present Version", "spec.ledger#heading:## The Object Store"]
-note = "Warns when the adopted version of a pair is not in the object store. This diagnostic is not described in the specification."
+note = "Warns when the adopted version of a piece of knowledge is not in the object store. This diagnostic is not described in the specification."
 
 [[evidence]]
 id = "broken-claims-and-orphans"
-at = "lines:125-144"
+at = "lines:131-150"
 from = "spec.interfaces#heading:## Validation"
 note = "Entries that cannot be resolved are reported as `claim-broken`."
 
 [[evidence]]
 id = "input-not-ready"
-at = "lines:161-183"
+at = "lines:167-189"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## When a Run Fails",
 ]
-note = "Warns when an input is generated knowledge that has not been produced yet. This diagnostic is not described in the specification."
+note = "Warns (`input-not-ready`) when an input that is not fixed is generated knowledge that has not been produced yet."
 
 [[evidence]]
 id = "query-empty"
-at = "lines:145-160"
+at = "lines:151-166"
 from = ["spec.interfaces#heading:## Validation", "code.evidence.graph"]
 note = "Warns about a query that selects nothing."
 
 [[evidence]]
 id = "check-command-programs"
-at = "lines:185-219"
+at = "lines:191-225"
 from = "spec.interfaces#heading:## Validation"
 note = "A program of a command, its verification, its reproduction, or a locator that is not found is a warning, since it may exist only where updates run."
 

@@ -9,7 +9,7 @@ at = "lines:1-10"
 from = [
   "spec.verification#heading:## What Currency Leaves Open",
   "spec.extensions.assess#heading:## Coverage as a Check",
-  "code.evidence-assess.coverage#lines:47-72",
+  "code.evidence-assess.coverage#lines:47-78",
 ]
 note = "Coverage reports what is backed, what is used, and which ranges are broad. The command reads the project for its reports."
 
@@ -18,10 +18,10 @@ id = "claim-coverage"
 at = "heading:## Claim Coverage"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
-  "code.evidence-assess.coverage#lines:74-151",
-  "code.evidence-assess.coverage#lines:179-277",
+  "code.evidence-assess.coverage#lines:80-157",
+  "code.evidence-assess.coverage#lines:190-299",
 ]
-note = "Single-pair claim coverage reports the matched share and the lines in each state. Multi-pair coverage totals all counted lines. The line listing is available in the detailed view."
+note = "Claim coverage of a single piece of knowledge reports the matched share and the lines in each state. Coverage of several pieces of knowledge totals all counted lines. The line listing is available in the detailed view."
 
 [[evidence]]
 id = "usage-coverage"
@@ -29,7 +29,7 @@ at = "heading:## Usage Coverage"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "code.evidence-assess.coverage#lines:22-45",
-  "code.evidence-assess.coverage#lines:279-441",
+  "code.evidence-assess.coverage#lines:301-464",
   "code.evidence.coverage",
   "test.evidence-assess.coverage#lines:151-177",
   "test.evidence-assess.coverage#lines:237-261",
@@ -42,9 +42,9 @@ at = "heading:## Broad Claims"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.interfaces#heading:### What Belongs in Configuration",
-  "code.evidence.coverage#lines:169-281",
-  "code.evidence-assess.coverage#lines:157-172",
-  "code.evidence-assess.coverage#lines:443-523",
+  "code.evidence.coverage#lines:169-284",
+  "code.evidence-assess.coverage#lines:168-183",
+  "code.evidence-assess.coverage#lines:466-545",
 ]
 note = "A range over `broad_share` of a file with at least `broad_min_lines` counted lines is broad, `--broad` fails when one exists, and broad ranges never count toward the narrow share, as Broad Ranges and the broad report implement."
 
@@ -56,9 +56,9 @@ from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Exit Statuses",
   "spec.ledger#heading:## Immutability",
-  "code.evidence-assess.coverage#lines:74-151",
-  "code.evidence-assess.main#lines:95-104",
-  "code.evidence-cli.commands#lines:115-141",
+  "code.evidence-assess.coverage#lines:80-157",
+  "code.evidence-assess.main#lines:96-105",
+  "code.evidence-cli.commands#lines:122-148",
   "test.evidence-assess.coverage#lines:90-109",
 ]
 note = "Stale lines are covered but not backed, so shares fall when a source changes, and `--min` exits 1 below the threshold; `revert` takes back the previous version, as the spec and the exit-status code define."

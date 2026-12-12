@@ -47,7 +47,7 @@ id = "check-stale"
 at = "lines:249-282"
 from = [
   "spec.extensions.wiki#heading:### The Maintenance Report",
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
   "spec.extensions.wiki#heading:## Evidence on a Page",
 ]
 note = "Visible pages whose state, as the Core reports it, is worse than due, with their first reasons, most severe first."
@@ -59,7 +59,7 @@ from = [
   "spec.extensions.wiki#heading:### The Maintenance Report",
   "spec.extensions.wiki#heading:## Categories",
 ]
-note = "Unpaired Markdown files, wanted categories with their members, and category pages whose text does not link to every visible member."
+note = "Markdown files without an evidence file, wanted categories with their members, and category pages whose text does not link to every visible member."
 
 [[evidence]]
 id = "check-unused-terms-mentions"

@@ -10,7 +10,7 @@ from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
-  "code.evidence-assess.main#lines:14-93",
+  "code.evidence-assess.main#lines:15-94",
   "manifest.evidence-assess#lines:1-9",
 ]
 note = "Introduces `evidence-assess` and example invocations for `verify`, `coverage`, and `decision`."
@@ -23,8 +23,8 @@ from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence-assess.main#lines:51-93",
-  "code.evidence-assess.lib#lines:55-86",
+  "code.evidence-assess.main#lines:52-94",
+  "code.evidence-assess.lib#lines:57-87",
   "code.evidence.assessment#lines:21-133",
 ]
 note = "Distinguishes primary policy-driven `verify` (with optional `--record` / `--output`) from stateless `coverage` and `decision`, and explains why external re-examination lives outside `evidence-assess`."
@@ -46,7 +46,7 @@ id = "decision-api-providers"
 at = "heading:## Decision API Providers"
 from = [
   "spec.extensions.assess#heading:## Evaluators and Credentials",
-  "code.evidence-assess.main#lines:20-48",
+  "code.evidence-assess.main#lines:21-49",
   "code.evidence-assess.coverage-config#lines:137-222",
   "code.evidence-assess.adapter#lines:33-184",
   "test.evidence-assess.unit.adapter#lines:17-112",

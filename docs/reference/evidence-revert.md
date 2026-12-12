@@ -15,8 +15,9 @@ evidence revert <ID>[@<VERSION>]
 Restores the content of an earlier version of an evidence ID. History is never rewritten:
 `revert` records a new `revert` version using the earlier version's evidence file and
 subject snapshot, sets its parent to the current version, and attaches the current
-timestamp and `user.name`. The new version is then written into the worktree. Other
-evidence IDs are unaffected.
+timestamp and `user.name`. The new version is then written into the worktree. A definition
+that a template renders has no evidence file, so only its subject is written. Other evidence
+IDs are unaffected.
 
 With `@VERSION`, the content of `VERSION` is restored. `VERSION` is any recorded version
 of `ID` known to this project, specified as a unique hexadecimal prefix with or without
@@ -38,8 +39,8 @@ In order, `revert`:
 5. Stages the definition, subject, state, and `revert` record in one adoption. The record
    becomes visible to peers after the worktree changes have been applied.
 
-Reverting does not run productions and does not change the pins of other pairs. Pairs
-that cite the reverted ID become `stale` if the cited content changed; see
+Reverting does not run productions and does not change the pins of other knowledge. Knowledge
+that cites the reverted ID becomes `stale` if the cited content changed; see
 [evidence status](evidence-status.md).
 
 ## Options

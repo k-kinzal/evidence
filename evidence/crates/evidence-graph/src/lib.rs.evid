@@ -13,7 +13,7 @@ from = [
   "spec.extensions.graph",
   "code.evidence.graph",
 ]
-note = "Implements `GraphExtension` (`evidence::Extension`): asks Core for the evidence graph or the part a GQL query selects, and renders it as text."
+note = "Implements `Graph` (`evidence::Extension`): asks Core for the evidence graph or the part a GQL query selects, and renders it as text; an empty result of a query that returns a bare variable is rendered as an empty graph, not a table."
 
 [meta]
 title = "crates/evidence-graph/src/lib.rs"

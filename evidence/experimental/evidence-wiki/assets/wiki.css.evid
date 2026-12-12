@@ -33,7 +33,7 @@ at = "lines:325-347"
 from = [
   "spec.extensions.wiki#heading:## Pages",
   "spec.extensions.wiki#heading:## Evidence on a Page",
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
 ]
 note = "The head of a page: its title, the Read and History views, its other names (aliases), its description, and the status labels of a page's state."
 
@@ -54,9 +54,9 @@ id = "message-boxes"
 at = "lines:417-431"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
 ]
-note = "Notice, warning, and error boxes, such as the notice above a page's text that names its state when the pair is not ok."
+note = "Notice, warning, and error boxes, such as the notice above a page's text that names its state when the knowledge is not ok."
 
 [[evidence]]
 id = "figures-and-diagrams"

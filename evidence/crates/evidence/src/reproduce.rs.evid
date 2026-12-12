@@ -10,7 +10,7 @@ from = [
   "spec.reproduction#heading:## What It Is to Reproduce a Version",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
 ]
-note = "Re-executes recorded productions in an isolated workspace against recorded input snapshots and verifies content identity."
+note = "Re-executes the command of generated knowledge as its adopted record defines it, in an isolated copy of the project against the recorded input snapshots, and verifies content identity."
 
 [meta]
 title = "crates/evidence/src/reproduce.rs"

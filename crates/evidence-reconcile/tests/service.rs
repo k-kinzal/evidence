@@ -176,7 +176,7 @@ stdout = true
         .unwrap();
     assert!(review.recorded, "{review:?}");
     assert_eq!(
-        project.status(project.pair("review").unwrap()).claims[0].state,
+        project.status(project.get("review").unwrap()).claims[0].state,
         evidence::ClaimState::Matched
     );
 
@@ -202,10 +202,10 @@ stdout = true
     );
     let project = Project::open(&root).unwrap();
     let source = project
-        .status(project.pair("source").unwrap())
+        .status(project.get("source").unwrap())
         .snapshot
         .unwrap();
-    let state = project.pair("derived").unwrap().state();
+    let state = project.get("derived").unwrap().state();
     assert_eq!(
         state
             .runs

@@ -1,20 +1,20 @@
 //! Coverage of subject ranges and inbound citations computed from the Evidence Graph.
 //!
-//! *Subject coverage* shows which lines of any pair's current version its evidence entries cover.
+//! *Subject coverage* shows which lines of a subject's current version its evidence entries cover.
 //! For a produced subject that is the adopted version, never a modified working file.
-//! *Usage coverage* shows how much of a subject is cited by other pairs in the Evidence Graph.
+//! *Usage coverage* shows how much of a subject is cited by other knowledge in the Evidence Graph.
 
 use evidence::format::{KnowledgeOrigin, ObjectId, RefVersion, Selector, Span};
 use evidence::{
-    ClaimState, ClaimSelection, ClaimStatus, Error, Inspection, Pair, Project, Result,
+    ClaimSelection, ClaimState, ClaimStatus, Error, Inspection, Knowledge, Project, Result,
 };
 use serde::Serialize;
 
 use crate::policy::{CoveragePolicy, load as coverage_policy};
 
-/// Resolves evidence citations for `pair`.
-pub fn claim_selections(inspect: &Inspection<'_>, pair: &Pair) -> Vec<ClaimSelection> {
-    inspect.claims(pair)
+/// Resolves evidence citations for `knowledge`.
+pub fn claim_selections(inspect: &Inspection<'_>, knowledge: &Knowledge) -> Vec<ClaimSelection> {
+    inspect.claims(knowledge)
 }
 
 /// Coverage status of a line, ordered by priority (the greatest wins where ranges overlap).
@@ -92,7 +92,7 @@ impl CoverageCounts {
     }
 }
 
-/// Subject coverage of one pair.
+/// Subject coverage of one subject.
 #[derive(Debug, Clone, Serialize)]
 pub struct CoverageReport {
     /// Evidence id.
@@ -128,7 +128,7 @@ pub struct CoverageReport {
 pub struct BroadRange {
     /// The entry (`<id>#<claim>`).
     pub claim: String,
-    /// The pair whose file the range is in (the entry's own pair for a subject range).
+    /// The knowledge whose file the range is in (the entry's own for a subject range).
     pub target: String,
     /// Path inside a directory subject.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -160,31 +160,31 @@ fn share(n: usize, total: usize) -> f64 {
     }
 }
 
-/// Computes subject coverage of any pair, on its current version.
-pub fn coverage(project: &Project, pair: &Pair) -> Result<CoverageReport> {
+/// Computes subject coverage of any knowledge, on its current version.
+pub fn coverage(project: &Project, knowledge: &Knowledge) -> Result<CoverageReport> {
     let config = coverage_policy(project)?;
-    coverage_with_config(project, pair, &config)
+    coverage_with_config(project, knowledge, &config)
 }
 
-/// Computes subject coverage of `pair` on its current version using an explicit [`CoveragePolicy`].
+/// Computes subject coverage of `knowledge` on its current version using an explicit [`CoveragePolicy`].
 pub fn coverage_with_config(
     project: &Project,
-    pair: &Pair,
+    knowledge: &Knowledge,
     config: &CoveragePolicy,
 ) -> Result<CoverageReport> {
     let inspect = project.inspect();
-    let version = inspect.subject(&pair.id, RefVersion::Current)?;
+    let version = inspect.subject(&knowledge.id, RefVersion::Current)?;
     let text = version.text(None).map_err(|error| {
-        let message = format!("`{}`: {error}", pair.id);
-        if matches!(error, Error::NonTextSubject(_)) || pair.subject_path.is_dir() {
+        let message = format!("`{}`: {error}", knowledge.id);
+        if matches!(error, Error::NonTextSubject(_)) || knowledge.subject_path.is_dir() {
             Error::NonTextSubject(message)
         } else {
             Error::Invalid(message)
         }
     })?;
-    let working_differs = pair.file.origin() == KnowledgeOrigin::Generated
-        && !version.matches_path(&pair.subject_path);
-    let evals = claim_selections(&inspect, pair);
+    let working_differs = knowledge.definition.origin() == KnowledgeOrigin::Generated
+        && !version.matches_path(&knowledge.subject_path);
+    let evals = claim_selections(&inspect, knowledge);
 
     let mut spans: Vec<(Span, LineStatus, String)> = Vec::new();
     for eval in &evals {
@@ -196,7 +196,10 @@ pub fn coverage_with_config(
             ));
         }
     }
-    let cov = crate::line_coverage::LineCoverage::new(&text, spans.iter().map(|(s, st, _)| (s.clone(), *st)));
+    let cov = crate::line_coverage::LineCoverage::new(
+        &text,
+        spans.iter().map(|(s, st, _)| (s.clone(), *st)),
+    );
     let mut lines = Vec::new();
     let mut counts = CoverageCounts::default();
     for line in cov.lines() {
@@ -243,8 +246,8 @@ pub fn coverage_with_config(
         let selected = counted(&blank, &span.lines);
         if config.is_broad(selected, counted_total) {
             broad.push(BroadRange {
-                claim: format!("{}#{}", pair.id, eval.status.id),
-                target: pair.id.clone(),
+                claim: format!("{}#{}", knowledge.id, eval.status.id),
+                target: knowledge.id.clone(),
                 path: None,
                 lines: (*span.lines.start(), *span.lines.end()),
                 selected,
@@ -267,9 +270,9 @@ pub fn coverage_with_config(
     Ok(CoverageReport {
         narrow_ratio: share(n_matched, total),
         broad,
-        id: pair.id.clone(),
-        content: pair.file.origin(),
-        subject: pair.subject_rel.clone(),
+        id: knowledge.id.clone(),
+        content: knowledge.definition.origin(),
+        subject: knowledge.subject_rel.clone(),
         snapshot: version.snapshot().to_string(),
         working_differs,
         ratio: share(counts.matched, total),
@@ -404,7 +407,7 @@ pub struct SkippedFile {
     pub claims: Vec<String>,
 }
 
-/// Usage coverage of one pair: how much of its current version citing entries select.
+/// Usage coverage of one subject: how much of its current version citing entries select.
 #[derive(Debug, Clone, Serialize)]
 pub struct UsageReport {
     /// Evidence id.
@@ -451,15 +454,19 @@ struct Use {
     claim: String,
 }
 
-/// Every reference of every citation entry of `from` (all pairs when `None`).
-fn collect_uses(project: &Project, inspect: &Inspection<'_>, from: Option<&[&Pair]>) -> Vec<Use> {
+/// Every reference of every citation entry of `from` (all knowledge when `None`).
+fn collect_uses(
+    project: &Project,
+    inspect: &Inspection<'_>,
+    from: Option<&[&Knowledge]>,
+) -> Vec<Use> {
     let mut out = Vec::new();
-    for other in project.pairs() {
+    for other in project.knowledge() {
         if from.is_some_and(|f| !f.iter().any(|p| p.id == other.id)) {
             continue;
         }
         let evals = claim_selections(inspect, other);
-        for (claim, eval) in other.file.citations().into_iter().zip(&evals) {
+        for (claim, eval) in other.definition.citations().into_iter().zip(&evals) {
             let key = claim.key();
             for r in claim.from.refs() {
                 let target = other
@@ -492,21 +499,21 @@ fn use_path_matches(path: Option<&str>, file: Option<&str>) -> bool {
     }
 }
 
-/// Computes usage on the current versions, optionally restricted to citing pairs.
+/// Computes usage on the current versions, optionally restricted to citing knowledge.
 pub fn usage(
     project: &Project,
-    targets: &[(&Pair, Option<String>)],
-    from: Option<&[&Pair]>,
+    targets: &[(&Knowledge, Option<String>)],
+    from: Option<&[&Knowledge]>,
 ) -> Result<Vec<(String, Result<UsageReport>)>> {
     let inspect = project.inspect();
     let config = coverage_policy(project)?;
     let uses = collect_uses(project, &inspect, from);
     Ok(targets
         .iter()
-        .map(|(pair, within)| {
+        .map(|(knowledge, within)| {
             (
-                pair.id.clone(),
-                usage_of(&inspect, pair, within.as_deref(), &uses, &config),
+                knowledge.id.clone(),
+                usage_of(&inspect, knowledge, within.as_deref(), &uses, &config),
             )
         })
         .collect())
@@ -514,17 +521,17 @@ pub fn usage(
 
 fn usage_of(
     inspect: &Inspection<'_>,
-    pair: &Pair,
+    knowledge: &Knowledge,
     within: Option<&str>,
     uses: &[Use],
     config: &CoveragePolicy,
 ) -> Result<UsageReport> {
-    let version = inspect.subject(&pair.id, RefVersion::Current)?;
+    let version = inspect.subject(&knowledge.id, RefVersion::Current)?;
     let current = version.snapshot();
     let within = within
         .map(|w| w.trim_matches('/'))
         .filter(|w| !w.is_empty());
-    let mine: Vec<&Use> = uses.iter().filter(|u| u.target == pair.id).collect();
+    let mine: Vec<&Use> = uses.iter().filter(|u| u.target == knowledge.id).collect();
     let mut other_revision: Vec<String> = mine
         .iter()
         .filter(|u| u.revision.is_some_and(|r| r != current))
@@ -608,7 +615,7 @@ fn usage_of(
             if config.is_broad(selected, file_total) {
                 broad.push(BroadRange {
                     claim: claim.clone(),
-                    target: pair.id.clone(),
+                    target: knowledge.id.clone(),
                     path: file.clone(),
                     lines: (*span.lines.start(), *span.lines.end()),
                     selected,
@@ -677,8 +684,8 @@ fn usage_of(
     unresolved.sort();
     unresolved.dedup();
     Ok(UsageReport {
-        id: pair.id.clone(),
-        subject: pair.subject_rel.clone(),
+        id: knowledge.id.clone(),
+        subject: knowledge.subject_rel.clone(),
         within: within.map(str::to_owned),
         snapshot: current.to_string(),
         ratio: counts.ratio(),

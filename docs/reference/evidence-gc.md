@@ -22,7 +22,8 @@ store. In order, `gc`:
    not match its address is corrupt.
 3. If no object is corrupt and the project is not a bare peer, removes snapshots from the
    local object store that are no longer referenced. A snapshot is kept if it is
-   referenced by a current pair (its subject or pinned versions), by the local history of
+   referenced by current knowledge (its subject, its pinned versions, the previous subject
+   its command reads, or the input snapshot its definition was rendered from), by the local history of
    this worktree, by an assessment record, or by a recorded version whose subject is held
    only locally. Records and shared objects are never removed.
 4. Writes the list of corrupt objects to `.evidence/distributed/local/gc.json`, replacing

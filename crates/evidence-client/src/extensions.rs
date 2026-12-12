@@ -39,13 +39,16 @@ impl<E: Extension> Extension for SharedExtension<E> {
     type Response = E::Response;
     type Error = E::Error;
 
-    fn call(&self, directory: &Path, request: Self::Request) -> Result<Self::Response, Self::Error> {
+    fn call(
+        &self,
+        directory: &Path,
+        request: Self::Request,
+    ) -> Result<Self::Response, Self::Error> {
         self.0.call(directory, request)
     }
 }
 
-type NamedHandler<Q, R, F> =
-    Box<dyn Extension<Request = Q, Response = R, Error = F> + Send + Sync>;
+type NamedHandler<Q, R, F> = Box<dyn Extension<Request = Q, Response = R, Error = F> + Send + Sync>;
 
 struct RegisteredEntry {
     typed: Arc<dyn Any + Send + Sync>,

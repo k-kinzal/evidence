@@ -5,48 +5,48 @@ visibility = "public"
 
 [[evidence]]
 id = "client-and-project"
-at = "lines:25-76"
-from = ["spec.interfaces#heading:## The Rust Client", "code.evidence.project#lines:51-84"]
-note = "The client stores a directory and a private registry, re-exports Core, and opens a project on demand. A status inspection can open a project even when configuration is invalid."
+at = "lines:27-149"
+from = ["spec.interfaces#heading:## The Rust Client", "code.evidence.project#lines:51-106"]
+note = "The client stores a directory, a private extension registry, and the item readers given to templates, and opens a project on demand for each call. A snapshot of knowledge, branches, and configuration, statuses, and downstream lookups open the project even when configuration is invalid."
 
 [[evidence]]
 id = "initialize-and-clone"
-at = "lines:138-155"
+at = "lines:151-168"
 from = [
   "spec.interfaces#heading:## The Rust Client",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.project#lines:86-95",
-  "code.evidence.distributed.mod#lines:88-151",
+  "code.evidence.project#lines:108-117",
+  "code.evidence.distributed.mod#lines:88-161",
 ]
 note = "Initialize a worktree or bare peer or clone a peer relative to the client directory."
 
 [[evidence]]
 id = "status"
-at = "lines:157-189"
+at = "lines:170-202"
 from = [
   "spec.interfaces#heading:## The Rust Client",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.project#lines:204-207",
-  "code.evidence.project#lines:363-382",
-  "code.evidence.project#lines:440-443",
+  "code.evidence.project#lines:255-263",
+  "code.evidence.project#lines:409-413",
+  "code.evidence.project#lines:486-489",
 ]
-note = "Collect pairs needing attention, validation and configuration diagnostics, interrupted adoptions, and Ledger notices."
+note = "Collect knowledge needing attention, validation and configuration diagnostics, interrupted adoptions, and Ledger notices."
 
 [[evidence]]
 id = "status-report"
-at = "lines:359-370"
+at = "lines:377-388"
 from = ["spec.interfaces#heading:## The Rust Client", "spec.interfaces#heading:### Output"]
 note = "Expose the status report as typed data with the fields used by the CLI JSON output."
 
 [[evidence]]
 id = "doctests"
-at = "lines:372-374"
+at = "lines:390-392"
 from = "spec.interfaces#heading:## The Rust Client"
 note = "Compile the client README integration examples as doctests."
 
 [[evidence]]
 id = "operations"
-at = "lines:191-356"
+at = "lines:204-374"
 from = "spec.interfaces#heading:## The Rust Client"
 note = "Typed methods for updating, pinning, reproducing, synchronizing, branching, inspecting, and configuring a project; each opens the project for the call."
 

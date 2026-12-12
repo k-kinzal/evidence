@@ -2,7 +2,7 @@
 use std::path::Path;
 
 use evidence::format::{
-    KnowledgeOrigin, EVID_SCHEMA_URL, Format, FromRefs, RefVersion, Selector, Severity, evid_path,
+    EVID_SCHEMA_URL, Format, FromRefs, KnowledgeOrigin, RefVersion, Selector, Severity, evid_path,
     parse, render, subject_path,
 };
 
@@ -19,9 +19,24 @@ fn parses_every_shape() {
             "generated",
             Some("jq"),
         ),
-        ("derived.json.evid", KnowledgeOrigin::Generated, "generated", None),
-        ("authored.md.evid", KnowledgeOrigin::Written, "written", None),
-        ("generated.md.evid", KnowledgeOrigin::Generated, "generated", None),
+        (
+            "derived.json.evid",
+            KnowledgeOrigin::Generated,
+            "generated",
+            None,
+        ),
+        (
+            "authored.md.evid",
+            KnowledgeOrigin::Written,
+            "written",
+            None,
+        ),
+        (
+            "generated.md.evid",
+            KnowledgeOrigin::Generated,
+            "generated",
+            None,
+        ),
     ] {
         let parsed = parse(&fixture(name), Path::new(name));
         assert!(
@@ -330,9 +345,38 @@ fn published_schemas_have_ids_and_strip_nulls() {
         config["$id"],
         "https://evidence-cli.github.io/schemas/config.schema.json"
     );
-    assert_eq!(evid["properties"]["$schema"]["const"], EVID_SCHEMA_URL);
-    assert!(evid["properties"]["meta"].is_object());
+    let definition = &evid["$defs"]["Definition"];
+    assert_eq!(
+        definition["properties"]["$schema"]["const"],
+        EVID_SCHEMA_URL
+    );
+    assert!(definition["properties"]["meta"].is_object());
     assert!(config["properties"]["store"].is_object());
+}
+
+#[test]
+fn the_published_schema_accepts_placeholders_only_in_templates() {
+    let validator = jsonschema::validator_for(&evidence::format::evid_schema()).unwrap();
+    let template = serde_json::json!({
+        "$schema": EVID_SCHEMA_URL,
+        "id": "repo.${/name}",
+        "subject": "repos/${/name}",
+        "format": "${/format}",
+        "visibility": "${/visibility}",
+        "each": { "from": "./repos.json", "key": "/name" },
+        "evidence": { "by": "clone" },
+        "commands": { "clone": { "run": ["git", "clone", "${/url}", "{output}"], "stdout": "${/capture}" } },
+    });
+    assert!(validator.is_valid(&template));
+    let mut definition = template.clone();
+    definition.as_object_mut().unwrap().remove("each");
+    assert!(!validator.is_valid(&definition));
+    let mut unknown = template.clone();
+    unknown["each"]["unknown"] = serde_json::json!(true);
+    assert!(!validator.is_valid(&unknown));
+    let mut no_subject = template;
+    no_subject.as_object_mut().unwrap().remove("subject");
+    assert!(!validator.is_valid(&no_subject));
 }
 
 #[test]

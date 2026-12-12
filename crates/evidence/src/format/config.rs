@@ -54,7 +54,7 @@ pub struct UserConfig {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ExecutionConfig {
-    /// Maximum number of pairs updated in parallel. Defaults to the number of CPUs.
+    /// Maximum number of subjects updated in parallel. Defaults to the number of CPUs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub jobs: Option<usize>,
     /// Default timeout of a single command (e.g. `10m`).

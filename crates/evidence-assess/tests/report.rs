@@ -40,7 +40,7 @@ fn coverage_follows_the_pipeline_update_and_pin() {
         "locator: {evid}"
     );
     let project = fx.project();
-    let raw = project.pair("raw").unwrap().state();
+    let raw = project.get("raw").unwrap().state();
     assert!(raw.content.is_some());
     assert_eq!(raw.runs["fetch"].locator["path"], "upstream/vulns.json");
     assert_eq!(
@@ -61,7 +61,7 @@ fn coverage_follows_the_pipeline_update_and_pin() {
     fx.pin(&["triage"]);
     assert_eq!(fx.currency("triage"), Currency::Ok);
     let p = fx.project();
-    let cov = coverage(&p, p.pair("triage").unwrap()).unwrap();
+    let cov = coverage(&p, p.get("triage").unwrap()).unwrap();
     assert_eq!(cov.counts.matched, 2, "{:?}", cov.segments);
     assert_eq!(cov.counts.uncovered, 4);
     assert_eq!(cov.counts.total(), 6);
@@ -95,14 +95,14 @@ fn coverage_follows_the_pipeline_update_and_pin() {
     );
     assert_eq!(report.affected, vec!["triage".to_owned()]);
     let p = fx.project();
-    let st = p.status(p.pair("triage").unwrap());
+    let st = p.status(p.get("triage").unwrap());
     assert_eq!(st.currency, Currency::Stale);
     assert_eq!(st.currency.to_string(), "stale");
     let findings = st.claims.iter().find(|c| c.id == "findings").unwrap();
     assert_eq!(findings.state, ClaimState::Stale);
     assert_eq!(findings.state.to_string(), "stale");
     assert_eq!(findings.reasons[0].code, "reference-changed");
-    let stale = coverage(&p, p.pair("triage").unwrap()).unwrap();
+    let stale = coverage(&p, p.get("triage").unwrap()).unwrap();
     assert_eq!(stale.lines[4].as_str(), "stale");
     assert_eq!(stale.counts.stale, 2);
     assert_eq!(stale.counts.total(), 6);
@@ -154,7 +154,7 @@ from = "anchors#lines:1"
     fx.pin(&["report"]);
     let coverage = || {
         let project = fx.project();
-        coverage(&project, project.pair("report").unwrap()).unwrap()
+        coverage(&project, project.get("report").unwrap()).unwrap()
     };
     let report = coverage();
     assert_eq!(report.counts.total(), 8);

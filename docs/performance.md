@@ -5,7 +5,7 @@ Run the optimized benchmark from the repository root. The Core workload requires
 
 ```sh
 cargo bench --locked -p evidence --bench core-ledger
-cargo bench --locked -p evidence --bench core-ledger -- --pairs 512 --versions 128 --samples 15
+cargo bench --locked -p evidence --bench core-ledger -- --knowledge 512 --versions 128 --samples 15
 cargo bench --locked -p evidence --bench core-ledger -- --filter ledger.history
 cargo bench --locked -p evidence --bench core-ledger -- --project . --target agents
 ```
@@ -19,11 +19,11 @@ cargo bench --locked -p evidence --bench core-ledger -- --project . --target age
 | `core.update.*`, `core.pin`, `core.verify`, `core.clone.local` | Plan, update an already current project, propagate a changed source through a real production and adoption, pin a report, verify the store, and clone into an empty directory from a filesystem peer. |
 | `ledger.history.*` | Load and verify records, find branch heads, fetch into an empty ledger, and fetch again with the same records and receipts. For every eight reports, there is one record history with `--versions` versions. |
 | `ledger.objects.*`, `ledger.journal.adopt` | Read and verify a plaintext or encrypted 9 MiB blob, store a duplicate, copy a multi-chunk shared object, and adopt 32 staged files atomically. |
-| `project.*` | Run the Core read workloads against an existing project. Use `--target` to choose which pair to use for usage and downstream. These cases only read project data. |
+| `project.*` | Run the Core read workloads against an existing project. Use `--target` to choose which piece of knowledge to use for usage and downstream. These cases only read project data. |
 
 The synthetic cases use disposable directories. The defaults are 256 reports, 64 versions per
 history, and nine measured samples per case. The benchmark writes CSV to stdout. Each row records
-the case, number of input pairs, claims, records, files, or bytes, sample number,
+the case, number of input pieces of knowledge, claims, records, files, or bytes, sample number,
 and elapsed wall-clock nanoseconds. Fixture creation and cleanup are outside the timed interval.
 Each case has one unreported warm-up, so the readings represent a warm OS cache. Cases that need
 a new destination still make a fresh one for every sample.
@@ -31,12 +31,12 @@ a new destination still make a fresh one for every sample.
 ## Comparing Revisions
 
 Run the same command on both revisions on the same machine and filesystem. For real-project
-reads, use the same project snapshot for both binaries and prefer a pair with many dependents.
-Keep configuration and parallelism fixed. Set `EVIDENCE_CONFIG_DIR` to an empty directory to
-exclude your global configuration when benchmarking fixtures and unset other Evidence config
-overrides. Benchmark against a trusted checkout with ordinary project configuration. Compare
-medians and inspect the individual samples for variance. The elapsed times include filesystem
-and subprocess latency where the operation uses them.
+reads, use the same project snapshot for both binaries and prefer knowledge with many
+dependents. Keep configuration and parallelism fixed. Set `EVIDENCE_CONFIG_DIR` to an empty
+directory to exclude your global configuration when benchmarking fixtures and unset other
+Evidence config overrides. Benchmark against a trusted checkout with ordinary project
+configuration. Compare medians and inspect the individual samples for variance. The elapsed
+times include filesystem and subprocess latency where the operation uses them.
 
 For profiling, first build with `cargo bench --locked -p evidence --bench core-ledger --no-run`.
 Run the executable printed by Cargo with a case filter and enough samples to capture repeated

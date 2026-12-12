@@ -5,37 +5,43 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-6"
+at = "lines:1-9"
 from = ["spec.interfaces#heading:## Validation", "spec.overview#heading:## Components"]
-note = "The JSON Schemas of the evidence file and configuration formats and their identifiers."
+note = "The JSON Schemas of the evidence file and configuration formats."
+
+[[evidence]]
+id = "schema-ids"
+at = "lines:11-33"
+from = ["spec.interfaces#heading:## Validation", "spec.interfaces#heading:### Keys by Concept"]
+note = "Shared schemas of content IDs (`sha256:` and 64 lowercase hex characters) and UTC timestamps, and the `$id` of the evidence file and configuration schemas."
 
 [[evidence]]
 id = "evid-schema"
-at = "lines:32-40"
+at = "lines:35-178"
 from = "spec.interfaces#heading:## Validation"
-note = "The schema of evidence files, generated from the definition type with the format version fixed to the `$schema` URL."
+note = "The schema of evidence files, generated from the definition type with the format version fixed to the `$schema` URL: a document with `each` is checked as a template that requires `$schema`, `each`, and `subject` and accepts a `${/pointer}` placeholder wherever a value is constrained, and any other document as a definition; it also lists the values that do not fit a definition."
 
 [[evidence]]
 id = "generated-schemas"
-at = "lines:32-52"
+at = "lines:35-190"
 from = [
   "spec.interfaces#heading:## Validation",
   "spec.overview#heading:## Components",
   "spec.interfaces#heading:### Strict Validation",
 ]
-note = "Schemas generated from the types the Core reads: a complete definition, with the format version fixed, and configuration."
+note = "Schemas generated from the types the Core reads: evidence files (a definition or a template), with the format version fixed, and configuration."
 
 [[evidence]]
 id = "strip-null"
-at = "lines:54-97"
+at = "lines:192-235"
 from = "spec.interfaces#heading:## Validation"
 note = "Removes `null` alternatives, which TOML cannot express, so validators report errors at the offending field."
 
 [[evidence]]
 id = "test-strip-null"
-at = "lines:99-136"
-from = ["spec.interfaces#heading:## Validation", "code.evidence.format.schema#lines:54-97"]
-note = "Tests that optional alternatives are normalized and that the result still accepts and rejects the right values."
+at = "lines:237-274"
+from = ["spec.interfaces#heading:## Validation", "code.evidence.format.schema#lines:192-235"]
+note = "Tests that optional alternatives are normalized, that the definition schema fixes `$schema` to the format URL, and that the configuration schema is generated."
 
 [meta]
 title = "crates/evidence/src/format/schema.rs"

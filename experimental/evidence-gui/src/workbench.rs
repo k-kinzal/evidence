@@ -1,6 +1,9 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use crate::input::TextInput;
+use crate::model::{self, Detail, Excerpt, Operation, ReportDetail, Tab, Workspace};
+use crate::theme::*;
 use anyhow::Result;
 use evidence_client::{Client, Error, Relation};
 use evidence_graph::GraphReport;
@@ -8,9 +11,6 @@ use gpui::{
     App, ClipboardItem, Context, Entity, FocusHandle, Focusable, KeyBinding, PathPromptOptions,
     Pixels, Render, ScrollHandle, Window, actions, div, point, prelude::*, px, rgb,
 };
-use crate::input::TextInput;
-use crate::model::{self, Detail, Excerpt, Operation, ReportDetail, Tab, Workspace};
-use crate::theme::*;
 
 actions!(
     workbench,
@@ -293,7 +293,7 @@ impl Workbench {
                         if !view.selected.as_ref().is_some_and(|id| {
                             workspace.is_known(id) || same && view.tab == Tab::History
                         }) {
-                            view.selected = workspace.initial_pair();
+                            view.selected = workspace.initial_knowledge();
                         }
                         let root = workspace.root.clone();
                         view.workspace = Some(workspace);
@@ -369,11 +369,11 @@ impl Workbench {
             move |root| {
                 let downstream = Client::new(root).downstream(&id)?;
                 if downstream.is_empty() {
-                    return Ok("No downstream pairs follow the current version.".into());
+                    return Ok("No downstream knowledge follows the current version.".into());
                 }
                 Ok(downstream
                     .into_iter()
-                    .map(|pair| format!("{}  {}", pair.id, pair.subject_rel))
+                    .map(|knowledge| format!("{}  {}", knowledge.id, knowledge.subject_rel))
                     .collect::<Vec<_>>()
                     .join("\n"))
             },
@@ -471,7 +471,7 @@ impl Workbench {
 
     fn detail_key(&self) -> &'static str {
         match self.tab {
-            Tab::Overview | Tab::Claims => "pair",
+            Tab::Overview | Tab::Claims => "knowledge",
             Tab::History if self.all_branches => "all-history",
             tab => tab.label(),
         }
@@ -506,8 +506,10 @@ impl Workbench {
         let all_branches = self.all_branches;
         self.detail_epoch += 1;
         let epoch = self.detail_epoch;
-        let task = cx
-            .background_spawn(async move { model::inspect_pair(&root, &id, tab, all_branches) });
+        let task =
+            cx.background_spawn(
+                async move { model::inspect_knowledge(&root, &id, tab, all_branches) },
+            );
         cx.spawn(async move |this, cx| {
             let detail = task.await;
             let _ = this.update(cx, |view, cx| {

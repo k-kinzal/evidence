@@ -11,11 +11,11 @@ use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::format::{ObjectId, RefVersion, Selector};
-use crate::state::SnapshotStorage;
 use crate::layout::Layout;
 use crate::snapshot::Resolver;
+use crate::state::SnapshotStorage;
 use crate::workspace::Workspace;
-use crate::{Error, Pair, Result};
+use crate::{Error, Knowledge, Result};
 
 /// The identity and storage class of an input version.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -130,11 +130,7 @@ pub(crate) fn retention_roots(
         .map(SnapshotRef::root)
 }
 
-pub(crate) fn records(
-    layout: &Layout,
-    owner: &str,
-    namespace: &str,
-) -> Result<Vec<DerivedRecord>> {
+pub(crate) fn records(layout: &Layout, owner: &str, namespace: &str) -> Result<Vec<DerivedRecord>> {
     let mut results = Vec::new();
     let mut seen = BTreeSet::new();
     let store = layout.store()?;
@@ -200,14 +196,14 @@ pub(crate) type NamespacedLinks = BTreeMap<String, ObjectLinks>;
 pub(crate) fn publish(
     layout: &Layout,
     index: &[DerivedEntry],
-    pair: &Pair,
+    knowledge: &Knowledge,
     mut known: impl FnMut(&str, ObjectId) -> Result<bool>,
     objects: &evidence_ledger::SharedObjects,
 ) -> Result<NamespacedLinks> {
     let mut links = NamespacedLinks::new();
     let mut store = None;
     for entry in index.iter().filter(|entry| {
-        entry.object.storage == Some(SnapshotStorage::Plain) && entry.owners.contains(&pair.id)
+        entry.object.storage == Some(SnapshotStorage::Plain) && entry.owners.contains(&knowledge.id)
     }) {
         let id = entry.object.snapshot;
         if known(&entry.namespace, id)? {
@@ -265,25 +261,25 @@ pub struct RecordTransaction<'a> {
 }
 
 impl RecordTransaction<'_> {
-    /// Pairs in the locked worktree.
-    pub fn pairs(&self) -> &[Pair] {
-        self.ws.pairs()
+    /// Knowledge in the locked worktree.
+    pub fn knowledge(&self) -> &[Knowledge] {
+        self.ws.knowledge()
     }
 
-    /// The pair with this ID in the locked worktree.
-    pub fn pair(&self, id: &str) -> Option<&Pair> {
+    /// The knowledge with this ID in the locked worktree.
+    pub fn get(&self, id: &str) -> Option<&Knowledge> {
         self.ws.get(id)
     }
 
     /// Resolves and freezes the present version of `evidence` (file or directory) in the store.
     pub fn freeze_subject(&self, evidence: &str) -> Result<SnapshotRef> {
         let resolver = Resolver::new(self.ws);
-        let pair = self
+        let knowledge = self
             .ws
             .get(evidence)
             .ok_or_else(|| Error::NotFound(evidence.to_owned()))?;
         let resolved = resolver
-            .current(pair)
+            .current(knowledge)
             .map_err(|e| Error::Invalid(format!("{evidence}: {e}")))?;
         let frozen = resolver.keep(&resolved)?;
         Ok(SnapshotRef {
@@ -300,7 +296,7 @@ impl RecordTransaction<'_> {
         owner: &str,
         mut inputs: Vec<SnapshotRef>,
     ) -> Result<()> {
-        if !crate::format::document::valid_id(namespace) || self.pair(owner).is_none() {
+        if !crate::format::document::valid_id(namespace) || self.get(owner).is_none() {
             return Err(Error::Invalid(
                 "retaining snapshots requires a valid namespace and known owner".into(),
             ));
@@ -337,12 +333,12 @@ impl RecordTransaction<'_> {
         select: Option<&Selector>,
     ) -> Result<(SelectedSpan, String)> {
         let resolver = Resolver::new(self.ws);
-        let pair = self.ws.get(evidence);
+        let knowledge = self.ws.get(evidence);
         let resolved = match revision {
             RefVersion::Current => {
-                resolver.current(pair.ok_or_else(|| Error::NotFound(evidence.to_owned()))?)
+                resolver.current(knowledge.ok_or_else(|| Error::NotFound(evidence.to_owned()))?)
             }
-            RefVersion::Revision(id) => resolver.fixed(pair, id),
+            RefVersion::Revision(id) => resolver.fixed(knowledge, id),
         }
         .map_err(|e| Error::Invalid(format!("{evidence}: {e}")))?;
         let frozen = resolver.keep(&resolved)?;
@@ -403,9 +399,10 @@ impl RecordTransaction<'_> {
             _ => {}
         }
         if self
-            .pairs()
+            .knowledge()
             .iter()
-            .any(|pair| path == pair.subject_path || path == pair.evid_path)
+            .any(|knowledge| path == knowledge.subject_path || path == knowledge.evid_path)
+            || self.ws.templates().iter().any(|t| path == t.path)
         {
             return Err(Error::Invalid(format!(
                 "{} is already an Evidence subject or definition",
@@ -455,7 +452,7 @@ impl RecordTransaction<'_> {
     ) -> Result<SnapshotRef> {
         let owners: Option<BTreeSet<_>> = owners
             .into_iter()
-            .map(|id| self.pair(&id).map(|pair| pair.id.clone()))
+            .map(|id| self.get(&id).map(|knowledge| knowledge.id.clone()))
             .collect();
         let Some(owners) = owners.filter(|owners| {
             crate::format::document::valid_id(namespace) && !owners.is_empty() && !inputs.is_empty()
@@ -540,19 +537,22 @@ pub(crate) fn transact<T>(
             let staged = layout.staging(&mut tx)?;
             let mut work = crate::history::Worktree::open(&staged)?;
             let mut locks = crate::adoption::AdoptedSubjects::load(layout)?;
-            // Adopt the rule identities in the same transaction as their new members.
+            // Record new derived definitions together with the templates and inputs that
+            // rendered them, so their identities are adopted in the same transaction.
             let mut sources: Vec<_> = owners.iter().cloned().collect();
             while let Some(id) = sources.pop() {
-                if let Some(origin) = ws.get(&id).and_then(|p| p.derivation.as_ref())
-                    && owners.insert(origin.rule.clone())
-                {
-                    sources.push(origin.rule.clone());
+                if let Some(origin) = ws.get(&id).and_then(|p| p.derivation()) {
+                    owners.insert(origin.template.clone());
+                    if owners.insert(origin.input.clone()) {
+                        sources.push(origin.input.clone());
+                    }
                 }
             }
             let skip = ws
-                .pairs()
+                .knowledge()
                 .iter()
                 .map(|p| p.id.clone())
+                .chain(ws.templates().iter().map(|t| t.id.clone()))
                 .chain(work.current_heads().into_keys())
                 .filter(|id| !owners.contains(id))
                 .collect();

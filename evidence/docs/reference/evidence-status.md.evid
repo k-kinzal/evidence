@@ -26,23 +26,23 @@ id = "description"
 at = "heading:## Description"
 from = [
   "spec.freshness#heading:## The State of a Claim",
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.interfaces#heading:### Commands",
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:## Atomicity",
-  "code.evidence-cli.commands#lines:361-404",
-  "code.evidence-cli.commands#lines:373-392",
-  "code.evidence-cli.commands#lines:396-403",
-  "code.evidence.status#lines:25-69",
-  "code.evidence.status#lines:105-139",
-  "code.evidence.distributed.worktree#lines:1701-1745",
-  "code.evidence.distributed.worktree#lines:1719-1760",
-  "test.evidence-cli.cli#lines:282-296",
-  "test.evidence-cli.cli#lines:298-346",
-  "test.evidence-cli.cli#lines:776-832",
+  "code.evidence-cli.commands#lines:372-415",
+  "code.evidence-cli.commands#lines:384-403",
+  "code.evidence-cli.commands#lines:407-414",
+  "code.evidence.status#lines:23-67",
+  "code.evidence.status#lines:103-137",
+  "code.evidence.distributed.worktree#lines:1874-1918",
+  "code.evidence.distributed.worktree#lines:1892-1933",
+  "test.evidence-cli.cli#lines:285-299",
+  "test.evidence-cli.cli#lines:301-349",
+  "test.evidence-cli.cli#lines:779-834",
 ]
-note = "`status` is read-only and prints, in order, the pairs not `ok` with their reasons and claim reasons, the diagnostics, the Ledger notices (`conflict`, `local-only`, `corrupt-object`), and pending adoptions, with the pair and claim states of the freshness chapter, as the CLI's status and the Core's state code implement and the status and read-only tests verify."
+note = "`status` is read-only and prints, in order, the knowledge not `ok` with their reasons and claim reasons, the diagnostics, the Ledger notices (`conflict`, `local-only`, `corrupt-object`), and pending adoptions, with the knowledge and claim states of the freshness chapter, as the CLI's status and the Core's state code implement and the status and read-only tests verify."
 
 [[evidence]]
 id = "options"
@@ -61,10 +61,10 @@ from = [
   "spec.interfaces#heading:### Strict Validation",
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.ledger#heading:### Branches",
-  "code.evidence.project#lines:69-84",
-  "code.evidence.workspace#lines:158-234",
-  "code.evidence.distributed.worktree#lines:487-502",
-  "test.evidence-cli.cli#lines:298-346",
+  "code.evidence.project#lines:82-106",
+  "code.evidence.workspace#lines:249-342",
+  "code.evidence.distributed.worktree#lines:495-510",
+  "test.evidence-cli.cli#lines:301-349",
 ]
 note = "An invalid layer becomes a `config` diagnostic, `discovery.ignore` limits discovery, and `branch.NAME.remote` restricts the heads that decide a conflict, as the status-opening, discovery, and branch-remote code show and the status test verifies."
 
@@ -73,24 +73,24 @@ id = "output"
 at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:361-404",
-  "code.evidence.status#lines:71-103",
-  "code.evidence.status#lines:141-176",
-  "code.evidence.status#lines:178-225",
-  "code.evidence.status#lines:242-278",
-  "test.evidence-cli.cli#lines:298-346",
-  "test.evidence-cli.distributed#lines:1474-1530",
+  "code.evidence-cli.commands#lines:372-415",
+  "code.evidence.status#lines:69-101",
+  "code.evidence.status#lines:139-174",
+  "code.evidence.status#lines:176-223",
+  "code.evidence.status#lines:240-279",
+  "test.evidence-cli.cli#lines:301-349",
+  "test.evidence-cli.distributed#lines:1476-1532",
 ]
-note = "The `status` envelope holds `pairs`, `diagnostics`, `pending_adoptions`, and `distributed`, with the pair, claim, and reason fields of the Core's status types, as the Output section shows and the status tests read."
+note = "The `status` envelope holds `knowledge`, `diagnostics`, `pending_adoptions`, and `distributed`, with the knowledge, claim, and reason fields of the Core's status types, as the Output section shows and the status tests read."
 
 [[evidence]]
 id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:396-403",
-  "test.evidence-cli.cli#lines:448-458",
-  "test.evidence-cli.cli#lines:298-346",
+  "code.evidence-cli.commands#lines:407-414",
+  "test.evidence-cli.cli#lines:451-461",
+  "test.evidence-cli.cli#lines:301-349",
 ]
 note = "`status` exits 0 whenever its inspection completes and 2 outside a project, as the exit status section, the CLI's status, and the outside-a-project test show."
 
@@ -99,26 +99,26 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.freshness#heading:## The State of a Claim",
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:361-404",
-  "code.evidence.status#lines:419-494",
-  "code.evidence.status#lines:707-743",
-  "code.evidence.status#lines:757-789",
-  "code.evidence.distributed.worktree#lines:1604-1646",
-  "code.evidence.distributed.worktree#lines:1719-1760",
-  "test.evidence-cli.cli#lines:298-346",
-  "test.evidence-cli.cli#lines:460-508",
-  "test.evidence-cli.distributed#lines:308-382",
-  "test.evidence-cli.distributed#lines:1140-1194",
+  "code.evidence-cli.commands#lines:372-415",
+  "code.evidence.status#lines:450-551",
+  "code.evidence.status#lines:780-831",
+  "code.evidence.status#lines:845-877",
+  "code.evidence.distributed.worktree#lines:1778-1818",
+  "code.evidence.distributed.worktree#lines:1892-1933",
+  "test.evidence-cli.cli#lines:301-349",
+  "test.evidence-cli.cli#lines:463-511",
+  "test.evidence-cli.distributed#lines:309-383",
+  "test.evidence-cli.distributed#lines:1141-1195",
 ]
-note = "The transcripts show a stale citing claim, `local-only` notices, `due`, `broken`, and `modified` pairs with their reasons, `conflict`, and an invalid configuration reported as `error[config]`, all produced by the status and Ledger notice code and checked by the status, update, conflict, and private-snapshot tests."
+note = "The transcripts show a stale citing claim, `local-only` notices, `due`, `broken`, and `modified` knowledge with their reasons, `conflict`, and an invalid configuration reported as `error[config]`, all produced by the status and Ledger notice code and checked by the status, update, conflict, and private-snapshot tests."
 
 [[evidence]]
 id = "see-also"
 at = "heading:## See Also"
 from = [
-  "spec.freshness#heading:## The State of a Pair",
+  "spec.freshness#heading:## The State of Knowledge",
   "doc.reference.evidence-update#lines:1",
   "doc.reference.evidence-resolve#lines:1",
   "doc.reference.evidence-gc#lines:1",

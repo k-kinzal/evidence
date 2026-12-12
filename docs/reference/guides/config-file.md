@@ -155,8 +155,8 @@ Read by every command that creates records: `evidence update` (including `--pin`
 
 ### execution.jobs
 
-Integer, defaults to the number of CPUs. The maximum number of pairs `evidence update` runs
-in parallel; pairs still run in dependency order. `evidence update --jobs N` overrides it
+Integer, defaults to the number of CPUs. The maximum number of pieces of knowledge `evidence update` runs
+in parallel; they still run in dependency order. `evidence update --jobs N` overrides it
 for a single run, and `0` is treated as `1`.
 
 Read by `evidence update` and by `evidence clone`, which runs an update in the new worktree.
@@ -251,7 +251,7 @@ same peer at a different path:
 
 ```sh
 evidence config set --local remote.team.url /mnt/shared/evidence-peer
-evidence config set --local remote.server.url tcp://192.168.10.4:7467
+evidence config set --local remote.server.url tls://192.168.10.4:7467
 ```
 
 See [Working with Peers](../../book/basics/working-with-peers.md) and
@@ -396,7 +396,7 @@ main = ["192.168.10.0/24"]
 ## Files
 
 Extensions may maintain their own configuration files. `evidence wiki init` creates
-`.evidence/wiki.toml`, which `evidence-wiki` reads and which is not part of this schema;
+`.evidence-wiki/wiki.toml`, which `evidence-wiki` reads and which is not part of this schema;
 see [evidence wiki](../evidence-wiki.md).
 
 ## See Also

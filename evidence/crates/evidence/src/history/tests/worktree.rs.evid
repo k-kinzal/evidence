@@ -8,8 +8,8 @@ id = "test-module-header-and-fixtures"
 at = "lines:1-29"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.merge#lines:21-149",
-  "code.evidence.distributed.worktree#lines:476-482",
+  "code.evidence.distributed.merge#lines:21-155",
+  "code.evidence.distributed.worktree#lines:487-493",
 ]
 note = "A fixture definition record and a helper that records a conflict on `title`."
 
@@ -19,8 +19,8 @@ at = "lines:31-69"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:501-539",
-  "code.evidence.distributed.worktree#lines:2551-2581",
+  "code.evidence.distributed.worktree#lines:512-550",
+  "code.evidence.distributed.worktree#lines:2737-2767",
 ]
 note = "A conflict covering more concurrent edits supersedes an earlier one as head, keeps the base, and its resolution becomes the single head; the log of the branch contains every version except the superseded conflict, which only `--all` shows."
 
@@ -36,7 +36,7 @@ at = "lines:146-196"
 from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## History",
-  "code.evidence.distributed.worktree#lines:2528-2589",
+  "code.evidence.distributed.worktree#lines:2714-2775",
 ]
 note = "Version prefixes are scoped to the evidence ID, case-insensitive with or without `sha256:`, refused when ambiguous or not hexadecimal; the default version is refused while concurrent versions exist."
 
@@ -46,8 +46,8 @@ at = "lines:198-242"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence.distributed.worktree#lines:1697-1741",
-  "code.evidence.distributed.worktree#lines:1891-1951",
+  "code.evidence.distributed.worktree#lines:1874-1918",
+  "code.evidence.distributed.worktree#lines:2067-2127",
 ]
 note = "A private hand-written root is reported local-only with its reason, and pushing to the participant's own store sends nothing and changes neither records, view, nor files."
 
@@ -57,8 +57,8 @@ at = "lines:244-550"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Atomicity",
-  "code.evidence.distributed.worktree#lines:541-552",
-  "code.evidence.distributed.mod#lines:176-259",
+  "code.evidence.distributed.worktree#lines:552-563",
+  "code.evidence.distributed.mod#lines:186-269",
 ]
 note = "An invalid remote name fails the update before any version is adopted or any file changes; with a valid remote the update succeeds without a new version."
 
@@ -67,8 +67,8 @@ id = "test-switch-refusals"
 at = "lines:552-614"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.worktree#lines:2022-2087",
-  "code.evidence.distributed.worktree#lines:2229-2342",
+  "code.evidence.distributed.worktree#lines:2205-2270",
+  "code.evidence.distributed.worktree#lines:2413-2528",
 ]
 note = "Switching to a missing branch, a name that belongs to two lines, or a branch with unresolved concurrent versions is refused and leaves the branch, view, and working files unchanged."
 

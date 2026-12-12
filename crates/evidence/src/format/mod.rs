@@ -8,7 +8,7 @@ mod config;
 mod diagnostic;
 pub(crate) mod document;
 mod evid;
-mod schema;
+pub(crate) mod schema;
 pub(crate) mod template;
 
 pub use config::{
@@ -19,10 +19,10 @@ pub use diagnostic::{Diagnostic, Severity};
 pub use document::{Parsed, evid_path, parse, render, subject_path, valid_id};
 pub(crate) use evid::ExecSpec;
 pub use evid::{
-    Command, Definition, DefinitionRule, EVID_SCHEMA_URL, Evidence, EvidenceEntry, EvidenceFile,
-    EvidenceSet, Format, FromRefs, GraphQuery, Ground, Interval, KnowledgeOrigin, LocatorValue,
-    MetaData, RefVersion, Reference, RefreshPolicy, ReproduceCommand, SubjectSchema, VerifyCommand,
-    VisibilityPolicy,
+    Command, Definition, EVID_SCHEMA_URL, Each, Evidence, EvidenceEntry, EvidenceFile, EvidenceSet,
+    Format, FromRefs, GraphQuery, Ground, Interval, KnowledgeOrigin, LocatorValue, MetaData,
+    RefVersion, Reference, RefreshPolicy, ReproduceCommand, SubjectSchema, TemplateDocument,
+    VerifyCommand, VisibilityPolicy,
 };
 pub use evidence_ledger::objects::ObjectId;
 pub use schema::{SnapshotIdSchema, TimestampSchema, config_schema, evid_schema};

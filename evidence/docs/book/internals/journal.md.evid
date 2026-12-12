@@ -31,8 +31,8 @@ from = [
   "spec.ledger#heading:## Atomicity",
   "spec.interfaces#heading:### Output",
   "code.evidence.journal#lines:344-386",
-  "code.evidence.project#lines:363-367",
-  "code.evidence-cli.commands#lines:403-410",
+  "code.evidence.project#lines:409-413",
+  "code.evidence-cli.commands#lines:407-414",
   "test.evidence-cli.cli#lines:779-834",
   "code.evidence.journal#lines:777-821",
 ]
@@ -42,7 +42,7 @@ note = "A transaction stopped after its marker is reported by status as an inter
 id = "interrupted-before-the-commit"
 at = "heading:## Interrupted Before the Commit"
 from = ["spec.ledger#heading:## Atomicity", "test.evidence-cli.cli#lines:779-834"]
-note = "Without the marker nothing is applied, status shows only the ordinary stale pair, and the next update discards the transaction and runs again."
+note = "Without the marker nothing is applied, status shows only the ordinary stale knowledge, and the next update discards the transaction and runs again."
 
 [[evidence]]
 id = "what-this-guarantees"

@@ -83,14 +83,14 @@ The text output has up to four parts, in this order:
    between subject kinds is described in a one-line message.
 3. **Claims.** Claims in the new version whose selected ranges were touched by the subject
    change.
-4. **Pins and acquisitions.** `pin:CLAIM`, `pins (encrypted)`, or `acquisition`.
+4. **Pins and locators.** `pin:CLAIM`, `pins (encrypted)`, or `locator`.
 
 For a conflict, each side is introduced by `side VERSION`: first one `side VERSION` line
 per side with that side's definition changes, then each side's subject diff preceded by
 its own `side VERSION` line.
 
 With `--stat`, only the names are printed: `+KEY`, `-KEY`, `~KEY`, `subject`, `pin:CLAIM`,
-`pins (encrypted)`, and `acquisition`. No output means there are no differences.
+`pins (encrypted)`, and `locator`. No output means there are no differences.
 
 With `--json`, the result key is `diff`, containing `changes` (the `--stat` names),
 `definition` (the definition lines), `subject` (the subject diff as a single string, or
@@ -112,8 +112,8 @@ the evidence file and the subject was updated.
 $ evidence diff notes
 +title
     + "Release notes"
---- a/notes.txt.evid
-+++ b/notes.txt.evid
+--- a/notes.txt
++++ b/notes.txt
 @@ -1,1 +1,2 @@
 -Ship in July.
 +Ship in June.
@@ -130,8 +130,8 @@ Compare two recorded versions from the log.
 
 ```console
 $ evidence diff notes@6dd9ec341de2 notes@f06b436e5323
---- a/notes.txt.evid
-+++ b/notes.txt.evid
+--- a/notes.txt
++++ b/notes.txt
 @@ -1,1 +1,1 @@
 -Ship in June.
 +Ship in May.
@@ -153,15 +153,15 @@ $ evidence diff notes
 side sha256:17694c08cf2d
 side sha256:8e131fb6d685
 side sha256:17694c08cf2d
---- a/notes.txt.evid
-+++ b/notes.txt.evid
+--- a/notes.txt
++++ b/notes.txt
 @@ -1,1 +1,1 @@
 -Ship in May.
 +Ship in July.
 
 side sha256:8e131fb6d685
---- a/notes.txt.evid
-+++ b/notes.txt.evid
+--- a/notes.txt
++++ b/notes.txt
 @@ -1,1 +1,1 @@
 -Ship in May.
 +Ship in August.
@@ -178,7 +178,7 @@ $ evidence --json diff notes
     ],
     "claims": [],
     "definition": [],
-    "subject": "--- a/notes.txt.evid\n+++ b/notes.txt.evid\n@@ -1,1 +1,2 @@\n-Ship in July.\n+Ship in June.\n+Announce in May.\n"
+    "subject": "--- a/notes.txt\n+++ b/notes.txt\n@@ -1,1 +1,2 @@\n-Ship in July.\n+Ship in June.\n+Announce in May.\n"
   },
   "version": 1
 }

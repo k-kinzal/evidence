@@ -26,9 +26,9 @@ from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:10-42",
-  "code.evidence.distributed.mod#lines:156-239",
+  "code.evidence.distributed.mod#lines:186-269",
 ]
-note = "An evidence file is the shared, recorded definition of one subject whose structure travels even when content is encrypted, while configuration is per participant, has no history, and never changes what a pair is, as the interfaces and Ledger chapters define and the evid and config types implement."
+note = "An evidence file is the shared, recorded definition of one subject whose structure travels even when content is encrypted, while configuration is per participant, has no history, and never changes what a piece of knowledge is, as the interfaces and Ledger chapters define and the evid and config types implement."
 
 [[evidence]]
 id = "the-guides"

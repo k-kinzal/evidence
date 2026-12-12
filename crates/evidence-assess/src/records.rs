@@ -3,7 +3,7 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use evidence::Pair;
+use evidence::Knowledge;
 use evidence::format::{ObjectId, Reference, Selector, SnapshotIdSchema, TimestampSchema};
 use jiff::Timestamp;
 use schemars::JsonSchema;
@@ -50,10 +50,10 @@ pub struct AssessmentFile {
 }
 
 impl AssessmentFile {
-    /// Standard sidecar `<subject>.asse` path next to `pair.evid_path`.
+    /// Standard sidecar `<subject>.asse` path next to `knowledge.evid_path`.
     #[must_use]
-    pub fn sidecar_path(pair: &Pair) -> PathBuf {
-        pair.evid_path.with_extension("asse")
+    pub fn sidecar_path(knowledge: &Knowledge) -> PathBuf {
+        knowledge.evid_path.with_extension("asse")
     }
 
     /// Validates structural invariants of this evaluation report.
@@ -126,9 +126,9 @@ impl AssessmentFile {
             .map_err(|e| evidence::Error::Invalid(format!("{}: {e}", path.display())))
     }
 
-    /// Reads the sidecar `<subject>.asse` for `pair` if present.
-    pub fn read_pair(pair: &Pair) -> evidence::Result<Option<Self>> {
-        Self::read(&Self::sidecar_path(pair))
+    /// Reads the sidecar `<subject>.asse` for `knowledge` if present.
+    pub fn read_knowledge(knowledge: &Knowledge) -> evidence::Result<Option<Self>> {
+        Self::read(&Self::sidecar_path(knowledge))
     }
 }
 

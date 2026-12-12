@@ -49,12 +49,12 @@ at = "heading:## Reading the Project"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.output#lines:70-80",
-  "code.evidence.status#lines:240-276",
+  "code.evidence-cli.output#lines:72-82",
+  "code.evidence.status#lines:240-279",
   "manifest.evidence-assess#lines:11-23",
   "manifest.evidence-wiki#lines:21-36",
 ]
-note = "An Extension opens the project from its working directory and can read it through `--json`, whose envelope holds `version` and one payload key, the status pairs carrying `id` and `health`; Rust Extensions use the Core library."
+note = "An Extension opens the project from its working directory and can read it through `--json`, whose envelope holds `version` and one payload key, the status `knowledge` entries carrying `id` and `currency`; Rust Extensions use the Core library."
 
 [[evidence]]
 id = "shell-completion"
@@ -78,7 +78,7 @@ from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:### Output",
   "spec.extensions#heading:## What Makes Something an Extension",
-  "code.evidence-assess.main#lines:95-104",
+  "code.evidence-assess.main#lines:96-105",
   "code.evidence-wiki.main#lines:222-244",
 ]
 note = "The 0/1/2 exit convention and the versioned JSON envelope are those of the built-in commands and bundled Extensions, and changing the record only through the Core is what the Extension contract requires."

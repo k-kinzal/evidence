@@ -1,0 +1,53 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.evidence-template.lib"
+subject = "../../../../crates/evidence-template/src/lib.rs"
+visibility = "public"
+
+[[evidence]]
+id = "crate-docs"
+at = "lines:1-13"
+from = [
+  "spec.model#heading:## Pieces of Knowledge",
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+]
+note = "Template evaluation is pure: it reads keyed items from one immutable input and substitutes them into a copy of the definition, so anyone holding the same input and template obtains the same definitions."
+
+[[evidence]]
+id = "placeholders-and-pointers"
+at = "lines:15-35"
+from = "doc.reference.guides.evid-format#heading:## Templates ([each])"
+note = "Recognizes `${/pointer}` placeholders and checks an RFC 6901 pointer, as Core does for `each.key`."
+
+[[evidence]]
+id = "items"
+at = "lines:37-58"
+from = "doc.reference.guides.evid-format#heading:## Templates ([each])"
+note = "Each item of a JSON array is keyed by the string or integer at `each.key`; integer keys become decimal strings, and rejecting empty or duplicate keys is left to the caller."
+
+[[evidence]]
+id = "render"
+at = "lines:60-85"
+from = "doc.reference.guides.evid-format#heading:## Templates ([each])"
+note = "Substitutes the string, number, or boolean at each placeholder's pointer as text, doubling braces on request, as Core does for command arguments, so that run-time placeholders keep the item's data literal."
+
+[[evidence]]
+id = "probe-and-typing"
+at = "lines:87-145"
+from = "doc.reference.guides.evid-format#heading:## Templates ([each])"
+note = "Erases placeholders to check a template before any item exists, lists the pointers of strings that hold placeholders, and recognizes a string that is exactly one placeholder, which may take the item's own boolean or number."
+
+[[evidence]]
+id = "substitution"
+at = "lines:147-183"
+from = "doc.reference.guides.evid-format#heading:## Templates ([each])"
+note = "Reads a scalar field from the item and inserts it as text; a missing field, a non-scalar field, or an unterminated placeholder is an error."
+
+[[evidence]]
+id = "tests"
+at = "lines:185-236"
+from = "doc.reference.guides.evid-format#heading:## Templates ([each])"
+note = "Unit tests of item keys, text substitution with literal braces, whole placeholders, placeholder paths, and pointer checks."
+
+[meta]
+title = "crates/evidence-template/src/lib.rs"
+tags = ["code"]

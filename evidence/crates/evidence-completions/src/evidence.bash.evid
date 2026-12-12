@@ -5,43 +5,43 @@ visibility = "public"
 
 [[evidence]]
 id = "parse-words"
-at = "lines:1-14"
+at = "lines:1-19"
 from = "spec.extensions.completions"
-note = "Finds the command and the `config` subcommand being completed, skipping options and the values of `-C`, `--directory`, and `--color`."
+note = "Finds the command and the `config` subcommand being completed, skipping options and the values of `-C`, `--directory`, and `--color`; it remembers the directory given with `-C` or `--directory` and ignores the words after `--`."
 
 [[evidence]]
 id = "extension-hook"
-at = "lines:15-20"
+at = "lines:20-25"
 from = ["spec.extensions.completions", "spec.interfaces#heading:## Extensions"]
-note = "A command that `evidence --list-cmds=builtins` does not list is an Extension: `_evidence_NAME` is called if defined, else nothing is offered. Bug: an Extension named `complete`, `complete_lines`, or `complete_paths` would call the script's own helper functions."
+note = "A command that `evidence --list-cmds=builtins` does not list is an Extension: `_evidence_NAME` is called if defined, else nothing is offered."
 
 [[evidence]]
 id = "option-values"
-at = "lines:22-28"
+at = "lines:27-37"
 from = "spec.extensions.completions"
-note = "The values of `-C` and `--directory` are completed as directories, those of `--color` as `auto`, `always`, `never`."
+note = "After `--` every word is completed as a path; otherwise the values of `-C` and `--directory` are completed as directories, those of `--color` as `auto`, `always`, `never`."
 
 [[evidence]]
 id = "ask-the-binary"
-at = "lines:29-36"
+at = "lines:38-44"
 from = ["spec.extensions.completions", "spec.interfaces#heading:## Extensions"]
 note = "Options come from `--completion-helper`, command and `config` subcommand names from `--list-cmds`, and the targets of `init` and `update` are paths."
 
 [[evidence]]
 id = "complete-lines"
-at = "lines:38-45"
-from = ["spec.extensions.completions", "code.evidence-completions.evidence-bash#lines:22-36"]
+at = "lines:47-54"
+from = ["spec.extensions.completions", "code.evidence-completions.evidence-bash#lines:27-44"]
 note = "Adds each line of a command's output that matches the current word to `COMPREPLY`."
 
 [[evidence]]
 id = "complete-paths"
-at = "lines:47-50"
-from = ["spec.extensions.completions", "code.evidence-completions.evidence-bash#lines:22-36"]
-note = "Completes file or directory names."
+at = "lines:56-62"
+from = ["spec.extensions.completions", "code.evidence-completions.evidence-bash#lines:27-44"]
+note = "Completes file or directory names relative to the directory selected with `-C` or `--directory`."
 
 [[evidence]]
 id = "registration"
-at = "lines:52"
+at = "lines:64"
 from = "spec.extensions.completions"
 note = "Registers the completion function for `evidence`."
 

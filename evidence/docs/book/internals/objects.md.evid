@@ -19,8 +19,8 @@ from = [
   "code.evidence-ledger.objects.store#lines:11-48",
   "code.evidence-ledger.objects.store#lines:188-214",
   "code.evidence-ledger.objects.chunks#lines:1-11",
-  "code.evidence.layout#lines:510-513",
-  "code.evidence.replay#lines:304-308",
+  "code.evidence.layout#lines:512-515",
+  "code.evidence.replay#lines:310-314",
 ]
 note = "The local store keeps blobs, trees, and sealed objects for this worktree, the shared plain, replay, and pins stores hold manifests of at most 4 MiB parts for peers and Git, and the identity never depends on the storage."
 
@@ -33,10 +33,10 @@ from = [
   "spec.ledger#heading:## Confidentiality",
   "code.evidence-ledger.objects.store#lines:246-296",
   "code.evidence.plain#lines:18-52",
-  "code.evidence-ledger.shared#lines:497-555",
+  "code.evidence-ledger.shared#lines:494-556",
   "code.evidence.distributed.store#lines:875-880",
-  "code.evidence.layout#lines:419-436",
-  "code.evidence.layout#lines:588-611",
+  "code.evidence.layout#lines:421-449",
+  "code.evidence.layout#lines:590-613",
   "test.evidence-ledger.objects.chunks#lines:14-60",
 ]
 note = "After the first pin the blob sits under its two-digit fan-out uncompressed, the shared manifest and part appear in the plain and exchanged stores, the key is created on the first changing operation, and the Git rules and records are written."
@@ -46,10 +46,10 @@ id = "productions-and-the-lockfile"
 at = "heading:## Production observations and adoptions"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.adoption#lines:34-116",
-  "code.evidence.adoption#lines:223-268",
+  "code.evidence.adoption#lines:34-174",
+  "code.evidence.adoption#lines:236-316",
   "code.evidence.plain#lines:58-64",
-  "test.evidence-cli.cli#lines:1035-1120",
+  "test.evidence-cli.cli#lines:1038-1123",
 ]
 note = "The accepted Ledger record identifies the shared manifest used to restore a public snapshot."
 
@@ -61,8 +61,8 @@ from = [
   "code.evidence-ledger.objects.tree#lines:1-6",
   "code.evidence-ledger.objects.tree#lines:8-50",
   "code.evidence-ledger.objects.tree#lines:97-114",
-  "code.evidence-ledger.objects.store#lines:970-1010",
-  "code.evidence.adoption#lines:34-116",
+  "code.evidence-ledger.objects.store#lines:970-1027",
+  "code.evidence.adoption#lines:34-174",
   "test.evidence-ledger.objects.store#lines:17-52",
   "test.evidence-ledger.objects.store#lines:154-185",
 ]
@@ -76,7 +76,7 @@ from = [
   "code.evidence-ledger.objects.chunks#lines:390-426",
   "code.evidence-ledger.objects.chunks#lines:428-447",
   "test.evidence-ledger.objects.chunks#lines:14-60",
-  "test.evidence-cli.cli#lines:1122-1126",
+  "test.evidence-cli.cli#lines:1125-1129",
 ]
 note = "Shared content is split into 4 MiB parts plus a terminal part listed in order in a manifest recording the whole digest, while the local blob stays whole under the file's identity."
 
@@ -88,10 +88,10 @@ from = [
   "spec.ledger#heading:## Confidentiality",
   "code.evidence-ledger.objects.store#lines:298-336",
   "code.evidence-ledger.objects.cipher#lines:151-159",
-  "code.evidence.layout#lines:454-474",
-  "code.evidence.replay#lines:186-206",
-  "code.evidence.adoption#lines:562-617",
-  "test.evidence.project#lines:489-614",
+  "code.evidence.layout#lines:456-493",
+  "code.evidence.replay#lines:184-204",
+  "code.evidence.adoption#lines:610-665",
+  "test.evidence.project#lines:583-696",
   "test.evidence-ledger.objects.store#lines:499-555",
 ]
 note = "An accepted record refers to the shared representation for its grant. Confidential definitions, pins and observations are protected."
@@ -102,11 +102,11 @@ at = "heading:## Verification and Cleanup"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence-ledger.objects.store#lines:460-471",
+  "code.evidence-ledger.objects.store#lines:455-471",
   "code.evidence-ledger.objects.chunks#lines:253-332",
-  "code.evidence.distributed.inspect#lines:564-594",
+  "code.evidence.distributed.inspect#lines:582-612",
   "test.evidence-ledger.objects.store#lines:297-315",
-  "test.evidence-cli.distributed#lines:1472-1528",
+  "test.evidence-cli.distributed#lines:1476-1532",
 ]
 note = "Objects and parts are checked against their identities on every read, and `evidence gc` verifies the stores and collects unreferenced local objects."
 

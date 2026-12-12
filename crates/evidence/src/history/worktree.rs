@@ -18,7 +18,7 @@ use crate::format::{self, KnowledgeOrigin, document};
 use crate::layout::{DIR, Layout};
 use crate::snapshot::disk_snapshot;
 use crate::state;
-use crate::workspace::{Pair, Workspace};
+use crate::workspace::{Knowledge, Workspace};
 use crate::{Error, Result};
 use evidence_ledger::journal::Transaction;
 
@@ -197,7 +197,7 @@ impl<'a> Worktree<'a> {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn stage_subject(
         &self,
-        pair: &Pair,
+        knowledge: &Knowledge,
         text: &str,
         disk: Option<ObjectId>,
         local: Option<ObjectRef>,
@@ -206,12 +206,16 @@ impl<'a> Worktree<'a> {
         now: Timestamp,
         tx: &mut Transaction,
     ) -> Result<Transition> {
-        let mut record = Record::new(pair.id.clone(), pair.evid_rel.clone(), text.to_owned());
+        let mut record = Record::new(
+            knowledge.id.clone(),
+            knowledge.evid_rel.clone(),
+            text.to_owned(),
+        );
         let parent = self
             .conflicts
-            .get(&pair.id)
+            .get(&knowledge.id)
             .copied()
-            .or_else(|| self.applied(&pair.id));
+            .or_else(|| self.applied(&knowledge.id));
         record.parents.extend(parent);
         record.branch.clone_from(&self.view.current.name);
         record.line.clone_from(&self.view.current.line);
@@ -219,7 +223,7 @@ impl<'a> Worktree<'a> {
         record
             .author
             .clone_from(&self.layout.config().config.user.name);
-        record.derivation.clone_from(&pair.derivation);
+        record.derivation = knowledge.derivation().cloned();
         record.kind = if parent
             .and_then(|h| self.records.get(&h))
             .is_some_and(|r| r.kind == RecordKind::Conflict)
@@ -228,13 +232,13 @@ impl<'a> Worktree<'a> {
         } else {
             kind
         };
-        record.dependencies = pair.dependencies().into_iter().collect();
+        record.dependencies = knowledge.dependencies().into_iter().collect();
         if let Some(replay) = adoption.confidential() {
             record.dependencies.extend(replay.inputs.iter().cloned());
         }
-        record.dependencies.remove(&pair.id);
+        record.dependencies.remove(&knowledge.id);
         record.local_only = Self::local_only(
-            pair,
+            knowledge,
             &adoption,
             local.is_some(),
             self.layout.config().config.store.encryption_enabled(),
@@ -859,10 +863,9 @@ impl<'a> Worktree<'a> {
             .iter()
             .map(|id| (*id, self.records[id].clone()))
             .collect::<Vec<_>>();
-        if candidates
-            .iter()
-            .all(|(_, candidate)| candidate.adoption.confidential() == first.adoption.confidential())
-        {
+        if candidates.iter().all(|(_, candidate)| {
+            candidate.adoption.confidential() == first.adoption.confidential()
+        }) {
             return Ok(DerivedComparison::NotApplicable);
         }
         let ws = Workspace::load(self.layout)?;
@@ -905,13 +908,13 @@ impl<'a> Worktree<'a> {
                     });
                     current.is_some()
                         && self.applied(id) == current
-                        && ws.get(id).is_some_and(|pair| {
-                            let state = pair.state();
+                        && ws.get(id).is_some_and(|knowledge| {
+                            let state = knowledge.state();
                             state.pending.is_none()
                                 && self.view.applied.get(id).is_some_and(|a| {
                                     !a.replacing
                                         && a.disk.is_some()
-                                        && a.disk == disk_snapshot(&pair.subject_path)
+                                        && a.disk == disk_snapshot(&knowledge.subject_path)
                                 })
                         })
                 })
@@ -1122,7 +1125,7 @@ impl<'a> Worktree<'a> {
             return Err(dirty());
         }
         let generated_markers = explicit
-            && existing.is_some_and(|pair| pair.evid_path == next_path)
+            && existing.is_some_and(|knowledge| knowledge.evid_path == next_path)
             && fs::read_to_string(&next_path)
                 .is_ok_and(|s| self.has_conflict_markers(&entry.id, &s));
         let matches_checkout = old.is_none()
@@ -1131,10 +1134,16 @@ impl<'a> Worktree<'a> {
                     && p.definition_text()
                         .is_ok_and(|text| text == entry.definition)
             });
-        if fs::symlink_metadata(&next_path).is_ok_and(|meta| {
-            !meta.is_file()
-                || old_path.as_ref() != Some(&next_path) && !generated_markers && !matches_checkout
-        }) {
+        // A rendered definition is never written: its path names the template that rendered it.
+        let written = entry.derivation.is_none();
+        if written
+            && fs::symlink_metadata(&next_path).is_ok_and(|meta| {
+                !meta.is_file()
+                    || old_path.as_ref() != Some(&next_path)
+                        && !generated_markers
+                        && !matches_checkout
+            })
+        {
             return Err(dirty());
         }
         if let Some(old) = old.filter(|old| !old.deleted)
@@ -1156,7 +1165,8 @@ impl<'a> Worktree<'a> {
                 }
             }
         }
-        if existing.is_some_and(|p| old_path.as_ref() != Some(&p.evid_path))
+        if written
+            && existing.is_some_and(|p| old_path.as_ref() != Some(&p.evid_path))
             && !generated_markers
             && !matches_checkout
         {
@@ -1166,12 +1176,14 @@ impl<'a> Worktree<'a> {
         if !crate::replay::safe_subject(self.layout.root(), &next_subject)
             || next_subject == next_path
             || document::subject_path(&next_subject).is_some()
-            || local.pairs().iter().any(|p| {
+            || local.knowledge().iter().any(|p| {
                 p.id != entry.id
                     && (p.subject_path == next_subject
                         || p.subject_path == next_path
                         || p.evid_path.starts_with(&next_subject)
-                        || p.evid_path == next_path
+                        || entry.derivation.is_none()
+                            && p.derivation().is_none()
+                            && p.evid_path == next_path
                         || next_subject.starts_with(&p.evid_path))
             })
         {
@@ -1404,8 +1416,10 @@ impl<'a> Worktree<'a> {
         let resolver = crate::snapshot::Resolver::new(ws);
         let mut entries = BTreeMap::new();
         let mut candidates = Vec::new();
-        for (rule, expected) in &ws.rule_snapshots {
-            let owner = ws.get(rule).ok_or_else(|| Error::NotFound(rule.clone()))?;
+        for (input, expected) in ws.evaluated.values() {
+            let owner = ws
+                .get(input)
+                .ok_or_else(|| Error::NotFound(input.clone()))?;
             let current = resolver
                 .current(owner)
                 .map_err(|error| Error::Invalid(error.to_string()))?;
@@ -1417,41 +1431,44 @@ impl<'a> Worktree<'a> {
             }
             resolver.keep(&current)?;
         }
-        for pair in ws.pairs() {
-            entries.insert(pair.id.as_str(), subjects.entry(&pair.id));
-            if skip.contains(&pair.id)
-                || !record::portable_path(&pair.evid_rel)
-                || !pair.outside_project
-                    && pair.file.subject.as_ref().is_some_and(|p| {
-                        record::subject_relative(Path::new(&pair.evid_rel), p).is_none()
+        let mut dirty = self.stage_templates(ws, now, skip, tx)?;
+        for knowledge in ws.knowledge() {
+            entries.insert(knowledge.id.as_str(), subjects.entry(&knowledge.id));
+            if skip.contains(&knowledge.id)
+                || !record::portable_path(&knowledge.evid_rel)
+                || !knowledge.outside_project
+                    && knowledge.definition.subject.as_ref().is_some_and(|p| {
+                        record::subject_relative(Path::new(&knowledge.evid_rel), p).is_none()
                     })
-                || !crate::replay::safe_subject(self.layout.root(), &pair.evid_path)
+                || !crate::replay::safe_subject(self.layout.root(), &knowledge.evid_path)
             {
                 continue;
             }
-            let text = pair.definition_text()?;
-            if pair.derivation.is_none()
+            let text = knowledge.definition_text()?;
+            if knowledge.derivation().is_none()
                 && ws
-                    .definition_revisions(pair)
+                    .definition_revisions(knowledge)
                     .any(|(_, hash)| *hash != ObjectId::of(text.as_bytes()))
             {
                 return Err(Error::Conflict(format!(
                     "{} changed since discovery",
-                    pair.evid_rel
+                    knowledge.evid_rel
                 )));
             }
             let head = heads
-                .get(&pair.id)
+                .get(&knowledge.id)
                 .and_then(|versions| match versions.as_slice() {
                     [h] => Some(*h),
                     _ => None,
                 });
-            let old = self.applied(&pair.id).and_then(|h| self.records.get(&h));
+            let old = self
+                .applied(&knowledge.id)
+                .and_then(|h| self.records.get(&h));
             if let Some(record) = head.and_then(|h| self.records.get(&h)) {
                 if old.is_none()
                     && !record.deleted
                     && record.definition == text
-                    && record.path == pair.evid_rel
+                    && record.path == knowledge.evid_rel
                 {
                     continue;
                 }
@@ -1467,37 +1484,43 @@ impl<'a> Worktree<'a> {
                     continue;
                 }
             }
-            let key = pair.id.clone();
+            let key = knowledge.id.clone();
             let mut adoption = subjects.entry(&key);
-            let producer = pair.file.subject_producer();
+            let producer = knowledge.definition.subject_producer();
             let has_reproduce = producer
                 .and_then(|(_, _, cmd)| cmd)
                 .is_some_and(format::Command::has_reproduce);
-            if adoption
-                .located()
-                .is_some_and(|a| !a.matches(producer))
+            if adoption.located().is_some_and(|a| !a.matches(producer))
                 || has_reproduce && adoption.has_snapshot()
             {
-                subjects.stage_state(self.layout, tx, &key, &text, &pair.state(), None, None)?;
+                subjects.stage_state(
+                    self.layout,
+                    tx,
+                    &key,
+                    &text,
+                    &knowledge.state(),
+                    None,
+                    None,
+                )?;
                 adoption = subjects.entry(&key);
             }
             if adoption.public_snapshot().is_some()
-                && pair.subject_path.exists()
-                && pair.state().pending.is_none()
+                && knowledge.subject_path.exists()
+                && knowledge.state().pending.is_none()
             {
                 let allowed = if let Some((entry, cmd_name, Some(cmd))) = producer {
-                    crate::status::command_reasons(ws, pair, entry, cmd_name, cmd, now)
+                    crate::status::command_reasons(ws, knowledge, entry, cmd_name, cmd, now)
                         .iter()
                         .all(|r| r.code != "storage-changed")
                         && !matches!(
-                            pair.file.visibility,
+                            knowledge.definition.visibility,
                             Some(
                                 format::VisibilityPolicy::Confidential
                                     | format::VisibilityPolicy::Local
                             )
                         )
                 } else {
-                    crate::storage_policy::editable(&resolver, pair)
+                    crate::storage_policy::editable(&resolver, knowledge)
                         == Ok(state::SnapshotStorage::Plain)
                 };
                 if !allowed {
@@ -1506,28 +1529,27 @@ impl<'a> Worktree<'a> {
                         tx,
                         &key,
                         &text,
-                        &pair.state(),
+                        &knowledge.state(),
                         None,
                         None,
                     )?;
                     adoption = subjects.entry(&key);
                 }
             }
-            entries.insert(&pair.id, adoption);
-            candidates.push((pair, text, head));
+            entries.insert(&knowledge.id, adoption);
+            candidates.push((knowledge, text, head));
         }
         let availability = self.replay_availability(ws, &entries, &heads);
-        let mut dirty = false;
-        for (pair, text, head) in candidates {
-            let previous = self.view.applied.get(&pair.id);
+        for (knowledge, text, head) in candidates {
+            let previous = self.view.applied.get(&knowledge.id);
             let old = previous.and_then(|a| self.records.get(&a.record));
-            let adoption = entries.remove(pair.id.as_str()).unwrap_or_default();
-            let local_only = availability.get(pair.id.as_str()).cloned();
+            let adoption = entries.remove(knowledge.id.as_str()).unwrap_or_default();
+            let local_only = availability.get(knowledge.id.as_str()).cloned();
             let mut inherited: Option<crate::derived::NamespacedLinks> = None;
             let links = crate::derived::publish(
                 self.layout,
                 derived,
-                pair,
+                knowledge,
                 |namespace, id| {
                     if let Some(head) = old
                         && head
@@ -1537,9 +1559,9 @@ impl<'a> Worktree<'a> {
                         return Ok(true);
                     }
                     if inherited.is_none() {
-                        let history = self.store.records_for(&pair.id)?;
+                        let history = self.store.records_for(&knowledge.id)?;
                         let mut all = crate::derived::NamespacedLinks::new();
-                        for hash in history.ancestors(self.applied(&pair.id)) {
+                        for hash in history.ancestors(self.applied(&knowledge.id)) {
                             if let Some(record) = history.get(&hash) {
                                 for (namespace, links) in &record.derived {
                                     all.entry(namespace.clone()).or_default().extend(links);
@@ -1557,22 +1579,17 @@ impl<'a> Worktree<'a> {
             )?;
             if old.is_some_and(|r| {
                 r.definition == text
-                    && r.derivation
-                        .as_ref()
-                        .map(crate::DefinitionDerivation::rule_member)
-                        == pair
-                            .derivation
-                            .as_ref()
-                            .map(crate::DefinitionDerivation::rule_member)
-                    && r.path == pair.evid_rel
+                    && r.derivation.as_ref().map(crate::Derivation::identity)
+                        == knowledge.derivation().map(crate::Derivation::identity)
+                    && r.path == knowledge.evid_rel
                     && r.adoption == adoption
                     && r.local_only == local_only
             }) && links.is_empty()
             {
                 continue;
             }
-            let mut record = Record::new(pair.id.clone(), pair.evid_rel.clone(), text);
-            record.derivation.clone_from(&pair.derivation);
+            let mut record = Record::new(knowledge.id.clone(), knowledge.evid_rel.clone(), text);
+            record.derivation = knowledge.derivation().cloned();
             let conflict = head.filter(|h| self.records[h].kind == RecordKind::Conflict);
             record.kind = if conflict.is_some() {
                 RecordKind::Resolve
@@ -1581,27 +1598,30 @@ impl<'a> Worktree<'a> {
             };
             record
                 .parents
-                .extend(conflict.or_else(|| self.applied(&pair.id)).or(head));
+                .extend(conflict.or_else(|| self.applied(&knowledge.id)).or(head));
             record.branch.clone_from(&self.view.current.name);
             record.line.clone_from(&self.view.current.line);
             record.at = Some(now);
             record
                 .author
                 .clone_from(&self.layout.config().config.user.name);
-            record.dependencies = pair.dependencies().into_iter().collect();
+            record.dependencies = knowledge.dependencies().into_iter().collect();
             if let Some(replay) = adoption.confidential() {
                 record.dependencies.extend(replay.inputs.iter().cloned());
             }
-            record.dependencies.remove(&pair.id);
+            record.dependencies.remove(&knowledge.id);
             record.adoption = adoption;
             record.derived = links;
             record.local_only = local_only;
             let disk = if previous.is_none()
                 && (record.adoption.has_snapshot()
-                    || pair.file.origin() == KnowledgeOrigin::Generated
-                        && pair.state.as_ref().is_some_and(|s| s.pending.is_none()))
+                    || knowledge.definition.origin() == KnowledgeOrigin::Generated
+                        && knowledge
+                            .state
+                            .as_ref()
+                            .is_some_and(|s| s.pending.is_none()))
             {
-                crate::snapshot::observed_disk(self.layout, &pair.subject_path, Some(tx))?
+                crate::snapshot::observed_disk(self.layout, &knowledge.subject_path, Some(tx))?
             } else {
                 previous.and_then(|a| a.disk)
             };
@@ -1610,9 +1630,15 @@ impl<'a> Worktree<'a> {
             dirty = true;
         }
         let owners: BTreeMap<_, _> = ws
-            .pairs()
+            .knowledge()
             .iter()
-            .map(|pair| (pair.evid_rel.as_str(), pair.id.as_str()))
+            .filter(|knowledge| knowledge.derivation().is_none())
+            .map(|knowledge| (knowledge.evid_rel.as_str(), knowledge.id.as_str()))
+            .chain(
+                ws.templates()
+                    .iter()
+                    .map(|t| (t.rel.as_str(), t.id.as_str())),
+            )
             .collect();
         let deleted: Vec<_> = self
             .view
@@ -1649,38 +1675,116 @@ impl<'a> Worktree<'a> {
         Ok(dirty)
     }
 
-    /// A missing rule member can be withdrawn only after its source was evaluated.
-    /// Follow missing nested rules up to the nearest live rule or its physical document.
-    fn member_retired<'r>(&'r self, ws: &Workspace, mut member: &'r Record) -> bool {
-        while let Some(origin) = &member.derivation {
-            if ws.get(&member.id).is_some() {
-                return false;
+    /// Records changed template documents. A template has a history of its definitions but
+    /// no subject, so its records carry no adoption.
+    fn stage_templates(
+        &mut self,
+        ws: &Workspace,
+        now: Timestamp,
+        skip: &BTreeSet<String>,
+        tx: &mut Transaction,
+    ) -> Result<bool> {
+        let heads = self.current_heads();
+        let mut dirty = false;
+        for template in ws.templates() {
+            if skip.contains(&template.id)
+                || !record::portable_path(&template.rel)
+                || !crate::replay::safe_subject(self.layout.root(), &template.path)
+            {
+                continue;
             }
-            if let Some(source) = ws.get(&origin.rule) {
-                return source.file.definition_rule.is_none()
-                    || ws.rule_snapshots.contains_key(&source.id);
+            let text =
+                fs::read_to_string(&template.path).map_err(|e| Error::io(&template.path, e))?;
+            if ObjectId::of(text.as_bytes()) != template.revision {
+                return Err(Error::Conflict(format!(
+                    "{} changed since discovery",
+                    template.rel
+                )));
             }
-            let Some(source) = self
-                .applied(&origin.rule)
-                .and_then(|h| self.records.get(&h))
-            else {
-                return false;
+            let head = heads
+                .get(&template.id)
+                .and_then(|versions| match versions.as_slice() {
+                    [h] => Some(*h),
+                    _ => None,
+                });
+            let old = self
+                .applied(&template.id)
+                .and_then(|h| self.records.get(&h));
+            let dependencies: BTreeSet<String> = template.input.iter().cloned().collect();
+            if old.is_some_and(|r| {
+                !r.deleted
+                    && r.definition == text
+                    && r.path == template.rel
+                    && r.dependencies == dependencies
+            }) {
+                continue;
+            }
+            if let Some(record) = head.and_then(|h| self.records.get(&h)) {
+                if old.is_none()
+                    && !record.deleted
+                    && record.definition == text
+                    && record.path == template.rel
+                {
+                    continue;
+                }
+                if record.kind == RecordKind::Conflict && conflict_markers(&text, record) {
+                    continue;
+                }
+            }
+            let mut record = Record::new(template.id.clone(), template.rel.clone(), text);
+            let conflict = head.filter(|h| self.records[h].kind == RecordKind::Conflict);
+            record.kind = if conflict.is_some() {
+                RecordKind::Resolve
+            } else {
+                RecordKind::Define
             };
-            member = source;
+            record
+                .parents
+                .extend(conflict.or_else(|| self.applied(&template.id)).or(head));
+            record.branch.clone_from(&self.view.current.name);
+            record.line.clone_from(&self.view.current.line);
+            record.at = Some(now);
+            record
+                .author
+                .clone_from(&self.layout.config().config.user.name);
+            record.dependencies = dependencies;
+            let transition = self.stage_transition(record, None, None, tx)?;
+            self.accept(transition);
+            dirty = true;
         }
-        !member.locked() && !self.layout.root().join(&member.path).exists()
+        Ok(dirty)
+    }
+
+    /// A derived definition that is no longer rendered is withdrawn only when its template
+    /// was evaluated without it, or when the template itself was removed.
+    fn member_retired(&self, ws: &Workspace, member: &Record) -> bool {
+        let Some(origin) = &member.derivation else {
+            return false;
+        };
+        if ws.get(&member.id).is_some() {
+            return false;
+        }
+        if ws.template(&origin.template).is_some() {
+            return ws.evaluated.contains_key(&origin.template);
+        }
+        self.applied(&origin.template)
+            .and_then(|h| self.records.get(&h))
+            .is_none_or(|template| {
+                template.deleted
+                    || !template.locked() && !self.layout.root().join(&template.path).exists()
+            })
     }
 
     fn local_only(
-        pair: &Pair,
+        knowledge: &Knowledge,
         lock: &AcceptedSubject,
         has_local_snapshot: bool,
         encryption: bool,
     ) -> Option<String> {
-        if pair.outside_project {
+        if knowledge.outside_project {
             return Some(record::EXTERNAL_SUBJECT.into());
         }
-        if let Some((_, _, Some(cmd))) = pair.file.subject_producer()
+        if let Some((_, _, Some(cmd))) = knowledge.definition.subject_producer()
             && cmd.has_reproduce()
         {
             return (!cmd.can_reacquire())
@@ -1689,15 +1793,14 @@ impl<'a> Worktree<'a> {
         if lock.has_snapshot() {
             return None;
         }
-        if pair.file.is_local_only() {
+        if knowledge.definition.is_local_only() {
             return Some("`visibility = \"local\"` keeps this subject on its worktree".into());
         }
         if encryption
-            && pair.file.origin() == KnowledgeOrigin::Written
-            && pair.dependencies().is_empty()
-            && pair.file.visibility != Some(format::VisibilityPolicy::Public)
-            && pair
-                
+            && knowledge.definition.origin() == KnowledgeOrigin::Written
+            && knowledge.dependencies().is_empty()
+            && knowledge.definition.visibility != Some(format::VisibilityPolicy::Public)
+            && knowledge
                 .state
                 .as_ref()
                 .is_none_or(|state| state.content.is_none())
@@ -1705,10 +1808,9 @@ impl<'a> Worktree<'a> {
             return Some("the private editable subject has no replay inputs".into());
         }
         (has_local_snapshot
-            || (pair.subject_path.exists()
+            || (knowledge.subject_path.exists()
                 && (lock.pins.is_some()
-                    || pair
-                        
+                    || knowledge
                         .state
                         .as_ref()
                         .is_some_and(|s| s.content.is_some()))))
@@ -1724,10 +1826,11 @@ impl<'a> Worktree<'a> {
         let mut unavailable = BTreeMap::new();
         let mut dependents = BTreeMap::<&str, Vec<&str>>::new();
         let mut frontier = BTreeSet::new();
-        for pair in ws.pairs() {
-            let id = pair.id.as_str();
+        for knowledge in ws.knowledge() {
+            let id = knowledge.id.as_str();
             let entry = &entries[id];
-            if let Some(reason) = Self::local_only(pair, entry, false, ws.encryption_enabled()) {
+            if let Some(reason) = Self::local_only(knowledge, entry, false, ws.encryption_enabled())
+            {
                 unavailable.insert(id, reason);
                 frontier.insert(id);
                 continue;
@@ -1772,14 +1875,14 @@ impl<'a> Worktree<'a> {
         let mut issues = Vec::new();
         let heads = self.current_heads();
         let entries = ws
-            .pairs()
+            .knowledge()
             .iter()
-            .map(|pair| {
+            .map(|knowledge| {
                 let lock = self
-                    .applied(&pair.id)
+                    .applied(&knowledge.id)
                     .and_then(|id| self.records.get(&id))
                     .map_or_else(AcceptedSubject::default, |record| record.adoption.clone());
-                (pair.id.as_str(), lock)
+                (knowledge.id.as_str(), lock)
             })
             .collect();
         for (id, reason) in self.replay_availability(ws, &entries, &heads) {
@@ -1926,9 +2029,9 @@ pub(super) fn targets(
     let mut ids = BTreeSet::new();
     for target in targets {
         match ws.select(layout, cwd, std::slice::from_ref(target)) {
-            Ok(pairs) => {
-                ids.extend(pairs.iter().map(|p| p.id.clone()));
-                ids.extend(pairs.iter().flat_map(|p| p.dependencies()));
+            Ok(knowledge) => {
+                ids.extend(knowledge.iter().map(|p| p.id.clone()));
+                ids.extend(knowledge.iter().flat_map(|p| p.dependencies()));
             }
             Err(Error::NotFound(_)) => {
                 ids.insert(target.clone());
@@ -1944,9 +2047,8 @@ pub(super) fn targets(
 
 fn open_peer(root: &Path, url: &str) -> Result<Peer<Record>> {
     if let Some(address) = url.strip_prefix("tls://") {
-        let identity = super::tls_identity_from_env()?.ok_or_else(|| {
-            Error::Config("peer TLS: missing participant identity".into())
-        })?;
+        let identity = super::tls_identity_from_env()?
+            .ok_or_else(|| Error::Config("peer TLS: missing participant identity".into()))?;
         return Ok(Peer::tls(address, identity)?);
     }
     if let Some(address) = url.strip_prefix("tcp://") {
@@ -2242,13 +2344,15 @@ impl Worktree<'_> {
         Ok(())
     }
 
-    pub(super) fn unresolved_markers(&self, pair: &Pair) -> bool {
-        self.conflicts.get(&pair.id).is_some_and(|head| {
-            [&pair.evid_path, &pair.subject_path].iter().any(|path| {
-                path.is_file()
-                    && fs::read_to_string(path)
-                        .is_ok_and(|s| conflict_markers(&s, &self.records[head]))
-            })
+    pub(super) fn unresolved_markers(&self, knowledge: &Knowledge) -> bool {
+        self.conflicts.get(&knowledge.id).is_some_and(|head| {
+            [&knowledge.evid_path, &knowledge.subject_path]
+                .iter()
+                .any(|path| {
+                    path.is_file()
+                        && fs::read_to_string(path)
+                            .is_ok_and(|s| conflict_markers(&s, &self.records[head]))
+                })
         })
     }
 
@@ -2271,7 +2375,7 @@ impl Worktree<'_> {
     }
 
     fn check_clean(&self, ws: &Workspace, id: &str) -> Result<()> {
-        let Some(pair) = ws.get(id) else {
+        let Some(knowledge) = ws.get(id) else {
             if let Some(applied) = self.view.applied.get(id) {
                 let record = &self.records[&applied.record];
                 if !record.deleted {
@@ -2284,25 +2388,25 @@ impl Worktree<'_> {
             return Ok(());
         };
         let previous = self.view.applied.get(id);
-        let definition = pair.definition_text()?;
+        let definition = knowledge.definition_text()?;
         if let Some(previous) = previous
             && self.records[&previous.record].definition == definition
             && self.records[&previous.record]
                 .adoption
                 .executable
-                .zip(crate::snapshot::executable(&pair.subject_path))
+                .zip(crate::snapshot::executable(&knowledge.subject_path))
                 .is_none_or(|(recorded, disk)| recorded == disk)
-            && (pair.file.origin() != KnowledgeOrigin::Written
+            && (knowledge.definition.origin() != KnowledgeOrigin::Written
                 || previous.disk.is_none()
                     && self.records[&previous.record].adoption == AcceptedSubject::default()
                 || previous.disk
-                    == crate::snapshot::observed_disk(self.layout, &pair.subject_path, None)?)
+                    == crate::snapshot::observed_disk(self.layout, &knowledge.subject_path, None)?)
         {
             return Ok(());
         }
         Err(Error::Conflict(format!(
             "record or preserve local edits in {}",
-            pair.evid_rel
+            knowledge.evid_rel
         )))
     }
 
@@ -2695,7 +2799,7 @@ impl Worktree<'_> {
         let mut staged = false;
         if conflict.derivation.is_some() && conflict.conflicts.iter().any(|f| f != "subject") {
             return Err(Error::Usage(
-                "resolve the definition in its source rule or use resolve --take".into(),
+                "resolve the definition in its template or use resolve --take".into(),
             ));
         }
         if conflict.conflicts.iter().any(|field| field != "subject") {

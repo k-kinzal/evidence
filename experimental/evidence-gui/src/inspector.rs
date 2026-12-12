@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use evidence_client::{
-    Difference, ObjectId, PairView, RecordKind, Reference, Selector, SnapshotStorage,
+    Difference, KnowledgeView, ObjectId, RecordKind, Reference, Selector, SnapshotStorage,
 };
 use gpui::{
     AnyElement, Context, Div, FontWeight, MouseButton, Pixels, div, prelude::*, px, relative, rgb,
@@ -39,8 +39,8 @@ impl Workbench {
         let Some(id) = self.selected.as_deref() else {
             return div().into_any_element();
         };
-        let pair = workspace.rows.get(id);
-        let title = pair.map_or_else(|| id.to_owned(), |row| row.title.clone());
+        let knowledge = workspace.rows.get(id);
+        let title = knowledge.map_or_else(|| id.to_owned(), |row| row.title.clone());
         column()
             .w(width)
             .h_full()
@@ -65,13 +65,13 @@ impl Workbench {
                                     .child(title),
                             )
                             .child(
-                                button("pair-actions", "⋯", Button::Quiet)
+                                button("knowledge-actions", "⋯", Button::Quiet)
                                     .h(px(24.))
                                     .px_2()
                                     .on_click(cx.listener({
                                         let id = id.to_owned();
                                         move |v, e: &gpui::ClickEvent, w, cx| {
-                                            v.pair_menu(id.clone(), e.position(), w, cx)
+                                            v.knowledge_menu(id.clone(), e.position(), w, cx)
                                         }
                                     })),
                             ),
@@ -80,17 +80,17 @@ impl Workbench {
                     .child(
                         row()
                             .flex_wrap()
-                            .when_some(pair, |bar, pair| {
+                            .when_some(knowledge, |bar, knowledge| {
                                 let (label, color) = match &self.detail {
-                                    Some(Ok(Detail::Pair { pair, .. })) => {
-                                        health(pair.status.currency)
+                                    Some(Ok(Detail::Knowledge { knowledge, .. })) => {
+                                        health(knowledge.status.currency)
                                     }
-                                    _ => pair.health.map_or(("Pending", DIM), health),
+                                    _ => knowledge.health.map_or(("Pending", DIM), health),
                                 };
                                 bar.child(chip(label, color))
-                                    .child(chip(pair.content.as_str(), ACCENT))
+                                    .child(chip(knowledge.content.as_str(), ACCENT))
                             })
-                            .when(pair.is_none(), |bar| {
+                            .when(knowledge.is_none(), |bar| {
                                 bar.child(chip("No working definition", AMBER))
                             }),
                     ),
@@ -159,26 +159,26 @@ impl Workbench {
                         Some(Err(error)) => surface()
                             .child(chip("Details unavailable", AMBER))
                             .child(subtext(format!("{error:#}"))),
-                        Some(Ok(Detail::Pair {
-                            pair,
+                        Some(Ok(Detail::Knowledge {
+                            knowledge,
                             description,
                             author,
                             tags,
                             resolved_targets,
                         })) => match self.tab {
-                            Tab::Overview => self.pair_overview(
-                                pair,
+                            Tab::Overview => self.knowledge_overview(
+                                knowledge,
                                 description.as_deref(),
                                 author.as_deref(),
                                 tags,
                                 resolved_targets,
                                 cx,
                             ),
-                            Tab::Claims => self.claims(pair, cx),
+                            Tab::Claims => self.claims(knowledge, cx),
                             _ => div(),
                         },
-                        Some(Ok(Detail::Assessments { pair, file })) => {
-                            self.assessments(pair, file, cx)
+                        Some(Ok(Detail::Assessments { knowledge, file })) => {
+                            self.assessments(knowledge, file, cx)
                         }
                         Some(Ok(Detail::Files {
                             subject_path,
@@ -201,18 +201,18 @@ impl Workbench {
             .into_any_element()
     }
 
-    fn pair_overview(
+    fn knowledge_overview(
         &self,
-        pair: &PairView,
+        knowledge: &KnowledgeView,
         description: Option<&str>,
         author: Option<&str>,
         tags: &[String],
         resolved_targets: &BTreeMap<String, String>,
         cx: &Context<Self>,
     ) -> Div {
-        let id = pair.id.clone();
-        let definition = &pair.definition;
-        let state = pair.state.as_ref();
+        let id = knowledge.id.clone();
+        let definition = &knowledge.definition;
+        let state = knowledge.state.as_ref();
         column()
             .gap_4()
             .when_some(description, |body, description| {
@@ -232,15 +232,15 @@ impl Workbench {
                 column()
                     .gap_2()
                     .child(eyebrow("SUBJECT"))
-                    .child(code(pair.subject.clone())),
+                    .child(code(knowledge.subject.clone())),
             )
             .child(
                 column()
                     .gap_2()
                     .child(eyebrow("EVIDENCE DEFINITION"))
-                    .child(code(pair.evid.clone())),
+                    .child(code(knowledge.evid.clone())),
             )
-            .when_some(pair.status.snapshot.clone(), |body, snapshot| {
+            .when_some(knowledge.status.snapshot.clone(), |body, snapshot| {
                 body.child(
                     column().gap_1().child(eyebrow("SNAPSHOT")).child(
                         row()
@@ -293,20 +293,21 @@ impl Workbench {
                     body.child(row().child(chip(label, color)))
                 },
             )
-            .when(pair.working_differs, |body| {
+            .when(knowledge.working_differs, |body| {
                 body.child(
                     subtext("Working subject differs from the adopted snapshot.")
                         .text_color(rgb(AMBER)),
                 )
             })
-            .when(!pair.status.reasons.is_empty(), |body| {
+            .when(!knowledge.status.reasons.is_empty(), |body| {
                 body.child(
                     surface()
                         .p_3()
                         .gap_2()
                         .child(eyebrow("NEEDS ATTENTION"))
                         .children(
-                            pair.status
+                            knowledge
+                                .status
                                 .reasons
                                 .iter()
                                 .map(|reason| subtext(reason.message.clone())),
@@ -314,7 +315,8 @@ impl Workbench {
                 )
             })
             .children(
-                pair.status
+                knowledge
+                    .status
                     .notices
                     .iter()
                     .map(|notice| subtext(notice.message.clone())),
@@ -348,7 +350,7 @@ impl Workbench {
             .when_some(
                 definition.subject_producer(),
                 |body, (entry, name, command)| {
-                    let state = pair
+                    let state = knowledge
                         .status
                         .commands
                         .iter()
@@ -446,7 +448,7 @@ impl Workbench {
             )
             .when(self.editable(), |body| {
                 body.child(row().child(
-                    button("remove-pair", "Remove definition…", Button::Danger).on_click(
+                    button("remove-knowledge", "Remove definition…", Button::Danger).on_click(
                         cx.listener(move |view, _, window, cx| {
                             view.confirm(Operation::Remove(id.clone()), window, cx);
                         }),
@@ -455,21 +457,23 @@ impl Workbench {
             })
     }
 
-    fn claims(&self, pair: &PairView, cx: &Context<Self>) -> Div {
-        let id = pair.id.clone();
+    fn claims(&self, knowledge: &KnowledgeView, cx: &Context<Self>) -> Div {
+        let id = knowledge.id.clone();
         column()
             .gap_3()
             .when(self.editable(), |body| {
                 body.child(
                     row()
                         .flex_wrap()
-                        .child(button("pin-all", "Pin pair…", Button::Primary).on_click(
-                            cx.listener({
-                                let id = id.clone();
-                                move |view, _, window, cx| view.pin_form(id.clone(), window, cx)
-                            }),
-                        ))
-                        .when(!pair.status.claims.is_empty(), |bar| {
+                        .child(
+                            button("pin-all", "Pin evidence…", Button::Primary).on_click(
+                                cx.listener({
+                                    let id = id.clone();
+                                    move |view, _, window, cx| view.pin_form(id.clone(), window, cx)
+                                }),
+                            ),
+                        )
+                        .when(!knowledge.status.claims.is_empty(), |bar| {
                             bar.child(button("assess-all", "Assess…", Button::Neutral).on_click(
                                 cx.listener({
                                     let id = id.clone();
@@ -481,108 +485,120 @@ impl Workbench {
                         }),
                 )
             })
-            .when(pair.status.claims.is_empty(), |body| {
+            .when(knowledge.status.claims.is_empty(), |body| {
                 body.child(subtext(
-                    "This pair declares no claims. Command inputs are shown in Overview.",
+                    "This evidence declares no claims. Command inputs are shown in Overview.",
                 ))
             })
-            .children(pair.status.claims.iter().enumerate().map(|(index, claim)| {
-                let target = format!("{id}#{}", claim.id);
-                let definition = pair.definition.citation(&claim.id);
-                let request = definition.map(|definition| Excerpt {
-                    id: id.clone(),
-                    revision: None,
-                    path: None,
-                    select: definition.at.clone(),
-                });
-                surface()
-                    .p_3()
-                    .gap_2()
-                    .child(
-                        row()
-                            .flex_wrap()
+            .children(
+                knowledge
+                    .status
+                    .claims
+                    .iter()
+                    .enumerate()
+                    .map(|(index, claim)| {
+                        let target = format!("{id}#{}", claim.id);
+                        let definition = knowledge.definition.citation(&claim.id);
+                        let request = definition.map(|definition| Excerpt {
+                            id: id.clone(),
+                            revision: None,
+                            path: None,
+                            select: definition.at.clone(),
+                        });
+                        surface()
+                            .p_3()
+                            .gap_2()
                             .child(
-                                div()
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child(claim.id.clone()),
+                                row()
+                                    .flex_wrap()
+                                    .child(
+                                        div()
+                                            .font_weight(FontWeight::SEMIBOLD)
+                                            .child(claim.id.clone()),
+                                    )
+                                    .child(chip(claim.state.as_str(), claim_color(claim.state))),
                             )
-                            .child(chip(claim.state.as_str(), claim_color(claim.state))),
-                    )
-                    .when_some(claim.note.clone(), |card, note| card.child(subtext(note)))
-                    .when_some(definition, |card, definition| {
-                        card.child(code(
-                            definition
-                                .at
-                                .as_ref()
-                                .map_or_else(|| "Whole subject".into(), selector),
-                        ))
-                    })
-                    .when_some(claim.lines, |card, (first, last)| {
-                        card.child(subtext(format!("Subject lines {first}–{last}")))
-                    })
-                    .when_some(claim.pinned_at, |card, time| {
-                        card.child(subtext(format!(
-                            "Pinned {time}{}",
-                            claim
-                                .pinned_by
-                                .as_ref()
-                                .map_or_else(String::new, |by| format!(" · {by}"))
-                        )))
-                    })
-                    .children(
-                        claim
-                            .reasons
-                            .iter()
-                            .map(|reason| subtext(reason.message.clone()).text_color(rgb(AMBER))),
-                    )
-                    .children(
-                        claim
-                            .notices
-                            .iter()
-                            .map(|notice| subtext(notice.message.clone())),
-                    )
-                    .child(
-                        row()
-                            .flex_wrap()
-                            .when_some(request, |bar, request| {
-                                bar.child(
-                                    button(("claim-read", index), "Read claim", Button::Quiet)
-                                        .on_click(cx.listener(move |view, _, _, cx| {
-                                            view.show_excerpt(
-                                                request.clone(),
-                                                "Claim selection".into(),
-                                                cx,
-                                            )
-                                        })),
-                                )
+                            .when_some(claim.note.clone(), |card, note| card.child(subtext(note)))
+                            .when_some(definition, |card, definition| {
+                                card.child(code(
+                                    definition
+                                        .at
+                                        .as_ref()
+                                        .map_or_else(|| "Whole subject".into(), selector),
+                                ))
                             })
-                            .when(self.editable(), |bar| {
-                                bar.child(
-                                    button(("pin-claim", index), "Pin claim…", Button::Neutral)
-                                        .on_click(cx.listener(move |view, _, window, cx| {
-                                            view.pin_form(target.clone(), window, cx)
-                                        })),
-                                )
-                            }),
-                    )
-                    .children(
-                        claim
-                            .references
-                            .iter()
-                            .enumerate()
-                            .map(|(ref_index, citation)| {
-                                let reference = &citation.reference;
-                                let pinned = citation.pinned_snapshot.map(|id| id.to_string());
-                                self.reference_card(
-                                    &citation.id,
-                                    reference,
-                                    pinned,
-                                    index * 1000 + ref_index,
-                                    cx,
-                                )
-                            }),
-                    )
-            }))
+                            .when_some(claim.lines, |card, (first, last)| {
+                                card.child(subtext(format!("Subject lines {first}–{last}")))
+                            })
+                            .when_some(claim.pinned_at, |card, time| {
+                                card.child(subtext(format!(
+                                    "Pinned {time}{}",
+                                    claim
+                                        .pinned_by
+                                        .as_ref()
+                                        .map_or_else(String::new, |by| format!(" · {by}"))
+                                )))
+                            })
+                            .children(claim.reasons.iter().map(|reason| {
+                                subtext(reason.message.clone()).text_color(rgb(AMBER))
+                            }))
+                            .children(
+                                claim
+                                    .notices
+                                    .iter()
+                                    .map(|notice| subtext(notice.message.clone())),
+                            )
+                            .child(
+                                row()
+                                    .flex_wrap()
+                                    .when_some(request, |bar, request| {
+                                        bar.child(
+                                            button(
+                                                ("claim-read", index),
+                                                "Read claim",
+                                                Button::Quiet,
+                                            )
+                                            .on_click(
+                                                cx.listener(move |view, _, _, cx| {
+                                                    view.show_excerpt(
+                                                        request.clone(),
+                                                        "Claim selection".into(),
+                                                        cx,
+                                                    )
+                                                }),
+                                            ),
+                                        )
+                                    })
+                                    .when(self.editable(), |bar| {
+                                        bar.child(
+                                            button(
+                                                ("pin-claim", index),
+                                                "Pin claim…",
+                                                Button::Neutral,
+                                            )
+                                            .on_click(
+                                                cx.listener(move |view, _, window, cx| {
+                                                    view.pin_form(target.clone(), window, cx)
+                                                }),
+                                            ),
+                                        )
+                                    }),
+                            )
+                            .children(claim.references.iter().enumerate().map(
+                                |(ref_index, citation)| {
+                                    let reference = &citation.reference;
+                                    let pinned = citation.pinned_snapshot.map(|id| id.to_string());
+                                    self.reference_card(
+                                        &citation.id,
+                                        reference,
+                                        pinned,
+                                        index * 1000 + ref_index,
+                                        cx,
+                                    )
+                                },
+                            ))
+                    }),
+            )
     }
 
     fn reference_card(
@@ -1007,12 +1023,12 @@ impl Workbench {
 
     fn assessments(
         &self,
-        pair: &PairView,
+        knowledge: &KnowledgeView,
         record: &anyhow::Result<Option<AssessmentFile>>,
         cx: &Context<Self>,
     ) -> Div {
         let file = record.as_ref().ok().and_then(Option::as_ref);
-        let id = pair.id.clone();
+        let id = knowledge.id.clone();
         column()
             .gap_3()
             .child(subtext(
@@ -1035,7 +1051,7 @@ impl Workbench {
                 body.child(subtext("No .asse evaluation report recorded."))
             })
             .when_some(file, |body, file| {
-                let current_snap = pair.status.snapshot.as_deref();
+                let current_snap = knowledge.status.snapshot.as_deref();
                 let snap_matches = current_snap == Some(&file.snapshot.to_string());
                 let (state_label, state_color) = if snap_matches {
                     ("Snapshot matches", MINT)

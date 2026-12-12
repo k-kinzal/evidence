@@ -15,7 +15,7 @@ note = "Keeps derived record and snapshot-retention indices for garbage collecti
 
 [[evidence]]
 id = "public-links"
-at = "lines:200-255"
+at = "lines:196-251"
 from = [
   "spec.extensions#heading:### Derived Records",
   "agents#heading:#### Identity",
@@ -25,20 +25,20 @@ note = "Publishes verified public bytes and checks the content address on reads.
 
 [[evidence]]
 id = "store"
-at = "lines:257-488"
+at = "lines:253-487"
 from = [
   "spec.extensions#heading:### Derived Records",
   "spec.verification#heading:## What Core Provides",
   "agents#heading:#### Security",
   "spec.model#heading:## Confidentiality",
 ]
-note = "Freezes subject and span snapshots, retains sidecar snapshots without mutating subject Ledger history, stages worktree sidecars, and stores derived payloads using the most restrictive input class."
+note = "Freezes subject and span snapshots, retains input snapshots per namespace and owner without mutating the owner's Ledger history, stages companion files inside the worktree that are not a subject or definition, and stores derived payloads using the most restrictive input class."
 
 [[evidence]]
 id = "adoption"
-at = "lines:490-556"
+at = "lines:489-567"
 from = ["spec.extensions#heading:### Derived Records", "spec.ledger#heading:## Atomicity"]
-note = "Adopts snapshot retentions, derived attachments, and companion files atomically under one writer lock and journal."
+note = "Adopts snapshot retentions, derived records, and companion files atomically under one writer lock and journal, recording the owners' history together with the templates and inputs behind rendered owners."
 
 [meta]
 title = "crates/evidence/src/derived.rs"

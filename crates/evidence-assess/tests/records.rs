@@ -304,11 +304,11 @@ from = ["manual:notes.md#lines:3"]
             },
         )
         .unwrap();
-    let AssessReport::Verify { passed, pairs } = report else {
+    let AssessReport::Verify { passed, knowledge } = report else {
         panic!("expected Verify report");
     };
     assert!(passed);
-    assert_eq!(pairs.len(), 1);
+    assert_eq!(knowledge.len(), 1);
     let original_requests = captured_requests.join().unwrap();
     assert_eq!(original_requests.len(), 1);
 
@@ -556,16 +556,16 @@ from = "primary#lines:1"
     assert!(out_dir.path().join("primary.md.asse").is_file());
     assert!(out_dir.path().join("derived.md.asse").is_file());
 
-    let AssessReport::Verify { passed, pairs } = report else {
+    let AssessReport::Verify { passed, knowledge } = report else {
         panic!("expected Verify report");
     };
     assert!(!passed);
-    let primary = pairs.iter().find(|p| p.id == "primary").unwrap();
+    let primary = knowledge.iter().find(|p| p.id == "primary").unwrap();
     assert!(primary.passed);
     assert!(primary.report.coverage.is_none());
     assert!(primary.report.decision.is_empty());
 
-    let derived = pairs.iter().find(|p| p.id == "derived").unwrap();
+    let derived = knowledge.iter().find(|p| p.id == "derived").unwrap();
     assert!(!derived.passed);
     assert_eq!(derived.reasons.len(), 2, "{:?}", derived.reasons);
     assert!(derived.reasons[0].contains("below minimum 80.0%"));

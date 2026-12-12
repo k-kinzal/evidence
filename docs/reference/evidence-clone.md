@@ -38,7 +38,7 @@ A clone receives only what the peer shares. A subject recorded as local-only by 
 (for example, a subject with `visibility = "local"`) leaves its dependents waiting for content.
 A confidential definition also requires its project key. `update` reports these with
 `missing-object`, `waiting`, and `note` lines and exits with `1`, and
-[evidence status](evidence-status.md) reports those pairs as `missing` or `broken`.
+[evidence status](evidence-status.md) reports the affected knowledge as `missing` or `broken`.
 
 ## Options
 

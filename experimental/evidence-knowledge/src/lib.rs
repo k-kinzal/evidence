@@ -91,12 +91,12 @@ impl Extension for Knowledge {
     }
 }
 
-/// Return the JSON Schema that can be declared on a graph pair.
+/// Return the JSON Schema that can be declared on graph knowledge.
 pub fn graph_schema() -> schemars::Schema {
     published_schema::<model::Graph>()
 }
 
-/// Return the JSON Schema that can be declared on an ontology pair.
+/// Return the JSON Schema that can be declared on ontology knowledge.
 pub fn ontology_schema() -> schemars::Schema {
     published_schema::<model::Ontology>()
 }

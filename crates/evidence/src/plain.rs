@@ -5,33 +5,33 @@ use std::collections::HashSet;
 use evidence_ledger::objects::{ObjectId, ObjectKind, Storage, Store};
 
 use crate::format::{Command, KnowledgeOrigin};
+use crate::layout::Layout;
+use crate::replay;
+use crate::snapshot::disk_snapshot;
 use crate::state::{
     ContentRecord, PendingSnapshot, PendingSource, PublicSnapshot, RunRecord, SnapshotStorage,
     State,
 };
-use crate::layout::Layout;
-use crate::replay;
-use crate::snapshot::disk_snapshot;
-use crate::workspace::{Pair, Workspace};
+use crate::workspace::{Knowledge, Workspace};
 use crate::{Error, Result};
 
 pub(crate) fn publish(
     layout: &Layout,
     store: &Store,
-    pair: &Pair,
+    knowledge: &Knowledge,
     version: (evidence_ledger::objects::ObjectRef, Option<SnapshotStorage>),
 ) -> Result<Option<PublicSnapshot>> {
     let (snapshot, Some(SnapshotStorage::Plain)) = version else {
         return Ok(None);
     };
-    if pair.outside_project
-        || pair.file.is_local_only()
-        || !replay::safe_subject(layout.root(), &pair.subject_path)
+    if knowledge.outside_project
+        || knowledge.definition.is_local_only()
+        || !replay::safe_subject(layout.root(), &knowledge.subject_path)
     {
         return Ok(None);
     }
-    if pair
-        .file
+    if knowledge
+        .definition
         .subject_producer()
         .and_then(|(_, _, cmd)| cmd)
         .is_some_and(Command::has_reproduce)
@@ -43,7 +43,7 @@ pub(crate) fn publish(
     let object = layout
         .shared_objects()
         .publish_snapshot(&store, kind, snapshot.digest)?;
-    let definition = definition_id(pair).ok_or_else(invalid)?;
+    let definition = definition_id(knowledge).ok_or_else(invalid)?;
     Ok(Some(PublicSnapshot {
         object,
         definition,
@@ -55,8 +55,8 @@ fn invalid() -> Error {
     Error::Invalid("invalid shared plaintext snapshot".into())
 }
 
-pub(crate) fn definition_id(pair: &Pair) -> Option<ObjectId> {
-    let text = pair.definition_text().ok()?;
+pub(crate) fn definition_id(knowledge: &Knowledge) -> Option<ObjectId> {
+    let text = knowledge.definition_text().ok()?;
     let definition = crate::format::document::definition_in(&text)?;
     serde_json::to_vec(&definition)
         .ok()
@@ -95,23 +95,23 @@ pub(crate) fn restore_available(
 ) -> Result<HashSet<String>> {
     let layout = work.layout;
     let mut recovered = Vec::new();
-    for pair in ws.pairs() {
-        if only.is_some_and(|scope| !scope.contains(&pair.id))
-            || !replay::safe_subject(layout.root(), &pair.subject_path)
+    for knowledge in ws.knowledge() {
+        if only.is_some_and(|scope| !scope.contains(&knowledge.id))
+            || !replay::safe_subject(layout.root(), &knowledge.subject_path)
         {
             continue;
         }
-        let local = pair.state();
+        let local = knowledge.state();
         let unresolved = local.pending.is_some();
-        let replacement = work.replacement(&pair.id);
-        if !unresolved && pair.subject_path.exists() && replacement.is_none() {
+        let replacement = work.replacement(&knowledge.id);
+        if !unresolved && knowledge.subject_path.exists() && replacement.is_none() {
             continue;
         }
         let pending = if let Some(value) = local.pending.as_ref() {
             value.clone()
         } else {
-            let Some(value) =
-                crate::adoption::AdoptedSubjects::for_id(layout, &pair.id)?.pending(&pair.id)?
+            let Some(value) = crate::adoption::AdoptedSubjects::for_id(layout, &knowledge.id)?
+                .pending(&knowledge.id)?
             else {
                 continue;
             };
@@ -126,7 +126,7 @@ pub(crate) fn restore_available(
         };
         let plain = *plain;
         if !unresolved
-            && pair.subject_path.exists()
+            && knowledge.subject_path.exists()
             && replacement == Some(snapshot_id(layout, plain)?)
         {
             continue;
@@ -136,10 +136,17 @@ pub(crate) fn restore_available(
             layout
                 .shared_objects()
                 .restore_snapshot(&store, plain.object, snapshot_kind(plain))?;
-        let state = recovered_state(pair, &pending, local, actual, plain, public_run.as_ref())?;
+        let state = recovered_state(
+            knowledge,
+            &pending,
+            local,
+            actual,
+            plain,
+            public_run.as_ref(),
+        )?;
         let tmp = replay::staging_dir(layout)?;
         let body = tmp.path().join("subject");
-        if !pair.subject_path.exists() || replacement.is_some() {
+        if !knowledge.subject_path.exists() || replacement.is_some() {
             store.materialize_ref(
                 evidence_ledger::objects::ObjectRef {
                     kind: snapshot_kind(plain),
@@ -151,13 +158,13 @@ pub(crate) fn restore_available(
                 return Err(invalid());
             }
         }
-        replay::commit_restored(work, pair, &pending, actual, &body, &state)?;
-        recovered.push((pair.id.clone(), state));
+        replay::commit_restored(work, knowledge, &pending, actual, &body, &state)?;
+        recovered.push((knowledge.id.clone(), state));
     }
     let mut restored = HashSet::new();
     for (id, state) in recovered {
-        if let Some(pair) = ws.get_mut(&id) {
-            pair.state = Some(state);
+        if let Some(knowledge) = ws.get_mut(&id) {
+            knowledge.state = Some(state);
         }
         restored.insert(id);
     }
@@ -165,7 +172,7 @@ pub(crate) fn restore_available(
 }
 
 fn recovered_state(
-    pair: &Pair,
+    knowledge: &Knowledge,
     pending: &PendingSnapshot,
     mut local: State,
     snapshot: ObjectId,
@@ -174,7 +181,7 @@ fn recovered_state(
 ) -> Result<State> {
     local.observation = Some(crate::state::SubjectObservation::RestoredPlain);
     if local.pending.as_ref() == Some(pending) {
-        let producer = pair.file.subject_producer();
+        let producer = knowledge.definition.subject_producer();
         let mut runs = std::collections::BTreeMap::new();
         if let (Some((_, cmd_name, _)), Some(run)) = (producer, public_run) {
             if run.subject != Some(snapshot) {
@@ -188,13 +195,15 @@ fn recovered_state(
             pins_locked: local.pins_locked,
             shared_baseline: Some(plain.definition),
             runs,
-            content: (pair.file.origin() == KnowledgeOrigin::Generated).then(|| ContentRecord {
-                directory: plain.directory,
-                snapshot,
-                storage: SnapshotStorage::Plain,
-                updated_at: jiff::Timestamp::UNIX_EPOCH,
-                command: producer.map(|(_, name, _)| name.to_owned()),
-                run: None,
+            content: (knowledge.definition.origin() == KnowledgeOrigin::Generated).then(|| {
+                ContentRecord {
+                    directory: plain.directory,
+                    snapshot,
+                    storage: SnapshotStorage::Plain,
+                    updated_at: jiff::Timestamp::UNIX_EPOCH,
+                    command: producer.map(|(_, name, _)| name.to_owned()),
+                    run: None,
+                }
             }),
             ..State::default()
         });

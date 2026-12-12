@@ -18,8 +18,8 @@ at = "lines:55-186"
 from = [
   "spec.extensions.reconcile#heading:## Registered Working Trees",
   "code.evidence.extension#lines:4-20",
-  "code.evidence.project#lines:51-59",
-  "code.evidence.project#lines:669-672",
+  "code.evidence.project#lines:51-64",
+  "code.evidence.project#lines:707-710",
 ]
 note = "Expose typed registration, liveness, results, and scheduling operations through the Core extension interface."
 
@@ -28,7 +28,7 @@ id = "registered-root"
 at = "lines:188-203"
 from = [
   "spec.extensions.reconcile#heading:## Registered Working Trees",
-  "code.evidence.project#lines:69-84",
+  "code.evidence.project#lines:82-106",
 ]
 note = "Resolve controls to the canonical registered worktree, including exact entries whose project marker is gone."
 

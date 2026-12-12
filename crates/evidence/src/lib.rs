@@ -11,7 +11,7 @@
 //! use evidence::{Project, UpdateOptions};
 //!
 //! let mut project = Project::open(std::path::Path::new("."))?;
-//! let report = project.update(&UpdateOptions::default())?; // due and stale pairs
+//! let report = project.update(&UpdateOptions::default())?; // due and stale knowledge
 //! for status in project.statuses() {
 //!     println!("{} {}", status.currency, status.id);
 //! }
@@ -27,7 +27,7 @@
 
 mod add;
 mod adoption;
-mod definition_rule;
+mod derivation;
 mod derived;
 mod error;
 mod exec;
@@ -48,7 +48,7 @@ mod remove;
 mod replay;
 mod reproduce;
 mod snapshot;
-/// Worktree runtime state for pairs (runs, pins, adopted content).
+/// Worktree runtime state for knowledge (runs, pins, adopted content).
 pub mod state;
 mod status;
 mod storage_policy;
@@ -58,35 +58,35 @@ mod update;
 mod validate;
 mod workspace;
 
-pub use add::{AddOptions, Template};
-pub use definition_rule::DefinitionDerivation;
+pub use add::{AddOptions, Scaffold};
+pub use derivation::{Derivation, ItemReader, ItemReaders, Template};
 pub use derived::{DerivedRecord, RecordTransaction, SelectedSpan, SnapshotRef};
 pub use error::{Error, Result};
 pub use extension::Extension;
 pub use graph::{GraphEdge, GraphNode, GraphReport, GraphTable};
 pub use history::{
     Difference, GcReport, LogEntry, PeerPolicy, Record, RecordKind, SyncIssue, SyncOptions,
-    SyncReport, clone_peer, initialize_bare, peer_config, serve_peer,
+    SyncReport, clone_peer, clone_peer_with_readers, initialize_bare, peer_config, serve_peer,
 };
-pub use inspection::{CitationView, ClaimSelection, Inspection, PairView, SubjectSnapshot};
+pub use inspection::{CitationView, ClaimSelection, Inspection, KnowledgeView, SubjectSnapshot};
 pub use layout::{Layer, LoadedConfig};
-pub use pin::{PairPins, PinFailure, PinOptions, PinReport, PinnedClaim, PinnedVersion};
+pub use pin::{KnowledgePins, PinFailure, PinOptions, PinReport, PinnedClaim, PinnedVersion};
 pub use project::{DirEntry, Object, Project, Pruned, StoreCheck};
 pub use remove::Removed;
-pub use reproduce::{PairReproduction, Reproducibility, ReproductionReport};
+pub use reproduce::{KnowledgeReproduction, Reproducibility, ReproductionReport};
 pub use state::{
     ConfidentialSnapshot, ContentRecord, FailedAttempt, InputVersion, PendingSnapshot,
     PendingSource, PinRecord, PinnedContent, PinnedReference, PinnedTarget, PublicSnapshot,
     RunRecord, RunStatus, SnapshotStorage, State, SubjectObservation,
 };
 pub use status::{
-    ClaimReason, ClaimState, ClaimStatus, CommandStatus, Currency, Notice, PairStatus, Reason,
+    ClaimReason, ClaimState, ClaimStatus, CommandStatus, Currency, KnowledgeStatus, Notice, Reason,
     ReferenceStatus,
 };
 pub use update::{
     ContentChange, InputUsed, RunReason, RunReport, Skipped, UpdateOptions, UpdateReport,
 };
-pub use workspace::{Edge, Pair, Relation};
+pub use workspace::{DefinitionSource, Edge, Knowledge, Relation};
 
 /// The examples in README.md are compiled and run as doctests.
 #[cfg(doctest)]

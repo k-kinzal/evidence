@@ -38,6 +38,7 @@ from = [
   "spec.extensions.reconcile#heading:## Decisions and Records",
   "spec.updating#heading:## Conditions for Adoption",
 ]
+note = "Check that a definition error makes a pass need attention without touching the subject, and that a command output rejected as invalid JSON fails the pass, is reported with its reason under its evidence ID, and is not adopted."
 
 [meta]
 title = "Reconciliation end-to-end tests"

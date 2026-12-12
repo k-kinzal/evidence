@@ -14,14 +14,14 @@ note = "Lint allowance and imports of the server's unit tests, which use the ser
 
 [[evidence]]
 id = "test-site-fixture"
-at = "lines:7-147"
+at = "lines:7-71"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## The Server's Security Model",
   "code.evidence-wiki.server#lines:38-99",
-  "code.evidence-wiki.scaffold#lines:94-150",
+  "code.evidence-wiki.scaffold#lines:94-168",
 ]
-note = "Sets up a wiki with a home page, a table page, and one agent, and the shared server state over a loopback listener on a free port."
+note = "Sets up a wiki with a public home page linking a downloadable file, a public table page, and one agent in .evidence-wiki/wiki.toml, and the shared server state of the publication view over a loopback listener on a free port."
 
 [[evidence]]
 id = "http-client-helpers"
@@ -56,27 +56,28 @@ from = [
   "code.evidence-wiki.server#lines:272-311",
   "code.evidence-wiki.server#lines:318-529",
   "code.evidence-wiki.mcp#lines:198-212",
-  "code.evidence-wiki.mcp#lines:424-449",
-  "code.evidence-wiki.table#lines:271-352",
+  "code.evidence-wiki.mcp#lines:424-453",
+  "code.evidence-wiki.table#lines:280-376",
 ]
 note = "Verifies the refusal of a foreign Host, of methods other than GET and HEAD, of GET /mcp, and of POST without JSON or from another origin; JSON-RPC over POST /mcp; read-only SQL at /api/query; and that agent runs are refused when agents are disabled."
 
 [[evidence]]
 id = "test-reload-updates-version-and-agents"
-at = "lines:392-448"
+at = "lines:392-449"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:### The Scheduler",
+  "code.evidence-wiki.server#lines:26-27",
   "code.evidence-wiki.server#lines:48-99",
   "code.evidence-wiki.server#lines:318-529",
   "code.evidence-wiki.wiki#lines:260-286",
-  "code.evidence-wiki.agents#lines:227-371",
+  "code.evidence-wiki.agents#lines:234-378",
 ]
-note = "Verifies that an agent is queued on request through the API, and that the server re-reads changed pages and configuration, changing the page version and the list of agents without a restart."
+note = "Verifies that a POST body of exactly 8 MiB is accepted and one byte more is refused; that an agent is queued on request through the API and an unknown one refused; and that the server re-reads changed pages and configuration, changing the page version and the list of agents without a restart."
 
 [[evidence]]
 id = "test-parses-hosts-queries-and-mime-types"
-at = "lines:450-480"
+at = "lines:451-481"
 from = [
   "spec.extensions.wiki#heading:## The Server's Security Model",
   "spec.extensions.wiki#heading:## Rendering and Safety",

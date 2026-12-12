@@ -54,11 +54,11 @@ impl Workbench {
             return column()
                 .p_5()
                 .gap_2()
-                .child("This project has no evidence pairs.")
+                .child("This project has no evidence yet.")
                 .when(self.editable(), |body| {
                     body.child(
                         row().child(
-                            button("first-pair", "Add Evidence…", Button::Neutral)
+                            button("first-knowledge", "Add Evidence…", Button::Neutral)
                                 .on_click(cx.listener(|v, _, w, cx| v.add_form(w, cx))),
                         ),
                     )
@@ -100,7 +100,7 @@ impl Workbench {
             }))
             .child(
                 row()
-                    .id("focused-pair")
+                    .id("focused-knowledge")
                     .h(px(45.))
                     .flex_none()
                     .px_3()
@@ -114,7 +114,7 @@ impl Workbench {
                     .on_mouse_down(
                         MouseButton::Right,
                         cx.listener(move |v, e: &gpui::MouseDownEvent, w, cx| {
-                            v.pair_menu(id_owned.clone(), e.position, w, cx);
+                            v.knowledge_menu(id_owned.clone(), e.position, w, cx);
                         }),
                     )
                     .on_click(cx.listener(|v, _, _, cx| {
@@ -139,7 +139,7 @@ impl Workbench {
                             .child(code(id.to_owned()).truncate()),
                     )
                     .child(
-                        eyebrow("Selected Pair")
+                        eyebrow("Selected Evidence")
                             .w(px(116.))
                             .flex_none()
                             .text_color(rgb(ACCENT)),
@@ -225,7 +225,7 @@ impl Workbench {
             .on_mouse_down(
                 MouseButton::Right,
                 cx.listener(move |v, e: &gpui::MouseDownEvent, w, cx| {
-                    v.pair_menu(context_id.clone(), e.position, w, cx);
+                    v.knowledge_menu(context_id.clone(), e.position, w, cx);
                 }),
             )
             .child(lane(

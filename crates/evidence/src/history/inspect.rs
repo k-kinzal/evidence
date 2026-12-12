@@ -11,8 +11,8 @@ use super::record::{self, Record, RecordKind};
 use super::worktree::{self, Worktree};
 use crate::adoption::{Pins, SharedContent};
 use crate::format::{self, document};
-use crate::state::PublicSnapshot;
 use crate::layout::Layout;
+use crate::state::PublicSnapshot;
 use crate::{Error, Result};
 use evidence_ledger::{SharedObjects, Visibility};
 
@@ -124,7 +124,7 @@ pub(crate) fn diff(
     local.definition = if a.derivation.is_some() {
         if let Some(member) = ws.get(id) {
             local.path.clone_from(&member.evid_rel);
-            local.derivation.clone_from(&member.derivation);
+            local.derivation = member.derivation().cloned();
             member.definition_text()?
         } else {
             local.deleted = true;

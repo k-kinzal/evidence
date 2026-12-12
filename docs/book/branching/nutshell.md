@@ -68,9 +68,10 @@ shared.
 ## Switching Rewrites Your Files
 
 Your files always reflect one branch at a time. `evidence switch NAME` writes the subject
-and evidence file for every pair whose latest version differs between the two branches.
-Nothing is run—the content comes straight from the recorded versions. That's why switching
-refuses to proceed while you have unrecorded edits, as it would otherwise overwrite them.
+and evidence file for every piece of knowledge whose latest version differs between the two
+branches. Nothing is run—the content comes straight from the recorded versions. That's why
+switching refuses to proceed while you have unrecorded edits, as it would otherwise
+overwrite them.
 
 Compare this with Git. A Git branch points to a commit, and that commit holds the entire
 tree. An Evidence branch works more like a separate latest version per ID, so switching

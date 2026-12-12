@@ -5,16 +5,16 @@ visibility = "public"
 
 [[evidence]]
 id = "toml"
-at = "lines:1-77"
+at = "lines:1-94"
 from = [
   "spec.interfaces#heading:### Structured Data Pointers",
   "spec.freshness#heading:## Sameness of Content",
 ]
-note = "Navigates TOML values and locates tables whose declarations occupy one continuous source range."
+note = "Navigates TOML values and locates a table, together with its nested tables, only when their declarations occupy one continuous source range."
 
 [[evidence]]
 id = "json-lines"
-at = "lines:79-119"
+at = "lines:96-136"
 from = [
   "spec.interfaces#heading:### Structured Data Pointers",
   "spec.freshness#heading:## Sameness of Content",
