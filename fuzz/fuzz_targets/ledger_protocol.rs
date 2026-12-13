@@ -8,8 +8,8 @@ use std::io::{self, Cursor, Read, Write};
 use evidence_ledger::objects::ObjectKind;
 use evidence_ledger::transport::{Peer, PeerIdentity, PeerServer, PeerTransport as _, Policy};
 use evidence_ledger::{
-    encode_record, BranchManifest, History, Ledger, ObjectId, ObjectRoot, Part, Record,
-    RecordLinks, Visibility, MAIN,
+    BranchManifest, History, Ledger, MAIN, ObjectId, ObjectRoot, Part, Record, RecordLinks,
+    Visibility, encode_record,
 };
 use libfuzzer_sys::fuzz_target;
 use serde::{Deserialize, Serialize};

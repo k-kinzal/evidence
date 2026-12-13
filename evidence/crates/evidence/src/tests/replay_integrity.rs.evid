@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "test-module-header"
-at = "lines:1-6"
+at = "lines:1-4"
 from = ["spec.reproduction#heading:## Replay", "code.evidence.replay#lines:1-27"]
 note = "Imports the replay module under test."
 
 [[evidence]]
 id = "test-absent-or-truncated-replay"
-at = "lines:8-50"
+at = "lines:6-48"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## Waiting for Content",
@@ -21,7 +21,7 @@ note = "An absent replay object does not open and the version keeps waiting; a t
 
 [[evidence]]
 id = "test-key-from-exact-inputs"
-at = "lines:52-70"
+at = "lines:50-68"
 from = [
   "spec.reproduction#heading:## Replay",
   "code.evidence-ledger.confidentiality#lines:325-350",
@@ -31,7 +31,7 @@ note = "Builds an authenticated snapshot for the same evidence ID and dependency
 
 [[evidence]]
 id = "test-authenticated-invalid-frames"
-at = "lines:71-87"
+at = "lines:69-85"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## What Is Guaranteed",

@@ -37,7 +37,7 @@ from = [
   "manifest.workspace#lines:19-25",
   "code.evidence-cli.cli#lines:8-28",
   "code.evidence-cli.cli#lines:97-112",
-  "test.evidence-cli.cli#lines:247-283",
+  "test.evidence-cli.cli#lines:248-284",
 ]
 note = "`--version` prints the workspace version 0.1.0, and `--help` lists the built-in commands, with help on every subcommand."
 
@@ -59,7 +59,7 @@ from = [
   "manifest.evidence-daemon#lines:1-9",
   "manifest.evidence-reconcile#lines:1-10",
   "manifest.evidence-completions#lines:1-9",
-  "test.evidence-cli.cli#lines:122-230",
+  "test.evidence-cli.cli#lines:122-231",
 ]
 note = "Document the extension packages, their executables, and how to discover commands with `--list-cmds`."
 
@@ -73,7 +73,7 @@ from = [
   "code.evidence-completions._evidence#lines:29-37",
   "code.evidence-completions.evidence-bash#lines:38-44",
   "code.evidence-completions.evidence-fish#lines:38-47",
-  "test.evidence-completions.cli#lines:5-40",
+  "test.evidence-completions.cli#lines:3-38",
 ]
 note = "`evidence completions bash|zsh|fish` prints a script (the zsh one a `#compdef` function) that asks the installed binary for commands and options each time, so it follows upgrades and new Extensions."
 

@@ -15,8 +15,8 @@ from = [
   "code.evidence-cli.cli#lines:97-112",
   "code.evidence-cli.extensions#lines:89-157",
   "code.evidence-cli.extensions#lines:159-182",
-  "test.evidence-cli.cli#lines:247-283",
-  "test.evidence-cli.cli#lines:122-230",
+  "test.evidence-cli.cli#lines:248-284",
+  "test.evidence-cli.cli#lines:122-231",
 ]
 note = "Shows the built-in status options, extension help, and how to list commands available on PATH."
 

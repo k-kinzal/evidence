@@ -39,7 +39,7 @@ id = "example"
 at = "heading:## Example"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.lib#lines:50-52",
+  "code.evidence-ledger.lib#lines:49-51",
   "code.evidence-ledger.objects.store",
 ]
 note = "A compiled doctest storing a directory as a Merkle tree, checking `hash_path`, resolving a path, and verifying the store."

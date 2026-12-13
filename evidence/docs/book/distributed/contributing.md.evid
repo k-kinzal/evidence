@@ -15,11 +15,11 @@ at = "heading:## The Model: Concurrent Versions Are Normal"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:512-538",
-  "code.evidence.distributed.worktree#lines:683-730",
-  "code.evidence.distributed.worktree#lines:731-743",
-  "code.evidence.distributed.worktree#lines:786-811",
-  "test.evidence-cli.distributed#lines:836-944",
+  "code.evidence.distributed.worktree#lines:531-557",
+  "code.evidence.distributed.worktree#lines:702-749",
+  "code.evidence.distributed.worktree#lines:750-762",
+  "code.evidence.distributed.worktree#lines:806-831",
+  "test.evidence-cli.distributed#lines:830-938",
 ]
 note = "Two versions from the same parent are two heads; whoever updates next joins them with a `merge` or a `conflict` record, a conflict holds back its ID and its dependents, and the joining record is shared like any other, as heads, integration and waiting implement."
 
@@ -31,8 +31,8 @@ from = [
   "spec.interfaces#heading:### Claims and Citations",
   "code.evidence.storage_policy#lines:29-63",
   "code.evidence.distributed.mod#lines:95-161",
-  "code.evidence-cli.commands#lines:295-369",
-  "test.evidence-cli.distributed#lines:84-91",
+  "code.evidence-cli.commands#lines:293-367",
+  "test.evidence-cli.distributed#lines:83-90",
 ]
 note = "The example's evidence files request plaintext storage so that the content can be shared, and `clone` reports the received records and restored knowledge, as the storage policy and clone implement and the public-knowledge harness uses."
 
@@ -42,10 +42,10 @@ at = "heading:## Two Edits at Once"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.distributed.mod#lines:285-318",
-  "code.evidence.distributed.worktree#lines:2074-2134",
+  "code.evidence.distributed.worktree#lines:2080-2140",
   "code.evidence-ledger.transport.mod",
   "code.evidence.distributed.inspect#lines:43-71",
-  "test.evidence-cli.distributed#lines:836-944",
+  "test.evidence-cli.distributed#lines:830-938",
 ]
 note = "Pins of the same table by two participants are both pushed without refusal, leaving two heads on the peer, while each participant's log shows only its own versions, as pin, push and the peer's offer handling implement."
 
@@ -55,11 +55,11 @@ at = "heading:## Integrating: A Merge"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.mod#lines:186-229",
-  "code.evidence.distributed.worktree#lines:683-730",
+  "code.evidence.distributed.worktree#lines:702-749",
   "code.evidence.distributed.merge#lines:554-604",
   "code.evidence.distributed.merge#lines:606-629",
-  "test.evidence-cli.distributed#lines:836-944",
-  "test.evidence.distributed.merge#lines:324-349",
+  "test.evidence-cli.distributed#lines:830-938",
+  "test.evidence.distributed.merge#lines:322-347",
 ]
 note = "The update fetches the other head, merges edits of different lines into a `merge` record with both heads as parents, and restores the merged table, as fetch, integration and the line merge implement and the merge-heads test verifies."
 
@@ -70,9 +70,9 @@ from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.status#lines:918-938",
-  "code.evidence-cli.commands#lines:388-413",
-  "code.evidence.distributed.worktree#lines:744-784",
-  "test.evidence-cli.distributed#lines:836-944",
+  "code.evidence-cli.commands#lines:386-411",
+  "code.evidence.distributed.worktree#lines:763-804",
+  "test.evidence-cli.distributed#lines:830-938",
 ]
 note = "A claim citing the merged table is stale until it is revised and pinned, and a participant whose version the merge already joins simply adopts it, as claim status and adoption of descending versions implement."
 
@@ -81,14 +81,14 @@ id = "integrating-a-conflict"
 at = "heading:## Integrating: A Conflict"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:683-730",
-  "code.evidence.distributed.worktree#lines:731-743",
-  "code.evidence.distributed.worktree#lines:786-811",
-  "code.evidence.distributed.worktree#lines:1891-1904",
+  "code.evidence.distributed.worktree#lines:702-749",
+  "code.evidence.distributed.worktree#lines:750-762",
+  "code.evidence.distributed.worktree#lines:806-831",
+  "code.evidence.distributed.worktree#lines:1897-1910",
   "code.evidence.distributed.merge#lines:120-154",
-  "code.evidence-cli.commands#lines:295-369",
-  "test.evidence-cli.distributed#lines:1602-1699",
-  "test.evidence-cli.distributed#lines:946-1003",
+  "code.evidence-cli.commands#lines:293-367",
+  "test.evidence-cli.distributed#lines:1596-1693",
+  "test.evidence-cli.distributed#lines:940-997",
 ]
 note = "Different edits of the same line make the update record a `conflict` with both versions as parents, print `conflict  ID  unresolved subject`, exit 1 and keep the working file, while status lists the conflict and dependents are held back, as integration, conflict handling and status implement and the overlapping-edits test verifies."
 
@@ -98,11 +98,11 @@ at = "heading:## Resolving the Conflict"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.mod#lines:396-425",
-  "code.evidence.distributed.worktree#lines:2784-2871",
+  "code.evidence.distributed.worktree#lines:2787-2874",
   "code.evidence.distributed.mod#lines:285-318",
   "code.evidence-ledger.shared#lines:368-682",
-  "test.evidence-cli.distributed#lines:946-1003",
-  "test.evidence-cli.distributed#lines:1602-1699",
+  "test.evidence-cli.distributed#lines:940-997",
+  "test.evidence-cli.distributed#lines:1596-1693",
 ]
 note = "`resolve --take` records a side at once, `resolve` writes each whole version between markers, a pin is refused while markers remain and otherwise records a `resolve` on the conflict, and a push sends no parts the peer already holds, as resolve, marker writing, pinning and object transfer implement."
 
@@ -112,7 +112,7 @@ at = "heading:## Contributing to a Project That Reviews Changes"
 from = [
   "spec.extensions.daemon#heading:## Pushing Records",
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.worktree#lines:2074-2134",
+  "code.evidence.distributed.worktree#lines:2080-2140",
   "code.evidence.distributed.store#lines:1161-1179",
   "code.evidence-ledger.transport.mod",
   "test.evidence-daemon.cli#lines:215-240",

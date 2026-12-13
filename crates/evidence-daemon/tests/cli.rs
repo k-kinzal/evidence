@@ -1,4 +1,4 @@
-#![allow(clippy::unwrap_used)]
+#![cfg(test)]
 
 use std::io::{BufRead, BufReader, Read};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -155,7 +155,7 @@ fn transfers_pinned_public_versions_through_the_running_daemon() {
         assert!(pinned.recorded);
         let pushed = author_project.push(Some("relay")).unwrap();
         assert!(pushed.records >= 1 && pushed.objects >= 1, "{pushed:?}");
-        assert!(pushed.unshared.is_empty());
+        assert_eq!(pushed.unshared, Vec::<String>::new());
         let update = reader_project
             .update(&evidence::UpdateOptions::default())
             .unwrap();
@@ -184,12 +184,12 @@ fn transfers_pinned_public_versions_through_the_running_daemon() {
     );
     assert!(!relay.path().join("notes.txt").exists());
 
-    let clones = tempfile::tempdir().unwrap();
+    let destination = tempfile::tempdir().unwrap();
     let (cloned, update) =
-        evidence::clone_peer(clones.path(), &format!("tcp://{addr}"), None).unwrap();
+        evidence::clone_peer(destination.path(), &format!("tcp://{addr}"), None).unwrap();
     assert_eq!(
         cloned,
-        clones.path().join("evidence").canonicalize().unwrap()
+        destination.path().join("evidence").canonicalize().unwrap()
     );
     assert!(update.fetched >= 2, "{update:?}");
     assert!(update.distributed.is_empty());
@@ -256,7 +256,7 @@ fn transfers_pinned_public_versions_through_the_running_daemon() {
     let retried = author_project.push(Some("relay")).unwrap();
     assert_eq!(retried.records, 1);
     assert!(retried.objects > 0);
-    assert!(retried.unshared.is_empty());
+    assert_eq!(retried.unshared, Vec::<String>::new());
     let bare = evidence::Project::open(relay.path()).unwrap();
     assert!(bare.branches().unwrap().1.contains("review"));
     let published = bare.version_log("notes", Some("review"), false).unwrap();

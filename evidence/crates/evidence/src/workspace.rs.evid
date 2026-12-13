@@ -74,7 +74,7 @@ note = "All knowledge and templates of a project with the object store, the encr
 
 [[evidence]]
 id = "discovery"
-at = "lines:222-341"
+at = "lines:222-337"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.interfaces#heading:### What Belongs in Configuration",
@@ -83,97 +83,97 @@ note = "Finds evidence files below the root, skipping hidden paths, `.evidenceig
 
 [[evidence]]
 id = "store-accessors"
-at = "lines:370-377"
+at = "lines:366-373"
 from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Confidentiality"]
 note = "The object store and whether new content is encrypted."
 
 [[evidence]]
 id = "load-definitions"
-at = "lines:379-549"
+at = "lines:375-545"
 from = ["spec.interfaces#heading:## Validation", "spec.model#heading:## Pieces of Knowledge"]
 note = "Parses every evidence file, leaves out files inside directory subjects, assigns IDs by path, explicit `id`, or moved definition (issuing permanent IDs when asked), collects diagnostics, and adds each readable definition as a piece of knowledge or a template. Then it renders the templates."
 
 [[evidence]]
 id = "load-checks"
-at = "lines:541-548"
+at = "lines:537-544"
 from = ["spec.interfaces#heading:## Validation", "spec.updating#heading:## Order and Parallelism"]
 note = "Runs the project-level reference checks and reports a cycle among productions."
 
 [[evidence]]
 id = "check-references"
-at = "lines:833-871"
+at = "lines:829-867"
 from = ["spec.interfaces#heading:### Claims and Citations", "spec.interfaces#heading:## Validation"]
 note = "Reports citations of unknown evidence IDs. Fixed revisions may name stored content without a piece of knowledge in the working tree."
 
 [[evidence]]
 id = "insert"
-at = "lines:873-1001"
+at = "lines:869-997"
 from = ["spec.interfaces#heading:### One Subject per File", "spec.interfaces#heading:## Validation"]
 note = "Adds a piece of knowledge unless its evidence ID or subject is already taken, warning when the subject is outside the project."
 
 [[evidence]]
 id = "accessors"
-at = "lines:1003-1096"
+at = "lines:999-1092"
 from = "spec.model#heading:## Pieces of Knowledge"
 note = "The knowledge in discovery order, templates added unless their ID or alias is taken, lookup of templates and of those reading an input, and lookup of knowledge by evidence ID, alias, or path."
 
 [[evidence]]
 id = "graph-queries"
-at = "lines:1098-1152"
+at = "lines:1094-1148"
 from = ["spec.model#heading:## The Knowledge Graph", "spec.updating#heading:## Propagation"]
 note = "Queries direct relationships and follows current-version edges transitively using one reverse index per traversal."
 
 [[evidence]]
 id = "run-graph-edges"
-at = "lines:1154-1199"
+at = "lines:1150-1195"
 from = "spec.updating#heading:## Order and Parallelism"
 note = "The run graph: a command runs after the commands that produce its inputs, unless they are fixed."
 
 [[evidence]]
 id = "run-levels"
-at = "lines:1254-1294"
+at = "lines:1250-1290"
 from = "spec.updating#heading:## Order and Parallelism"
 note = "Divides the run graph into stages by depth, each depending only on earlier stages, and fails on a cycle."
 
 [[evidence]]
 id = "select"
-at = "lines:1296-1342"
+at = "lines:1292-1338"
 from = "spec.interfaces#heading:### Targets"
 note = "Resolves targets: an evidence ID first, then a template, which selects the knowledge it renders, otherwise a path that names a subject or evidence file, or a directory selecting every piece of knowledge beneath it; a target selecting nothing is an error. Unspecified: the specification does not name templates as targets."
 
 [[evidence]]
 id = "find-cycle"
-at = "lines:1357-1389"
-from = ["spec.updating#heading:## Order and Parallelism", "code.evidence.workspace#lines:1254-1294"]
+at = "lines:1353-1385"
+from = ["spec.updating#heading:## Order and Parallelism", "code.evidence.workspace#lines:1250-1290"]
 note = "Names one cycle of the run graph for the error message."
 
 [[evidence]]
 id = "subject-of"
-at = "lines:1391-1398"
+at = "lines:1387-1394"
 from = "spec.interfaces#heading:### One Subject per File"
 note = "The subject of an evidence file: its own path without `.evid`, or `subject` relative to the evidence file's directory."
 
 [[evidence]]
 id = "inside"
-at = "lines:1400-1407"
+at = "lines:1396-1403"
 from = "spec.interfaces#heading:### One Subject per File"
 note = "Whether a path lies inside the project root, also through a symlinked parent."
 
 [[evidence]]
 id = "normalize"
-at = "lines:1409-1424"
+at = "lines:1405-1420"
 from = "spec.interfaces#heading:### One Subject per File"
 note = "Resolves `.` and `..` without touching the file system, since a subject may not exist yet."
 
 [[evidence]]
 id = "absolutize"
-at = "lines:1426-1432"
+at = "lines:1422-1428"
 from = "spec.interfaces#heading:### Targets"
 note = "Makes a target path relative to the working directory absolute."
 
 [[evidence]]
 id = "direct-current-dependents"
-at = "lines:1344-1354"
+at = "lines:1340-1350"
 from = "spec.model#heading:## The Knowledge Graph"
 note = "Finds the knowledge that follows a single present version when checking removal."
 
@@ -185,19 +185,19 @@ note = "A placeholder ID for a file without an ID, until the Ledger issues one."
 
 [[evidence]]
 id = "resolve-targets"
-at = "lines:742-831"
+at = "lines:738-827"
 from = ["spec.interfaces#heading:### Claims and Citations", "spec.model#heading:## The Knowledge Graph"]
 note = "Resolves the target of every reference to a piece of knowledge, by path relative to the declaring document or by evidence ID, alias, or project-relative path, and rebuilds the edges, adding definition edges from rendered knowledge to its template and input."
 
 [[evidence]]
 id = "expand-templates"
-at = "lines:551-740"
+at = "lines:547-736"
 from = "spec.model#heading:## Pieces of Knowledge"
 note = "Renders every template whose input resolves, after any template that renders that input, from the input's present version or fixed revision, and records the derivation of each rendered definition. An unknown input, a missing item reader, or a failed evaluation becomes a diagnostic; for inspection, a template whose item reader is missing keeps its last recorded members."
 
 [[evidence]]
 id = "template-order"
-at = "lines:1201-1252"
+at = "lines:1197-1248"
 from = "spec.updating#heading:## Order and Parallelism"
 note = "A rendered definition's command runs after the producer of the input that rendered it, and the producers of template inputs, with what they depend on, are staged ahead of all other commands."
 

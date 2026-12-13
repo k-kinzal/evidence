@@ -1,0 +1,17 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "ci.gui"
+subject = "../../.github/workflows/gui.yml"
+visibility = "public"
+
+[evidence]
+id = "workbench"
+from = [
+  "spec.interfaces#heading:## The Rust Client",
+  "test.evidence-gui.boundaries",
+  "spec.extensions.workbench",
+]
+note = "Use a macOS worker to check registration boundaries and run workbench tests on relevant changes and once per day."
+
+[meta]
+title = ".github/workflows/gui.yml"
+tags = ["ci"]

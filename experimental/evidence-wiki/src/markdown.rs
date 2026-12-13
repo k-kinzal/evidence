@@ -281,20 +281,21 @@ pub fn esc(s: &str) -> String {
 
 /// Raw HTML kept as written: these tags, without attributes.
 fn harmless_html(html: &str) -> bool {
-    let re = regex_harmless();
+    let Some(re) = regex_harmless() else {
+        return false;
+    };
     let rest = re.replace_all(html.trim(), "");
     rest.trim().is_empty()
 }
 
-fn regex_harmless() -> &'static regex::Regex {
-    static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+fn regex_harmless() -> Option<&'static regex::Regex> {
+    static RE: std::sync::OnceLock<Option<regex::Regex>> = std::sync::OnceLock::new();
     RE.get_or_init(|| {
-        #[allow(clippy::unwrap_used)]
         regex::Regex::new(
             r"(?i)</?(br|hr|details|summary|sup|sub|kbd|mark|u|s|small|b|i|em|strong|p|div|span|center|abbr|del|ins)\s*/?>",
         )
-        .unwrap()
-    })
+        .ok()
+    }).as_ref()
 }
 
 /// How a link resolves, answered by the wiki while rendering.

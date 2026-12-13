@@ -1,5 +1,5 @@
+#![cfg(test)]
 #![cfg(unix)]
-#![allow(clippy::unwrap_used)]
 
 use std::fs;
 use std::path::{Path, PathBuf};

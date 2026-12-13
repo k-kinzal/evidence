@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 
 use crate::format::diagnostic::Diagnostic;
 use crate::format::evid::{
-    Command, EVID_SCHEMA_URL, Each, EvidenceFile, ExecSpec, FromRefs, LocatorValue, SubjectSchema,
-    TemplateDocument,
+    Command, EVID_SCHEMA_URL, Each, EvidenceFile, ExecSpec, FromRefs, LocatorValue,
+    ReproduceCommand, SubjectSchema, TemplateDocument,
 };
 use crate::format::template::{self, Placeholder};
 use span_select::Selector;
@@ -495,9 +495,8 @@ fn check_command(
         name,
         command.exec_spec(),
         input_names,
-        None,
+        TemplateUse::Command,
         ptr,
-        false,
         out,
     );
 
@@ -507,9 +506,8 @@ fn check_command(
             name,
             verify.exec_spec(),
             input_names,
-            None,
+            TemplateUse::Command,
             &vptr,
-            false,
             out,
         );
     }
@@ -529,7 +527,7 @@ fn check_command(
             let lptr = format!("{rptr}/locate/{}", pointer_token(k));
             match v {
                 LocatorValue::Text(t) => {
-                    check_template(name, t, input_names, None, &lptr, true, false, out);
+                    check_template(name, t, input_names, TemplateUse::Locator, &lptr, out);
                 }
                 LocatorValue::Command(args) => {
                     if args.first().is_none_or(|p| p.trim().is_empty()) {
@@ -543,10 +541,8 @@ fn check_command(
                             name,
                             arg,
                             input_names,
-                            None,
+                            TemplateUse::Locator,
                             &format!("{lptr}/{i}"),
-                            true,
-                            false,
                             out,
                         );
                     }
@@ -554,27 +550,32 @@ fn check_command(
             }
         }
         if !repro.run.is_empty() {
-            let keys: HashSet<&str> = repro.locate.keys().map(String::as_str).collect();
             check_exec_spec(
                 name,
                 repro.exec_spec(command),
                 input_names,
-                Some(&keys),
+                TemplateUse::Reproduce(repro),
                 &rptr,
-                true,
                 out,
             );
         }
     }
 }
 
+/// Locator values are stored, and only the reproduction command may read them.
+#[derive(Clone, Copy)]
+enum TemplateUse<'a> {
+    Command,
+    Locator,
+    Reproduce(&'a ReproduceCommand),
+}
+
 fn check_exec_spec(
     name: &str,
     spec: ExecSpec<'_>,
     input_names: &[String],
-    locate_keys: Option<&HashSet<&str>>,
+    usage: TemplateUse<'_>,
     ptr: &str,
-    allow_locate: bool,
     out: &mut Vec<Diagnostic>,
 ) {
     if spec.run.first().is_none_or(|p| p.trim().is_empty()) {
@@ -582,65 +583,29 @@ fn check_exec_spec(
             Diagnostic::error("run", "`run` needs a program").at_pointer(format!("{ptr}/run")),
         );
     }
+    let mut check = |text: &str, pointer: &str| {
+        check_template(name, text, input_names, usage, pointer, out);
+    };
     for (i, arg) in spec.run.iter().enumerate() {
-        check_template(
-            name,
-            arg,
-            input_names,
-            locate_keys,
-            &format!("{ptr}/run/{i}"),
-            false,
-            allow_locate,
-            out,
-        );
+        check(arg, &format!("{ptr}/run/{i}"));
     }
     for (k, v) in spec.env {
-        check_template(
-            name,
-            v,
-            input_names,
-            locate_keys,
-            &format!("{ptr}/env/{}", pointer_token(k)),
-            false,
-            allow_locate,
-            out,
-        );
+        check(v, &format!("{ptr}/env/{}", pointer_token(k)));
     }
     if let Some(cwd) = spec.cwd {
-        check_template(
-            name,
-            cwd,
-            input_names,
-            locate_keys,
-            &format!("{ptr}/cwd"),
-            false,
-            allow_locate,
-            out,
-        );
+        check(cwd, &format!("{ptr}/cwd"));
     }
     if let Some(stdin) = spec.stdin {
-        check_template(
-            name,
-            stdin,
-            input_names,
-            locate_keys,
-            &format!("{ptr}/stdin"),
-            false,
-            allow_locate,
-            out,
-        );
+        check(stdin, &format!("{ptr}/stdin"));
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 fn check_template(
     name: &str,
     text: &str,
     input_names: &[String],
-    locate_keys: Option<&HashSet<&str>>,
+    usage: TemplateUse<'_>,
     ptr: &str,
-    stored_locator: bool,
-    allow_locate: bool,
     out: &mut Vec<Diagnostic>,
 ) {
     let found = match template::placeholders(text) {
@@ -679,7 +644,7 @@ fn check_template(
                     .at_pointer(ptr),
                 );
             }
-            Placeholder::Locate(k) if !allow_locate => {
+            Placeholder::Locate(k) if !matches!(usage, TemplateUse::Reproduce(_)) => {
                 out.push(
                     Diagnostic::error(
                         "placeholder",
@@ -688,7 +653,8 @@ fn check_template(
                     .at_pointer(ptr),
                 );
             }
-            Placeholder::Locate(k) if locate_keys.is_some_and(|keys| !keys.contains(k)) => {
+            Placeholder::Locate(k) if matches!(usage, TemplateUse::Reproduce(repro) if !repro.locate.contains_key(k)) =>
+            {
                 out.push(
                     Diagnostic::error(
                         "reproduce-placeholder",
@@ -697,7 +663,7 @@ fn check_template(
                     .at_pointer(ptr),
                 );
             }
-            Placeholder::Env(_) if stored_locator => {
+            Placeholder::Env(_) if matches!(usage, TemplateUse::Locator) => {
                 out.push(
                     Diagnostic::error(
                         "placeholder",
@@ -763,10 +729,8 @@ pub(crate) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), WriteError> 
 /// 1-based line of byte `offset`.
 pub(crate) fn line_of(text: &str, offset: usize) -> usize {
     text.as_bytes()[..offset.min(text.len())]
-        .iter()
-        .filter(|b| **b == b'\n')
+        .split(|&byte| byte == b'\n')
         .count()
-        + 1
 }
 
 /// Best-effort byte offset of the value a JSON Pointer refers to in a TOML document.

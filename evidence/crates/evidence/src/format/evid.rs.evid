@@ -134,7 +134,7 @@ note = "Tests that durations are displayed in the written form."
 [[evidence]]
 id = "test-reference-shorthand"
 at = "lines:1231-1241"
-from = ["spec.interfaces#heading:### Claims and Citations", "code.evidence.format.evid#lines:849-935"]
+from = ["spec.interfaces#heading:### Claims and Citations", "code.evidence.format.evid#lines:849-934"]
 note = "Tests that a shorthand reference with a path, fixed revision, and selector parses into its parts and prints back unchanged."
 
 [[evidence]]

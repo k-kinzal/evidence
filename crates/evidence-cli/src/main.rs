@@ -1,5 +1,4 @@
 //! The `evidence` command.
-#![forbid(unsafe_code)]
 
 mod cli;
 mod commands;

@@ -5,70 +5,96 @@ visibility = "public"
 
 [[evidence]]
 id = "test-module-header-and-fixtures"
-at = "lines:1-29"
+at = "lines:1-27"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.merge#lines:21-155",
-  "code.evidence.distributed.worktree#lines:487-493",
+  "code.evidence.distributed.worktree#lines:506-512",
 ]
 note = "A fixture definition record and a helper that records a conflict on `title`."
 
 [[evidence]]
 id = "test-wider-conflict-supersedes"
-at = "lines:31-69"
+at = "lines:29-67"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:512-550",
-  "code.evidence.distributed.worktree#lines:2744-2774",
+  "code.evidence.distributed.worktree#lines:531-569",
+  "code.evidence.distributed.worktree#lines:2747-2777",
 ]
 note = "A conflict covering more concurrent edits supersedes an earlier one as head, keeps the base, and its resolution becomes the single head; the log of the branch contains every version except the superseded conflict, which only `--all` shows."
 
 [[evidence]]
 id = "test-replay-base-needs-exact-inputs"
-at = "lines:71-144"
+at = "lines:69-142"
 from = ["spec.reproduction#heading:## Replay", "spec.ledger#heading:## Confidentiality"]
 note = "The encrypted base of a conflict opens from its replay object with the exact input bytes and not with different ones, and reading it writes no working file."
 
 [[evidence]]
 id = "test-version-prefixes"
-at = "lines:146-196"
+at = "lines:144-194"
 from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## History",
-  "code.evidence.distributed.worktree#lines:2721-2782",
+  "code.evidence.distributed.worktree#lines:2724-2785",
 ]
 note = "Version prefixes are scoped to the evidence ID, case-insensitive with or without `sha256:`, refused when ambiguous or not hexadecimal; the default version is refused while concurrent versions exist."
 
 [[evidence]]
 id = "test-push-to-same-store"
-at = "lines:198-242"
+at = "lines:196-240"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence.distributed.worktree#lines:1874-1918",
-  "code.evidence.distributed.worktree#lines:2074-2134",
+  "code.evidence.distributed.worktree#lines:1880-1924",
+  "code.evidence.distributed.worktree#lines:2080-2140",
 ]
 note = "A private hand-written root is reported local-only with its reason, and pushing to the participant's own store sends nothing and changes neither records, view, nor files."
 
 [[evidence]]
+id = "worktree-collection"
+at = "lines:242-370"
+from = [
+  "code.evidence.distributed.inspect#lines:582-612",
+  "code.evidence.distributed.inspect#lines:663-689",
+  "spec.ledger#heading:## The Object Store",
+]
+note = "Collection preserves restorable private content. Automatic collection also observes the record threshold and elapsed time."
+
+[[evidence]]
+id = "large-branch-index"
+at = "lines:372-410"
+from = ["spec.ledger#heading:## History", "code.evidence.distributed.worktree#lines:151-213"]
+note = "Reopening a worktree preserves the selected branch and branch names even with a two MiB local index entry."
+
+[[evidence]]
+id = "capture-and-adoption"
+at = "lines:412-502"
+from = [
+  "spec.updating#heading:## Updating and Pinning",
+  "code.evidence.distributed.worktree#lines:1500-1545",
+  "code.evidence.distributed.worktree#lines:1636-1681",
+]
+note = "Capturing edits leaves accepted content in place until adoption and records a deletion once."
+
+[[evidence]]
 id = "test-invalid-remote-stops-update"
-at = "lines:244-550"
+at = "lines:504-548"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Atomicity",
-  "code.evidence.distributed.worktree#lines:552-563",
+  "code.evidence.distributed.worktree#lines:571-582",
   "code.evidence.distributed.mod#lines:186-269",
 ]
 note = "An invalid remote name fails the update before any version is adopted or any file changes; with a valid remote the update succeeds without a new version."
 
 [[evidence]]
 id = "test-switch-refusals"
-at = "lines:552-614"
+at = "lines:550-612"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.worktree#lines:2212-2277",
-  "code.evidence.distributed.worktree#lines:2420-2535",
+  "code.evidence.distributed.worktree#lines:2218-2283",
+  "code.evidence.distributed.worktree#lines:2426-2540",
 ]
 note = "Switching to a missing branch, a name that belongs to two lines, or a branch with unresolved concurrent versions is refused and leaves the branch, view, and working files unchanged."
 

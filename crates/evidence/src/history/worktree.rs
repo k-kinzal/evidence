@@ -102,6 +102,25 @@ impl LocalSnapshot {
     }
 }
 
+/// The local object and the shareable facts adopted with it.
+pub(crate) struct SubjectRevision {
+    pub(crate) content: ObjectRef,
+    pub(crate) adoption: AcceptedSubject,
+}
+
+pub(crate) struct DefinitionRevision<'a> {
+    pub(crate) id: &'a str,
+    pub(crate) path: &'a Path,
+    pub(crate) text: &'a str,
+    pub(crate) dependencies: BTreeSet<String>,
+}
+
+#[derive(Clone, Copy)]
+enum EntrySource {
+    Existing(ObjectId),
+    Authored { explicit: bool },
+}
+
 pub(crate) struct Transition {
     record: Record,
     applied: Applied,
@@ -194,18 +213,16 @@ impl<'a> Worktree<'a> {
     }
 
     /// Stages the new revision and exactly one accepted head alongside the caller's output.
-    #[allow(clippy::too_many_arguments)]
     pub(crate) fn stage_subject(
         &self,
         knowledge: &Knowledge,
         text: &str,
-        disk: Option<ObjectId>,
-        local: Option<ObjectRef>,
-        adoption: AcceptedSubject,
+        revision: SubjectRevision,
         kind: RecordKind,
         now: Timestamp,
         tx: &mut Transaction,
     ) -> Result<Transition> {
+        let SubjectRevision { content, adoption } = revision;
         let mut record = Record::new(
             knowledge.id.clone(),
             knowledge.evid_rel.clone(),
@@ -240,7 +257,7 @@ impl<'a> Worktree<'a> {
         record.local_only = Self::local_only(
             knowledge,
             &adoption,
-            local.is_some(),
+            true,
             self.layout.config().config.store.encryption_enabled(),
         )
         .or_else(|| {
@@ -256,7 +273,7 @@ impl<'a> Worktree<'a> {
                 .map(|input| format!("replay needs the exact locally available bytes of {input}"))
         });
         record.adoption = adoption;
-        self.stage_transition(record, disk, local, tx)
+        self.stage_transition(record, Some(content.digest), Some(content), tx)
     }
 
     fn stage_applied(&self, id: &str, applied: &Applied, tx: &mut Transaction) -> Result<()> {
@@ -406,17 +423,19 @@ impl<'a> Worktree<'a> {
     }
 
     /// Adopts a new or deleted definition without a second discovery pass.
-    #[allow(clippy::too_many_arguments)]
     pub(crate) fn stage_definition(
         &mut self,
-        id: &str,
-        path: &Path,
-        text: &str,
-        dependencies: BTreeSet<String>,
+        revision: DefinitionRevision<'_>,
         deleted: bool,
         now: Timestamp,
         tx: &mut Transaction,
     ) -> Result<()> {
+        let DefinitionRevision {
+            id,
+            path,
+            text,
+            dependencies,
+        } = revision;
         let mut record = Record::new(id.to_owned(), self.layout.relative(path), text.to_owned());
         if !record::portable_path(&record.path)
             || !crate::replay::safe_subject(self.layout.root(), path)
@@ -762,7 +781,8 @@ impl<'a> Worktree<'a> {
             }
             if self.applied(&id) != Some(head)
                 && let Some(local) = &local
-                && let Err(error) = self.apply_entry(Some(head), &next, false, None, local)
+                && let Err(error) =
+                    self.apply_entry(EntrySource::Existing(head), &next, None, local)
             {
                 if let Error::Conflict(message) = error {
                     issue(&mut issues, &id, "local-edit", &message);
@@ -1041,39 +1061,32 @@ impl<'a> Worktree<'a> {
 
     fn apply_entry(
         &mut self,
-        existing_hash: Option<ObjectId>,
+        source: EntrySource,
         entry: &Record,
-        explicit: bool,
         restoration: Option<Restoration>,
         local: &Workspace,
     ) -> Result<ObjectId> {
         let mut locks = AdoptedSubjects::for_id(self.layout, &entry.id)?;
         let mut tx = self.layout.journal().begin("sync")?;
-        let hash = self.stage_entry(
-            existing_hash,
-            entry,
-            explicit,
-            restoration,
-            local,
-            &mut locks,
-            &mut tx,
-        )?;
+        let hash = self.stage_entry(source, entry, restoration, local, &mut locks, &mut tx)?;
 
         tx.commit()?;
         Ok(hash)
     }
 
-    #[allow(clippy::too_many_arguments)]
     fn stage_entry(
         &mut self,
-        existing_hash: Option<ObjectId>,
+        source: EntrySource,
         entry: &Record,
-        explicit: bool,
         restoration: Option<Restoration>,
         local: &Workspace,
         locks: &mut AdoptedSubjects,
         tx: &mut Transaction,
     ) -> Result<ObjectId> {
+        let (existing_hash, explicit) = match source {
+            EntrySource::Existing(hash) => (Some(hash), false),
+            EntrySource::Authored { explicit } => (None, explicit),
+        };
         let applied = self.view.applied.get(&entry.id);
         if let Some(hash) = existing_hash
             && applied.is_some_and(|old| old.record == hash)
@@ -1493,15 +1506,7 @@ impl<'a> Worktree<'a> {
             if adoption.located().is_some_and(|a| !a.matches(producer))
                 || has_reproduce && adoption.has_snapshot()
             {
-                subjects.stage_state(
-                    self.layout,
-                    tx,
-                    &key,
-                    &text,
-                    &knowledge.state(),
-                    None,
-                    None,
-                )?;
+                subjects.stage_state(self.layout, tx, knowledge, &knowledge.state(), None, None)?;
                 adoption = subjects.entry(&key);
             }
             if adoption.public_snapshot().is_some()
@@ -1527,8 +1532,7 @@ impl<'a> Worktree<'a> {
                     subjects.stage_state(
                         self.layout,
                         tx,
-                        &key,
-                        &text,
+                        knowledge,
                         &knowledge.state(),
                         None,
                         None,
@@ -1662,10 +1666,12 @@ impl<'a> Worktree<'a> {
             .collect();
         for previous in deleted {
             self.stage_definition(
-                &previous.id,
-                self.layout.root().join(previous.path).as_path(),
-                &previous.definition,
-                previous.dependencies,
+                DefinitionRevision {
+                    id: &previous.id,
+                    path: &self.layout.root().join(previous.path),
+                    text: &previous.definition,
+                    dependencies: previous.dependencies,
+                },
                 true,
                 now,
                 tx,
@@ -2497,9 +2503,8 @@ impl Worktree<'_> {
                     )));
                 }
                 self.stage_entry(
-                    Some(*hash),
+                    EntrySource::Existing(*hash),
                     &entry,
-                    false,
                     restoration,
                     &workspace,
                     &mut locks,
@@ -2620,9 +2625,8 @@ impl Worktree<'_> {
                 )));
             }
             self.stage_entry(
-                Some(hash),
+                EntrySource::Existing(hash),
                 &entry,
-                false,
                 restoration,
                 &workspace,
                 &mut lock,
@@ -2707,9 +2711,8 @@ impl Worktree<'_> {
             None
         };
         let hash = self.apply_entry(
-            None,
+            EntrySource::Authored { explicit },
             &entry,
-            explicit,
             snapshot,
             &Workspace::load(self.layout)?,
         )?;

@@ -12,7 +12,6 @@
 //! - [`html`] and [`export`]: the site, served ([`server`]) or written as static files.
 //! - [`mcp`]: tools for agentic search, over stdio or HTTP.
 //! - [`agents`]: scheduled agent runs (`claude -p /evidence-wiki`).
-#![forbid(unsafe_code)]
 
 #[cfg(feature = "agent-execution")]
 pub mod agents;

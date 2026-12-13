@@ -80,7 +80,6 @@ impl<S: Ord + Copy> LineCoverage<S> {
 
 #[cfg(test)]
 mod tests {
-    #![allow(clippy::unwrap_used)]
 
     use evidence::format::Selector;
 

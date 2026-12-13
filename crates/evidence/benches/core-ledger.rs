@@ -1,5 +1,4 @@
 //! Workloads through the public Core and Ledger entry points.
-#![allow(clippy::panic)]
 
 use std::collections::BTreeSet;
 use std::error::Error;
@@ -267,7 +266,7 @@ fn core(bench: &mut Bench, root: &Path) -> Result {
     })?;
     bench.measure("core.verify", count, |_| {
         let report = project.verify_store()?;
-        assert!(report.corrupt.is_empty());
+        assert_eq!(report.corrupt, Vec::<String>::new());
         Ok(report)
     })?;
     bench.measure_with(

@@ -11,20 +11,20 @@ use crate::format::evid::{EVID_SCHEMA_URL, Each, EvidenceFile};
 /// JSON Schema for snapshot IDs (`sha256:` followed by 64 lowercase hex characters).
 #[derive(Debug, JsonSchema)]
 #[schemars(
+    with = "String",
     description = "Content id: `sha256:` followed by 64 lowercase hex characters.",
     extend("pattern" = "^sha256:[0-9a-f]{64}$")
 )]
-#[allow(dead_code)]
-pub struct SnapshotIdSchema(String);
+pub struct SnapshotIdSchema;
 
 /// JSON Schema for RFC 3339 timestamps in UTC.
 #[derive(Debug, JsonSchema)]
 #[schemars(
+    with = "String",
     description = "RFC 3339 timestamp in UTC.",
     extend("format" = "date-time")
 )]
-#[allow(dead_code)]
-pub struct TimestampSchema(String);
+pub struct TimestampSchema;
 
 /// `$id` of the evidence file schema.
 pub(super) const EVID_SCHEMA_ID: &str = EVID_SCHEMA_URL;

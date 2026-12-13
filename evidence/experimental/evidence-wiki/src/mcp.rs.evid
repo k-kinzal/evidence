@@ -103,7 +103,7 @@ note = "A page's metadata (ID, path, aliases, categories, tags, description, sta
 
 [[evidence]]
 id = "read-page-content"
-at = "lines:568-616"
+at = "lines:569-616"
 from = "spec.extensions.wiki#heading:### Tools for Agents"
 note = "A page's content by section or in slices of characters; a table as its columns and first rows."
 

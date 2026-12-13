@@ -34,11 +34,11 @@ from = [
   "spec.ledger#heading:## Immutability",
   "spec.extensions.daemon#heading:## Pushing Records",
   "spec.extensions.daemon#heading:## Resource Limits",
-  "code.evidence.distributed.worktree#lines:2074-2134",
-  "code.evidence.distributed.worktree#lines:1778-1818",
+  "code.evidence.distributed.worktree#lines:2080-2140",
+  "code.evidence.distributed.worktree#lines:1784-1824",
   "code.evidence.project#lines:481-489",
   "code.evidence-ledger.transport.mod",
-  "test.evidence-cli.distributed#lines:1141-1195",
+  "test.evidence-cli.distributed#lines:1135-1189",
   "test.evidence-daemon.cli#lines:215-240",
 ]
 note = "Push only adds records (the current branch from a worktree, everything from a bare peer) parents first with their shared objects, takes no lock, lists content that stays local with its reason, and is subject to the daemon's receive policy and limits, as the synchronization, structure-without-content, and daemon sections define and the Core's push and the transport implement."
@@ -49,8 +49,8 @@ at = "heading:## Options"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-cli.cli#lines:51-57",
-  "code.evidence.distributed.worktree#lines:2074-2134",
-  "test.evidence-cli.distributed#lines:385-446",
+  "code.evidence.distributed.worktree#lines:2080-2140",
+  "test.evidence-cli.distributed#lines:379-440",
   "doc.reference.setup#heading:## Global Options",
 ]
 note = "REMOTE names a configured peer, defaults to the only one, and is required when none or several are configured, as the Core's push selects it."
@@ -62,7 +62,7 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.format.config#lines:94-108",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.worktree#lines:986-988",
+  "code.evidence.distributed.worktree#lines:1006-1008",
 ]
 note = "`remote.NAME.url` names the push destination and the peers asked for missing objects, resolved against the project root, as the remote configuration and peer opening show."
 
@@ -73,7 +73,7 @@ from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.commands#lines:40-67",
   "code.evidence.distributed.worktree#lines:25-45",
-  "test.evidence-cli.distributed#lines:1141-1195",
+  "test.evidence-cli.distributed#lines:1135-1189",
 ]
 note = "The `Sent N record(s) and M object part(s).` line, one `Local or unavailable` line per unshared ID, and the `push` JSON key with `records`, `objects`, and `unshared` are printed by the CLI's push."
 
@@ -83,8 +83,8 @@ at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.commands#lines:40-67",
-  "code.evidence.distributed.worktree#lines:2074-2134",
-  "test.evidence-cli.distributed#lines:385-446",
+  "code.evidence.distributed.worktree#lines:2080-2140",
+  "test.evidence-cli.distributed#lines:379-440",
   "test.evidence-daemon.cli#lines:215-240",
 ]
 note = "Push exits 0 even with unshared content, and 2 when no peer is chosen, the name is unknown, or the peer cannot be reached or refuses, as the CLI's push and the remote-selection and daemon tests show."
@@ -96,10 +96,10 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-cli.commands#lines:40-67",
-  "code.evidence.distributed.worktree#lines:2074-2134",
+  "code.evidence.distributed.worktree#lines:2080-2140",
   "code.evidence-ledger.transport.mod",
-  "test.evidence-cli.distributed#lines:385-446",
-  "test.evidence-cli.distributed#lines:1141-1195",
+  "test.evidence-cli.distributed#lines:379-440",
+  "test.evidence-cli.distributed#lines:1135-1189",
   "test.evidence-daemon.cli#lines:132-185",
   "test.evidence-daemon.cli#lines:242-272",
 ]

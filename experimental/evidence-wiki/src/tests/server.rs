@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use std::net::TcpStream;
 
 use super::*;
@@ -170,7 +168,7 @@ fn serves_pages_assets_and_page_metadata_over_http() {
     assert!(home.body.contains("A citrus orchard."));
     let head = site.request("HEAD", "/index.html", &[], "", 200);
     assert_eq!(head.headers["content-type"], home.headers["content-type"]);
-    assert!(head.body.is_empty());
+    assert_eq!(head.body, "");
     for (path, text) in [
         ("/all.html", "Harvest"),
         ("/categories.html", "Categories"),
@@ -315,7 +313,7 @@ fn http_dispatch_enforces_request_contract_and_routes_mcp_and_queries() {
         r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
         202,
     );
-    assert!(notification.body.is_empty());
+    assert_eq!(notification.body, "");
     let response = site
         .post(
             "/mcp",
@@ -478,4 +476,11 @@ fn parses_hosts_and_queries() {
     ] {
         assert_eq!(mime(file), kind, "{file}");
     }
+}
+
+#[test]
+fn invalid_response_header_discards_the_body() {
+    let reply = bytes(200, "non-ascii 🗃", b"contents".to_vec());
+    assert_eq!(reply.status_code().0, 500);
+    assert_eq!(reply.data_length(), Some(0));
 }

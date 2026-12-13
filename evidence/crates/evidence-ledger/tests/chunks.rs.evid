@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "imports-and-part-path"
-at = "lines:1-12"
+at = "lines:1-10"
 from = "spec.ledger#heading:## The Object Store"
 note = "Imports, and the path of a part under its kind and its two-level identity."
 
 [[evidence]]
 id = "test-full-chunk-and-terminal-bytes"
-at = "lines:14-60"
+at = "lines:12-58"
 from = [
   "spec.ledger#heading:## Identity",
   "code.evidence-ledger.objects.chunks#lines:32-95",
@@ -23,7 +23,7 @@ note = "Checks that content is split into a 4 MiB part and a terminal part, that
 
 [[evidence]]
 id = "test-corruption-and-partial-replicas"
-at = "lines:62-107"
+at = "lines:60-105"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",
@@ -34,7 +34,7 @@ note = "Checks that received parts must match their identity and size, that miss
 
 [[evidence]]
 id = "test-link-is-invalid"
-at = "lines:109-130"
+at = "lines:107-128"
 from = [
   "spec.ledger#heading:## Identity",
   "code.evidence-ledger.objects.chunks#lines:292-332",
@@ -44,7 +44,7 @@ note = "Checks that a symbolic link in place of a part is rejected even when its
 
 [[evidence]]
 id = "test-malformed-manifests"
-at = "lines:132-158"
+at = "lines:130-156"
 from = [
   "spec.ledger#heading:## Identity",
   "code.evidence-ledger.objects.chunks#lines:112-146",

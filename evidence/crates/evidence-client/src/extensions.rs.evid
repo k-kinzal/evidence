@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "registration-identity"
-at = "lines:1-69"
+at = "lines:1-76"
 from = [
   "spec.interfaces#heading:## The Rust Client",
   "code.evidence.extension#lines:4-20",
@@ -14,19 +14,19 @@ note = "Issue a distinct handle for each registration. The issuing client alone 
 
 [[evidence]]
 id = "registry-and-errors"
-at = "lines:146-172"
+at = "lines:153-179"
 from = ["spec.interfaces#heading:## The Rust Client", "code.evidence.extension#lines:4-20"]
 note = "Distinguish a foreign handle, an unknown name, a mismatched interface and an implementation failure. Reject invalid and duplicate names at registration."
 
 [[evidence]]
 id = "registration"
-at = "lines:71-109"
+at = "lines:78-116"
 from = ["spec.interfaces#heading:## The Rust Client", "spec.interfaces#heading:## Extensions"]
 note = "Reject an empty name, a path separator, or a duplicate registration. A duplicate keeps the earlier instance."
 
 [[evidence]]
 id = "named-registry"
-at = "lines:71-144"
+at = "lines:78-151"
 from = "spec.interfaces#heading:## The Rust Client"
 note = "Typed and named dispatch share one registered instance. Both supply the issuing client's selected directory after checking the handle or interface."
 

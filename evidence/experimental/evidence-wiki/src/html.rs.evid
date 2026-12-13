@@ -113,7 +113,7 @@ note = "The URL of a page's history and the Read and History tabs."
 
 [[evidence]]
 id = "formatting-helpers"
-at = "lines:338-367"
+at = "lines:338-368"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of Knowledge",
@@ -123,7 +123,7 @@ note = "Counts, dates, the warning or error class of the state of a piece of kno
 
 [[evidence]]
 id = "layout"
-at = "lines:369-487"
+at = "lines:370-488"
 from = [
   "spec.extensions.wiki#heading:## Rendering and Safety",
   "spec.extensions.wiki#heading:## Static Site and Server",
@@ -133,13 +133,13 @@ note = "The document around every page: the policy as a meta tag, no referrer, o
 
 [[evidence]]
 id = "special-page"
-at = "lines:489-507"
+at = "lines:490-508"
 from = "spec.extensions.wiki#heading:## Static Site and Server"
 note = "A list, search, or maintenance page with a line of what it is."
 
 [[evidence]]
 id = "overview"
-at = "lines:509-558"
+at = "lines:510-559"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:## Static Site and Server",
@@ -148,7 +148,7 @@ note = "The generated overview: counts, categories with their sizes, and recentl
 
 [[evidence]]
 id = "home-and-page"
-at = "lines:573-600"
+at = "lines:574-601"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:## Pages",
@@ -157,7 +157,7 @@ note = "The front page is the configured home page or a generated overview; ever
 
 [[evidence]]
 id = "page-markdown-with-markers"
-at = "lines:602-659"
+at = "lines:603-659"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.extensions.wiki#heading:## Pages",
@@ -251,7 +251,7 @@ note = "The search page, filled in the browser."
 
 [[evidence]]
 id = "maintenance-actions"
-at = "lines:1264-1304"
+at = "lines:1264-1303"
 from = [
   "spec.extensions.wiki#heading:### The Maintenance Report",
   "spec.extensions.wiki#heading:## Static Site and Server",
@@ -260,25 +260,25 @@ note = "The maintenance page: the summary and each finding with its count, skill
 
 [[evidence]]
 id = "maintenance-sections"
-at = "lines:1305-1467"
+at = "lines:1304-1466"
 from = "spec.extensions.wiki#heading:### The Maintenance Report"
 note = "One section per kind of finding, in the order of the report."
 
 [[evidence]]
 id = "agents-page"
-at = "lines:1469-1478"
+at = "lines:1468-1477"
 from = "spec.extensions.wiki#heading:### The Scheduler"
 note = "The agents page of the server, filled from the API."
 
 [[evidence]]
 id = "not-found"
-at = "lines:1480-1504"
+at = "lines:1479-1503"
 from = "spec.extensions.wiki#heading:## Names and Links"
 note = "A page for a name that matches nothing, leading to a search for it."
 
 [[evidence]]
 id = "search-index"
-at = "lines:1506-1534"
+at = "lines:1505-1533"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## Search and Grep",
@@ -287,13 +287,13 @@ note = "The search index written with the site: per visible page its title, alia
 
 [[evidence]]
 id = "contents-and-claim-section"
-at = "lines:1537-1566"
+at = "lines:1536-1565"
 from = "spec.extensions.wiki#heading:## Evidence on a Page"
 note = "The contents beside the text, and the section a claim covers, named by the heading at its first line."
 
 [[evidence]]
 id = "evidence-state"
-at = "lines:1568-1590"
+at = "lines:1567-1589"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of a Claim",
@@ -302,13 +302,13 @@ note = "A claim's state in words: matched as checked on the pin date, suspect as
 
 [[evidence]]
 id = "plain-passage"
-at = "lines:1592-1640"
+at = "lines:1591-1639"
 from = "spec.extensions.wiki#heading:## Evidence on a Page"
 note = "A cited passage as plain running text without headings, code, or diagrams, links keeping their text."
 
 [[evidence]]
 id = "reference-marker"
-at = "lines:1642-1650"
+at = "lines:1641-1649"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of a Claim",
@@ -317,7 +317,7 @@ note = "The marker [n] after the statement of a claim, marked as a warning when 
 
 [[evidence]]
 id = "health-box"
-at = "lines:1652-1676"
+at = "lines:1651-1675"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.freshness#heading:## The State of Knowledge",
@@ -326,25 +326,25 @@ note = "The notice above the text naming the state of the knowledge when it is n
 
 [[evidence]]
 id = "category-tree"
-at = "lines:1678-1707"
+at = "lines:1677-1706"
 from = "spec.extensions.wiki#heading:## Categories"
 note = "The tree of categories of category pages."
 
 [[evidence]]
 id = "view-label"
-at = "lines:1709-1721"
+at = "lines:1708-1720"
 from = ["spec.extensions.wiki#heading:## Search and Grep", "spec.extensions.wiki#heading:## Pages"]
 note = "What a page is, for the search index."
 
 [[evidence]]
 id = "text-view"
-at = "lines:1723-1735"
+at = "lines:1722-1734"
 from = "spec.extensions.wiki#heading:## Pages"
 note = "Other text shown with line numbers."
 
 [[evidence]]
 id = "leading-heading"
-at = "lines:1737-1775"
+at = "lines:1736-1774"
 from = "spec.extensions.wiki#heading:## Pages"
 note = "Drops a first level-one heading that repeats the page title, which comes from it when the evidence file has none."
 

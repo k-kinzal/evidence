@@ -50,34 +50,34 @@ note = "Opens the publication view of the wiki, in which the content of knowledg
 
 [[evidence]]
 id = "html-headers"
-at = "lines:181-201"
+at = "lines:181-215"
 from = [
   "spec.extensions.wiki#heading:## Rendering and Safety",
   "spec.extensions.wiki#heading:## The Server's Security Model",
 ]
-note = "Every reply is sent without sniffing; HTML pages carry the Content Security Policy including frame-ancestors, which only the server can send, and no referrer."
+note = "Successful replies disable sniffing. HTML pages carry a Content Security Policy including frame-ancestors and a no-referrer policy. An invalid response header discards the body."
 
 [[evidence]]
 id = "asset-reply"
-at = "lines:203-217"
+at = "lines:217-232"
 from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "Serves an embedded asset; versioned library paths are cached for good."
 
 [[evidence]]
 id = "json-replies"
-at = "lines:219-229"
+at = "lines:234-244"
 from = "spec.extensions.wiki#heading:## Static Site and Server"
 note = "JSON and error replies of the API."
 
 [[evidence]]
 id = "mime"
-at = "lines:231-255"
+at = "lines:246-270"
 from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "Content types of served files; HTML, XML, and Markdown are sent as plain text so no file can run script on the wiki's origin."
 
 [[evidence]]
 id = "request-parsing"
-at = "lines:257-277"
+at = "lines:272-292"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## The Server's Security Model",
@@ -86,19 +86,19 @@ note = "Decodes query parameters and reads request headers."
 
 [[evidence]]
 id = "host-and-origin-checks"
-at = "lines:279-311"
+at = "lines:294-326"
 from = "spec.extensions.wiki#heading:## The Server's Security Model"
 note = "While on loopback, accepts only a Host of localhost, 127.0.0.1, or ::1; an Origin, when present, must name the server's own host and port."
 
 [[evidence]]
 id = "route-guards"
-at = "lines:313-360"
+at = "lines:328-377"
 from = "spec.extensions.wiki#heading:## The Server's Security Model"
 note = "Refuses unexpected Hosts with 403; a POST must have Content-Type application/json from the same origin and a body within the limit; GET /mcp answers 405; other methods than GET and HEAD are refused."
 
 [[evidence]]
 id = "route-pages-and-api"
-at = "lines:363-419"
+at = "lines:380-436"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## Search and Grep",
@@ -109,7 +109,7 @@ note = "Serves the home page, listings, categories, tags, search page, maintenan
 
 [[evidence]]
 id = "route-assets-pages-history"
-at = "lines:420-450"
+at = "lines:437-467"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## Pages",
@@ -119,7 +119,7 @@ note = "Serves embedded assets, each page and its history by evidence ID, and a 
 
 [[evidence]]
 id = "route-logs-and-files"
-at = "lines:451-472"
+at = "lines:468-492"
 from = [
   "spec.extensions.wiki#heading:## Rendering and Safety",
   "spec.extensions.wiki#heading:### The Scheduler",
@@ -129,7 +129,7 @@ note = "With agent execution enabled, the server returns an agent log. The file 
 
 [[evidence]]
 id = "post-mcp"
-at = "lines:477-489"
+at = "lines:497-509"
 from = [
   "spec.extensions.wiki#heading:### Tools for Agents",
   "spec.extensions.wiki#heading:## The Server's Security Model",
@@ -138,7 +138,7 @@ note = "Answers MCP JSON-RPC messages posted to /mcp, a batch in order, after re
 
 [[evidence]]
 id = "post-query"
-at = "lines:490-514"
+at = "lines:510-534"
 from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## The Server's Security Model",
@@ -147,7 +147,7 @@ note = "Runs one read-only SQL statement over table pages posted to /api/query."
 
 [[evidence]]
 id = "post-agent-run"
-at = "lines:515-528"
+at = "lines:535-548"
 from = [
   "spec.extensions.wiki#heading:### The Scheduler",
   "spec.extensions.wiki#heading:## The Server's Security Model",
@@ -156,7 +156,7 @@ note = "Starts a configured agent on request, the only request with an effect."
 
 [[evidence]]
 id = "unit-tests"
-at = "lines:531-533"
+at = "lines:551-553"
 from = "spec.extensions.wiki#heading:## The Server's Security Model"
 note = "The server's unit tests live in tests/server.rs."
 

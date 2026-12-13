@@ -25,13 +25,13 @@ from = [
   "code.evidence-cli.cli#lines:8-28",
   "code.evidence-cli.cli#lines:30-39",
   "code.evidence-cli.commands#lines:30-39",
-  "code.evidence-cli.main#lines:13-37",
-  "code.evidence-cli.main#lines:38-51",
-  "code.evidence-cli.main#lines:52-67",
-  "code.evidence-cli.output#lines:35-83",
-  "code.evidence-cli.output#lines:72-82",
-  "test.evidence-cli.cli#lines:600-655",
-  "test.evidence-cli.cli#lines:122-230",
+  "code.evidence-cli.main#lines:12-36",
+  "code.evidence-cli.main#lines:37-50",
+  "code.evidence-cli.main#lines:51-66",
+  "code.evidence-cli.output#lines:35-82",
+  "code.evidence-cli.output#lines:73-81",
+  "test.evidence-cli.cli#lines:601-656",
+  "test.evidence-cli.cli#lines:122-231",
 ]
 note = "`-C`, `--json`, `--color`, and `-v` are global clap options; `-C` is canonicalized before anything else, failures print the JSON error envelope on standard error, `-v` steps warn/info/debug/trace unless `EVIDENCE_LOG` is set, and only `-C` reaches an Extension, as the spec, the CLI, and the verbosity and Extension tests show."
 
@@ -41,12 +41,12 @@ at = "heading:## Environment"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Global Options",
-  "code.evidence-cli.main#lines:38-51",
+  "code.evidence-cli.main#lines:37-50",
   "code.evidence.layout#lines:68-214",
   "code.evidence.layout#lines:296-307",
-  "code.evidence-cli.output#lines:35-83",
-  "test.evidence-cli.cli#lines:684-725",
-  "test.evidence-cli.cli#lines:600-655",
+  "code.evidence-cli.output#lines:35-82",
+  "test.evidence-cli.cli#lines:685-726",
+  "test.evidence-cli.cli#lines:601-656",
 ]
 note = "`EVIDENCE_LOG` overrides `-v`, the global file lies in `EVIDENCE_CONFIG_DIR`, `XDG_CONFIG_HOME/evidence`, or `~/.config/evidence`, `EVIDENCE_SECTION__KEY` overrides every file, and `NO_COLOR` disables `auto` colors, as the layering code and the config-layer test show."
 
@@ -57,11 +57,11 @@ from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:## Extensions",
   "code.evidence-cli.commands#lines:23-28",
-  "code.evidence-cli.main#lines:52-67",
-  "code.evidence-cli.main#lines:13-37",
+  "code.evidence-cli.main#lines:51-66",
+  "code.evidence-cli.main#lines:12-36",
   "code.evidence.error#lines:56-95",
-  "test.evidence-cli.cli#lines:657-682",
-  "test.evidence-cli.cli#lines:538-548",
+  "test.evidence-cli.cli#lines:658-683",
+  "test.evidence-cli.cli#lines:539-549",
 ]
 note = "0, 1 for partial failure, and 2 for a command that cannot run, with `status` never exiting 1 and an Extension's own status passed through, as the exit status table and the CLI's mapping define."
 
@@ -73,9 +73,9 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.layout#lines:386-393",
   "code.evidence.error#lines:1-22",
-  "code.evidence-cli.commands#lines:533-615",
-  "code.evidence.workspace#lines:222-342",
-  "test.evidence-cli.cli#lines:538-548",
+  "code.evidence-cli.commands#lines:531-612",
+  "code.evidence.workspace#lines:222-338",
+  "test.evidence-cli.cli#lines:539-549",
 ]
 note = "The nearest ancestor holding `.evidence/` is the project, outside one the documented error suggests `evidence init`, `config` falls back to the global layer, and discovery skips hidden paths and `discovery.ignore`, as the layout, error, and workspace discovery code and the outside-a-project test show."
 
@@ -85,13 +85,13 @@ at = "heading:## Locking and Recovery"
 from = [
   "spec.ledger#heading:## Atomicity",
   "spec.updating#heading:## Adopting Atomically",
-  "code.evidence.journal#lines:400-546",
+  "code.evidence.journal#lines:400-544",
   "code.evidence.error#lines:24-53",
   "code.evidence.distributed.mod#lines:186-269",
   "code.evidence.distributed.mod#lines:436-446",
   "code.evidence.journal#lines:201-284",
   "code.evidence.journal#lines:464-497",
-  "test.evidence-cli.cli#lines:866-921",
+  "test.evidence-cli.cli#lines:867-922",
 ]
 note = "Changing commands take `.evidence/lock` without waiting (an offline or peerless dry run does not), and adoptions go through the journal with a commit marker, completed by the next locking command and only reported by `status`, as Atomicity, the lock and journal code, and the interrupted-adoption test show."
 
@@ -107,9 +107,9 @@ from = [
   "code.evidence.layout#lines:421-438",
   "code.evidence.layout#lines:456-476",
   "code.evidence.layout#lines:478-497",
-  "code.evidence.adoption#lines:553-555",
-  "code.evidence.distributed.worktree#lines:1602-1611",
-  "test.evidence-cli.cli#lines:1125-1210",
+  "code.evidence.adoption#lines:548-550",
+  "code.evidence.distributed.worktree#lines:1606-1615",
+  "test.evidence-cli.cli#lines:1129-1220",
   "doc.book.git.evidence-in-git#lines:1",
   "doc.book.internals.objects#lines:1",
 ]
@@ -122,9 +122,9 @@ from = [
   "spec.extensions.completions",
   "code.evidence-cli.extensions#lines:89-157",
   "code.evidence-cli.extensions#lines:159-182",
-  "code.evidence-cli.main#lines:13-37",
-  "test.evidence-cli.cli#lines:122-230",
-  "test.evidence-completions.cli#lines:5-40",
+  "code.evidence-cli.main#lines:12-36",
+  "test.evidence-cli.cli#lines:122-231",
+  "test.evidence-completions.cli#lines:3-38",
 ]
 note = "`--list-cmds` (with the executables on PATH), `--list-cmds=builtins`, `COMMAND --list-cmds`, and `--completion-helper` print one name per line, as the introspection code implements and the Extension and completion tests use."
 

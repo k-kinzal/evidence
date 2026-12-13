@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use super::*;
 
 fn definition(title: &str) -> Record {
@@ -233,7 +231,7 @@ fn pushing_to_the_same_store_preserves_records_and_local_view() {
 
     let report = project.push(None).unwrap();
     assert_eq!((report.records, report.objects), (0, 0));
-    assert!(report.unshared.is_empty());
+    assert_eq!(report.unshared, Vec::<String>::new());
     assert_eq!(view(), view_bytes);
     assert_eq!(fs::read(root.join("notes.md")).unwrap(), b"local notes\n");
     let final_worktree = Worktree::open(&layout).unwrap();
@@ -361,7 +359,7 @@ fn automatic_gc_collects_orphans_at_the_record_threshold_and_after_a_day() {
         .unwrap();
     collect();
     assert!(store.contains(&second));
-    let old = SystemTime::now() - Duration::from_secs(2 * 86_400);
+    let old = SystemTime::now() - Duration::from_hours(48);
     fs::File::open(&last)
         .unwrap()
         .set_times(fs::FileTimes::new().set_modified(old))

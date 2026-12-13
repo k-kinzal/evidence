@@ -123,32 +123,32 @@ fn walk<'t>(
 mod tests {
     use super::*;
 
-    #[allow(clippy::unnecessary_wraps)]
-    fn lookup(p: Placeholder<'_>) -> Result<String, String> {
-        Ok(match p {
+    fn lookup(p: Placeholder<'_>) -> String {
+        match p {
             Placeholder::Simple(n) => format!("<{n}>"),
             Placeholder::SingleInputSnapshot => "<snap:single>".into(),
             Placeholder::Input(n) => format!("<in:{n}>"),
             Placeholder::InputSnapshot(n) => format!("<snap:{n}>"),
             Placeholder::Env(n) => format!("<env:{n}>"),
             Placeholder::Locate(n) => format!("<locate:{n}>"),
-        })
+        }
+    }
+
+    fn render(template: &str) -> Result<String, String> {
+        expand(template, |p| Ok(lookup(p)))
     }
 
     #[test]
     fn expands_placeholders_and_escapes() {
-        assert_eq!(expand("-o={output}", lookup).unwrap(), "-o=<output>");
-        assert_eq!(expand("{input}", lookup).unwrap(), "<input>");
-        assert_eq!(expand("{input.snapshot}", lookup).unwrap(), "<snap:single>");
-        assert_eq!(expand("{input.raw}", lookup).unwrap(), "<in:raw>");
-        assert_eq!(
-            expand("{input.a.b.snapshot}", lookup).unwrap(),
-            "<snap:a.b>"
-        );
-        assert_eq!(expand("{env.TOKEN}", lookup).unwrap(), "<env:TOKEN>");
-        assert_eq!(expand("{locate.ver}", lookup).unwrap(), "<locate:ver>");
-        assert_eq!(expand("{{x}} {id}", lookup).unwrap(), "{x} <id>");
-        assert_eq!(expand("plain", lookup).unwrap(), "plain");
+        assert_eq!(render("-o={output}").unwrap(), "-o=<output>");
+        assert_eq!(render("{input}").unwrap(), "<input>");
+        assert_eq!(render("{input.snapshot}").unwrap(), "<snap:single>");
+        assert_eq!(render("{input.raw}").unwrap(), "<in:raw>");
+        assert_eq!(render("{input.a.b.snapshot}").unwrap(), "<snap:a.b>");
+        assert_eq!(render("{env.TOKEN}").unwrap(), "<env:TOKEN>");
+        assert_eq!(render("{locate.ver}").unwrap(), "<locate:ver>");
+        assert_eq!(render("{{x}} {id}").unwrap(), "{x} <id>");
+        assert_eq!(render("plain").unwrap(), "plain");
     }
 
     #[test]
@@ -162,7 +162,7 @@ mod tests {
             "{locate.}",
             "{}",
         ] {
-            assert!(expand(bad, lookup).is_err(), "{bad}");
+            assert!(render(bad).is_err(), "{bad}");
         }
     }
 }

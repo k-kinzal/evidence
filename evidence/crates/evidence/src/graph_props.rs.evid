@@ -40,9 +40,9 @@ from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.model#heading:## The Knowledge Graph",
   "spec.updating#heading:## Propagation",
-  "code.evidence.workspace#lines:1133-1152",
-  "code.evidence.workspace#lines:1169-1199",
-  "code.evidence.workspace#lines:1254-1294",
+  "code.evidence.workspace#lines:1129-1148",
+  "code.evidence.workspace#lines:1165-1195",
+  "code.evidence.workspace#lines:1250-1290",
 ]
 note = "Verifies that every production lies in a later stage than the productions it reads, and that downstream equals every piece of knowledge a change reaches."
 
@@ -52,8 +52,8 @@ at = "lines:94-104"
 from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.interfaces#heading:## Validation",
-  "code.evidence.workspace#lines:541-547",
-  "code.evidence.workspace#lines:1254-1294",
+  "code.evidence.workspace#lines:537-543",
+  "code.evidence.workspace#lines:1250-1290",
 ]
 note = "Verifies that a back edge among inputs is reported as a cycle diagnostic and that no stages can be formed."
 

@@ -141,7 +141,7 @@ note = "Appends Git rules to existing files, recognizing existing rules with CRL
 
 [[evidence]]
 id = "test-encrypted-store-rejects-file-in-path"
-at = "lines:672-697"
+at = "lines:671-696"
 from = [
   "spec.ledger#heading:## The Object Store",
   "spec.interfaces#heading:### What Belongs in Configuration",

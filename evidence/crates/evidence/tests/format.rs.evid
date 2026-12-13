@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "test-module-header-and-fixture-loader"
-at = "lines:1-11"
+at = "lines:1-12"
 from = ["spec.interfaces#heading:### Keys by Concept", "code.evidence.format.document#lines:96-171"]
 note = "Imports the public format API and reads the evidence-file fixtures under tests/fixtures that the parsing tests feed to `parse`."
 
 [[evidence]]
 id = "test-parses-every-shape"
-at = "lines:13-58"
+at = "lines:14-59"
 from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.interfaces#heading:### Keys by Concept",
@@ -23,7 +23,7 @@ note = "Source, derived, generated, and authored fixtures parse without diagnost
 
 [[evidence]]
 id = "test-infers-subject-formats"
-at = "lines:60-88"
+at = "lines:61-89"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.interfaces#heading:### Keys by Concept",
@@ -33,73 +33,73 @@ note = "Formats are inferred from the path case-insensitively (JSON, NDJSON as J
 
 [[evidence]]
 id = "test-env-placeholders-allowed-in-commands-not-locators"
-at = "lines:166-206"
+at = "lines:167-207"
 from = ["spec.interfaces#heading:### Placeholders", "spec.updating#heading:## What a Run Sees"]
 note = "`{env.NAME}` in `run` and `{locate.KEY}` in `reproduce.run` are accepted, while `{env.NAME}` in a fixed locator value is one `placeholder` error at that value, explaining that environment variables may hold secrets."
 
 [[evidence]]
 id = "test-entries-references-and-commands"
-at = "lines:90-120"
+at = "lines:91-121"
 from = ["spec.interfaces#heading:### Claims and Citations", "spec.interfaces#heading:### Productions"]
 note = "Entries written by hand, their selectors and fixed revisions, reference keys, the command that produces a subject, and the names of its inputs."
 
 [[evidence]]
 id = "test-schema-url"
-at = "lines:122-141"
+at = "lines:123-142"
 from = "spec.interfaces#heading:### Keys by Concept"
 note = "A definition without `$schema` or with another URL is rejected."
 
 [[evidence]]
 id = "test-errors-have-lines-and-pointers"
-at = "lines:143-164"
+at = "lines:144-165"
 from = "spec.interfaces#heading:## Validation"
 note = "A wrong type is a `schema` error, and an invalid ID is reported with its line and pointer."
 
 [[evidence]]
 id = "test-unknown-fields-and-command-rules"
-at = "lines:208-238"
+at = "lines:209-239"
 from = ["spec.interfaces#heading:### Keys by Concept", "spec.interfaces#heading:### Productions"]
 note = "Unknown keys are schema errors, two producers of one subject are refused, and an unused command draws a warning."
 
 [[evidence]]
 id = "test-entry-rules"
-at = "lines:240-260"
+at = "lines:241-261"
 from = "spec.interfaces#heading:### Claims and Citations"
 note = "An entry without grounds and a repeated entry ID are errors."
 
 [[evidence]]
 id = "test-embedded-state"
-at = "lines:262-275"
+at = "lines:263-276"
 from = "spec.interfaces#heading:## The Evidence File"
 note = "A definition carrying `[state]` is rejected with a message naming it."
 
 [[evidence]]
 id = "test-subject-paths-and-rendering"
-at = "lines:277-309"
+at = "lines:278-310"
 from = "spec.interfaces#heading:### One Subject per File"
 note = "Paths of subjects and evidence files follow from each other, and every fixture survives being written and read again."
 
 [[evidence]]
 id = "test-meta-and-inspection"
-at = "lines:311-337"
+at = "lines:312-338"
 from = "spec.extensions#heading:### Boundary of the Core"
 note = "The inspected definition leaves out `[meta]`, and the written one keeps it."
 
 [[evidence]]
 id = "test-published-schemas"
-at = "lines:339-403"
+at = "lines:340-381"
 from = ["spec.interfaces#heading:## Validation", "doc.reference.guides.evid-format#heading:## Templates ([each])"]
-note = "The generated schemas carry their IDs, accept `${/pointer}` placeholders only in a template with a valid `[each]` and a subject, and equal the committed files."
+note = "The generated schemas carry their IDs and accept `${/pointer}` placeholders only in a template with a valid `[each]` and a subject."
 
 [[evidence]]
 id = "test-configuration-defaults"
-at = "lines:405-438"
+at = "lines:383-416"
 from = "spec.interfaces#heading:## Configuration"
 note = "Unset settings are not written, and set ones survive being written and read again."
 
 [[evidence]]
 id = "test-diagnostic-codes"
-at = "lines:440-479"
+at = "lines:418-457"
 from = "spec.interfaces#heading:## Validation"
 note = "Schema, duplicate, syntax, placeholder, and version problems have their own codes."
 

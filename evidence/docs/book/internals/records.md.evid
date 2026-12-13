@@ -36,7 +36,7 @@ from = [
   "code.evidence-ledger.objects.store#lines:818-841",
   "code.evidence.adoption#lines:34-174",
   "code.evidence.distributed.merge#lines:21-66",
-  "test.evidence.distributed.record#lines:16-70",
+  "test.evidence.distributed.record#lines:14-68",
 ]
 note = "Describes the canonical records, their size limit and path, and their fields. A merge or conflict can carry its common ancestor as base."
 
@@ -48,8 +48,8 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.distributed.record#lines:19-37",
   "code.evidence.distributed.inspect#lines:43-71",
-  "code.evidence-cli.commands#lines:460-488",
-  "test.evidence-cli.distributed#lines:1534-1600",
+  "code.evidence-cli.commands#lines:458-486",
+  "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "The seven kinds are those of the Records table, the kind is chosen from what happened when a version is captured, and `evidence log` prints each version with its kind, time, changed parts, and parents."
 
@@ -63,8 +63,8 @@ from = [
   "code.evidence.distributed.merge#lines:120-154",
   "code.evidence.distributed.store#lines:815-836",
   "code.evidence.distributed.store#lines:1182-1207",
-  "test.evidence-cli.distributed#lines:946-1003",
-  "test.evidence-cli.distributed#lines:1602-1699",
+  "test.evidence-cli.distributed#lines:940-997",
+  "test.evidence-cli.distributed#lines:1596-1693",
 ]
 note = "Merge and conflict records have all concurrent heads as parents and carry no time or author, a resolve record follows the conflict, and a parent must be a present record of the same ID."
 
@@ -76,10 +76,10 @@ from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "code.evidence.distributed.worktree#lines:1-12",
   "code.evidence.distributed.worktree#lines:47-82",
-  "code.evidence.distributed.worktree#lines:495-510",
+  "code.evidence.distributed.worktree#lines:514-529",
   "code.evidence.distributed.store#lines:838-854",
   "code.evidence.layout#lines:13-18",
-  "test.evidence-cli.distributed#lines:385-446",
+  "test.evidence-cli.distributed#lines:379-440",
 ]
 note = "The applied versions and branch live in `distributed/local/view.json` and receipts per remote with `_authored` for own records, local and never transferred, which `branch.NAME.remote` consults."
 
@@ -90,7 +90,7 @@ from = [
   "spec.ledger#heading:## Identity",
   "code.evidence-ledger.record#lines:70-142",
   "code.evidence.distributed.store#lines:190-209",
-  "test.evidence.distributed.record#lines:16-70",
+  "test.evidence.distributed.record#lines:14-68",
 ]
 note = "Every load of a record, local or received, checks its digest and canonical form and rejects a mismatch."
 

@@ -6,7 +6,9 @@ use libfuzzer_sys::fuzz_target;
 use span_select::{Selector, find_unique};
 
 fuzz_target!(|data: &[u8]| {
-    let Ok(text) = std::str::from_utf8(data) else { return };
+    let Ok(text) = std::str::from_utf8(data) else {
+        return;
+    };
     // First line: the selector argument; rest: the document.
     let (arg, doc) = text.split_once('\n').unwrap_or((text, ""));
     let selectors = [

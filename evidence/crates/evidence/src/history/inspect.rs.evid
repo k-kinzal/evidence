@@ -99,7 +99,7 @@ note = "`evidence gc` holds the project lock, recovers the journal, verifies rec
 
 [[evidence]]
 id = "auto-gc"
-at = "lines:665-667"
+at = "lines:663-689"
 from = "spec.ledger#heading:## The Object Store"
 note = "With `gc.auto`, collection runs after an update at most once a day and only once the participant holds at least 1024 records."
 

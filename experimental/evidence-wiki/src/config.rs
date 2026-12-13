@@ -13,23 +13,10 @@ pub const STORAGE_DIR: &str = ".evidence-wiki";
 /// File name of the wiki configuration inside `.evidence-wiki/`.
 pub const CONFIG_FILE: &str = "wiki.toml";
 
-/// Project-local paths owned by the wiki extension under `.evidence-wiki/`.
-pub(crate) struct WikiStorage;
-
-impl WikiStorage {
-    #[cfg(feature = "agent-execution")]
-    #[allow(clippy::unused_self)]
-    pub(crate) fn data(self, root: &Path) -> PathBuf {
-        root.join(STORAGE_DIR)
-    }
-
-    #[allow(clippy::unused_self)]
-    pub(crate) fn configuration(self, root: &Path) -> PathBuf {
-        root.join(STORAGE_DIR).join(CONFIG_FILE)
-    }
+/// Directory shared by the configuration and the wiki's local runtime state.
+pub(crate) fn data_dir(root: &Path) -> PathBuf {
+    root.join(STORAGE_DIR)
 }
-
-pub(crate) const STORAGE: WikiStorage = WikiStorage;
 
 /// The wiki configuration.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -166,7 +153,7 @@ fn yes() -> bool {
 impl WikiConfig {
     /// Path of the configuration file for a project root.
     pub fn path(root: &Path) -> PathBuf {
-        STORAGE.configuration(root)
+        data_dir(root).join(CONFIG_FILE)
     }
 
     /// Reads the configuration of a project, or the defaults when the file does not exist.
@@ -283,8 +270,8 @@ mod tests {
             assert_eq!(config.check.term_pages, 3);
             assert_eq!(config.check.mention_chars, 3);
             assert_eq!(config.check.limit, 50);
-            assert!(config.exclude.is_empty());
-            assert!(config.agents.is_empty());
+            assert_eq!(config.exclude, Vec::<String>::new());
+            assert_eq!(config.agents, []);
         }
         for (pages, prefix) in [
             (".", ""),

@@ -5,14 +5,14 @@ visibility = "public"
 
 [[evidence]]
 id = "test-module-header"
-at = "lines:1-8"
+at = "lines:2-8"
 from = ["spec.extensions.wiki#heading:### The Scheduler", "code.evidence-wiki.agents#lines:1-19"]
 note = "Module attributes and imports of the scheduler tests: the scheduler, run records, logs, and agent definitions."
 
 [[evidence]]
 id = "agent-fixture"
 at = "lines:10-20"
-from = ["spec.extensions.wiki#heading:### The Scheduler", "code.evidence-wiki.config#lines:119-142"]
+from = ["spec.extensions.wiki#heading:### The Scheduler", "code.evidence-wiki.config#lines:106-129"]
 note = "The fixture configures an explicit shell command with an interval and timeout. The scheduler starts the supplied executable directly."
 
 [[evidence]]

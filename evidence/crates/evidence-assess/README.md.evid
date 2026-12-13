@@ -24,10 +24,10 @@ from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## External Re-examination",
   "code.evidence-assess.main#lines:52-94",
-  "code.evidence-assess.lib#lines:56-97",
-  "code.evidence.assessment#lines:21-171",
+  "code.evidence-assess.lib#lines:55-96",
+  "code.evidence.assessment#lines:84-234",
   "code.evidence-assess.recording#lines:143-266",
-  "code.evidence-assess.coverage-config#lines:293-329",
+  "code.evidence-assess.coverage-config#lines:292-328",
 ]
 note = "Distinguish recording from exporting a report and from read-only spot checks. Reuse observations under a different policy and identify what a fresh measurement requires."
 
@@ -37,9 +37,9 @@ at = "lines:36-51"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence.assessment#lines:15-694",
+  "code.evidence.assessment#lines:81-760",
   "schema.asse",
-  "test.evidence-assess.records#lines:494-819",
+  "test.evidence-assess.records#lines:494-821",
 ]
 note = "Describes the minimal TOML `.asse` structure (`$schema`, `snapshot`, `definition`, `[coverage]`, `[decision]`) without HTTP logs, prose excerpts, storage classes, or endpoint URLs."
 
@@ -49,9 +49,10 @@ at = "heading:## Decision API Providers"
 from = [
   "spec.extensions.assess#heading:## Evaluators and Credentials",
   "code.evidence-assess.main#lines:21-49",
-  "code.evidence-assess.coverage-config#lines:137-243",
-  "code.evidence-assess.adapter#lines:33-184",
-  "test.evidence-assess.unit.adapter#lines:17-112",
+  "code.evidence-assess.coverage-config#lines:136-242",
+  "code.evidence.assessment#lines:17-79",
+  "code.evidence-assess.adapter#lines:29-115",
+  "test.evidence-assess.unit.adapter#lines:15-110",
   "test.evidence-assess.cli#lines:144-293",
 ]
 note = "Provider, model, and endpoint overrides (`ASSESS_*` and `[extensions.assess.decision]`), default provider `jev`, and the provider table of default models, endpoints, and header-only credentials."

@@ -2,32 +2,64 @@ name: Daily Quality & Deep Verification
 
 on:
   schedule:
-    - cron: "0 18 * * *" # 03:00 JST daily
+    - cron: "0 18 * * 0-5" # Monday–Saturday 03:00 JST
+    - cron: "0 18 * * 6" # Sunday 03:00 JST
   workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
 
+permissions:
+  contents: read
+
 jobs:
+  self-trace:
+    uses: ./.github/workflows/self-trace.yml
+    with:
+      usage: true
+
+  dependencies:
+    name: Dependency advisories and policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        id: tools
+        with:
+          tool: cargo-deny
+      - name: Refresh advisories for the main workspace
+        run: cargo deny --locked check advisories
+      - name: Experimental dependency policy
+        if: &prepared ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: cargo deny --locked --manifest-path experimental/Cargo.toml check -c deny.toml
+      - name: Fuzz dependency policy
+        if: *prepared
+        run: cargo deny --locked --manifest-path fuzz/Cargo.toml check -c deny.toml
+
   full-durability-and-scale:
     name: Production I/O + KDF & 130 MiB Scale Suite
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - uses: taiki-e/install-action@cargo-nextest
+      - uses: taiki-e/install-action@v2
+        id: tools
+        with:
+          tool: cargo-nextest
       - name: Full workspace suite with real fsync & 64 MiB Argon2id
         run: cargo nextest run --locked --workspace --all-features --profile nightly
       - name: 130 MiB GitHub-limit scale tests
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: cargo nextest run --locked -p evidence-cli --profile scale --run-ignored only
 
   msrv:
     name: MSRV (Rust 1.92.0)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.92.0
       - uses: Swatinem/rust-cache@v2
       - name: Check & test workspace on MSRV
@@ -40,7 +72,7 @@ jobs:
     name: Line Coverage (llvm-cov)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: llvm-tools-preview
@@ -48,8 +80,6 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-llvm-cov,cargo-nextest
-      - name: Build all workspace binaries in instrumented target
-        run: cargo llvm-cov --no-run --locked --workspace --bins
       - name: Run coverage with nextest
         env:
           EVIDENCE_TEST_FAST_IO: "1"
@@ -64,11 +94,16 @@ jobs:
       matrix:
         target: [evid_parse, selectors, ledger_parse, ledger_protocol]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@nightly
-      - uses: taiki-e/install-action@cargo-fuzz
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fuzz
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-fuzz@0.13.2
       - name: Cache libFuzzer corpus
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: fuzz/corpus/${{ matrix.target }}
           key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
@@ -77,65 +112,58 @@ jobs:
       - name: Run libFuzzer for 5 minutes
         run: cargo +nightly fuzz run ${{ matrix.target }} -- -max_total_time=300
 
+      - name: Keep failing inputs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-${{ matrix.target }}
+          path: fuzz/artifacts/${{ matrix.target }}
+          if-no-files-found: ignore
+
   benchmark:
     name: Core & Ledger Benchmark
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Run core-ledger benchmark (3 samples)
         run: cargo bench --locked -p evidence --bench core-ledger -- --samples 3 > core-ledger.csv
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: core-ledger-benchmark
           path: core-ledger.csv
 
   mutants:
-    name: Mutation Testing (${{ matrix.package }})
+    name: Adopted runs, cited snapshots and report destinations
+    # Sunday's weekly suite includes all of these functions.
+    if: github.event.schedule != '0 18 * * 6'
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        package: [evidence-ledger, span-select, evidence-client, evidence-graph, evidence-completions]
+    timeout-minutes: 25
+    env:
+      EVIDENCE_TEST_FAST_IO: "1"
+      EVIDENCE_TEST_FAST_KDF: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
         with:
-          tool: cargo-mutants,cargo-nextest
-      - name: Run cargo-mutants on ${{ matrix.package }}
-        env:
-          EVIDENCE_TEST_FAST_IO: "1"
-          EVIDENCE_TEST_FAST_KDF: "1"
-        run: cargo mutants --package ${{ matrix.package }} --test-tool nextest --timeout 60
-
-  self-trace-report:
-    name: Self-Tracing & Spec Coverage Report
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - name: Report AGENTS.md, spec/ & formal/ usage coverage and enforce fresh .evid links
-        run: |
-          cargo build --locked -p evidence-cli -p evidence-assess
-          ./target/debug/evidence status --json | python3 -c '
-          import json, sys
-          st = json.load(sys.stdin)["status"]
-          diags = st.get("diagnostics", [])
-          knowledge = st["knowledge"]
-          bad = [
-              p for p in knowledge
-              if p["currency"] in ("broken", "missing", "failed", "stale", "modified")
-          ]
-          print(f"diagnostics={len(diags)} unhealthy={len(bad)} total={len(knowledge)}")
-          for d in diags: print("DIAG:", d)
-          for p in bad: print("BAD:", p["currency"], p.get("id"), p.get("subject"))
-          sys.exit(1 if (diags or bad) else 0)
-          '
-          ./target/debug/evidence-assess coverage --broad spec.ledger formal.ledger.confidentiality formal.ledger.dag formal.ledger.sync formal.ledger.journal
-          ./target/debug/evidence-assess coverage --used agents --from evidence/spec
-          ./target/debug/evidence-assess coverage --used spec.ledger --from evidence/
-          ./target/debug/evidence-assess coverage --used formal.ledger.confidentiality formal.ledger.dag formal.ledger.sync formal.ledger.journal --from evidence/
+          tool: cargo-mutants@27.1.0,cargo-nextest
+      - name: Check that all three functions still have candidates
+        run: >-
+          cargo mutants --config .config/mutants-daily.toml --list --json |
+          jq -e '[.[].function.function_name] | unique ==
+          ["AssessmentFile::sidecar_path", "State::adopted_run", "cited_snapshot"]'
+      - name: Test selected mutations against a clean baseline
+        timeout-minutes: 20
+        run: >-
+          cargo mutants --config .config/mutants-daily.toml
+          --in-place --test-tool nextest --timeout 60
+      - name: Keep baseline, missed mutations and timeouts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutations-daily
+          path: mutants.out
+          retention-days: 7

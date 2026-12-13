@@ -16,7 +16,7 @@ note = "Defines `[extensions.assess]` project/local policy and per-subject `[met
 
 [[evidence]]
 id = "coverage-and-decision-settings"
-at = "lines:69-291"
+at = "lines:69-290"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
@@ -27,7 +27,7 @@ note = "Resolve and validate per-subject coverage, evaluator and acceptance sett
 
 [[evidence]]
 id = "acceptance"
-at = "lines:293-329"
+at = "lines:292-328"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Exit Statuses",

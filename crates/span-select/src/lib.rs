@@ -23,7 +23,6 @@
 //! assert_eq!(sel.extract(doc).unwrap(), "## Impact\nhigh\n\n");
 //! assert_eq!(sel.resolve(doc).unwrap().lines, 3..=5);
 //! ```
-#![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 mod delimited;

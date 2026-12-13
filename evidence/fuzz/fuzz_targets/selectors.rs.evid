@@ -5,12 +5,12 @@ visibility = "public"
 
 [evidence]
 id = "selectors-resolve-or-fail"
-at = "lines:1-35"
+at = "lines:1-37"
 from = [
   "spec.interfaces#heading:## Selectors",
   "spec.model#heading:## Parts of Knowledge",
-  "code.span-select.lib#lines:494-556",
-  "code.span-select.lib#lines:558-599",
+  "code.span-select.lib#lines:493-555",
+  "code.span-select.lib#lines:557-598",
 ]
 note = "Resolves every kind of selector against arbitrary documents, which must yield a range inside the document on character boundaries or fail."
 

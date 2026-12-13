@@ -10,7 +10,7 @@ from = [
   "spec.extensions.wiki#heading:## Pages",
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.extensions.wiki#heading:## Static Site and Server",
-  "code.evidence-wiki.lib#lines:1-35",
+  "code.evidence-wiki.lib#lines:1-34",
 ]
 note = "The `evidence-wiki` Extension presents every piece of knowledge as a page that is served or built and shows each statement's evidence and currency, as the wiki's pages and evidence sections and crate documentation state."
 
@@ -23,10 +23,10 @@ from = [
   "code.evidence-wiki.wiki#lines:1-20",
   "code.evidence-wiki.wiki#lines:249-286",
   "code.evidence-wiki.wiki#lines:748-796",
-  "code.evidence-wiki.html#lines:602-659",
+  "code.evidence-wiki.html#lines:603-659",
   "code.evidence-wiki.html#lines:968-1011",
-  "code.evidence-wiki.html#lines:1568-1590",
-  "test.evidence-wiki.wiki#lines:1195-1298",
+  "code.evidence-wiki.html#lines:1567-1589",
+  "test.evidence-wiki.wiki#lines:1194-1297",
 ]
 note = "Pages come from subjects and their evidence files with the `[meta.wiki]` table, claims become numbered markers with quoted passages and their checked or changed state, and the wiki re-reads files rather than keeping state of its own."
 
@@ -47,8 +47,8 @@ from = [
   "spec.extensions.wiki#heading:## Pages",
   "spec.extensions.wiki#heading:## Names and Links",
   "spec.extensions.wiki#heading:## Search and Grep",
-  "code.evidence-wiki.main#lines:125-167",
-  "code.evidence-wiki.main#lines:375-424",
+  "code.evidence-wiki.main#lines:124-166",
+  "code.evidence-wiki.main#lines:374-423",
   "code.evidence-wiki.scaffold#lines:193-223",
   "code.evidence-wiki.scaffold#lines:227-282",
   "code.evidence-wiki.scaffold#lines:284-407",
@@ -56,8 +56,8 @@ from = [
   "code.evidence-wiki.mcp#lines:503-616",
   "code.evidence-wiki.search#lines:140-219",
   "test.evidence-wiki.cli#lines:35-160",
-  "test.evidence-wiki.wiki#lines:100-142",
-  "test.evidence-wiki.wiki#lines:144-174",
+  "test.evidence-wiki.wiki#lines:95-137",
+  "test.evidence-wiki.wiki#lines:139-169",
 ]
 note = "`new` writes a page and its evidence file with an ID from the path and a `[meta.wiki]` table, wiki links resolve by ID, title, alias, and path ignoring case, `show` prints the read_page view, and `search` ranks every visible page, titles falling back to the file name."
 
@@ -69,8 +69,8 @@ from = [
   "code.evidence-wiki.check#lines:15-49",
   "code.evidence-wiki.check#lines:250-283",
   "code.evidence-wiki.check#lines:389-480",
-  "code.evidence-wiki.main#lines:291-315",
-  "test.evidence-wiki.wiki#lines:176-361",
+  "code.evidence-wiki.main#lines:290-314",
+  "test.evidence-wiki.wiki#lines:171-356",
 ]
 note = "`check` prints a summary and one action per kind of finding with its skill and meaning, `stale` covers pages worse than due, and `--strict` exits 1 on any finding, as The Maintenance Report specifies."
 
@@ -98,10 +98,10 @@ from = [
   "code.evidence-wiki.html#lines:45-48",
   "code.evidence-wiki.html#lines:77-100",
   "code.evidence-wiki.server#lines:101-179",
-  "code.evidence-wiki.main#lines:246-290",
-  "test.evidence-wiki.wiki#lines:856-890",
+  "code.evidence-wiki.main#lines:245-289",
+  "test.evidence-wiki.wiki#lines:851-885",
   "test.evidence-wiki.cli#lines:199-304",
-  "test.evidence-wiki.unit.server#lines:161-246",
+  "test.evidence-wiki.unit.server#lines:159-244",
 ]
 note = "`build --out` writes pages under `p/`, listings, search, maintenance, history, and assets with relative links and a Content Security Policy, and `serve` listens on 127.0.0.1:4000 by default with a JSON API and MCP at `/mcp`, `--addr`, and `--no-agents`."
 

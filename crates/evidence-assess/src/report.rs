@@ -12,7 +12,7 @@ use serde::Serialize;
 
 use crate::line_coverage::LineCoverage;
 use crate::policy::{self, CoveragePolicy};
-use crate::{BroadFinding, CoverageAssessment};
+use crate::records::{BroadFinding, CoverageAssessment, share};
 
 /// Coverage status of a line, ordered by priority (the greatest wins where ranges overlap).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
@@ -165,15 +165,6 @@ pub struct BroadRange {
     pub total: usize,
     /// `selected / total`.
     pub share: f64,
-}
-
-#[allow(clippy::cast_precision_loss)]
-pub(crate) fn share(n: usize, total: usize) -> f64 {
-    if total == 0 {
-        0.0
-    } else {
-        n as f64 / total as f64
-    }
 }
 
 /// One reading of the project for measuring claims, inbound usage and their lines.

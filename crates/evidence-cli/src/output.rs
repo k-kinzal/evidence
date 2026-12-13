@@ -68,18 +68,17 @@ impl Out {
         };
         self.paint(format!("{:<8}", c.as_str()), style)
     }
+}
 
-    /// Prints `{"version": 1, "<key>": value}`.
-    #[allow(clippy::unused_self)] // keeps call sites uniform: `ctx.out.emit(..)`
-    pub(crate) fn emit<T: Serialize>(self, key: &str, value: &T) -> anyhow::Result<()> {
-        let mut obj = serde_json::Map::new();
-        obj.insert("version".into(), JSON_VERSION.into());
-        obj.insert(key.into(), serde_json::to_value(value)?);
-        let mut stdout = std::io::stdout().lock();
-        serde_json::to_writer_pretty(&mut stdout, &serde_json::Value::Object(obj))?;
-        writeln!(stdout)?;
-        Ok(())
-    }
+/// Prints `{"version": 1, "<key>": value}`.
+pub(crate) fn emit_json<T: Serialize>(key: &str, value: &T) -> anyhow::Result<()> {
+    let mut obj = serde_json::Map::new();
+    obj.insert("version".into(), JSON_VERSION.into());
+    obj.insert(key.into(), serde_json::to_value(value)?);
+    let mut stdout = std::io::stdout().lock();
+    serde_json::to_writer_pretty(&mut stdout, &serde_json::Value::Object(obj))?;
+    writeln!(stdout)?;
+    Ok(())
 }
 
 /// Prints a line to stdout (ignoring broken pipes).

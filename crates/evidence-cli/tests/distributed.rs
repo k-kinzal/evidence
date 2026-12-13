@@ -1,6 +1,5 @@
 //! End-to-end checks of the distributed commands.
-
-#![allow(clippy::unwrap_used)]
+#![cfg(test)]
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -370,12 +369,7 @@ fn a_concurrent_deletion_and_edit_require_a_parent_version_to_resolve() {
     assert_eq!(history["log"][0]["record"]["kind"], "resolve");
     assert_eq!(history["log"][0]["record"]["deleted"], true);
     let status = test.json(&reader, &["status"]);
-    assert!(
-        status["status"]["distributed"]
-            .as_array()
-            .unwrap()
-            .is_empty()
-    );
+    assert_eq!(status["status"]["distributed"], serde_json::json!([]));
     assert_eq!(
         history["log"][0]["record"]["parents"],
         json!([conflict["version"]])
@@ -1570,10 +1564,10 @@ fn diff_and_revert_select_the_requested_recorded_revision() {
     let definition = test.json(&repo, &["diff", &first, "--definition"]);
     assert_eq!(definition["diff"]["changes"], json!(["+meta.title"]));
     assert_eq!(definition["diff"]["subject"], Value::Null);
-    let text = test.json(&repo, &["diff", &first, "--subject"]);
-    assert_eq!(text["diff"]["changes"], json!(["subject"]));
-    assert_eq!(text["diff"]["definition"], json!([]));
-    assert_eq!(text["diff"]["subject"], subject);
+    let subject_diff = test.json(&repo, &["diff", &first, "--subject"]);
+    assert_eq!(subject_diff["diff"]["changes"], json!(["subject"]));
+    assert_eq!(subject_diff["diff"]["definition"], json!([]));
+    assert_eq!(subject_diff["diff"]["subject"], subject);
     test.run(&repo, &["log", "notes", "--all"])
         .success()
         .stdout(predicate::str::contains(" pin "))
@@ -1747,9 +1741,9 @@ fn definition_conflicts_write_both_alternatives_and_record_manual_resolution() {
     let path = repo.join("notes.txt.evid");
     let original = fs::read_to_string(&path).unwrap();
     let define = |title: &str| {
-        let text = format!("{original}[meta]\ntitle = {title:?}\n");
-        fs::write(&path, &text).unwrap();
-        text
+        let definition = format!("{original}[meta]\ntitle = {title:?}\n");
+        fs::write(&path, &definition).unwrap();
+        definition
     };
     define("Starting title");
     test.run(&repo, &["update", "--pin", "notes"]).success();
@@ -1886,7 +1880,7 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
         locked["diff"]["subject"],
         "Subject version is unreadable in this worktree."
     );
-    assert!(locked["diff"]["claims"].as_array().unwrap().is_empty());
+    assert_eq!(locked["diff"]["claims"], serde_json::json!([]));
     let item = clone.join("derived/item.txt");
     fs::write(&item, "working copy edit\n").unwrap();
     let diff = test.json(&clone, &["diff", "derived:item.txt"]);
@@ -1912,7 +1906,7 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
         .join(&hash[2..]);
     let contents = fs::read(&manifest).unwrap();
     let client = evidence_client::Client::new(&clone);
-    assert!(client.verify_store().unwrap().corrupt.is_empty());
+    assert_eq!(client.verify_store().unwrap().corrupt, Vec::<String>::new());
     fs::remove_file(&manifest).unwrap();
     assert_eq!(client.verify_store().unwrap().corrupt, [replay.to_string()]);
     assert_eq!(
@@ -1920,7 +1914,7 @@ run = ["sh", "-c", 'mkdir "$1" && cp "$2" "$1/item.txt" && touch "$3"', "sh", "{
         "original data from source\n"
     );
     fs::write(manifest, contents).unwrap();
-    assert!(client.verify_store().unwrap().corrupt.is_empty());
+    assert_eq!(client.verify_store().unwrap().corrupt, Vec::<String>::new());
 
     let git_dir = clone.join("derived/.git");
     fs::create_dir(&git_dir).unwrap();

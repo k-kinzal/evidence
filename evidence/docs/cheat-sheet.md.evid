@@ -18,10 +18,10 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-cli.cli#lines:41-50",
   "code.evidence-cli.cli#lines:51-57",
-  "code.evidence-cli.commands#lines:30-173",
+  "code.evidence-cli.commands#lines:30-172",
   "code.evidence.distributed.mod#lines:88-161",
   "code.evidence-ledger.transport.mod",
-  "test.evidence-cli.distributed#lines:147-189",
+  "test.evidence-cli.distributed#lines:146-188",
   "test.evidence-daemon.cli#lines:187-213",
 ]
 note = "`init` makes the current directory a project, `clone` takes a peer path or `tls://HOST:PORT` and a destination, and `-C` runs a command as if started elsewhere."
@@ -46,11 +46,11 @@ id = "ways-to-select-part-of-a-document"
 at = "heading:## Ways to Select Part of a Document"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:115-156",
-  "code.span-select.lib#lines:158-181",
-  "code.span-select.lib#lines:205-236",
-  "test.span-select.boundaries#lines:115-142",
-  "test.span-select.boundaries#lines:94-113",
+  "code.span-select.lib#lines:114-155",
+  "code.span-select.lib#lines:157-180",
+  "code.span-select.lib#lines:204-235",
+  "test.span-select.boundaries#lines:113-140",
+  "test.span-select.boundaries#lines:92-111",
 ]
 note = "The five selector forms and what each selects, including that a heading selects its section with subsections."
 
@@ -59,10 +59,10 @@ id = "ways-to-refer-to-evidence"
 at = "heading:## Ways to Refer to Evidence"
 from = [
   "spec.interfaces#heading:### Targets",
-  "code.evidence.workspace#lines:1296-1342",
+  "code.evidence.workspace#lines:1292-1338",
   "code.evidence.pin#lines:202-236",
   "code.evidence.distributed.inspect#lines:145-159",
-  "code.evidence.distributed.worktree#lines:2721-2742",
+  "code.evidence.distributed.worktree#lines:2724-2745",
 ]
 note = "Targets are tried as IDs, then subject or evidence file paths or directories; `ID#CLAIM` selects one claim for pinning and assessment; Ledger commands take `ID@VERSION` with a prefix of the version's identity."
 
@@ -75,11 +75,11 @@ from = [
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "spec.updating#heading:## Updating and Pinning",
   "code.evidence-cli.cli#lines:115-140",
-  "code.evidence-cli.commands#lines:228-278",
-  "code.evidence-cli.commands#lines:279-292",
-  "code.evidence.update#lines:245-263",
-  "code.evidence.update#lines:515-593",
-  "test.evidence-cli.cli#lines:550-598",
+  "code.evidence-cli.commands#lines:226-276",
+  "code.evidence-cli.commands#lines:277-290",
+  "code.evidence.update#lines:242-260",
+  "code.evidence.update#lines:510-588",
+  "test.evidence-cli.cli#lines:551-599",
 ]
 note = "`status`, a plain `update` running productions with a reason in dependency order, named targets running unconditionally, `--dry-run`, `--force --isolated`, `--jobs`, and `--pin` for an evidence ID or `ID#CLAIM`."
 
@@ -104,8 +104,8 @@ from = [
   "code.evidence-cli.cli#lines:75-96",
   "code.evidence.distributed.inspect#lines:43-71",
   "code.evidence.distributed.inspect#lines:73-143",
-  "code.evidence-cli.commands#lines:490-531",
-  "test.evidence-cli.distributed#lines:1534-1600",
+  "code.evidence-cli.commands#lines:488-529",
+  "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "Shows branch and revision history, differences between recorded versions, and the worktree comparison when no version is supplied."
 
@@ -115,9 +115,9 @@ at = "heading:## Undo Things"
 from = [
   "spec.ledger#heading:## Immutability",
   "spec.updating#heading:## Choosing What Runs",
-  "code.evidence.distributed.worktree#lines:2638-2660",
-  "code.evidence.distributed.worktree#lines:2662-2719",
-  "test.evidence-cli.distributed#lines:1534-1600",
+  "code.evidence.distributed.worktree#lines:2642-2664",
+  "code.evidence.distributed.worktree#lines:2666-2722",
+  "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "`revert ID@VERSION` records a new version repeating an earlier one, and an update reruns a production whose subject was modified outside Evidence."
 
@@ -128,8 +128,8 @@ from = [
   "spec.ledger#heading:### Branches",
   "code.evidence-cli.cli#lines:58-74",
   "code.evidence.distributed.mod#lines:367-390",
-  "code.evidence.distributed.worktree#lines:2320-2327",
-  "test.evidence-cli.distributed#lines:1098-1139",
+  "code.evidence.distributed.worktree#lines:2326-2333",
+  "test.evidence-cli.distributed#lines:1092-1133",
 ]
 note = "`branch` lists, `branch NAME` creates, `branch -d NAME` deletes a branch from the participant's list, and `switch NAME` shows another branch."
 
@@ -139,9 +139,9 @@ at = "heading:## Combine Diverged Branches"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.mod#lines:392-425",
-  "code.evidence-cli.commands#lines:68-121",
-  "test.evidence-cli.distributed#lines:946-1003",
-  "test.evidence-cli.distributed#lines:1602-1699",
+  "code.evidence-cli.commands#lines:68-120",
+  "test.evidence-cli.distributed#lines:940-997",
+  "test.evidence-cli.distributed#lines:1596-1693",
 ]
 note = "`merge NAME` integrates another branch, `resolve ID` writes conflict markers, and `resolve ID --take ours|theirs` records one side."
 
@@ -152,9 +152,9 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence-cli.commands#lines:175-184",
+  "code.evidence-cli.commands#lines:174-182",
   "code.evidence.distributed.mod#lines:88-93",
-  "test.evidence-cli.distributed#lines:13-80",
+  "test.evidence-cli.distributed#lines:12-79",
 ]
 note = "A peer is configured as `remote.NAME.url` (here in the local layer), and `init --bare PATH` creates a peer that holds records without a working copy."
 
@@ -163,8 +163,8 @@ id = "push-your-changes"
 at = "heading:## Push Your Changes"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:2074-2134",
-  "test.evidence-cli.distributed#lines:385-446",
+  "code.evidence.distributed.worktree#lines:2080-2140",
+  "test.evidence-cli.distributed#lines:379-440",
 ]
 note = "`push NAME` sends the current branch's records to that remote, and `push` without a name uses the remote when exactly one is configured."
 
@@ -176,8 +176,8 @@ from = [
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "code.evidence.distributed.mod#lines:79-86",
   "code.evidence.distributed.mod#lines:186-269",
-  "test.evidence-cli.distributed#lines:191-243",
-  "test.evidence-cli.distributed#lines:448-529",
+  "test.evidence-cli.distributed#lines:190-242",
+  "test.evidence-cli.distributed#lines:442-523",
 ]
 note = "`update` fetches records from the configured peers before updating; `--dry-run` fetches without restoring or applying, `--offline` uses local records only, and `--branch` fetches another branch without applying it."
 
@@ -204,8 +204,8 @@ from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.main#lines:15-50",
   "code.evidence-assess.main#lines:52-94",
-  "test.evidence-assess.coverage#lines:90-109",
-  "test.evidence-assess.coverage#lines:232-258",
+  "test.evidence-assess.coverage#lines:89-108",
+  "test.evidence-assess.coverage#lines:231-257",
 ]
 note = "`assess coverage` with `--lines`, `--used --from`, and `--broad`, `assess decision` for `ID#ENTRY`, and `assess verify --record`."
 
@@ -216,8 +216,8 @@ from = [
   "spec.extensions.wiki#heading:## Static Site and Server",
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:### The Maintenance Report",
-  "code.evidence-wiki.main#lines:52-86",
-  "code.evidence-wiki.main#lines:246-290",
+  "code.evidence-wiki.main#lines:51-85",
+  "code.evidence-wiki.main#lines:245-289",
   "test.evidence-wiki.cli#lines:35-160",
 ]
 note = "The wiki Extension's `init`, `serve`, `build --out`, and `check` commands."
@@ -230,11 +230,11 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.interfaces#heading:### Writing Configuration",
   "code.evidence.layout#lines:309-374",
-  "code.evidence-cli.commands#lines:535-556",
-  "code.evidence-cli.commands#lines:557-570",
-  "code.evidence-cli.commands#lines:571-592",
+  "code.evidence-cli.commands#lines:533-554",
+  "code.evidence-cli.commands#lines:555-568",
+  "code.evidence-cli.commands#lines:569-589",
   "code.evidence.format.config#lines:53-63",
-  "test.evidence-cli.cli#lines:684-725",
+  "test.evidence-cli.cli#lines:685-726",
 ]
 note = "`config set` to the global, project, or local layer with values read as TOML or as strings, `config list --show-origin`, and `config get`."
 
@@ -245,11 +245,11 @@ from = [
   "spec.ledger#heading:## The Object Store",
   "spec.extensions.completions",
   "code.evidence.distributed.inspect#lines:582-612",
-  "code.evidence-cli.commands#lines:151-166",
+  "code.evidence-cli.commands#lines:150-165",
   "code.evidence-cli.extensions#lines:89-157",
   "code.evidence-completions.main#lines:9-15",
-  "test.evidence-cli.distributed#lines:1476-1532",
-  "test.evidence-completions.cli#lines:5-40",
+  "test.evidence-cli.distributed#lines:1470-1526",
+  "test.evidence-completions.cli#lines:3-38",
 ]
 note = "`gc` verifies and collects the object store, `--list-cmds` lists built-in commands and Extensions on PATH, and the completions Extension prints a Bash script."
 
@@ -262,7 +262,7 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.extensions.assess#heading:## Assessment Records",
-  "code.evidence.workspace#lines:222-342",
+  "code.evidence.workspace#lines:222-338",
   "code.evidence.layout#lines:127-134",
   "code.evidence.layout#lines:296-307",
   "code.evidence.adoption#lines:1-21",

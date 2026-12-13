@@ -18,7 +18,7 @@ from = [
   "spec.ledger#heading:## Atomicity",
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "code.evidence.journal#lines:464-497",
-  "test.evidence.unit.journal_recovery#lines:5-35",
+  "test.evidence.unit.journal_recovery#lines:3-33",
   "doc.reference.evidence-graph#heading:### Edges",
   "doc.book.git.evidence-in-git#heading:## Restoring a Fresh Checkout",
   "doc.reference.evidence-update#heading:### Recording Pins",

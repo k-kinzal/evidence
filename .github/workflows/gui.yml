@@ -1,0 +1,59 @@
+name: Workbench
+
+on:
+  pull_request:
+    paths: &inputs
+      - "experimental/evidence-gui/**"
+      - "experimental/Cargo.*"
+      - "crates/evidence/**"
+      - "crates/evidence-assess/**"
+      - "crates/evidence-client/**"
+      - "crates/evidence-graph/**"
+      - "crates/evidence-ledger/**"
+      - "crates/evidence-template/**"
+      - "crates/span-select/**"
+      - "Cargo.*"
+      - "clippy.toml"
+      - ".config/nextest.toml"
+      - ".github/workflows/gui.yml"
+  push:
+    branches: [main]
+    paths: *inputs
+  schedule:
+    - cron: "0 18 * * *" # 03:00 JST daily
+  workflow_dispatch:
+
+concurrency:
+  group: workbench-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  workbench:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        id: rust
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: experimental
+      - uses: taiki-e/install-action@v2
+        id: tools
+        with:
+          tool: cargo-nextest
+      - name: Check GUI access to registered implementations
+        if: ${{ !cancelled() && steps.rust.outcome == 'success' }}
+        run: cargo clippy --manifest-path experimental/Cargo.toml --locked -p evidence-gui --all-targets --all-features -- -D warnings
+      - name: Workbench model tests
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        env:
+          EVIDENCE_TEST_FAST_IO: "1"
+          EVIDENCE_TEST_FAST_KDF: "1"
+        run: >-
+          cargo nextest run --manifest-path experimental/Cargo.toml --config-file .config/nextest.toml
+          --locked -p evidence-gui --all-features --profile pr

@@ -1,7 +1,6 @@
 //! Coverage reports through the assessment extension.
-
+#![cfg(test)]
 #![cfg(unix)]
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use assert_cmd::Command;
 use assert_fs::TempDir;

@@ -398,3 +398,46 @@ impl fmt::Display for RunStatus {
         f.write_str(self.as_str())
     }
 }
+
+#[test]
+fn adopted_run_requires_agreement_on_every_known_fact() {
+    let snapshot = ObjectId::of(b"same bytes");
+    let other = ObjectId::of(b"other bytes");
+    for (writer, written_by, last_run, subject, matches) in [
+        ("a", Some("1"), Some("1"), snapshot, true),
+        ("a", None, None, snapshot, true),
+        ("a", None, Some("1"), snapshot, true),
+        ("a", Some("1"), None, snapshot, true),
+        ("b", None, None, snapshot, false),
+        ("a", Some("1"), Some("2"), snapshot, false),
+        ("a", Some("1"), Some("1"), other, false),
+    ] {
+        let content = ContentRecord {
+            snapshot,
+            directory: false,
+            storage: SnapshotStorage::Plain,
+            updated_at: Timestamp::UNIX_EPOCH,
+            command: Some(writer.to_owned()),
+            run: written_by.map(str::to_owned),
+        };
+        let run = RunRecord {
+            run: last_run.map(str::to_owned),
+            at: Timestamp::UNIX_EPOCH,
+            fingerprint: ObjectId::of(b"command a"),
+            subject: Some(subject),
+            subject_storage: Some(SnapshotStorage::Plain),
+            inputs: BTreeMap::new(),
+            locator: BTreeMap::new(),
+        };
+        let state = State {
+            content: Some(content),
+            runs: BTreeMap::from([("a".to_owned(), run)]),
+            ..State::default()
+        };
+        assert_eq!(
+            state.adopted_run("a").is_some(),
+            matches,
+            "writer={writer}, written_by={written_by:?}, last_run={last_run:?}, subject={subject}"
+        );
+    }
+}

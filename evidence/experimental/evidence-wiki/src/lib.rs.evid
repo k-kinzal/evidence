@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "crate-doc"
-at = "lines:1-35"
+at = "lines:1-34"
 from = [
   "spec.extensions.wiki#heading:## Pages",
   "spec.extensions.wiki#heading:## Static Site and Server",
@@ -15,7 +15,7 @@ note = "The Wiki renders included knowledge as pages and adds publication, maint
 
 [[evidence]]
 id = "modules"
-at = "lines:17-35"
+at = "lines:16-34"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.extensions.wiki#lines:1-10",
@@ -24,7 +24,7 @@ note = "The modules of the wiki library and its public types; the wiki is a libr
 
 [[evidence]]
 id = "extension"
-at = "lines:37-49"
+at = "lines:36-48"
 from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "code.evidence.extension#lines:4-20",

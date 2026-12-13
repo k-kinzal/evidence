@@ -15,7 +15,7 @@ note = "Maps typed Evidence APIs to workspace and inspector views and dispatches
 [[evidence]]
 id = "update-diagnostics"
 at = "lines:710-749"
-from = ["code.evidence.update#lines:133-183", "design.evidence-gui#heading:## Updating and reproducing"]
+from = ["code.evidence.update#lines:133-180", "design.evidence-gui#heading:## Updating and reproducing"]
 note = "Uses Core's attention result and presents discovery diagnostics in the Workbench plan or update result."
 
 [[evidence]]
@@ -28,7 +28,7 @@ note = "Builds the detail of a piece of knowledge: its Core view, its metadata, 
 id = "review"
 at = "lines:136-162"
 from = [
-  "code.evidence-client.lib#lines:173-211",
+  "code.evidence-client.lib#lines:179-217",
   "design.evidence-gui#heading:## Reviewing claims and coverage",
 ]
 note = "Join inspected statuses by ID and subject path. A pending adoption or a changed listing prevents a complete review."

@@ -3,8 +3,8 @@
 //!
 //! Evidence files run ordinary programs; these tests use `cp`, `cat`, `jq`, and `git`, the
 //! kind of tools real projects use.
+#![cfg(test)]
 #![cfg(unix)]
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use std::path::{Path, PathBuf};
 
@@ -735,7 +735,10 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
     let archived = serde_json::from_slice::<std::collections::BTreeMap<_, _>>(&payload).unwrap();
     assert_eq!(archived, expected);
     assert!(scoped.open(b"another", &sealed).is_err());
-    assert!(project.verify_store().unwrap().corrupt.is_empty());
+    assert_eq!(
+        project.verify_store().unwrap().corrupt,
+        Vec::<String>::new()
+    );
 
     std::fs::rename(
         fx.root.join(".evidence/private/worktree.sqlite"),
@@ -760,7 +763,10 @@ fn encrypted_pins_can_be_recovered_without_cached_state_and_missing_objects_are_
         [object.to_string()]
     );
     std::fs::write(manifest, original).unwrap();
-    assert!(reopened.verify_store().unwrap().corrupt.is_empty());
+    assert_eq!(
+        reopened.verify_store().unwrap().corrupt,
+        Vec::<String>::new()
+    );
 }
 
 #[test]
@@ -816,7 +822,10 @@ stdout = true
     unknown_field["adoption"]["content"]["grant"] = json!("unknown");
     assert!(serde_json::from_value::<evidence::Record>(unknown_field).is_err());
     let reopened = fx.project();
-    assert!(reopened.verify_store().unwrap().corrupt.is_empty());
+    assert_eq!(
+        reopened.verify_store().unwrap().corrupt,
+        Vec::<String>::new()
+    );
     let published: evidence_ledger::objects::ObjectId =
         lock["evidence"]["public"]["content"]["snapshot"]["object"]
             .as_str()
@@ -837,7 +846,10 @@ stdout = true
     );
     assert_eq!(fx.read("public.txt"), "published text");
     std::fs::write(manifest, original).unwrap();
-    assert!(reopened.verify_store().unwrap().corrupt.is_empty());
+    assert_eq!(
+        reopened.verify_store().unwrap().corrupt,
+        Vec::<String>::new()
+    );
     assert!(reopened.get("high").unwrap().state().content.is_some());
 }
 
@@ -1588,7 +1600,7 @@ description = "Obsolete notes"
         ]
     );
     assert_eq!(result.subject, None);
-    assert!(result.claims.is_empty());
+    assert_eq!(result.claims, Vec::<String>::new());
 
     let history = project.version_log("notes", None, false).unwrap();
     assert_eq!(history[0].record.kind, evidence::RecordKind::Pin);
@@ -1605,9 +1617,9 @@ description = "Obsolete notes"
     );
     let same = project.version_diff("notes", Some("notes")).unwrap();
     assert!(same.changes.is_empty(), "{same:?}");
-    assert!(same.definition.is_empty());
+    assert_eq!(same.definition, Vec::<String>::new());
     assert_eq!(same.subject, None);
-    assert!(same.claims.is_empty());
+    assert_eq!(same.claims, Vec::<String>::new());
 }
 
 #[test]
@@ -1635,7 +1647,7 @@ fn merges_disjoint_text_edits_at_the_size_limit_and_keeps_both_oversized_version
         fx.pin(&["notes"]);
         let proposal = head(&project);
         project.switch_branch("main").unwrap();
-        assert!(fx.read("notes.txt") == body("first", "third"));
+        assert_eq!(fx.read("notes.txt"), body("first", "third"));
         let current = body("FIRST", "third");
         fx.write("notes.txt", &current);
         fx.pin(&["notes"]);
@@ -1651,15 +1663,15 @@ fn merges_disjoint_text_edits_at_the_size_limit_and_keeps_both_oversized_version
         if size == LIMIT {
             assert!(issues.is_empty(), "{issues:?}");
             assert_eq!(result.kind, RecordKind::Merge);
-            assert!(result.conflicts.is_empty());
-            assert!(fx.read("notes.txt") == body("FIRST", "THIRD"));
+            assert_eq!(result.conflicts, Vec::<String>::new());
+            assert_eq!(fx.read("notes.txt"), body("FIRST", "THIRD"));
         } else {
             assert_eq!(result.kind, RecordKind::Conflict);
             assert_eq!(result.conflicts, ["subject"]);
             assert_eq!(issues.len(), 1, "{issues:?}");
             assert_eq!(issues[0].code, "conflict");
             assert_eq!(issues[0].id, "notes");
-            assert!(fx.read("notes.txt") == current);
+            assert_eq!(fx.read("notes.txt"), current);
         }
     }
 }
@@ -1713,7 +1725,7 @@ locate.version = ["cat", "source/latest"]
         .version_diff(&format!("raw@{}", first.version), Some("raw"))
         .unwrap();
     assert_eq!(diff.changes, ["locator"]);
-    assert!(diff.definition.is_empty());
+    assert_eq!(diff.definition, Vec::<String>::new());
     assert_eq!(diff.subject, None);
 }
 
@@ -1798,7 +1810,7 @@ run = ["cp", "seed.txt", "{output}"]
     assert!(!report.has_failures(), "{report:?}");
     fx.pin(&["notes"]);
     let targets = ["notes".into()];
-    assert!(fx.project().validate(&targets).unwrap().is_empty());
+    assert_eq!(fx.project().validate(&targets).unwrap(), []);
 
     let hash = evidence_ledger::objects::ObjectId::of(subject.as_bytes());
     let project = fx.project();

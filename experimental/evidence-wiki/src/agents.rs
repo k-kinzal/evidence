@@ -62,11 +62,11 @@ pub struct AgentStatus {
 }
 
 fn state_path(root: &Path) -> PathBuf {
-    crate::config::STORAGE.data(root).join("agents.json")
+    crate::config::data_dir(root).join("agents.json")
 }
 
 fn log_dir(root: &Path, name: &str) -> PathBuf {
-    crate::config::STORAGE.data(root).join("logs").join(name)
+    crate::config::data_dir(root).join("logs").join(name)
 }
 
 /// Reads the agent run records.
@@ -204,7 +204,7 @@ fn prune_logs(dir: &Path) {
 /// The end of an agent's last log.
 pub fn last_log(root: &Path, name: &str, max_bytes: usize) -> Option<String> {
     let rec = runs(root).remove(name)?;
-    let logs_root = std::fs::canonicalize(crate::config::STORAGE.data(root).join("logs")).ok()?;
+    let logs_root = std::fs::canonicalize(crate::config::data_dir(root).join("logs")).ok()?;
     let path = std::fs::canonicalize(root.join(&rec.log)).ok()?;
     if !path.starts_with(&logs_root) {
         return None;

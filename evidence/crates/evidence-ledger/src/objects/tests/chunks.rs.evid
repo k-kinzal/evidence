@@ -5,7 +5,7 @@ visibility = "public"
 
 [evidence]
 id = "test-manifest-capacity"
-at = "lines:1-39"
+at = "lines:1-37"
 from = [
   "spec.ledger#heading:## Identity",
   "code.evidence-ledger.objects.chunks#lines:1-11",

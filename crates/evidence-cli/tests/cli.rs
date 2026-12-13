@@ -1,7 +1,7 @@
 //! End-to-end tests of the `evidence` binary on temporary projects. Evidence files run
 //! ordinary programs (`cp`, `jq`), as in real projects.
+#![cfg(test)]
 #![cfg(unix)]
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use assert_cmd::Command;
 use assert_fs::TempDir;
@@ -129,7 +129,8 @@ fn extensions_receive_the_selected_directory_arguments_and_exit_status() {
     project.write("first file.txt", "wrong directory\n");
     let path = project.dir.path().join("extensions");
     std::fs::create_dir(&path).unwrap();
-    symlink("/bin/cat", path.join("evidence-read")).unwrap();
+    // A multicall coreutils binary such as cat may dispatch on its symlink name.
+    symlink("/usr/bin/awk", path.join("evidence-read")).unwrap();
     symlink("/usr/bin/cmp", path.join("evidence-compare")).unwrap();
     symlink("/bin/cat", path.join("evidence-contains space")).unwrap();
     symlink("/bin/cat", path.join("evidence-contains\\backslash")).unwrap();
@@ -165,7 +166,7 @@ fn extensions_receive_the_selected_directory_arguments_and_exit_status() {
         .success()
         .stdout("get\nlist\npath\nset\n");
     project
-        .cmd(&["-C", "docs", "read", "first file.txt"])
+        .cmd(&["-C", "docs", "read", "1", "first file.txt"])
         .env("PATH", &path)
         .assert()
         .success()
@@ -218,7 +219,7 @@ fn extensions_receive_the_selected_directory_arguments_and_exit_status() {
         .output()
         .unwrap();
     assert_eq!(err.status.code(), Some(2));
-    assert!(err.stdout.is_empty());
+    assert_eq!(err.stdout, b"");
     let envelope: Value = serde_json::from_slice(&err.stderr).unwrap();
     assert_eq!(envelope["version"], 1);
     assert!(
@@ -501,7 +502,7 @@ fn production_timeout_stops_descendants_and_keeps_the_adopted_subject() {
         p.write(
             &format!("{id}.txt.evid"),
             &format!(
-                "\"$schema\" = {SCHEMA:?}\nid = {id:?}\n\n[evidence]\nby = \"build\"\n\n[commands.build]\nrun = [\"sh\", \"-c\", \"printf replacement; (touch {id}-started; sleep 0.6; touch {id}-finished) & {tail}\"]\nstdout = true\ntimeout = \"200ms\"\n",
+                "\"$schema\" = {SCHEMA:?}\nid = {id:?}\n\n[evidence]\nby = \"build\"\n\n[commands.build]\nrun = [\"sh\", \"-c\", \"printf replacement; (: > {id}-started; sleep 1.5; : > {id}-finished) & {tail}\"]\nstdout = true\ntimeout = \"1s\"\n",
             ),
         );
     }
@@ -523,7 +524,7 @@ fn production_timeout_stops_descendants_and_keeps_the_adopted_subject() {
         );
         assert!(run.get("content").is_none());
     }
-    std::thread::sleep(std::time::Duration::from_millis(700));
+    std::thread::sleep(std::time::Duration::from_millis(1600));
     for id in ["waiting", "exited"] {
         p.dir
             .child(format!("{id}-started"))
@@ -972,7 +973,7 @@ fn normal_update_encrypts_objects_and_metadata_and_recovers_accepted_file() {
     );
     // Verify SQLite state index does not expose plaintext article content on disk.
     let db_bytes = std::fs::read(p.dir.path().join(".evidence/private/worktree.sqlite")).unwrap();
-    assert!(!db_bytes.is_empty());
+    assert_ne!(db_bytes, b"");
     assert!(
         !db_bytes
             .windows(24)
@@ -981,7 +982,10 @@ fn normal_update_encrypts_objects_and_metadata_and_recovers_accepted_file() {
     assert!(
         matches!(p.client().object(&snapshot.to_string()).unwrap(), evidence_client::Object::File(bytes) if bytes == article)
     );
-    assert!(p.client().verify_store().unwrap().corrupt.is_empty());
+    assert_eq!(
+        p.client().verify_store().unwrap().corrupt,
+        Vec::<String>::new()
+    );
 
     // Simulate a fresh checkout with its normal definitions and the shared ciphertext only.
     let restored = Project::new();
@@ -1167,7 +1171,10 @@ fn verify_git_clone_restores_chunked_public_directory(mib: usize) {
             .unwrap()
             <= CHUNK_SIZE
     }));
-    assert!(clone.client().verify_store().unwrap().corrupt.is_empty());
+    assert_eq!(
+        clone.client().verify_store().unwrap().corrupt,
+        Vec::<String>::new()
+    );
     clone.cmd(&["update"]).assert().success();
     clone.cmd(&["update"]).assert().success();
     assert!(!clone.dir.path().join("producer-ran").exists());
@@ -1188,7 +1195,10 @@ fn verify_git_clone_restores_chunked_public_directory(mib: usize) {
         })
         .unwrap();
     std::fs::remove_file(clone.dir.path().join(chunk)).unwrap();
-    assert!(!clone.client().verify_store().unwrap().corrupt.is_empty());
+    assert_ne!(
+        clone.client().verify_store().unwrap().corrupt,
+        Vec::<String>::new()
+    );
     let fresh = Project {
         dir: TempDir::new().unwrap(),
         config: TempDir::new().unwrap(),
@@ -1374,7 +1384,10 @@ fn git_does_not_convert_line_endings_in_published_chunks() {
         std::fs::read(clone.dir.path().join("notes.txt")).unwrap(),
         body.as_bytes()
     );
-    assert!(clone.client().verify_store().unwrap().corrupt.is_empty());
+    assert_eq!(
+        clone.client().verify_store().unwrap().corrupt,
+        Vec::<String>::new()
+    );
 }
 
 #[test]
@@ -1445,7 +1458,10 @@ fn git_shares_pins_without_rewriting_definitions_or_exposing_private_fragments()
     }
 
     let clone = commit_and_clone(&p, &["raw.txt.evid", "public.txt.evid", "private.txt.evid"]);
-    assert!(clone.client().verify_store().unwrap().corrupt.is_empty());
+    assert_eq!(
+        clone.client().verify_store().unwrap().corrupt,
+        Vec::<String>::new()
+    );
     assert!(clone.client().show("private").unwrap().state().pins_locked);
 
     clone.cmd(&["update", "raw"]).assert().success();

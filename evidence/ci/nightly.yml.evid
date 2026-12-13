@@ -4,21 +4,33 @@ subject = "../../.github/workflows/nightly.yml"
 visibility = "public"
 
 [[evidence]]
-id = "durability-msrv-coverage-and-fuzz"
-at = "lines:12-85"
+id = "bench-mutants-and-self-trace"
+at = "lines:17-39"
 from = [
+  "ci.self-trace",
+  "spec.extensions.assess#heading:## Usage Coverage",
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
 ]
-note = "Nightly real-fsync / 64 MiB Argon2id durability & scale tests, MSRV 1.92.0 check, llvm-cov coverage, and corpus-cached libFuzzer runs for all targets."
+note = "Report citation usage, refresh advisories in the main workspace and check all dependency policies in experimental and fuzz."
 
 [[evidence]]
-id = "bench-mutants-and-self-trace"
-at = "lines:87-141"
+id = "durability-msrv-coverage-and-fuzz"
+at = "lines:41-121"
 from = [
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
-  "spec.extensions.assess#heading:## Usage Coverage",
+  "doc.fuzz",
 ]
-note = "Nightly Core/Ledger benchmarks, `cargo-mutants` mutation testing, fresh `.evid` status gate, broad-range check, and spec/formal usage coverage report."
+note = "Test real I/O and key derivation, large transfers, MSRV, code coverage and all four fuzz targets."
+
+[[evidence]]
+id = "measurements-and-mutations"
+at = "lines:123-169"
+from = [
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "ci.mutants.daily",
+  "ci.weekly",
+]
+note = "Keep benchmark results. Run focused mutation tests with a baseline and time limit on the six days without the weekly suite."
 
 [meta]
 title = ".github/workflows/nightly.yml"

@@ -22,7 +22,6 @@
 //! and uses the object store and immutable ledger records to track versions and changes.
 //!
 //! The file formats themselves are in [`mod@format`].
-#![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 mod add;

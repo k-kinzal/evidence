@@ -1,0 +1,13 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "test.evidence.architecture"
+subject = "../strata.toml"
+visibility = "public"
+
+[evidence]
+id = "crate-dependency-boundaries"
+from = ["agents#heading:## Architecture", "spec.overview#heading:## Components"]
+note = "Classifies the packages in all three workspaces and checks dependency directions. Inside Core, reading adopted state and determining freshness stay independent of execution. Assess keeps report data independent of recording, current policy and evaluator connections."
+
+[meta]
+title = "strata.toml"
+tags = ["test"]

@@ -1,0 +1,154 @@
+path_packages = true
+check_dev = true
+check_build = true
+check_optional = true
+layer_dev = true
+require_layer = true
+skip_cfg_test = true
+lint_skip_cfg_test = false
+
+[[workspace]]
+dir = "."
+
+[[workspace]]
+dir = "experimental"
+
+[[workspace]]
+dir = "fuzz"
+
+[[layer]]
+name = "primitives"
+crates = ["evidence-ledger", "span-select", "evidence-template"]
+may_depend_on = []
+
+[[layer]]
+name = "core"
+crates = ["evidence"]
+may_depend_on = ["primitives"]
+
+[[layer]]
+name = "client"
+crates = ["evidence-client"]
+may_depend_on = ["core"]
+
+[[layer]]
+name = "cli"
+crates = ["evidence-cli"]
+may_depend_on = ["client"]
+
+[[layer]]
+name = "extension"
+crates = [
+    "evidence-assess", "evidence-completions", "evidence-daemon",
+    "evidence-graph", "evidence-reconcile", "evidence-knowledge", "evidence-wiki",
+]
+may_depend_on = ["core"]
+
+[[layer]]
+name = "gui"
+crates = ["evidence-gui"]
+may_depend_on = ["client", "extension"]
+
+[[layer]]
+name = "schema"
+crates = ["evidence-schema"]
+may_depend_on = ["core", "extension"]
+
+[[layer]]
+name = "fuzz"
+crates = ["evidence-fuzz"]
+may_depend_on = ["core", "primitives"]
+
+# Include path dependencies outside the three workspaces in the checks.
+# Only Knowledge tests may use Reconcile. The layer exception alone would
+# also permit that edge in normal and build dependencies.
+[[crate]]
+name = "*"
+allow = [
+    "evidence", "evidence-client", "evidence-ledger", "evidence-template",
+    "span-select", "evidence-assess", "evidence-graph",
+]
+allow_dev = ["evidence-reconcile"]
+
+[[crate]]
+name = "evidence-knowledge"
+layer_exempt = ["evidence-reconcile"]
+
+[[crate]]
+name = "evidence-gui"
+allow = ["evidence-client", "evidence-assess", "evidence-graph"]
+
+[[crate]]
+name = "evidence-schema"
+allow = ["evidence", "evidence-assess"]
+
+[[crate]]
+name = "evidence-fuzz"
+allow = ["evidence", "evidence-ledger", "span-select"]
+
+[[crate]]
+name = "evidence-client"
+deny = ["frogql"]
+
+# Reading persisted facts and determining freshness cannot run commands.
+[[crate]]
+name = "evidence"
+
+[[crate.module]]
+path = "state"
+deny = ["status", "update", "exec"]
+
+[[crate.module]]
+path = "status"
+deny = ["update", "exec"]
+
+# Persisted observations can be read without today's policy or evaluator.
+# Verification owns the decision to commit a report.
+[[crate]]
+name = "evidence-assess"
+
+[[crate.module]]
+path = "records"
+deny = ["adapter", "policy", "report", "recording"]
+
+[[crate.module]]
+path = "policy"
+deny = ["recording"]
+
+[[crate.module]]
+path = "report"
+deny = ["recording"]
+
+[[crate.module]]
+path = "adapter"
+deny = ["recording"]
+
+[[forbid]]
+name = "keep lint policy in workspace configuration"
+dirs = ["."]
+attributes = ["allow", "expect"]
+
+[[forbid]]
+name = "Core owns the project key"
+crates = ["evidence-ledger"]
+patterns = ["ProjectKey"]
+
+[[forbid]]
+name = "Assess owns coverage"
+crates = ["span-select"]
+patterns = ["Coverage", "coverage"]
+
+[[forbid]]
+name = "Extensions own evaluation"
+crates = ["evidence"]
+patterns = ["EvaluationRecord", "record_evaluation", "ignore_runtime_paths"]
+
+[[forbid]]
+name = "Client keeps the project private"
+crates = ["evidence-client"]
+patterns = ["pub fn project", "pub fn project_for_status"]
+
+[[forbid]]
+name = "applications use Client operations"
+crates = ["evidence-cli", "evidence-gui"]
+patterns = ["evidence_client::Project"]

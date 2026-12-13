@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use proptest::prelude::*;
 use span_select::{LineIndex, Selector, find_unique};
 

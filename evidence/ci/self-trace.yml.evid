@@ -1,0 +1,27 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "ci.self-trace"
+subject = "../../.github/workflows/self-trace.yml"
+visibility = "public"
+
+[[evidence]]
+id = "restore-and-validate"
+at = "lines:15-48"
+from = [
+  "spec.readme#heading:## How This Specification Is Traced",
+  "ci.self-trace.schema",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+]
+note = "Restore committed records offline. Check freshness even when restoration fails and retain the status for review."
+
+[[evidence]]
+id = "citation-usage"
+at = "lines:49-62"
+from = [
+  "spec.extensions.assess#heading:## Usage Coverage",
+  "spec.extensions.assess#heading:## Broad Ranges",
+]
+note = "Check for broad references and optionally report usage of design principles, the Ledger specification and proofs."
+
+[meta]
+title = ".github/workflows/self-trace.yml"
+tags = ["ci"]

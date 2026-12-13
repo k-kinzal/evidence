@@ -33,10 +33,10 @@ from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Branches",
   "code.evidence.distributed.record#lines:19-37",
-  "code.evidence.distributed.worktree#lines:512-550",
-  "code.evidence.distributed.worktree#lines:2744-2774",
+  "code.evidence.distributed.worktree#lines:531-569",
+  "code.evidence.distributed.worktree#lines:2747-2777",
   "code.evidence.distributed.inspect#lines:43-71",
-  "test.evidence-cli.distributed#lines:448-529",
+  "test.evidence-cli.distributed#lines:442-523",
 ]
 note = "The seven record kinds, the per-ID history reached from the branch's heads (or the versions a branch started from) by parent links, the local-only reading, and the newest-first parent order come from the Records, History, and Branches sections and the Core's log ordering."
 
@@ -47,10 +47,10 @@ from = [
   "spec.interfaces#heading:### Targets",
   "spec.ledger#heading:### Branches",
   "code.evidence-cli.cli#lines:75-96",
-  "code.evidence.distributed.worktree#lines:2212-2277",
-  "code.evidence.distributed.worktree#lines:2744-2774",
-  "test.evidence-cli.distributed#lines:448-529",
-  "test.evidence-cli.distributed#lines:1534-1600",
+  "code.evidence.distributed.worktree#lines:2218-2283",
+  "code.evidence.distributed.worktree#lines:2747-2777",
+  "test.evidence-cli.distributed#lines:442-523",
+  "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "The ID is an evidence ID only, `--branch` resolves a branch name and refuses one that belongs to several lines, and `--all` lists every stored version of the ID and conflicts with `--branch`, as the clap declaration and the Core's branch and log resolution implement and the tests exercise."
 
@@ -62,9 +62,9 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:495-510",
-  "code.evidence.distributed.worktree#lines:512-538",
-  "test.evidence-cli.distributed#lines:385-446",
+  "code.evidence.distributed.worktree#lines:514-529",
+  "code.evidence.distributed.worktree#lines:531-557",
+  "test.evidence-cli.distributed#lines:379-440",
 ]
 note = "`branch.NAME.remote` restricts which records advance a branch's heads and so where the default history starts, and `user.name` is the self-reported author recorded with each version, per the configuration types and the heads code; the upstream-policy test compares logs under that restriction."
 
@@ -75,16 +75,16 @@ from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## History",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:460-488",
+  "code.evidence-cli.commands#lines:458-486",
   "code.evidence.distributed.inspect#lines:19-41",
   "code.evidence.distributed.inspect#lines:43-71",
   "code.evidence.distributed.inspect#lines:161-216",
   "code.evidence.distributed.inspect#lines:218-286",
   "code.evidence.distributed.record#lines:92-145",
-  "code.evidence.distributed.worktree#lines:2329-2364",
-  "test.evidence-cli.distributed#lines:245-307",
-  "test.evidence-cli.distributed#lines:309-383",
-  "test.evidence-cli.distributed#lines:1534-1600",
+  "code.evidence.distributed.worktree#lines:2335-2370",
+  "test.evidence-cli.distributed#lines:244-306",
+  "test.evidence-cli.distributed#lines:308-377",
+  "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "Describes the record table, changes, and the log JSON array. Record times and authors appear only when present."
 
@@ -93,9 +93,9 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.main#lines:52-67",
-  "code.evidence.distributed.worktree#lines:2212-2277",
-  "code.evidence.distributed.worktree#lines:2744-2774",
+  "code.evidence-cli.main#lines:51-66",
+  "code.evidence.distributed.worktree#lines:2218-2283",
+  "code.evidence.distributed.worktree#lines:2747-2777",
 ]
 note = "An ID without versions on the branch or an unknown branch is an error, which the CLI maps to exit status 2."
 
@@ -105,12 +105,12 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:460-488",
-  "code.evidence.distributed.worktree#lines:2744-2774",
-  "test.evidence-cli.distributed#lines:448-529",
-  "test.evidence-cli.distributed#lines:946-1003",
-  "test.evidence-cli.distributed#lines:1005-1096",
-  "test.evidence-cli.distributed#lines:1534-1600",
+  "code.evidence-cli.commands#lines:458-486",
+  "code.evidence.distributed.worktree#lines:2747-2777",
+  "test.evidence-cli.distributed#lines:442-523",
+  "test.evidence-cli.distributed#lines:940-997",
+  "test.evidence-cli.distributed#lines:999-1090",
+  "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "The transcripts show `define`, `run`, `pin`, `merge`, `revert`, `conflict`, and `resolve` lines, a merge and conflict without time or author, a branch's version visible only with `--branch` and `--all`, and the JSON record, behavior the distributed tests exercise."
 

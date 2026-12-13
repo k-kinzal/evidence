@@ -17,7 +17,7 @@ struct DiffFilter {
 }
 
 use crate::cli::{Cli, Command, ConfigCommand};
-use crate::output::{Out, Style};
+use crate::output::{Out, Style, emit_json};
 use crate::say;
 
 const EXIT_PROBLEMS: i32 = 1;
@@ -52,7 +52,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
         Command::Push { remote } => {
             let report = ctx.client.push(remote.as_deref())?;
             if ctx.out.json {
-                ctx.out.emit("push", &report)?;
+                emit_json("push", &report)?;
             } else {
                 say!(
                     "Sent {} record(s) and {} object part(s).",
@@ -69,7 +69,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
             if let Some(name) = name {
                 ctx.client.change_branch(&name, delete)?;
                 if ctx.out.json {
-                    ctx.out.emit(
+                    emit_json(
                         "branch",
                         &serde_json::json!({ "name": name, "deleted": delete }),
                     )?;
@@ -77,7 +77,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
             } else {
                 let (current, branches) = ctx.client.branches()?;
                 if ctx.out.json {
-                    ctx.out.emit(
+                    emit_json(
                         "branches",
                         &serde_json::json!({ "current": current, "names": branches }),
                     )?;
@@ -93,8 +93,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
         Command::Switch { branch } => {
             ctx.client.switch_branch(&branch)?;
             if ctx.out.json {
-                ctx.out
-                    .emit("switch", &serde_json::json!({ "branch": branch }))?;
+                emit_json("switch", &serde_json::json!({ "branch": branch }))?;
             } else {
                 say!("Switched to {branch}.");
             }
@@ -108,7 +107,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
         Command::Resolve { id, take } => {
             let version = ctx.client.resolve_version(&id, take.as_deref())?;
             if ctx.out.json {
-                ctx.out.emit(
+                emit_json(
                     "resolve",
                     &serde_json::json!({ "id": id, "version": version }),
                 )?;
@@ -122,7 +121,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
         Command::Revert { target } => {
             let (id, created) = ctx.client.revert_version(&target)?;
             if ctx.out.json {
-                ctx.out.emit(
+                emit_json(
                     "revert",
                     &serde_json::json!({ "id": id, "version": created }),
                 )?;
@@ -151,7 +150,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
         Command::Gc => {
             let report = ctx.client.gc()?;
             if ctx.out.json {
-                ctx.out.emit("gc", &report)?;
+                emit_json("gc", &report)?;
             } else {
                 say!(
                     "Checked {} record(s) and object(s). Removed {} unreferenced snapshot(s).",
@@ -175,8 +174,7 @@ pub(crate) fn run(cli: Cli) -> Result<i32> {
 fn init(ctx: &Ctx, path: Option<&Path>, bare: bool) -> Result<i32> {
     let root = ctx.client.initialize(path, bare)?;
     if ctx.out.json {
-        ctx.out
-            .emit("init", &serde_json::json!({ "root": root, "bare": bare }))?;
+        emit_json("init", &serde_json::json!({ "root": root, "bare": bare }))?;
     } else {
         say!("Initialized evidence project in {}", root.display());
     }
@@ -190,7 +188,7 @@ fn run_reproduce(ctx: &Ctx, targets: &[String]) -> Result<i32> {
         .iter()
         .any(|item| matches!(item.status, Reproducibility::Mismatch { .. }));
     if ctx.out.json {
-        ctx.out.emit("reproduce", &report)?;
+        emit_json("reproduce", &report)?;
         return Ok(i32::from(mismatched));
     }
     for item in &report.results {
@@ -238,7 +236,7 @@ fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
             Ok(report) => report,
             Err(Error::Conflict(message)) => {
                 if ctx.out.json {
-                    ctx.out.emit(
+                    emit_json(
                         "pin",
                         &serde_json::json!({ "recorded": false, "error": message }),
                     )?;
@@ -250,7 +248,7 @@ fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
             Err(error) => return Err(error.into()),
         };
         if ctx.out.json {
-            ctx.out.emit("pin", &report)?;
+            emit_json("pin", &report)?;
         } else {
             for knowledge in &report.knowledge {
                 if knowledge.failed.is_empty() {
@@ -295,7 +293,7 @@ fn run_update(ctx: &Ctx, args: crate::cli::UpdateArgs) -> Result<i32> {
 fn show_update(ctx: &Ctx, report: &UpdateReport) -> Result<i32> {
     let code = i32::from(report.needs_attention());
     if ctx.out.json {
-        ctx.out.emit("update", &report)?;
+        emit_json("update", &report)?;
         return Ok(code);
     }
     let o = &ctx.out;
@@ -376,7 +374,7 @@ fn short(id: &str) -> String {
 fn show_status(ctx: &Ctx) -> Result<i32> {
     let report = ctx.client.status()?;
     if ctx.out.json {
-        ctx.out.emit("status", &report)?;
+        emit_json("status", &report)?;
         return Ok(0);
     }
     let StatusReport {
@@ -448,7 +446,7 @@ fn show_diagnostic(ctx: &Ctx, diagnostic: &Diagnostic) {
 
 fn show_issues(ctx: &Ctx, kind: &str, issues: &[SyncIssue]) -> Result<()> {
     if ctx.out.json {
-        ctx.out.emit(kind, &issues)?;
+        emit_json(kind, &issues)?;
     } else {
         for issue in issues {
             say!("{}  {}  {}", issue.code, issue.id, issue.message);
@@ -460,7 +458,7 @@ fn show_issues(ctx: &Ctx, kind: &str, issues: &[SyncIssue]) -> Result<()> {
 fn show_log(ctx: &Ctx, id: &str, branch: Option<&str>, all: bool) -> Result<i32> {
     let entries = ctx.client.version_log(id, branch, all)?;
     if ctx.out.json {
-        ctx.out.emit("log", &entries)?;
+        emit_json("log", &entries)?;
     } else {
         for e in entries {
             let kind = match e.record.kind {
@@ -503,7 +501,7 @@ fn show_diff(ctx: &Ctx, a: &str, b: Option<&str>, filter: DiffFilter) -> Result<
         diff.claims.clear();
     }
     if ctx.out.json {
-        ctx.out.emit("diff", &diff)?;
+        emit_json("diff", &diff)?;
     } else if filter.stat {
         for changed in diff.changes {
             say!("{changed}");
@@ -539,7 +537,7 @@ fn config(ctx: &Ctx, cmd: ConfigCommand) -> Result<i32> {
                     .iter()
                     .map(|(k, v, o)| serde_json::json!({ "key": k, "value": v, "origin": o }))
                     .collect();
-                ctx.out.emit("config", &list)?;
+                emit_json("config", &list)?;
             } else {
                 for (k, v, origin) in entries {
                     if show_origin {
@@ -557,7 +555,7 @@ fn config(ctx: &Ctx, cmd: ConfigCommand) -> Result<i32> {
         ConfigCommand::Get { key } => match ctx.client.config_get(&key)? {
             Some(v) => {
                 if ctx.out.json {
-                    ctx.out.emit("value", &v)?;
+                    emit_json("value", &v)?;
                 } else {
                     say!(
                         "{}",
@@ -583,8 +581,7 @@ fn config(ctx: &Ctx, cmd: ConfigCommand) -> Result<i32> {
             };
             let path = ctx.client.config_set(layer, &key, &value)?;
             if ctx.out.json {
-                ctx.out
-                    .emit("config", &serde_json::json!({ "key": key, "path": path }))?;
+                emit_json("config", &serde_json::json!({ "key": key, "path": path }))?;
             } else {
                 say!("Set {key} in {}", path.display());
             }
@@ -602,7 +599,7 @@ fn config(ctx: &Ctx, cmd: ConfigCommand) -> Result<i32> {
                     .iter()
                     .map(|(l, p, e)| serde_json::json!({ "layer": l, "path": p, "exists": e }))
                     .collect();
-                ctx.out.emit("files", &list)?;
+                emit_json("files", &list)?;
             } else {
                 for (layer, path, exists) in files {
                     let note = if exists { "" } else { " (not present)" };

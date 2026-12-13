@@ -43,7 +43,11 @@ impl SeededEntropy {
         z ^ (z >> 31)
     }
 
-    /// Produces a deterministic unbiased index in `0..bound`. Panics if `bound == 0`.
+    /// Produces a deterministic unbiased index in `0..bound`.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `bound` is zero.
     pub fn next_usize(&mut self, bound: usize) -> usize {
         assert!(bound > 0, "bound must be non-zero");
         let bound_u64 = u64::try_from(bound).unwrap_or(u64::MAX);

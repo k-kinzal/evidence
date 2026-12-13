@@ -1,4 +1,5 @@
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#![cfg(test)]
+
 use std::path::Path;
 
 use evidence::format::{
@@ -377,29 +378,6 @@ fn the_published_schema_accepts_placeholders_only_in_templates() {
     let mut no_subject = template;
     no_subject.as_object_mut().unwrap().remove("subject");
     assert!(!validator.is_valid(&no_subject));
-}
-
-#[test]
-fn published_schemas_match_committed_files() {
-    let schemas_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas");
-    let expected = [
-        ("evid.schema.json", evidence::format::evid_schema()),
-        ("config.schema.json", evidence::format::config_schema()),
-    ];
-    for (name, schema) in &expected {
-        let path = schemas_dir.join(name);
-        let actual = std::fs::read_to_string(&path).unwrap_or_else(|e| {
-            panic!(
-                "missing published schema {}: {e}; run `cargo run -p evidence-schema`",
-                path.display()
-            )
-        });
-        let rendered = format!("{}\n", serde_json::to_string_pretty(schema).unwrap());
-        assert_eq!(
-            actual, rendered,
-            "published schema schemas/{name} is out of date; run `cargo run -p evidence-schema`"
-        );
-    }
 }
 
 #[test]

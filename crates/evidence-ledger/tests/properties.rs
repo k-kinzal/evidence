@@ -1,6 +1,5 @@
 //! Property-Based Tests (PBT) verifying algebraic, cryptographic, canonicalization,
 //! DAG, confidentiality-lattice, and storage-port invariants of `evidence-ledger`.
-#![allow(clippy::unwrap_used)]
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read as _;
@@ -1159,17 +1158,17 @@ fn prop_branch_manifest_arrival_order_and_effective_seed() {
             .unwrap();
 
     // Order A: manifest first, then rec_a
-    let mut pa_cur = partial_a.records().unwrap();
+    let mut before_save = partial_a.records().unwrap();
     partial_a
-        .import_history(&mut pa_cur, "upstream", partial_hist.clone())
+        .import_history(&mut before_save, "upstream", partial_hist.clone())
         .unwrap();
     partial_a.save(&rec_a).unwrap();
 
     // Order B: rec_a first, then manifest
     partial_b.save(&rec_a).unwrap();
-    let mut pb_cur = partial_b.records().unwrap();
+    let mut after_save = partial_b.records().unwrap();
     partial_b
-        .import_history(&mut pb_cur, "upstream", partial_hist)
+        .import_history(&mut after_save, "upstream", partial_hist)
         .unwrap();
 
     assert_eq!(

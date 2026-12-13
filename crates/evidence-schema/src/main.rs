@@ -1,7 +1,6 @@
 //! Published JSON Schema generator for Evidence (`schemas/`).
 //!
 //! Usage: `cargo run -p evidence-schema [-- --check]`
-#![forbid(unsafe_code)]
 
 #[cfg(test)]
 #[path = "tests/schemas.rs"]
@@ -33,21 +32,19 @@ fn workspace_root() -> PathBuf {
         .map_or_else(|| PathBuf::from("."), Path::to_path_buf)
 }
 
-/// Every published schema: filename under `schemas/` and its JSON value.
-fn all_schemas() -> Vec<(&'static str, serde_json::Value)> {
-    vec![
+fn sync_schemas(dir: &Path, check: bool) -> Result<()> {
+    use std::collections::BTreeMap;
+    use std::fs;
+
+    let published = BTreeMap::from([
         ("evid.schema.json", evidence::format::evid_schema()),
         ("asse.schema.json", evidence_assess::asse_schema()),
         ("config.schema.json", evidence::format::config_schema()),
-    ]
-}
-
-fn sync_schemas(dir: &Path, check: bool) -> Result<()> {
-    use std::fs;
-    let mut changes = std::collections::BTreeMap::new();
-    for (name, schema) in all_schemas() {
+    ]);
+    let mut changes = BTreeMap::new();
+    for (&name, schema) in &published {
         let path = dir.join(name);
-        let text = format!("{}\n", serde_json::to_string_pretty(&schema)?);
+        let text = format!("{}\n", serde_json::to_string_pretty(schema)?);
         match fs::symlink_metadata(&path) {
             Ok(meta) if meta.is_file() => {
                 if fs::read(&path)? == text.as_bytes() {
@@ -61,21 +58,18 @@ fn sync_schemas(dir: &Path, check: bool) -> Result<()> {
         changes.insert(name.to_owned(), Some(text));
     }
     // Schemas no longer generated are not published.
-    let published: Vec<&str> = all_schemas().iter().map(|(name, _)| *name).collect();
-    let mut orphans = Vec::new();
     if dir.exists() {
-        for entry in std::fs::read_dir(dir)? {
+        for entry in fs::read_dir(dir)? {
             let entry = entry?;
             let file = entry.file_name().to_string_lossy().into_owned();
             if entry.file_type()?.is_file()
                 && file.ends_with(".schema.json")
-                && !published.contains(&file.as_str())
+                && !published.contains_key(file.as_str())
             {
-                orphans.push(file);
+                changes.insert(file, None);
             }
         }
     }
-    changes.extend(orphans.into_iter().map(|name| (name, None)));
     if changes.is_empty() {
         return Ok(());
     }

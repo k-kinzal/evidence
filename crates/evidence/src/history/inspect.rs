@@ -690,7 +690,6 @@ pub(super) fn auto_gc_with_threshold(
 
 #[cfg(test)]
 mod tests {
-    #![allow(clippy::unwrap_used)]
 
     use super::*;
 

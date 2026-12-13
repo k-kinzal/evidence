@@ -30,7 +30,7 @@ note = "Enables the Unix process-group signal API used for command timeouts."
 
 [[evidence]]
 id = "performance-benchmark"
-at = "lines:47-49"
+at = "lines:46-48"
 from = "bench.core-ledger"
 note = "Registers the public API benchmark as a standalone Cargo benchmark target."
 

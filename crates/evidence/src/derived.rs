@@ -278,10 +278,10 @@ impl RecordTransaction<'_> {
             .ws
             .get(evidence)
             .ok_or_else(|| Error::NotFound(evidence.to_owned()))?;
-        let resolved = resolver
+        let current = resolver
             .current(knowledge)
             .map_err(|e| Error::Invalid(format!("{evidence}: {e}")))?;
-        let frozen = resolver.keep(&resolved)?;
+        let frozen = resolver.keep(&current)?;
         Ok(SnapshotRef {
             snapshot: frozen.snapshot(),
             storage: frozen.storage(),
@@ -334,14 +334,14 @@ impl RecordTransaction<'_> {
     ) -> Result<(SelectedSpan, String)> {
         let resolver = Resolver::new(self.ws);
         let knowledge = self.ws.get(evidence);
-        let resolved = match revision {
+        let version = match revision {
             RefVersion::Current => {
                 resolver.current(knowledge.ok_or_else(|| Error::NotFound(evidence.to_owned()))?)
             }
             RefVersion::Revision(id) => resolver.fixed(knowledge, id),
         }
         .map_err(|e| Error::Invalid(format!("{evidence}: {e}")))?;
-        let frozen = resolver.keep(&resolved)?;
+        let frozen = resolver.keep(&version)?;
         let text = resolver
             .text(&frozen, path)
             .map_err(|e| Error::Invalid(format!("{evidence}: {e}")))?;
@@ -568,7 +568,6 @@ pub(crate) fn transact<T>(
 
 #[cfg(test)]
 mod tests {
-    #![allow(clippy::unwrap_used)]
 
     use std::collections::BTreeSet;
     use std::fs;

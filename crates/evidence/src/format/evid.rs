@@ -1204,11 +1204,11 @@ mod tests {
     fn parses_fixed_units() {
         let h = |n: u64| Duration::from_secs(n * 3600);
         for (text, want) in [
-            ("30m", Duration::from_secs(1800)),
+            ("30m", Duration::from_mins(30)),
             ("6h", h(6)),
             ("1d", h(24)),
             ("2weeks", h(24 * 14)),
-            ("1h 30m", Duration::from_secs(5400)),
+            ("1h 30m", Duration::from_mins(90)),
             ("1 day", h(24)),
         ] {
             assert_eq!(text.parse::<Interval>().map(|i| i.0), Ok(want), "{text}");

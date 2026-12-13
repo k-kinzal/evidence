@@ -1,0 +1,7 @@
+# Function names alone also select unrelated struct-literal mutations in cargo-mutants 27.
+examine_globs = [
+    "crates/evidence/src/state.rs",
+    "crates/evidence-assess/src/recording.rs",
+    "crates/evidence-assess/src/records.rs",
+]
+examine_re = ["State::adopted_run", "cited_snapshot", "AssessmentFile::sidecar_path"]

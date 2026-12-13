@@ -36,9 +36,9 @@ id = "the-running-project"
 at = "heading:## The Running Project"
 from = [
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence.distributed.worktree#lines:1778-1818",
-  "code.evidence.distributed.worktree#lines:1874-1918",
-  "test.evidence.distributed.worktree#lines:198-242",
+  "code.evidence.distributed.worktree#lines:1784-1824",
+  "code.evidence.distributed.worktree#lines:1880-1924",
+  "test.evidence.distributed.worktree#lines:196-240",
 ]
 note = "The private root and its derived knowledge is local-only with the reasons of Structure Without Content, the derived ones having replay objects that open only with the exact input bytes."
 
@@ -59,7 +59,7 @@ at = "heading:## Asking for Encryption"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "code.evidence.storage_policy#lines:29-63",
-  "test.evidence.project#lines:844-909",
+  "test.evidence.project#lines:856-921",
 ]
 note = "`encryption = true` encrypts regardless of dependencies, which matters because only declared inputs and citations are followed."
 

@@ -76,7 +76,7 @@ note = "Implements `ancestors`, direct-parent-pruned `common_ancestor`, post-ord
 
 [[evidence]]
 id = "ledger-unit-tests"
-at = "lines:1225-1283"
+at = "lines:1225-1282"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## Records",

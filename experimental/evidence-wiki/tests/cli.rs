@@ -1,4 +1,4 @@
-#![allow(clippy::unwrap_used)]
+#![cfg(test)]
 
 use std::io::Write as _;
 use std::net::TcpListener;

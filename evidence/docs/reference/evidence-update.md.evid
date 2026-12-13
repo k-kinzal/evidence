@@ -32,11 +32,11 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.mod#lines:186-283",
-  "code.evidence.update#lines:185-476",
-  "code.evidence.update#lines:487-492",
+  "code.evidence.update#lines:182-471",
+  "code.evidence.update#lines:482-487",
   "code.evidence.update",
-  "test.evidence-cli.distributed#lines:191-243",
-  "test.evidence-cli.distributed#lines:762-834",
+  "test.evidence-cli.distributed#lines:190-242",
+  "test.evidence-cli.distributed#lines:756-828",
 ]
 note = "The order of an update (lock and recovery skipped by a dry run, recording definitions, fetching, adopting or holding back IDs, restoring, running in stages, recording runs and automatic gc) follows the Ledger's update and the Core's planner, and the tests check partial fetches and held-back versions."
 
@@ -45,8 +45,8 @@ id = "definition-diagnostics"
 at = "lines:60-63"
 from = [
   "spec.updating#heading:### Definition Diagnostics",
-  "code.evidence.update#lines:454-485",
-  "test.evidence-cli.cli#lines:438-486",
+  "code.evidence.update#lines:449-480",
+  "test.evidence-cli.cli#lines:439-487",
 ]
 
 [[evidence]]
@@ -57,12 +57,12 @@ from = [
   "spec.updating#heading:## Propagation",
   "spec.interfaces#heading:### Targets",
   "code.evidence.status#lines:480-491",
-  "code.evidence.update#lines:515-593",
-  "code.evidence.update#lines:494-513",
+  "code.evidence.update#lines:510-588",
+  "code.evidence.update#lines:489-508",
   "code.evidence.status#lines:418-516",
   "code.evidence.status#lines:543-637",
-  "test.evidence-cli.cli#lines:550-598",
-  "test.evidence.project#lines:1318-1367",
+  "test.evidence-cli.cli#lines:551-599",
+  "test.evidence.project#lines:1330-1379",
 ]
 note = "The reason codes and messages, the selection of targets, `--isolated`, the note for a target without productions, and `Affected:` follow Choosing What Runs, the shared status reasons, and the planner, and the CLI test checks affected knowledge."
 
@@ -88,13 +88,13 @@ from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.ledger#heading:### Branches",
   "code.evidence-cli.cli#lines:115-140",
-  "code.evidence-cli.commands#lines:279-292",
+  "code.evidence-cli.commands#lines:277-290",
   "code.evidence.update#lines:31-46",
-  "code.evidence.update#lines:185-476",
+  "code.evidence.update#lines:182-471",
   "code.evidence.distributed.mod#lines:79-86",
   "code.evidence.distributed.mod#lines:186-283",
-  "test.evidence-cli.cli#lines:285-299",
-  "test.evidence-cli.distributed#lines:448-529",
+  "test.evidence-cli.cli#lines:286-300",
+  "test.evidence-cli.distributed#lines:442-523",
 ]
 note = "Each option and its exclusions are those of the clap arguments; `--force`, `--isolated`, `--dry-run`, `--jobs` (0 treated as 1), `--offline`, and `--branch` behave as the spec's option table and the update code define, and the tests check dry runs and fetching another branch."
 
@@ -109,9 +109,9 @@ from = [
   "code.evidence.format.config#lines:85-92",
   "code.evidence.format.config#lines:94-108",
   "code.evidence.format.config#lines:110-122",
-  "code.evidence.distributed.worktree#lines:495-510",
+  "code.evidence.distributed.worktree#lines:514-529",
   "code.evidence.distributed.inspect#lines:663-667",
-  "test.evidence-cli.distributed#lines:385-446",
+  "test.evidence-cli.distributed#lines:379-440",
 ]
 note = "The keys an update reads (peers, branch upstream, jobs, timeout, store, user, gc.auto, discovery.ignore) are those of the configuration types and the spec's table."
 
@@ -121,11 +121,11 @@ at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
   "spec.updating#heading:### Definition Diagnostics",
-  "code.evidence-cli.commands#lines:228-293",
-  "code.evidence-cli.commands#lines:295-369",
-  "code.evidence.update#lines:67-183",
+  "code.evidence-cli.commands#lines:226-291",
+  "code.evidence-cli.commands#lines:293-367",
+  "code.evidence.update#lines:67-180",
   "code.evidence.pin#lines:135-200",
-  "test.evidence-cli.cli#lines:550-598",
+  "test.evidence-cli.cli#lines:551-599",
 ]
 note = "The display order, diagnostic and pin lines, and JSON fields follow the CLI's update reporting and Core's report types."
 
@@ -136,12 +136,12 @@ from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.updating#heading:### Definition Diagnostics",
   "spec.updating#heading:## When a Run Fails",
-  "code.evidence.update#lines:165-183",
-  "code.evidence-cli.commands#lines:228-293",
-  "test.evidence-cli.cli#lines:438-486",
-  "code.evidence-cli.commands#lines:295-301",
-  "test.evidence-cli.cli#lines:657-682",
-  "test.evidence-cli.distributed#lines:531-571",
+  "code.evidence.update#lines:162-180",
+  "code.evidence-cli.commands#lines:226-291",
+  "test.evidence-cli.cli#lines:439-487",
+  "code.evidence-cli.commands#lines:293-299",
+  "test.evidence-cli.cli#lines:658-683",
+  "test.evidence-cli.distributed#lines:525-565",
 ]
 note = "Exit 1 covers invalid definitions, subject schema issues, failed runs, refused pins, locked snapshots and blocking distributed issues; exit 2 reports an update that could not run."
 
@@ -151,14 +151,14 @@ at = "heading:## Examples"
 from = [
   "spec.updating#heading:## The Example, Updated",
   "spec.updating#heading:## Choosing What Runs",
-  "code.evidence-cli.commands#lines:228-293",
-  "code.evidence-cli.commands#lines:295-369",
-  "code.evidence.update#lines:515-593",
-  "test.evidence-cli.cli#lines:550-598",
-  "test.evidence-cli.cli#lines:657-682",
-  "test.evidence-cli.distributed#lines:448-529",
-  "test.evidence-cli.distributed#lines:835-943",
-  "test.evidence.project#lines:1318-1367",
+  "code.evidence-cli.commands#lines:226-291",
+  "code.evidence-cli.commands#lines:293-367",
+  "code.evidence.update#lines:510-588",
+  "test.evidence-cli.cli#lines:551-599",
+  "test.evidence-cli.cli#lines:658-683",
+  "test.evidence-cli.distributed#lines:442-523",
+  "test.evidence-cli.distributed#lines:830-937",
+  "test.evidence.project#lines:1330-1379",
   "test.evidence.acceptance#lines:900-919",
 ]
 note = "The transcripts show first runs, input changes with affected knowledge, isolated runs, restored produced subjects, definition changes, intervals, forced runs, pins and refused pins, a failed run, fetching a branch, a conflict, and an unreachable peer, as printed by the update code and checked by the CLI and distributed tests."

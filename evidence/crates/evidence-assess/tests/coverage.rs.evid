@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "test-header"
-at = "lines:1-11"
+at = "lines:1-10"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.coverage#lines:6-23",
@@ -14,7 +14,7 @@ note = "Module doc and imports for running the coverage reports of the Extension
 
 [[evidence]]
 id = "test-project-fixture"
-at = "lines:13-88"
+at = "lines:12-87"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.coverage#lines:50-82",
@@ -24,36 +24,36 @@ note = "A project isolated from the user's configuration and without colors, wit
 
 [[evidence]]
 id = "test-claim-coverage-and-minimum"
-at = "lines:90-109"
+at = "lines:89-108"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.coverage#lines:84-161",
-  "code.evidence.coverage#lines:197-211",
+  "code.evidence.coverage#lines:188-201",
 ]
 note = "A matched section's lines are matched and the title uncovered; --min fails with 1 below the backed share and succeeds above it; --lines prints every line with its status."
 
 [[evidence]]
 id = "measured-lines"
-at = "lines:111-123"
+at = "lines:110-122"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
-  "code.evidence.coverage#lines:234-246",
+  "code.evidence.coverage#lines:226-237",
 ]
 note = "Display measured lines for editable input that has never been pinned."
 
 [[evidence]]
 id = "measurement-policy"
-at = "lines:125-181"
+at = "lines:124-180"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
-  "code.evidence.coverage#lines:179-246",
+  "code.evidence.coverage#lines:170-237",
 ]
 note = "Use the subject's effective breadth settings across CLI and Rust measurements."
 
 [[evidence]]
 id = "skip"
-at = "lines:183-190"
+at = "lines:182-189"
 from = [
   "spec.extensions.assess#heading:## Exit Statuses",
   "spec.extensions.assess#heading:## Assessment Records",
@@ -62,7 +62,7 @@ note = "Distinguish a verification without observations from a successful check.
 
 [[evidence]]
 id = "test-usage-fixture"
-at = "lines:192-230"
+at = "lines:191-229"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
@@ -72,11 +72,11 @@ note = "A 40-line source, a directory subject, and a page whose entries cite a r
 
 [[evidence]]
 id = "test-usage-follows-ranges-and-scope"
-at = "lines:232-258"
+at = "lines:231-257"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
-  "code.evidence-assess.coverage#lines:288-436",
+  "code.evidence-assess.coverage#lines:283-431",
   "code.evidence.project#lines:302-340",
   "code.evidence.coverage",
 ]
@@ -84,51 +84,51 @@ note = "A whole-subject citation selects every line and is broad, so the narrow 
 
 [[evidence]]
 id = "test-usage-lines-files-and-aggregate-minimum"
-at = "lines:318-342"
+at = "lines:317-341"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Coverage as a Check",
-  "code.evidence-assess.coverage#lines:288-436",
+  "code.evidence-assess.coverage#lines:283-431",
 ]
 note = "--lines prints every line of a single file, --files adds one row per file, --min applies to the matched share over all targets, and --lines over several files only warns."
 
 [[evidence]]
 id = "test-totals-and-skipped-directory-subjects"
-at = "lines:344-366"
+at = "lines:343-365"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.interfaces#heading:### Output",
-  "code.evidence-assess.coverage#lines:189-286",
+  "code.evidence-assess.coverage#lines:184-281",
 ]
 note = "The total of several pieces of knowledge is computed over all counted lines together, a directory subject is skipped and reported, and --min applies to the total backed share."
 
 [[evidence]]
 id = "test-broad-ranges"
-at = "lines:260-280"
+at = "lines:259-279"
 from = "spec.extensions.assess#heading:## Broad Ranges"
 note = "A broad citation fails --broad and is listed with the default share and minimum, and the configured share changes what is broad."
 
 [[evidence]]
 id = "test-adopted-text"
-at = "lines:282-316"
+at = "lines:281-315"
 from = "spec.extensions.assess#heading:## Claim Coverage"
 note = "Coverage of produced knowledge is of the adopted version, noted when the working file differs."
 
 [[evidence]]
 id = "test-totals"
-at = "lines:368-471"
+at = "lines:367-470"
 from = "spec.extensions.assess#heading:## Claim Coverage"
 note = "Totals count the lines of every subject by state, so larger subjects weigh more."
 
 [[evidence]]
 id = "overlap"
-at = "lines:473-536"
+at = "lines:472-535"
 from = [
   "spec.extensions.assess#heading:## Counted Lines",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "code.span-select.coverage#lines:18-73",
-  "code.evidence.coverage#lines:262-347",
-  "code.evidence-assess.coverage-config#lines:293-329",
+  "code.evidence.coverage#lines:253-338",
+  "code.evidence-assess.coverage-config#lines:292-328",
 ]
 note = "Count each line once under overlapping claims. Apply the minimum to the measured share before display rounding."
 

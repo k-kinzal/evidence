@@ -40,8 +40,8 @@ from = [
   "code.evidence-completions.evidence-fish#lines:38-47",
   "code.evidence-cli.extensions#lines:89-157",
   "code.evidence-cli.extensions#lines:159-182",
-  "test.evidence-completions.cli#lines:5-40",
-  "test.evidence-cli.cli#lines:122-230",
+  "test.evidence-completions.cli#lines:3-38",
+  "test.evidence-cli.cli#lines:122-231",
   "doc.reference.setup#lines:1",
 ]
 note = "The script holds no command list and asks `--list-cmds`, `config --list-cmds`, and `--completion-helper`, completes directories after `-C`/`--directory`, color values after `--color`, and paths for `init` and `update`, skipping global options to find the command; the spec, the three scripts, and the CLI's introspection show this, and the tests check the scripts ask the binary and that the CLI answers `--list-cmds` and `--completion-helper`."
@@ -82,7 +82,7 @@ from = [
   "code.evidence-completions.main#lines:17-20",
   "code.evidence-completions._evidence#lines:1",
   "code.evidence-completions.evidence-fish#lines:48",
-  "test.evidence-completions.cli#lines:5-40",
+  "test.evidence-completions.cli#lines:3-38",
 ]
 note = "The script is printed verbatim from the bundled file; the registrations `complete -F _evidence_complete`, `#compdef evidence`, and `complete --command evidence` are in the scripts and checked by the test."
 
@@ -92,7 +92,7 @@ at = "heading:## Exit Status"
 from = [
   "spec.extensions.completions",
   "code.evidence-completions.main#lines:9-15",
-  "test.evidence-completions.cli#lines:54-67",
+  "test.evidence-completions.cli#lines:52-65",
 ]
 note = "Any other shell is a usage error with status 2, per the spec, the argument parser, and the test."
 
@@ -105,8 +105,8 @@ from = [
   "code.evidence-completions.evidence-bash#lines:38-45",
   "code.evidence-completions.evidence-bash#lines:47-54",
   "code.evidence-cli.extensions#lines:89-157",
-  "test.evidence-cli.cli#lines:122-230",
-  "test.evidence-completions.cli#lines:5-40",
+  "test.evidence-cli.cli#lines:122-231",
+  "test.evidence-completions.cli#lines:3-38",
 ]
 note = "Loading each shell's script and an `_evidence_wiki` hook; the candidates shown come from `--list-cmds` (Extensions on PATH included), `--completion-helper`, `config --list-cmds`, the fixed `--color` values, and the hook, as the scripts and the CLI introspection implement and the CLI test checks for `--list-cmds` and `--completion-helper`."
 

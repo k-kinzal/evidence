@@ -1,0 +1,62 @@
+name: Self-tracing
+
+on:
+  workflow_call:
+    inputs:
+      usage:
+        description: Report which specification passages are cited
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  self-trace:
+    name: Restore, check freshness and inspect citations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build the command and Assess
+        id: build
+        run: cargo build --locked -p evidence-cli -p evidence-assess
+      - name: Restore from committed history
+        run: ./target/debug/evidence update --offline
+      - name: Read status after the restore attempt
+        id: status
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: ./target/debug/evidence status --json > "$RUNNER_TEMP/status.json"
+      - name: Install JSON Schema validator
+        id: validator
+        if: ${{ !cancelled() && steps.status.outcome == 'success' }}
+        uses: taiki-e/install-action@v2
+        with:
+          tool: jsonschema-cli@0.65.0
+      - name: Check adoption, diagnostics and freshness
+        if: ${{ !cancelled() && steps.validator.outcome == 'success' }}
+        run: jsonschema-cli validate --offline .config/self-trace.schema.json -i "$RUNNER_TEMP/status.json"
+      - name: Keep the complete status including review and synchronization findings
+        if: ${{ !cancelled() && steps.status.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidence-status
+          path: ${{ runner.temp }}/status.json
+          retention-days: 7
+      - name: Check for broad references to Ledger and its proofs
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >-
+          ./target/debug/evidence-assess coverage --broad spec.ledger
+          formal.ledger.confidentiality formal.ledger.dag formal.ledger.sync formal.ledger.journal
+      - name: References from specifications to AGENTS.md
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.usage }}
+        run: ./target/debug/evidence-assess coverage --used agents --from evidence/spec
+      - name: References to the Ledger specification and proofs
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.usage }}
+        run: >-
+          ./target/debug/evidence-assess coverage --used spec.ledger
+          formal.ledger.confidentiality formal.ledger.dag formal.ledger.sync formal.ledger.journal
+          --from evidence/

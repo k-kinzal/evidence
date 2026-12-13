@@ -1,0 +1,10 @@
+# Broaden the daily checks to the decisions on either side of each boundary.
+examine_globs = [
+    "crates/evidence/src/{state,status}.rs",
+    "crates/evidence-assess/src/{line_coverage,policy,recording,records}.rs",
+    "crates/evidence-client/src/extensions.rs",
+    "crates/evidence-ledger/src/{journal_operation,record}.rs",
+    "crates/span-select/src/lib.rs",
+    "crates/evidence-completions/src/**",
+    "crates/evidence-graph/src/**",
+]

@@ -499,14 +499,12 @@ impl Journal {
     /// Committed journal entries waiting to be rolled forward.
     pub fn pending(&self) -> usize {
         let root = self.root.join("journal");
-        std::fs::read_dir(root)
-            .map(|entries| {
-                entries
-                    .flatten()
-                    .filter(|e| e.path().join(COMMITTED).is_file() || e.file_name() == "operation")
-                    .count()
-            })
-            .unwrap_or(0)
+        std::fs::read_dir(root).map_or(0, |entries| {
+            entries
+                .flatten()
+                .filter(|e| e.path().join(COMMITTED).is_file() || e.file_name() == "operation")
+                .count()
+        })
     }
 }
 
@@ -754,7 +752,6 @@ fn normalize_target(path: &Path) -> PathBuf {
 #[cfg(test)]
 #[cfg(unix)]
 mod tests {
-    #![allow(clippy::unwrap_used)]
 
     use super::*;
 
@@ -807,7 +804,12 @@ mod tests {
         std::fs::write(t.dir.join(MANIFEST), serde_json::to_vec(&manifest).unwrap()).unwrap();
         std::fs::write(t.dir.join(COMMITTED), b"").unwrap();
         let first_staged = t.entries[0].0.clone();
-        place(&t.dir.join(&first_staged), &a, &t.dir.join("0.previous")).unwrap();
+        place(
+            &t.dir.join(&first_staged),
+            &a,
+            &t.dir.join(format!("{first_staged}.previous")),
+        )
+        .unwrap();
         assert_eq!(journal.pending(), 1);
         assert_eq!(
             std::fs::read_to_string(&b).unwrap(),

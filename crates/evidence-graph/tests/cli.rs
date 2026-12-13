@@ -1,5 +1,5 @@
 //! CLI specification tests for the `evidence-graph` extension.
-#![allow(clippy::unwrap_used)]
+#![cfg(test)]
 
 use std::fs;
 use std::path::Path;
@@ -236,7 +236,7 @@ fn graph_queries_productions_claims_and_rejects_mutations() {
     p.cmd(&["INSERT (:Evidence)"]).assert().code(2);
     let err_out = p.cmd(&["--json", "INSERT (:Evidence)"]).output().unwrap();
     assert_eq!(err_out.status.code(), Some(2));
-    assert!(err_out.stdout.is_empty());
+    assert_eq!(err_out.stdout, b"");
     let err_json: Value = serde_json::from_slice(&err_out.stderr).unwrap();
     assert_eq!(err_json["version"], 1);
     assert!(err_json["error"]["message"].is_string());

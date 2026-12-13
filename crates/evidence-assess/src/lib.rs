@@ -9,11 +9,10 @@ mod records;
 /// Coverage of evidence ranges and inbound citations.
 pub mod report;
 
-pub use adapter::Provider;
 pub use records::{
     ASSE_SCHEMA_URL, AssessmentFile, BroadFinding, CitedFragment, CoverageAssessment,
     DEFAULT_QUESTIONS_PER_REQUEST, DecisionAssessment, DecisionLabel, DecisionProbabilities,
-    DecisionSet, DecisionStatus, EvaluatedEvidence, asse_schema,
+    DecisionSet, DecisionStatus, EvaluatedEvidence, Provider, asse_schema,
 };
 
 use std::collections::{BTreeMap, BTreeSet};

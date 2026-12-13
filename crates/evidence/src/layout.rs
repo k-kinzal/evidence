@@ -665,7 +665,6 @@ mod key_tests;
 
 #[cfg(all(test, unix))]
 mod tests {
-    #![allow(clippy::unwrap_used)]
 
     use super::*;
 

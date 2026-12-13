@@ -184,7 +184,6 @@ fn render_str(text: &str, item: &Value, literal_braces: bool) -> Result<String, 
 
 #[cfg(test)]
 mod tests {
-    #![allow(clippy::unwrap_used)]
     use super::*;
     use serde_json::json;
 

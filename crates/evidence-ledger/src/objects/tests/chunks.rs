@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use super::*;
 
 #[test]
@@ -21,7 +19,7 @@ fn the_last_manifest_slot_accepts_one_chunk_and_rejects_the_next() {
     assert_eq!(writer.chunks.len(), capacity);
     let stored = writer.chunks[capacity - 1];
     assert_eq!(store.read_part(false, &stored).unwrap(), b"last chunk");
-    assert!(writer.bytes.is_empty());
+    assert_eq!(writer.bytes, b"");
 
     writer.bytes.extend_from_slice(b"one too many");
     assert!(matches!(

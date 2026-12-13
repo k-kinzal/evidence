@@ -48,31 +48,31 @@ note = "Prints one broad range: the entry, the selected file and lines, and the 
 
 [[evidence]]
 id = "several-pairs"
-at = "lines:189-286"
+at = "lines:184-281"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.coverage#lines:73-117",
-  "code.evidence-assess.coverage-config#lines:326-329",
+  "code.evidence-assess.coverage-config#lines:325-328",
 ]
 note = "Combine counts across text subjects for the overall matched and narrow shares. Report non-text subjects separately. Fail on other errors or a matched share below the minimum."
 
 [[evidence]]
 id = "usage-report"
-at = "lines:288-436"
+at = "lines:283-431"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
-  "code.evidence.coverage#lines:495-547",
-  "code.evidence-assess.coverage-config#lines:326-329",
+  "code.evidence.coverage#lines:486-538",
+  "code.evidence-assess.coverage-config#lines:325-328",
 ]
 note = "Show usage per file and in total, including narrow usage and reasons for skipping citations. Filter citations by origin when requested. Check the matched share against the minimum before rounding."
 
 [[evidence]]
 id = "broad-report"
-at = "lines:438-536"
+at = "lines:433-531"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
@@ -81,13 +81,13 @@ note = "Lists the broad ranges of the targets and broad citations of them with t
 
 [[evidence]]
 id = "short-id"
-at = "lines:538-541"
+at = "lines:533-536"
 from = "spec.extensions.assess#heading:## Claim Coverage"
 note = "Shortens a version ID for the report headers."
 
 [[evidence]]
 id = "color-styles"
-at = "lines:543-627"
+at = "lines:538-621"
 from = "spec.interfaces#heading:### Global Options"
 note = "Styles and the output context: colors only on a terminal and never when NO_COLOR is set. The Extension has no --color option."
 

@@ -120,6 +120,12 @@ at = "lines:373-400"
 from = ["spec.updating#heading:## The Life of a Run", "spec.updating#heading:## When a Run Fails"]
 note = "A run reports changed, unchanged or failed. Failure keeps the previously adopted version."
 
+[[evidence]]
+id = "adopted-run-identities"
+at = "lines:402-443"
+from = ["spec.updating#heading:## Conditions for Adoption", "spec.updating#heading:## Definition revisions and execution observations"]
+note = "A matching output alone cannot identify the adopted run. Vary the writer, the optional run identities and the subject independently."
+
 [meta]
 title = "crates/evidence/src/state.rs"
 tags = ["code"]

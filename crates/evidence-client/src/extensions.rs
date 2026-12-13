@@ -39,9 +39,16 @@ fn register<E: Extension>(
     implementation: Arc<E>,
 ) -> ExtensionHandle<E> {
     static NEXT: AtomicU64 = AtomicU64::new(0);
-    let registration = NEXT
-        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |id| id.checked_add(1))
-        .unwrap_or_else(|_| std::process::abort());
+    let mut registration = NEXT.load(Ordering::Relaxed);
+    loop {
+        let next = registration
+            .checked_add(1)
+            .unwrap_or_else(|| std::process::abort());
+        match NEXT.compare_exchange_weak(registration, next, Ordering::Relaxed, Ordering::Relaxed) {
+            Ok(_) => break,
+            Err(current) => registration = current,
+        }
+    }
     entries.insert(registration, implementation);
     ExtensionHandle {
         registration,

@@ -1,4 +1,4 @@
-#![allow(clippy::expect_used, clippy::unwrap_used)]
+#![cfg(test)]
 
 use std::path::Path;
 use std::process::{Command, Output};
@@ -624,7 +624,7 @@ fn refuses_to_send_confidential_excerpts_to_non_loopback_without_allow_confident
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, b"");
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert!(
         stderr.contains("confidential excerpts") && stderr.contains("--allow-confidential"),

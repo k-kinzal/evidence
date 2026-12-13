@@ -1,7 +1,7 @@
 //! `.asse` v1 schema validation, TOML round-trip, storage-independent identity, snapshot
 //! retention without Ledger history pollution, and external re-examination (追試) proof.
+#![cfg(test)]
 #![cfg(unix)]
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use std::path::{Path, PathBuf};
 use std::thread::{self, JoinHandle};
@@ -584,6 +584,8 @@ fn asse_v1_toml_round_trips_and_validates_against_asse_schema() {
     // Multiple `[[decision]]` cross-evaluations also round-trip and satisfy the schema.
     let mut multi = single.clone();
     multi.subject = Some("../summary.md".into());
+    // An explicitly selected threshold one representable step above the default must survive.
+    multi.coverage.as_mut().unwrap().broad_share = 0.5_f64.next_up();
     multi.decision.0.push(DecisionAssessment {
         kind: "citation-correctness".into(),
         provider: Provider::Gemini,
@@ -992,7 +994,13 @@ from = "primary#lines:1"
     let mut policy = evidence_assess::policy::AssessPolicy::default();
     let bytes = derived.report.to_toml().unwrap();
     let before = fx.project().find("derived").unwrap().state();
-    assert!(policy.failures(&derived.report).is_empty());
+    assert_eq!(policy.failures(&derived.report), Vec::<String>::new());
+    policy.coverage.min = Some(80.0);
+    assert_eq!(
+        policy.failures(&derived.report),
+        [derived.reasons[0].clone()]
+    );
+    policy.coverage.min = None;
     policy.decision.allow_labels = Some(vec![DecisionLabel::Supported]);
     assert_eq!(
         policy.failures(&derived.report),

@@ -40,7 +40,7 @@ note = "The replay inputs and their versions: the template input a rendered defi
 [[evidence]]
 id = "key-context"
 at = "lines:93-103"
-from = ["spec.reproduction#heading:## Replay", "code.evidence-ledger.confidentiality#lines:593-624"]
+from = ["spec.reproduction#heading:## Replay", "code.evidence-ledger.confidentiality#lines:593-623"]
 note = "Core binds the content to the evidence ID when requesting a sealed snapshot from Ledger."
 
 [[evidence]]
@@ -52,7 +52,7 @@ note = "Maps a stream error while writing or reading a replay object."
 [[evidence]]
 id = "key-derivation"
 at = "lines:572-592"
-from = ["spec.reproduction#heading:## Replay", "code.evidence-ledger.confidentiality#lines:746-769"]
+from = ["spec.reproduction#heading:## Replay", "code.evidence-ledger.confidentiality#lines:746-768"]
 note = "Core supplies the exact dependency streams to Ledger to open the possession-based grant."
 
 [[evidence]]

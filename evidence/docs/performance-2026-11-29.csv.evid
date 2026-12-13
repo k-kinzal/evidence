@@ -5,7 +5,7 @@ visibility = "public"
 
 [evidence]
 id = "observations"
-from = ["bench.core-ledger#lines:95-117", "agents#heading:### Verification of Evidence Correctness"]
+from = ["bench.core-ledger#lines:94-116", "agents#heading:### Verification of Evidence Correctness"]
 note = "Samples emitted by the benchmark for both revisions. The suite, revision, and trial columns identify the invocation of each observation."
 
 [meta]

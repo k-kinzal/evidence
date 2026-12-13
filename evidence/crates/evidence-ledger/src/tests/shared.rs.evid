@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "test-module-header-and-fixtures"
-at = "lines:1-31"
+at = "lines:1-29"
 from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.shared#lines:587-611"]
 note = "Imports, a helper building a tree listing, and a helper framing a shared tree with its entry manifests."
 
 [[evidence]]
 id = "test-shared-directory-round-trip-and-inconsistent-addresses"
-at = "lines:33-107"
+at = "lines:31-105"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",
@@ -23,7 +23,7 @@ note = "A directory with two identical files is exported and restored with both 
 
 [[evidence]]
 id = "test-tree-headers-names-and-lengths"
-at = "lines:109-172"
+at = "lines:107-170"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## Records",
@@ -33,7 +33,7 @@ note = "Shared tree frames with a wrong marker, oversized metadata, trailing byt
 
 [[evidence]]
 id = "test-verify-roots-gc-and-symlink-containment"
-at = "lines:174-233"
+at = "lines:172-231"
 from = [
   "spec.ledger#heading:## The Object Store",
   "code.evidence-ledger.shared#lines:283-366",

@@ -1,0 +1,137 @@
+path_packages = true
+check_dev = true
+layer_dev = true
+require_layer = true
+
+[[workspace]]
+dir = "."
+
+[[workspace]]
+dir = "experimental"
+
+[[workspace]]
+dir = "fuzz"
+
+[[layer]]
+name = "primitives"
+crates = ["evidence-ledger", "span-select", "evidence-template"]
+may_depend_on = []
+
+[[layer]]
+name = "core"
+crates = ["evidence"]
+may_depend_on = ["primitives"]
+
+[[layer]]
+name = "client"
+crates = ["evidence-client"]
+may_depend_on = ["core"]
+
+[[layer]]
+name = "cli"
+crates = ["evidence-cli"]
+may_depend_on = ["client"]
+
+[[layer]]
+name = "extension"
+crates = [
+    "evidence-assess", "evidence-completions", "evidence-daemon",
+    "evidence-graph", "evidence-reconcile", "evidence-knowledge", "evidence-wiki",
+]
+may_depend_on = ["core"]
+
+[[layer]]
+name = "gui"
+crates = ["evidence-gui"]
+may_depend_on = ["client", "extension"]
+
+[[layer]]
+name = "schema"
+crates = ["evidence-schema"]
+may_depend_on = ["core", "extension"]
+
+[[layer]]
+name = "fuzz"
+crates = ["evidence-fuzz"]
+may_depend_on = ["core", "primitives"]
+
+# Unclassified path packages outside a workspace escape the layer matrix.
+# Only Knowledge tests may use Reconcile. The layer exception alone would
+# also permit that edge in normal and build dependencies.
+[[crate]]
+name = "*"
+allow = [
+    "evidence", "evidence-client", "evidence-ledger", "evidence-template",
+    "span-select", "evidence-assess", "evidence-graph",
+]
+allow_dev = ["evidence-reconcile"]
+
+[[crate]]
+name = "evidence-knowledge"
+layer_exempt = ["evidence-reconcile"]
+
+[[crate]]
+name = "evidence-gui"
+allow = ["evidence-client", "evidence-assess", "evidence-graph"]
+
+[[crate]]
+name = "evidence-schema"
+allow = ["evidence", "evidence-assess"]
+
+[[crate]]
+name = "evidence-fuzz"
+allow = ["evidence", "evidence-ledger", "span-select"]
+
+[[crate]]
+name = "evidence-client"
+deny = ["frogql"]
+
+# Reading persisted facts and determining freshness cannot run commands.
+[[crate]]
+name = "evidence"
+
+[[crate.module]]
+path = "state"
+deny = ["status", "update", "exec"]
+
+[[crate.module]]
+path = "status"
+deny = ["update", "exec"]
+
+# Only the extension entry point coordinates recording.
+[[crate]]
+name = "evidence-assess"
+
+[[crate.module]]
+path = "*"
+deny = ["recording"]
+
+# Reading stored observations does not require any other Assess module.
+[[crate.module]]
+path = "records"
+deny = ["*"]
+
+[[forbid]]
+name = "keep lint policy in workspace configuration"
+dirs = ["."]
+attributes = ["allow", "expect"]
+
+[[forbid]]
+name = "Core owns the project key"
+crates = ["evidence-ledger"]
+patterns = ["ProjectKey"]
+
+[[forbid]]
+name = "Assess owns coverage"
+crates = ["span-select"]
+patterns = ["Coverage", "coverage"]
+
+[[forbid]]
+name = "Extensions own evaluation"
+crates = ["evidence"]
+patterns = ["EvaluationRecord", "record_evaluation", "ignore_runtime_paths"]
+
+[[forbid]]
+name = "Client keeps the project private"
+crates = ["evidence-client"]
+patterns = ["pub fn project", "pub fn project_for_status"]

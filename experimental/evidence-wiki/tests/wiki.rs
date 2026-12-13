@@ -1,11 +1,6 @@
 //! End to end: a small project with articles, a category, a term, a table source, and an
 //! image, through `Wiki`, the check, the static site, and MCP.
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    clippy::panic,
-    clippy::needless_pass_by_value
-)]
+#![cfg(test)]
 
 use std::path::Path;
 
@@ -353,7 +348,7 @@ hidden = true
         report.problems[0].file.as_deref(),
         Some("wiki/invalid.md.evid")
     );
-    assert!(!report.problems[0].message.is_empty());
+    assert_ne!(report.problems[0].message, "");
     for list in [&report.orphans, &report.uncategorized, &report.uncited] {
         assert!(list.iter().any(|entry| entry.id == "orphan"), "{list:?}");
         assert!(list.iter().all(|entry| entry.id != "home"), "{list:?}");
@@ -889,7 +884,7 @@ fn builds_a_static_site() {
     assert!(!out.join("files/wiki/security/img/flow.png").exists());
 }
 
-fn call(w: &Wiki, name: &str, args: Value) -> Value {
+fn call(w: &Wiki, name: &str, args: &Value) -> Value {
     let r = mcp::respond(w, &json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}})).unwrap();
     r["result"].clone()
 }
@@ -919,16 +914,16 @@ fn mcp_tools() {
     .unwrap();
     assert!(tools["result"]["tools"].as_array().unwrap().len() >= 10);
 
-    let overview = call(&w, "wiki_overview", json!({}));
+    let overview = call(&w, "wiki_overview", &json!({}));
     assert_eq!(overview["structuredContent"]["home"]["id"], "home");
 
-    let found = call(&w, "search", json!({"query": "SBOM"}));
+    let found = call(&w, "search", &json!({"query": "SBOM"}));
     assert_eq!(found["structuredContent"]["hits"][0]["id"], "security.sbom");
 
     let page = call(
         &w,
         "read_page",
-        json!({"page": "Software Bill of Materials", "section": "Data"}),
+        &json!({"page": "Software Bill of Materials", "section": "Data"}),
     );
     let text = page["content"][0]["text"].as_str().unwrap();
     assert!(
@@ -938,7 +933,7 @@ fn mcp_tools() {
         "{text}"
     );
 
-    let links = call(&w, "links", json!({"page": "security.sbom"}));
+    let links = call(&w, "links", &json!({"page": "security.sbom"}));
     assert_eq!(
         links["structuredContent"]["missing"][0]["name"],
         "Missing page"
@@ -947,28 +942,28 @@ fn mcp_tools() {
     let q = call(
         &w,
         "query_table",
-        json!({"pages": ["vulns"], "sql": "SELECT severity, count(*) AS n FROM t GROUP BY 1 ORDER BY 1"}),
+        &json!({"pages": ["vulns"], "sql": "SELECT severity, count(*) AS n FROM t GROUP BY 1 ORDER BY 1"}),
     );
     assert_eq!(
         q["structuredContent"]["rows"],
         json!([["high", 2], ["low", 1]])
     );
 
-    let ev = call(&w, "evidence", json!({"page": "SBOM"}));
+    let ev = call(&w, "evidence", &json!({"page": "SBOM"}));
     assert_eq!(
         ev["structuredContent"]["claims"][0]["sources"][0]["id"],
         "vulns"
     );
 
-    let missing = call(&w, "read_page", json!({"page": "Nope nope"}));
+    let missing = call(&w, "read_page", &json!({"page": "Nope nope"}));
     assert_eq!(missing["isError"], true);
-    let draft = call(&w, "evidence", json!({"page": "draft"}));
+    let draft = call(&w, "evidence", &json!({"page": "draft"}));
     assert_eq!(draft["isError"], true);
     assert_eq!(
         draft["content"][0]["text"],
         "Error: no page `draft`; try `search`"
     );
-    let unknown = call(&w, "unrecognized_tool", json!({}));
+    let unknown = call(&w, "unrecognized_tool", &json!({}));
     assert_eq!(unknown["isError"], true);
     assert_eq!(
         unknown["content"][0]["text"],
@@ -1013,7 +1008,7 @@ locate = { origin = "checked working source" }
             .has_failures()
     );
     let w = Wiki::open(root).unwrap();
-    let result = call(&w, "evidence", json!({"page": "generated"}));
+    let result = call(&w, "evidence", &json!({"page": "generated"}));
     let entries = result["structuredContent"]["productions"]
         .as_array()
         .unwrap();
@@ -1032,14 +1027,18 @@ locate = { origin = "checked working source" }
     let first = call(
         &w,
         "read_page",
-        json!({"page": "generated", "max_chars": 200}),
+        &json!({"page": "generated", "max_chars": 200}),
     );
     let text = first["content"][0]["text"].as_str().unwrap();
     let excerpt = text.split_once("\n---\n").unwrap().1;
     let (piece, continuation) = excerpt.split_once("\n\n--- ").unwrap();
     assert_eq!(piece, "境界".repeat(100));
     assert!(continuation.contains("cut at character 200 of 206; continue with offset=200"));
-    let second = call(&w, "read_page", json!({"page": "generated", "offset": 200}));
+    let second = call(
+        &w,
+        "read_page",
+        &json!({"page": "generated", "offset": 200}),
+    );
     let text = second["content"][0]["text"].as_str().unwrap();
     assert_eq!(
         text.split_once("\n---\n").unwrap().1.trim_end(),
@@ -1054,7 +1053,7 @@ fn mcp_lists_and_browses_pages_and_preserves_batch_response_order() {
         call(
             &w,
             "list_pages",
-            json!({"under": "wiki/security", "limit": 1, "offset": offset}),
+            &json!({"under": "wiki/security", "limit": 1, "offset": offset}),
         )["structuredContent"]
             .clone()
     };
@@ -1065,7 +1064,7 @@ fn mcp_lists_and_browses_pages_and_preserves_batch_response_order() {
     assert_eq!(page(1)["next_offset"], Value::Null);
     assert_eq!(page(2)["pages"], json!([]));
 
-    let listing = call(&w, "browse", json!({"path": "/wiki/"}));
+    let listing = call(&w, "browse", &json!({"path": "/wiki/"}));
     let listing = &listing["structuredContent"];
     assert_eq!(listing["path"], "wiki/");
     assert_eq!(
@@ -1079,18 +1078,18 @@ fn mcp_lists_and_browses_pages_and_preserves_batch_response_order() {
             .iter()
             .any(|p| p["id"] == "home")
     );
-    let terms = call(&w, "list_pages", json!({"kind":"term"}));
+    let terms = call(&w, "list_pages", &json!({"kind":"term"}));
     assert_eq!(terms["structuredContent"]["total"], 1);
     assert_eq!(
         terms["structuredContent"]["pages"][0]["id"],
         "security.sbom"
     );
-    let categories = call(&w, "list_pages", json!({"kind":"category"}));
+    let categories = call(&w, "list_pages", &json!({"kind":"category"}));
     assert_eq!(
         categories["structuredContent"]["pages"][0]["id"],
         "categories.supply-chain"
     );
-    let invalid = call(&w, "list_pages", json!({"kind":"chapter"}));
+    let invalid = call(&w, "list_pages", &json!({"kind":"chapter"}));
     assert_eq!(invalid["isError"], true);
     assert!(
         invalid["content"][0]["text"]
@@ -1099,7 +1098,7 @@ fn mcp_lists_and_browses_pages_and_preserves_batch_response_order() {
             .contains("unknown kind `chapter`")
     );
 
-    let incoming = call(&w, "links", json!({"page":"SBOM", "direction":"in"}));
+    let incoming = call(&w, "links", &json!({"page":"SBOM", "direction":"in"}));
     let incoming = &incoming["structuredContent"];
     assert!(
         incoming["incoming"]
@@ -1112,7 +1111,7 @@ fn mcp_lists_and_browses_pages_and_preserves_batch_response_order() {
     let outgoing = call(
         &w,
         "links",
-        json!({"page":"Supply chain", "direction":"out"}),
+        &json!({"page":"Supply chain", "direction":"out"}),
     );
     let outgoing = &outgoing["structuredContent"];
     assert_eq!(outgoing["outgoing"][0]["id"], "security.sbom");
@@ -1150,21 +1149,21 @@ fn mcp_lists_and_browses_pages_and_preserves_batch_response_order() {
 #[test]
 fn mcp_reads_a_table_and_reports_matching_lines_with_their_context() {
     let (_dir, w) = fixture();
-    let table = call(&w, "read_page", json!({"page":"vulns"}));
+    let table = call(&w, "read_page", &json!({"page":"vulns"}));
     let text = table["content"][0]["text"].as_str().unwrap();
     assert!(text.contains("table: 3 rows × 3 columns"), "{text}");
     assert!(text.contains("CVE-3,high,7.5"), "{text}");
     let query = call(
         &w,
         "query_table",
-        json!({"pages":"vulns","sql":"SELECT id FROM t ORDER BY score DESC LIMIT 1"}),
+        &json!({"pages":"vulns","sql":"SELECT id FROM t ORDER BY score DESC LIMIT 1"}),
     );
     assert_eq!(query["structuredContent"]["rows"], json!([["CVE-1"]]));
 
     let found = call(
         &w,
         "grep",
-        json!({"pattern":"^The VEX", "regex":true, "kind":"term", "context":1}),
+        &json!({"pattern":"^The VEX", "regex":true, "kind":"term", "context":1}),
     );
     let found = &found["structuredContent"];
     assert_eq!(found["count"], 1);
@@ -1175,14 +1174,14 @@ fn mcp_reads_a_table_and_reports_matching_lines_with_their_context() {
     );
     let line = found["lines"][0]["line"].as_u64().unwrap();
     assert_eq!(found["lines"][0]["context"], json!([[line - 1, ""]]));
-    let missing_section = call(&w, "read_page", json!({"page":"SBOM","section":"absent"}));
+    let missing_section = call(&w, "read_page", &json!({"page":"SBOM","section":"absent"}));
     assert!(
         missing_section["content"][0]["text"]
             .as_str()
             .unwrap()
             .contains("(no section `absent`; see the outline)")
     );
-    let similar = call(&w, "read_page", json!({"page":"lists components"}));
+    let similar = call(&w, "read_page", &json!({"page":"lists components"}));
     assert_eq!(similar["isError"], true);
     assert!(
         similar["content"][0]["text"]
@@ -1588,7 +1587,7 @@ fn renders_text_directories_binary_and_missing_subjects_with_their_downloads() {
         ("missing", "(the file does not exist)"),
         ("invalid", "(cannot read as a table:"),
     ] {
-        let page = call(&w, "read_page", json!({"page": id}));
+        let page = call(&w, "read_page", &json!({"page": id}));
         assert!(
             page["content"][0]["text"].as_str().unwrap().contains(body),
             "{page}"

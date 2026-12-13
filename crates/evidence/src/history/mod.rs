@@ -74,7 +74,7 @@ pub fn peer_config(dir: &Path) -> Result<crate::LoadedConfig> {
 }
 
 pub(crate) use record::{LocatedSource, subject_relative};
-pub(crate) use worktree::{Worktree, bare};
+pub(crate) use worktree::{DefinitionRevision, SubjectRevision, Worktree, bare};
 
 /// Synchronization options for an update.
 #[derive(Debug, Clone, Default)]

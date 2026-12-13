@@ -18,7 +18,7 @@ use crate::state::{
     ConfidentialSnapshot, PendingSnapshot, PendingSource, PinRecord, PublicSnapshot, RunRecord,
     SnapshotStorage, State,
 };
-use crate::{Error, Result};
+use crate::{Error, Knowledge, Result};
 
 const STATE_ENC_PREFIX: &[u8] = b"EVENC1";
 
@@ -383,23 +383,20 @@ impl AdoptedSubjects {
     }
 
     /// Stages the private state and updates the in-memory adoption entry in a single transaction.
-    #[allow(clippy::too_many_arguments)]
     pub(crate) fn stage_state(
         &mut self,
         layout: &Layout,
         tx: &mut Transaction,
-        id: &str,
-        text: &str,
+        knowledge: &Knowledge,
         state: &State,
         shared: Option<SharedContent>,
         executable: Option<bool>,
     ) -> Result<()> {
+        let id = knowledge.id.as_str();
         let prior = self.state(layout, id).map_err(Error::Invalid)?;
         let previous = self.entries.get(id);
-        let parsed = format::parse(text, Path::new("definition.evid")).file;
-        let has_reproduce = parsed
-            .as_ref()
-            .and_then(format::EvidenceFile::subject_producer)
+        let producer = knowledge.definition.subject_producer();
+        let has_reproduce = producer
             .and_then(|(_, _, cmd)| cmd)
             .is_some_and(format::Command::has_reproduce);
         let content = match shared {
@@ -409,9 +406,8 @@ impl AdoptedSubjects {
                 None
             }
             Some(SharedContent::Public { snapshot, .. }) => {
-                let run = parsed.as_ref().and_then(|file| {
-                    let (_, cmd_name, cmd) = file.subject_producer()?;
-                    let cmd = cmd?;
+                let run = producer.and_then(|(_, cmd_name, cmd)| {
+                    cmd?;
                     let mut run = state.adopted_run(cmd_name)?.clone();
                     if run.subject.is_none()
                         || run.subject_storage != Some(SnapshotStorage::Plain)
@@ -419,7 +415,6 @@ impl AdoptedSubjects {
                             .inputs
                             .values()
                             .any(|input| input.storage != Some(SnapshotStorage::Plain))
-                        || cmd.has_reproduce()
                     {
                         return None;
                     }
@@ -444,7 +439,7 @@ impl AdoptedSubjects {
             publish_pins(
                 layout,
                 id,
-                parsed.as_ref(),
+                &knowledge.definition,
                 &state.pins,
                 &self.public_definitions,
                 |target_id, snapshot| {
@@ -610,7 +605,7 @@ fn read_local(layout: &Layout, id: &str, auth: &[u8]) -> Result<Option<State>, S
 fn publish_pins(
     layout: &Layout,
     subject: &str,
-    file: Option<&format::EvidenceFile>,
+    file: &format::Definition,
     pins: &BTreeMap<String, PinRecord>,
     public_definitions: &BTreeSet<String>,
     mut published: impl FnMut(&str, ObjectId) -> bool,
@@ -619,8 +614,8 @@ fn publish_pins(
         return Ok(None);
     }
     let written: BTreeSet<String> = file
-        .iter()
-        .flat_map(|f| f.claims())
+        .claims()
+        .into_iter()
         .map(crate::format::EvidenceEntry::key)
         .collect();
     let public = pins.iter().all(|(key, pin)| {

@@ -30,7 +30,6 @@ xpath-eval = { version = "0.4", optional = true }
 proptest.workspace = true
 
 [features]
-default = []
 xml = ["dep:roxmltree", "dep:xml-adapters", "dep:xpath-eval"]
 html = ["dep:lol_html"]
 yaml = ["dep:saphyr", "dep:saphyr-parser"]

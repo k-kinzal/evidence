@@ -1,4 +1,4 @@
-#![allow(clippy::unwrap_used)]
+#![cfg(test)]
 
 use std::fs;
 use std::path::Path;
@@ -77,7 +77,7 @@ fn failures_preserve_existing_bytes_and_prune_clears_stale_temporary_files() {
     fs::write(&tmp, b"unfinished write").unwrap();
     let report = store.prune([keep]).unwrap();
     assert_eq!(report.kept, 1);
-    assert!(report.removed.is_empty());
+    assert_eq!(report.removed, []);
     assert!(!tmp.exists());
     assert_eq!(store.read_blob(&keep).unwrap(), b"retained");
 }
@@ -109,7 +109,7 @@ fn failed_stream_import_removes_staged_bytes_without_creating_an_object() {
                 && source.raw_os_error() == read_error.raw_os_error()
     ));
     worker.join().unwrap();
-    assert!(store.list(ObjectKind::Blob).unwrap().is_empty());
+    assert_eq!(store.list(ObjectKind::Blob).unwrap(), []);
     assert!(!store.contains(&ObjectId::of(prefix)));
     assert_eq!(fs::read_dir(store.root().join("tmp")).unwrap().count(), 0);
 }
@@ -119,7 +119,7 @@ fn invalid_storage_paths_are_reported_as_io_errors() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().join("objects");
     let store = Store::at(&root);
-    assert!(store.list(ObjectKind::Blob).unwrap().is_empty());
+    assert_eq!(store.list(ObjectKind::Blob).unwrap(), []);
     assert!(!root.exists());
 
     let blobs = root.join("blob");
@@ -130,7 +130,7 @@ fn invalid_storage_paths_are_reported_as_io_errors() {
     ));
     fs::remove_file(&blobs).unwrap();
     write(&blobs.join("zz"), "unrelated metadata");
-    assert!(store.list(ObjectKind::Blob).unwrap().is_empty());
+    assert_eq!(store.list(ObjectKind::Blob).unwrap(), []);
 
     let payload = b"a colliding object";
     let hex = ObjectId::of(payload).to_hex();
@@ -300,7 +300,7 @@ fn verify_detects_corruption_and_prune_removes_unreachable() {
     let store = Store::open(tmp.path().join("store")).unwrap();
     let keep = store.put_bytes(b"keep").unwrap();
     let drop = store.put_bytes(b"drop").unwrap();
-    assert!(store.verify().unwrap().corrupt.is_empty());
+    assert_eq!(store.verify().unwrap().corrupt, []);
 
     let hex = keep.to_hex();
     let path = store.root().join("blob").join(&hex[..2]).join(&hex[2..]);
@@ -328,13 +328,13 @@ fn verifies_an_incomplete_replica_without_ignoring_corruption() {
         .unwrap();
 
     assert_eq!(replica.verify().unwrap().corrupt, [manifest]);
-    assert!(replica.verify_available().unwrap().corrupt.is_empty());
+    assert_eq!(replica.verify_available().unwrap().corrupt, []);
 
     let chunk = source.manifest_chunks(&manifest).unwrap()[0];
     replica
         .import_part(false, &chunk, &source.read_part(false, &chunk).unwrap())
         .unwrap();
-    assert!(replica.verify().unwrap().corrupt.is_empty());
+    assert_eq!(replica.verify().unwrap().corrupt, []);
 
     let hex = chunk.to_hex();
     fs::write(
@@ -446,7 +446,7 @@ fn damaged_encrypted_index_does_not_fall_back_to_plaintext() {
     assert_eq!(store.read_blob(&id).unwrap(), payload);
     fs::write(index, original).unwrap();
     assert_eq!(store.read_blob(&id).unwrap(), payload);
-    assert!(store.verify().unwrap().corrupt.is_empty());
+    assert_eq!(store.verify().unwrap().corrupt, []);
 }
 
 #[cfg(unix)]

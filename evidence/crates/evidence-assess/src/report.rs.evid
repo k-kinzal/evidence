@@ -40,33 +40,24 @@ note = "The coverage report of a subject: the version measured and whether the w
 
 [[evidence]]
 id = "broad-range"
-at = "lines:150-168"
+at = "lines:150-167"
 from = "spec.extensions.assess#heading:## Broad Ranges"
 note = "A broad claimed or cited range with its counted lines, the file's counted lines, and the share."
 
 [[evidence]]
-id = "counted-and-share"
-at = "lines:170-177"
-from = [
-  "spec.extensions.assess#heading:## Counted Lines",
-  "spec.extensions.assess#heading:## Claim Coverage",
-]
-note = "A share uses the count of included lines as its denominator. An empty denominator gives zero."
-
-[[evidence]]
 id = "measurement"
-at = "lines:179-260"
+at = "lines:170-251"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
-  "code.evidence-assess.coverage-config#lines:246-291",
+  "code.evidence-assess.coverage-config#lines:245-290",
 ]
 note = "Share one inspection across measurements. Apply breadth settings for the subject being measured and verify the measured snapshot before showing lines."
 
 [[evidence]]
 id = "claim-coverage-lines"
-at = "lines:262-347"
+at = "lines:253-338"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
@@ -77,7 +68,7 @@ note = "Assign the most severe covering status to each line. Count full and narr
 
 [[evidence]]
 id = "claim-coverage-report"
-at = "lines:333-347"
+at = "lines:324-338"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
@@ -86,7 +77,7 @@ note = "Report the measured snapshot with both matched shares, segments and per-
 
 [[evidence]]
 id = "verification-coverage"
-at = "lines:349-461"
+at = "lines:340-452"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Claim Coverage",
@@ -97,7 +88,7 @@ note = "Project line counts and uncovered runs into the assessment. Associate ou
 
 [[evidence]]
 id = "usage-report"
-at = "lines:463-632"
+at = "lines:454-623"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
@@ -107,7 +98,7 @@ note = "Report incoming citations per file, combined counts and skipped files. C
 
 [[evidence]]
 id = "incoming"
-at = "lines:634-854"
+at = "lines:625-845"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",

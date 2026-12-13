@@ -440,8 +440,7 @@ fn an_assessment_with_no_observations_is_reported_as_skipped() {
     .unwrap();
     assert_eq!(report.summary, "Assessed 0 subject(s) · 1 skipped");
     assert!(!report.needs_attention);
-    let saved = evidence_assess::AssessmentFile::read(&root.join("note.txt.asse"))
-        .unwrap()
-        .unwrap();
+    let text = std::fs::read_to_string(root.join("note.txt.asse")).unwrap();
+    let saved = evidence_assess::AssessmentFile::parse(&text).unwrap();
     assert!(!saved.has_observations());
 }

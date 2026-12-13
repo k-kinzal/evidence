@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use super::*;
 
 #[test]
@@ -46,7 +44,7 @@ fn encrypted_state_rows_in_worktree_index_carry_evenc1_header_and_hide_snapshot_
     let rows = evidence_ledger::index::Index::at(root.join(".evidence/private/worktree.sqlite"))
         .entries("state")
         .unwrap();
-    assert!(!rows.is_empty());
+    assert_ne!(rows, []);
     assert!(rows.iter().all(|(_, bytes)| {
         bytes.len() > 38
             && bytes[32..].starts_with(b"EVENC1")

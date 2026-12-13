@@ -53,7 +53,7 @@ from = [
   "code.evidence-graph.lib",
   "code.evidence.graph",
   "test.evidence-graph.cli",
-  "test.evidence.query#lines:238-261",
+  "test.evidence.query#lines:238-260",
 ]
 note = "Graph edges expose the reference fields of inputs and citations, `SELECTS` edges the query that selects their target, `DEFINED_BY` edges the derivation of rendered knowledge, and `READS` edges the template's `each.from`. The tests check the reference and `SELECTS` edges."
 
@@ -85,7 +85,7 @@ at = "heading:## Configuration"
 from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.format.config#lines:85-92",
-  "code.evidence.workspace#lines:249-342",
+  "code.evidence.workspace#lines:249-338",
 ]
 note = "`discovery.ignore` adds patterns of paths skipped when evidence files are found, so ignored knowledge never reaches the graph."
 
@@ -97,7 +97,7 @@ from = [
   "code.evidence-graph.lib",
   "code.evidence.graph",
   "code.evidence-graph.main",
-  "code.evidence-cli.output#lines:72-82",
+  "code.evidence-cli.output#lines:73-81",
 ]
 note = "Graph results use DOT, scalar results use a table, and RETURN with no matched rows prints the column headers."
 
@@ -106,7 +106,7 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.main#lines:52-67",
+  "code.evidence-cli.main#lines:51-66",
   "code.evidence-graph.lib",
   "code.evidence.graph",
 ]
@@ -145,7 +145,7 @@ from = [
   "code.evidence.graph",
   "test.evidence-graph.cli",
   "code.evidence-graph.main",
-  "code.evidence-cli.main#lines:52-67",
+  "code.evidence-cli.main#lines:51-66",
 ]
 note = "A matched node's properties in the `graph` JSON envelope with `result` null, and a modifying query rejected by the parser, as the Core's graph and its query compilation show and the graph test checks."
 

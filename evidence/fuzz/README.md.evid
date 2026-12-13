@@ -1,0 +1,19 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "doc.fuzz"
+subject = "../../fuzz/README.md"
+visibility = "public"
+
+[evidence]
+id = "targets"
+at = "heading:## Targets"
+from = [
+  "code.fuzz.evid_parse",
+  "code.fuzz.selectors",
+  "fuzz.ledger_parse",
+  "fuzz.ledger_protocol",
+]
+note = "Describe the contracts exercised by each target."
+
+[meta]
+title = "fuzz/README.md"
+tags = ["docs"]

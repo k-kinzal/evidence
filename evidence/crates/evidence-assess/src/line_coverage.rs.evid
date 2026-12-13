@@ -31,7 +31,7 @@ note = "Read the measured lines in source order."
 
 [[evidence]]
 id = "test-coverage"
-at = "lines:81-135"
+at = "lines:81-134"
 from = [
   "spec.extensions.assess#heading:## Counted Lines",
   "spec.extensions.assess#heading:## Claim Coverage",

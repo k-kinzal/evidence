@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "test-record-fixture-and-parent-guards"
-at = "lines:1-87"
+at = "lines:1-85"
 from = [
   "spec.ledger#heading:## History",
   "code.evidence-ledger.record#lines:32-80",
@@ -15,7 +15,7 @@ note = "Minimal `TestRecord` fixture and tests ensuring foreign histories and mi
 
 [[evidence]]
 id = "test-addressed-records-immutable"
-at = "lines:89-131"
+at = "lines:87-129"
 from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## The Object Store",

@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use super::*;
 
 #[test]
@@ -59,7 +57,7 @@ fn encrypted_stream_uses_the_published_frame_sizes_and_authenticates_the_header(
             .unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::InvalidData);
         assert_eq!(error.to_string(), "encrypted object authentication failed");
-        assert!(rejected.is_empty());
+        assert_eq!(rejected, b"");
     }
 }
 
@@ -95,7 +93,7 @@ fn encrypted_stream_propagates_file_read_errors_and_uses_fresh_nonces() {
             .kind(),
         io::ErrorKind::InvalidData
     );
-    assert!(rejected.is_empty());
+    assert_eq!(rejected, b"");
 
     let payload = b"private bytes";
     let plaintext = ObjectId::of(payload);

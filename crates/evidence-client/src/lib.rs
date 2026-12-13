@@ -25,6 +25,12 @@ pub use extensions::{ExtensionCallError, ExtensionHandle, RegistrationError};
 use serde::Serialize;
 
 /// Access to the Evidence project containing a directory and to caller-registered extensions.
+///
+/// Applications use Client operations and snapshots. Only the implementation opens Core's project.
+///
+/// ```compile_fail
+/// use evidence_client::Project;
+/// ```
 #[derive(Debug)]
 pub struct Client {
     directory: PathBuf,

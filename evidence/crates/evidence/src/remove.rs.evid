@@ -20,7 +20,7 @@ note = "Removes a definition and, on request, its subject, but never a subject o
 
 [[evidence]]
 id = "remove-files"
-at = "lines:94-133"
+at = "lines:94-135"
 from = ["spec.ledger#heading:## Atomicity", "spec.ledger#heading:## Sharing Through Git and Peers"]
 note = "Stages the deletion record and the removal of the evidence file and, unless kept, the subject through one journal transaction, refusing a subject directory that holds data its snapshot leaves out."
 

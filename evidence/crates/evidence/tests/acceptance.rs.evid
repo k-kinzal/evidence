@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "test-module-header"
 at = "lines:1-12"
-from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:59"]
+from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:58"]
 note = "Acceptance tests of project workflows (updates, pins, and revisions), written against the public types the Core exports."
 
 [[evidence]]
@@ -55,7 +55,7 @@ at = "lines:233-268"
 from = [
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.update#lines:1126-1343",
+  "code.evidence.update#lines:1114-1322",
   "code.evidence.status#lines:726-938",
 ]
 note = "When a run adopts a new subject, the hand-written claim about it keeps its pin, is not pinned by the run, and becomes stale naming both the changed claimed part and the changed cited part."
@@ -133,7 +133,7 @@ from = [
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "code.evidence.pin#lines:31-122",
   "code.evidence.snapshot#lines:542-571",
-  "code.evidence.update#lines:742-1022",
+  "code.evidence.update#lines:737-1016",
 ]
 note = "Fixed citations and fixed inputs keep naming their revision through forced updates and new pins; only editing the revision in the definition moves them, which makes the claim `definition-changed` until it is pinned again."
 
@@ -164,7 +164,7 @@ at = "lines:595-615"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
-  "code.evidence.update#lines:943-1379",
+  "code.evidence.update#lines:937-1347",
   "code.evidence.update",
 ]
 note = "A candidate that the `verify` command rejects is not adopted: the file and recorded content stay at the previous result and the knowledge is reported failed."
@@ -176,7 +176,7 @@ from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "code.evidence.snapshot#lines:718-755",
-  "code.evidence.update#lines:742-1022",
+  "code.evidence.update#lines:737-1016",
   "code.evidence.status#lines:639-697",
 ]
 note = "A command that edits its input's original while running still reads and records the captured version, and the knowledge is then both successfully run and stale with `input-changed`."
@@ -184,16 +184,16 @@ note = "A command that edits its input's original while running still reads and 
 [[evidence]]
 id = "test-skipped-runs-change-nothing"
 at = "lines:648-664"
-from = ["spec.updating#heading:## Choosing What Runs", "code.evidence.update#lines:523-593"]
+from = ["spec.updating#heading:## Choosing What Runs", "code.evidence.update#lines:518-588"]
 note = "An update with no reason to run anything runs nothing and leaves the evidence file untouched."
 
 [[evidence]]
-id = "test-generated-sets-replace-the-namespace"
+id = "fetched-record-count"
 at = "lines:666-677"
 from = [
-  "spec.updating#heading:## Collecting the Result",
-  "spec.freshness#heading:## The State of Knowledge",
-  "code.evidence.update#lines:1126-1343",
+  "spec.updating#heading:## What an Update Is",
+  "spec.interfaces#heading:### Output",
+  "code.evidence.update#lines:133-160",
 ]
 note = "The update report contains the number of fetched records only when some arrived."
 
@@ -209,8 +209,8 @@ at = "lines:710-749"
 from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## Propagation",
-  "code.evidence.update#lines:523-593",
-  "code.evidence.workspace#lines:1169-1199",
+  "code.evidence.update#lines:518-588",
+  "code.evidence.workspace#lines:1165-1195",
 ]
 note = "Refetching cited knowledge makes the citing claim stale but does not run the production of the citing knowledge; changing that production's input runs it, and the run pins no hand-written claim."
 
@@ -251,7 +251,7 @@ from = [
   "spec.freshness#heading:## The Present Version",
   "spec.updating#heading:## What a Run Sees",
   "code.evidence.snapshot#lines:416-463",
-  "code.evidence.update#lines:742-1022",
+  "code.evidence.update#lines:737-1016",
 ]
 note = "Citations of produced knowledge and runs that read it both resolve to its adopted version, not to an edit of its file."
 

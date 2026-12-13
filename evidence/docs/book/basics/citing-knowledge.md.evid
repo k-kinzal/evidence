@@ -44,12 +44,12 @@ at = "heading:### Selecting Part of a Document"
 from = [
   "spec.interfaces#heading:## Selectors",
   "spec.model#heading:## Parts of Knowledge",
-  "code.span-select.lib#lines:1-48",
-  "code.span-select.lib#lines:115-156",
-  "code.span-select.lib#lines:205-236",
+  "code.span-select.lib#lines:1-47",
+  "code.span-select.lib#lines:114-155",
+  "code.span-select.lib#lines:204-235",
   "code.span-select.markdown#lines:67-69",
   "code.span-select.marker#lines:41-57",
-  "test.span-select.boundaries#lines:115-142",
+  "test.span-select.boundaries#lines:113-140",
 ]
 note = "The selectors, usable both for the claimed part and in citations, and the advice to prefer the narrowest one."
 
@@ -64,8 +64,8 @@ from = [
   "code.evidence.pin#lines:202-236",
   "code.evidence.pin#lines:251-293",
   "code.evidence.pin#lines:418-471",
-  "code.evidence-cli.commands#lines:228-278",
-  "code.evidence-cli.commands#lines:388-413",
+  "code.evidence-cli.commands#lines:226-276",
+  "code.evidence-cli.commands#lines:386-411",
   "test.evidence.acceptance#lines:557-574",
   "test.evidence.acceptance#lines:751-797",
   "test.evidence.acceptance#lines:310-327",
@@ -81,8 +81,8 @@ from = [
   "spec.updating#heading:## Propagation",
   "code.evidence.status#lines:918-938",
   "code.evidence.status#lines:1000-1042",
-  "code.evidence.update#lines:494-513",
-  "code.evidence-cli.commands#lines:361-368",
+  "code.evidence.update#lines:489-508",
+  "code.evidence-cli.commands#lines:359-366",
   "test.evidence.acceptance#lines:871-898",
   "test.evidence.acceptance#lines:351-458",
   "test.evidence.acceptance#lines:710-749",
@@ -113,7 +113,7 @@ from = [
   "code.evidence.status#lines:796-847",
   "code.evidence.validate#lines:132-150",
   "code.evidence.pin#lines:418-471",
-  "code.evidence-cli.commands#lines:228-278",
+  "code.evidence-cli.commands#lines:226-276",
   "test.evidence.acceptance#lines:900-919",
   "test.evidence.acceptance",
 ]

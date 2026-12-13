@@ -68,9 +68,9 @@ pub struct CoveragePolicy {
 
 impl CoveragePolicy {
     /// Default of `broad_share`.
-    pub const DEFAULT_BROAD_SHARE: f64 = 0.5;
+    pub const DEFAULT_BROAD_SHARE: f64 = crate::records::DEFAULT_BROAD_SHARE;
     /// Default of `broad_min_lines`.
-    pub const DEFAULT_BROAD_MIN_LINES: usize = 40;
+    pub const DEFAULT_BROAD_MIN_LINES: usize = crate::records::DEFAULT_BROAD_MIN_LINES;
 
     /// Effective `broad_share`.
     #[must_use]
@@ -87,10 +87,9 @@ impl CoveragePolicy {
 
     /// Whether `lines` non-blank lines of a file of `total` non-blank lines are broad.
     #[must_use]
-    #[allow(clippy::cast_precision_loss)]
     pub fn is_broad(&self, lines: usize, total: usize) -> bool {
         total >= self.effective_broad_min_lines()
-            && lines as f64 > self.effective_broad_share() * total as f64
+            && crate::records::share(lines, total) > self.effective_broad_share()
     }
 
     fn validate(&self, origin: &str) -> Result<()> {

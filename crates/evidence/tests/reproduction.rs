@@ -1,6 +1,6 @@
 //! Specification tests for `spec/reproduction.md` and `spec/updating.md` (parallelism & recovery).
+#![cfg(test)]
 #![cfg(unix)]
-#![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::fs;
 use std::path::PathBuf;

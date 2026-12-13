@@ -21,7 +21,7 @@ at = "heading:## Synopsis"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "code.evidence.format.evid#lines:21-96",
-  "test.evidence.format#lines:13-58",
+  "test.evidence.format#lines:14-59",
 ]
 note = "The synopsis lists every key of a definition and of a template's `[each]`, which are the fixed keys of the spec's table and the fields of the Core's definition types."
 
@@ -36,7 +36,7 @@ from = [
   "code.evidence.format.schema#lines:29-190",
   "code.evidence.format.document#lines:96-171",
   "code.evidence.format.evid#lines:21-96",
-  "test.evidence.format#lines:440-479",
+  "test.evidence.format#lines:418-457",
   "test.evidence.format",
 ]
 note = "A piece of knowledge is a subject and its definition, here written in its evidence file; files are checked against the generated JSON Schema, then file rules, then project rules; the file holds only the definition while state lives under `.evidence/`, and an edited definition is recorded as a `define` record."
@@ -49,10 +49,10 @@ from = [
   "spec.interfaces#heading:### One Subject per File",
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.format.document#lines:17-35",
-  "code.evidence.workspace#lines:249-342",
-  "code.evidence.workspace#lines:379-549",
+  "code.evidence.workspace#lines:249-338",
+  "code.evidence.workspace#lines:375-545",
   "test.evidence.acceptance",
-  "test.evidence.project#lines:1519-1718",
+  "test.evidence.project#lines:1531-1730",
   "test.evidence.format",
 ]
 note = "Sidecar naming and discovery that skips hidden paths, `.evidence/`, directory subjects, `.evidenceignore` and `discovery.ignore` but not `.gitignore` follow the spec and the workspace walk, and the tests check ignored paths and directory subjects."
@@ -66,7 +66,7 @@ from = [
   "code.evidence.format.evid#lines:122-148",
   "code.evidence.format.evid#lines:573-627",
   "test.evidence.acceptance#lines:205-231",
-  "test.evidence.project#lines:1369-1384",
+  "test.evidence.project#lines:1381-1396",
 ]
 note = "A subject is produced when a production writes it, its present version being the adopted one, and editable otherwise; a hand-edited produced subject is `modified` and replaced, which the content mode code and the acceptance tests show."
 
@@ -77,7 +77,7 @@ from = [
   "spec.interfaces#heading:### Keys by Concept",
   "code.evidence.format.evid#lines:15-16",
   "code.evidence.format.schema#lines:35-190",
-  "test.evidence.format#lines:440-479",
+  "test.evidence.format#lines:418-457",
 ]
 note = "`\"$schema\"` is required and names the format version; the format tests show the error for another URL."
 
@@ -89,8 +89,8 @@ from = [
   "spec.interfaces#heading:### One Subject per File",
   "spec.ledger#heading:## History",
   "code.evidence.format.document#lines:277-481",
-  "code.evidence.format.document#lines:714-725",
-  "code.evidence.workspace#lines:873-1001",
+  "code.evidence.format.document#lines:680-691",
+  "code.evidence.workspace#lines:869-997",
 ]
 note = "The evidence ID's form, its role as the key of history, and the `duplicate-id` error come from the spec's keys and uniqueness rules, the ID pattern, and the workspace's insertion of knowledge."
 
@@ -100,10 +100,10 @@ at = "heading:### subject"
 from = [
   "spec.interfaces#heading:### One Subject per File",
   "code.evidence.format.document#lines:277-481",
-  "code.evidence.workspace#lines:873-1001",
-  "code.evidence.workspace#lines:1391-1398",
+  "code.evidence.workspace#lines:869-997",
+  "code.evidence.workspace#lines:1387-1394",
   "code.evidence.validate#lines:97-106",
-  "test.evidence.project#lines:2139-2249",
+  "test.evidence.project#lines:2151-2261",
   "test.evidence.format",
 ]
 note = "`subject` defaults to the sidecar path, may not be empty or end in `.evid`, is unique across files, and outside the project draws a warning, per the One Subject per File rules and the document and workspace checks."
@@ -116,7 +116,7 @@ from = [
   "spec.model#heading:## Parts of Knowledge",
   "code.evidence.format.evid#lines:1079-1139",
   "code.evidence.workspace#lines:185-190",
-  "test.evidence.format#lines:60-88",
+  "test.evidence.format#lines:61-89",
 ]
 note = "The seven formats and their case-insensitive inference from the extension match the Core's format type, and the format test checks the inference."
 
@@ -126,7 +126,7 @@ at = "heading:### Tables"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "code.evidence.format.evid#lines:21-96",
-  "test.evidence.format#lines:208-238",
+  "test.evidence.format#lines:209-239",
 ]
 note = "The remaining keys are the tables of the spec's table, including the template's `[each]`, and unknown keys are schema errors, which the unknown-field test checks."
 
@@ -166,10 +166,10 @@ id = "selector-lines"
 at = "heading:### lines"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:115-198",
+  "code.span-select.lib#lines:114-197",
   "code.span-select.lines#lines:51-53",
-  "test.span-select.serde#lines:94-131",
-  "test.span-select.boundaries#lines:5-41",
+  "test.span-select.serde#lines:93-130",
+  "test.span-select.boundaries#lines:3-39",
   "test.evidence.acceptance#lines:480-503",
 ]
 note = "Line ranges are written as an integer or `N`/`START-END`, 1-based, with zero and reversed ranges rejected and ranges past the end unresolvable, as the line range type and resolver define and the tests check."
@@ -181,8 +181,8 @@ from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.markdown#lines:1-46",
   "code.span-select.markdown#lines:56-69",
-  "code.span-select.lib#lines:50-113",
-  "test.span-select.boundaries#lines:115-142",
+  "code.span-select.lib#lines:49-112",
+  "test.span-select.boundaries#lines:113-140",
   "code.span-select.markdown#lines:122-139",
 ]
 note = "A heading matches its trimmed text including inline code, optionally restricted by level, ignores code blocks, runs to the next heading of the same or higher level, and fails when missing or ambiguous."
@@ -193,7 +193,7 @@ at = "heading:### marker"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.marker#lines:1-58",
-  "test.span-select.boundaries#lines:94-113",
+  "test.span-select.boundaries#lines:92-111",
 ]
 note = "A marker selects the lines strictly between `span:NAME` and `/span:NAME` in any comment syntax, by whole name, each marker once and enclosing at least one line."
 
@@ -204,7 +204,7 @@ from = [
   "spec.updating#heading:## What a Run Sees",
   "code.evidence.update",
   "code.evidence.exec#lines:20-84",
-  "test.evidence.project#lines:2062-2137",
+  "test.evidence.project#lines:2074-2149",
 ]
 note = "The fields of the `{context}` JSON are those the update writes for each run."
 
@@ -228,9 +228,9 @@ from = [
   "code.evidence.format.document#lines:96-171",
   "code.evidence.validate#lines:13-22",
   "code.evidence.validate#lines:84-189",
-  "code.evidence.workspace#lines:833-1001",
+  "code.evidence.workspace#lines:829-997",
   "test.evidence.format",
-  "test.evidence-cli.cli#lines:388-436",
+  "test.evidence-cli.cli#lines:389-437",
 ]
 note = "Diagnostics carry severity, code, file, line, and pointer, errors make a file unusable and warnings do not; the codes listed are those raised by the document, workspace, validate, and status code."
 
@@ -264,7 +264,7 @@ at = "heading:## Templates ([each])"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "code.evidence.derivation",
-  "code.evidence.workspace#lines:551-740",
+  "code.evidence.workspace#lines:547-736",
   "code.evidence.format.document",
   "code.evidence-template.lib",
   "test.evidence.workflow_fast",

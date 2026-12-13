@@ -5,19 +5,19 @@ visibility = "public"
 
 [[evidence]]
 id = "crate-docs"
-at = "lines:1-26"
+at = "lines:1-25"
 from = "spec.overview#heading:## Components"
 note = "Project is the Core entry point for evidence operations. Core also defines the Extension interface."
 
 [[evidence]]
 id = "core-modules"
-at = "lines:28-59"
+at = "lines:27-58"
 from = ["spec.overview#heading:## Components", "spec.ledger#heading:## Records"]
 note = "The Core's modules: the file formats are public as `format` and the worktree runtime state as `state`, while the record and synchronization layer (`history`) and the template evaluation stay internal."
 
 [[evidence]]
 id = "public-interface"
-at = "lines:61-89"
+at = "lines:60-88"
 from = "spec.overview#heading:## Components"
 note = "Re-exports Project and its result types, the template, item reader, and derived record types, the history and synchronization types, the runtime state, the graph report, and the Extension trait."
 

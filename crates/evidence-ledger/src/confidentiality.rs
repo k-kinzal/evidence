@@ -1047,7 +1047,7 @@ mod tests {
         assert_eq!(k.id().as_bytes().len(), 32);
         assert_eq!(MAX_GRANT_METADATA, 4 * 1024 * 1024);
         let active = active_kdf_params().unwrap();
-        assert!(active.output_len() == Some(32));
+        assert_eq!(active.output_len(), Some(32));
         // Metadata limit enforcement (> MAX_GRANT_METADATA rejected)
         let dir = tempfile::tempdir().unwrap();
         let shared = SharedObjects::at(dir.path());

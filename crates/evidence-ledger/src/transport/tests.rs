@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used, clippy::panic)]
-
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io;
 use std::net::TcpListener;
@@ -395,8 +393,8 @@ fn peer_frames_accept_sixteen_mebibytes_and_reject_an_extra_byte() {
     assert_eq!(&encoded[..4], &[1, 0, 0, 0]);
     let mut wire = encoded.as_slice();
     let decoded: String = receive(&mut wire).unwrap();
-    assert!(wire.is_empty());
-    assert!(decoded == message);
+    assert_eq!(wire, b"");
+    assert_eq!(decoded, message);
 
     message.push('x');
     let mut rejected = Vec::new();
@@ -404,7 +402,7 @@ fn peer_frames_accept_sixteen_mebibytes_and_reject_an_extra_byte() {
         matches!(send(&mut rejected, &message), Err(Error::Invalid(message))
         if message == "invalid peer protocol message")
     );
-    assert!(rejected.is_empty());
+    assert_eq!(rejected, b"");
 
     let mut oversized_header = [1, 0, 0, 1].as_slice();
     assert!(
@@ -595,7 +593,34 @@ fn tls_mtls_handshake_enforces_ca_and_certificate_fingerprint_acl() {
         "-extfile",
         "server.ext",
     ]);
-    for name in ["client-ok", "client-denied"] {
+    run_ssl(&[
+        "req",
+        "-x509",
+        "-newkey",
+        "ec",
+        "-pkeyopt",
+        "ec_paramgen_curve:prime256v1",
+        "-nodes",
+        "-keyout",
+        "rogue-ca.key",
+        "-out",
+        "rogue-ca.crt",
+        "-days",
+        "1",
+        "-subj",
+        "/CN=RogueCA",
+    ]);
+    // OpenSSL 3.0 otherwise issues v1 certificates for extensionless requests.
+    std::fs::write(
+        pki.path().join("client.ext"),
+        "extendedKeyUsage=clientAuth\n",
+    )
+    .unwrap();
+    for (name, ca) in [
+        ("client-ok", "ca"),
+        ("client-denied", "ca"),
+        ("rogue", "rogue-ca"),
+    ] {
         run_ssl(&[
             "req",
             "-newkey",
@@ -616,63 +641,18 @@ fn tls_mtls_handshake_enforces_ca_and_certificate_fingerprint_acl() {
             "-in",
             &format!("{name}.csr"),
             "-CA",
-            "ca.crt",
+            &format!("{ca}.crt"),
             "-CAkey",
-            "ca.key",
+            &format!("{ca}.key"),
             "-CAcreateserial",
             "-out",
             &format!("{name}.crt"),
             "-days",
             "1",
+            "-extfile",
+            "client.ext",
         ]);
     }
-    run_ssl(&[
-        "req",
-        "-x509",
-        "-newkey",
-        "ec",
-        "-pkeyopt",
-        "ec_paramgen_curve:prime256v1",
-        "-nodes",
-        "-keyout",
-        "rogue-ca.key",
-        "-out",
-        "rogue-ca.crt",
-        "-days",
-        "1",
-        "-subj",
-        "/CN=RogueCA",
-    ]);
-    run_ssl(&[
-        "req",
-        "-newkey",
-        "ec",
-        "-pkeyopt",
-        "ec_paramgen_curve:prime256v1",
-        "-nodes",
-        "-keyout",
-        "rogue.key",
-        "-out",
-        "rogue.csr",
-        "-subj",
-        "/CN=rogue",
-    ]);
-    run_ssl(&[
-        "x509",
-        "-req",
-        "-in",
-        "rogue.csr",
-        "-CA",
-        "rogue-ca.crt",
-        "-CAkey",
-        "rogue-ca.key",
-        "-CAcreateserial",
-        "-out",
-        "rogue.crt",
-        "-days",
-        "1",
-    ]);
-
     let ca = pki.path().join("ca.crt");
     let client_ok_der =
         rustls::pki_types::CertificateDer::from_pem_file(pki.path().join("client-ok.crt")).unwrap();

@@ -45,7 +45,7 @@ inspect the citations, review changes, and reproduce a generated subject.
 
 ## Experimental applications
 
-- [Evidence Workbench](experimental/evidence-gui/README.md) is a desktop application for tracing, reviewing, and updating Evidence projects. It exercises the public Evidence interfaces to surface gaps and bugs while Core remains the development priority.
+- [Evidence Workbench](experimental/evidence-gui/README.md) is a desktop application for tracing, reviewing, and updating Evidence projects through the Client and registered Extensions.
 - [evidence-wiki](experimental/evidence-wiki/README.md) presents an Evidence project as an agent-maintained wiki.
 - [evidence-knowledge](experimental/evidence-knowledge/README.md) builds evidence-backed ontologies, knowledge graphs, and decision traces for agents to query.
 
@@ -53,6 +53,7 @@ Build the experimental extensions explicitly with `cargo build --manifest-path e
 
 ## Development
 
+See [Changing Evidence](CONTRIBUTING.md) for local checks, design review and CI coverage.
 See [Benchmarking Core and Ledger](docs/performance.md) for performance workloads and profiling.
 
 ## License

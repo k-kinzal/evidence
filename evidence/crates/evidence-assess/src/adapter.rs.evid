@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header-and-labels"
-at = "lines:1-31"
+at = "lines:1-27"
 from = [
   "spec.extensions.assess#heading:## Evaluators and Credentials",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
@@ -14,22 +14,22 @@ note = "Imports for the HTTPS client and the four Decision labels (`supported`, 
 
 [[evidence]]
 id = "provider-and-protocol"
-at = "lines:33-77"
+at = "lines:29-34"
 from = [
-  "spec.extensions#heading:## What Makes Something an Extension",
+  "code.evidence.assessment#lines:17-79",
   "spec.extensions.assess#heading:## Evaluators and Credentials",
 ]
-note = "Exposes the ten Decision providers with JSON Schema metadata and maps them to the three wire protocols."
+note = "The adapter uses three protocols for the recorded Decision providers."
 
 [[evidence]]
 id = "provider-defaults"
-at = "lines:79-143"
+at = "lines:36-77"
 from = "spec.extensions.assess#heading:## Evaluators and Credentials"
-note = "Each provider's canonical name, default endpoint and model, wire protocol, and credential environment variable and header."
+note = "Select each provider's default endpoint and model, wire protocol, credential environment variable and header."
 
 [[evidence]]
 id = "connection-and-connect"
-at = "lines:147-255"
+at = "lines:79-186"
 from = [
   "spec.extensions.assess#heading:## Evaluators and Credentials",
   "spec.extensions.assess#heading:## Exit Statuses",
@@ -38,7 +38,7 @@ note = "Validates HTTP/HTTPS endpoints without userinfo or query, enforces model
 
 [[evidence]]
 id = "build-and-send"
-at = "lines:257-343"
+at = "lines:188-274"
 from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## Evaluators and Credentials",
@@ -47,7 +47,7 @@ note = "Encodes quoted statement and citation arrays separately from question in
 
 [[evidence]]
 id = "parse-and-validate-outcomes"
-at = "lines:345-442"
+at = "lines:276-373"
 from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## Exit Statuses",

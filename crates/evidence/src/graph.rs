@@ -486,7 +486,7 @@ mod tests {
     #[test]
     fn directories_are_listed_from_the_outermost() {
         assert_eq!(directories("a/b/c.md"), ["a", "a/b"]);
-        assert!(directories("c.md").is_empty());
+        assert_eq!(directories("c.md"), Vec::<&str>::new());
     }
 
     #[test]

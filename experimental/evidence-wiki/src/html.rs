@@ -355,15 +355,16 @@ fn health_class(h: Currency) -> &'static str {
 }
 
 fn human_bytes(n: u64) -> String {
-    #[allow(clippy::cast_precision_loss)]
-    let f = n as f64;
     if n < 1024 {
-        format!("{n} bytes")
-    } else if f < 1024.0 * 1024.0 {
-        format!("{:.1} KB", f / 1024.0)
-    } else {
-        format!("{:.1} MB", f / 1024.0 / 1024.0)
+        return format!("{n} bytes");
     }
+    let (unit, suffix) = if n < 1024 * 1024 {
+        (1024, "KB")
+    } else {
+        (1024 * 1024, "MB")
+    };
+    let tenths = (u128::from(n) * 10 + unit / 2) / unit;
+    format!("{}.{} {suffix}", tenths / 10, tenths % 10)
 }
 
 impl Site<'_> {
@@ -599,7 +600,6 @@ impl Site<'_> {
         self.page_with_prefix(i, "../", "")
     }
 
-    #[allow(clippy::too_many_lines)]
     fn page_with_prefix(&self, i: usize, prefix: &str, current: &str) -> Output {
         let w = self.wiki;
         let p = w.page(i);
@@ -1262,7 +1262,6 @@ impl Site<'_> {
     }
 
     /// `maintenance.html`: the check report.
-    #[allow(clippy::too_many_lines)]
     pub fn maintenance(&self, report: &Report) -> Output {
         let w = self.wiki;
         let s = &report.summary;

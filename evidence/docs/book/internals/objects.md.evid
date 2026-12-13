@@ -37,7 +37,7 @@ from = [
   "code.evidence.distributed.store#lines:875-880",
   "code.evidence.layout#lines:421-449",
   "code.evidence.layout#lines:590-613",
-  "test.evidence-ledger.objects.chunks#lines:14-60",
+  "test.evidence-ledger.objects.chunks#lines:12-58",
 ]
 note = "After the first pin the blob sits under its two-digit fan-out uncompressed, the shared manifest and part appear in the plain and exchanged stores, the key is created on the first changing operation, and the Git rules and records are written."
 
@@ -49,7 +49,7 @@ from = [
   "code.evidence.adoption#lines:34-174",
   "code.evidence.adoption#lines:236-316",
   "code.evidence.plain#lines:58-64",
-  "test.evidence-cli.cli#lines:1125-1210",
+  "test.evidence-cli.cli#lines:1129-1220",
 ]
 note = "The accepted Ledger record identifies the shared manifest used to restore a public snapshot."
 
@@ -75,8 +75,8 @@ from = [
   "spec.ledger#heading:## Identity",
   "code.evidence-ledger.objects.chunks#lines:390-426",
   "code.evidence-ledger.objects.chunks#lines:428-447",
-  "test.evidence-ledger.objects.chunks#lines:14-60",
-  "test.evidence-cli.cli#lines:1212-1216",
+  "test.evidence-ledger.objects.chunks#lines:12-58",
+  "test.evidence-cli.cli#lines:1222-1226",
 ]
 note = "Shared content is split into 4 MiB parts plus a terminal part listed in order in a manifest recording the whole digest, while the local blob stays whole under the file's identity."
 
@@ -90,7 +90,7 @@ from = [
   "code.evidence-ledger.objects.cipher#lines:151-159",
   "code.evidence.layout#lines:456-493",
   "code.evidence.replay#lines:184-204",
-  "code.evidence.adoption#lines:610-665",
+  "code.evidence.adoption#lines:605-660",
   "test.evidence.project#lines:583-696",
   "test.evidence-ledger.objects.store#lines:499-555",
 ]
@@ -106,7 +106,7 @@ from = [
   "code.evidence-ledger.objects.chunks#lines:253-332",
   "code.evidence.distributed.inspect#lines:582-612",
   "test.evidence-ledger.objects.store#lines:297-315",
-  "test.evidence-cli.distributed#lines:1476-1532",
+  "test.evidence-cli.distributed#lines:1470-1526",
 ]
 note = "Objects and parts are checked against their identities on every read, and `evidence gc` verifies the stores and collects unreferenced local objects."
 

@@ -14,7 +14,7 @@ id = "work-with-a-project"
 at = "lines:7-21"
 from = [
   "spec.interfaces#heading:## The Rust Client",
-  "code.evidence-client.lib#lines:60-383",
+  "code.evidence-client.lib#lines:66-389",
   "code.evidence.project#lines:449-452",
 ]
 note = "Open the project and perform a typed update. The client also offers status, pinning, reproduction, branching, history, and configuration."
@@ -24,8 +24,8 @@ id = "inspection"
 at = "lines:23-26"
 from = [
   "spec.interfaces#heading:## The Rust Client",
-  "code.evidence-client.lib#lines:27-152",
-  "code.evidence-client.lib#lines:173-211",
+  "code.evidence-client.lib#lines:27-158",
+  "code.evidence-client.lib#lines:179-217",
 ]
 note = "A project listing includes empty templates. A full review includes healthy subjects when inspection is possible."
 
@@ -35,7 +35,7 @@ at = "lines:28-57"
 from = [
   "spec.interfaces#heading:## The Rust Client",
   "code.evidence.extension#lines:4-20",
-  "code.evidence-client.extensions#lines:71-144",
+  "code.evidence-client.extensions#lines:78-151",
   "test.evidence-client.client#lines:33-43",
 ]
 note = "Implement, register, and call a custom extension using its Rust types and the client directory."
@@ -45,7 +45,7 @@ id = "dispatch-errors"
 at = "lines:59-64"
 from = [
   "spec.interfaces#heading:## The Rust Client",
-  "code.evidence-client.extensions#lines:71-172",
+  "code.evidence-client.extensions#lines:78-179",
 ]
 note = "Both call paths reach the same instance. Report a foreign handle, missing name, mismatched interface or extension failure separately."
 
@@ -53,12 +53,11 @@ note = "Both call paths reach the same instance. Report a foreign handle, missin
 id = "shipped-extensions"
 at = "lines:66-72"
 from = [
-  "code.evidence-assess.lib#lines:56-97",
+  "code.evidence-assess.lib#lines:55-96",
   "code.evidence-graph.lib#lines:16-51",
-  "code.evidence-wiki.lib#lines:37-49",
+  "code.evidence-wiki.lib#lines:36-48",
   "code.evidence-daemon.lib#lines:8-39",
   "code.evidence-completions.lib#lines:9-36",
-  "code.evidence-graph.lib#lines:16-51",
 ]
 note = "Describe typed requests and responses, including the graph report and query-aware renderer."
 

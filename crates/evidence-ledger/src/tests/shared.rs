@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use std::fs;
 
 use crate::objects::{Storage, TreeEntry};
@@ -195,7 +193,7 @@ fn verify_roots_distinguishes_missing_from_corrupt_and_gc_removes_unreachable_pa
         .unwrap();
     assert!(report.checked >= 2);
     assert_eq!(report.missing, vec![absent_root]);
-    assert!(report.corrupt.is_empty());
+    assert_eq!(report.corrupt, []);
 
     let removed = shared
         .gc([ObjectRoot::public(keep_root, ObjectKind::Blob)])

@@ -1,0 +1,169 @@
+name: PR Quality Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+permissions:
+  contents: read
+
+jobs:
+  architecture:
+    name: Crate, module and lint boundaries
+    runs-on: ubuntu-latest
+    env:
+      STRATA_VERSION: "0.5.2"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v5
+        id: strata
+        with:
+          path: ~/.cargo/bin/cargo-strata
+          key: cargo-strata-${{ runner.os }}-${{ runner.arch }}-${{ env.STRATA_VERSION }}
+      - name: Install cargo-strata
+        if: steps.strata.outputs.cache-hit != 'true'
+        run: cargo install --locked --version "$STRATA_VERSION" cargo-strata
+      - run: cargo strata check --strict
+
+  self-trace:
+    uses: ./.github/workflows/self-trace.yml
+
+  static-and-docs:
+    name: Format, Clippy, dependencies and docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        id: rust
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        id: tools
+        with:
+          tool: cargo-deny,cargo-machete,mdbook,mdbook-mermaid
+      - name: Format (main workspace)
+        if: &rust-ready ${{ !cancelled() && steps.rust.outcome == 'success' }}
+        run: cargo fmt --check
+      - name: Format (fuzz)
+        if: *rust-ready
+        working-directory: fuzz
+        run: cargo fmt --check
+      - name: Format (experimental)
+        if: *rust-ready
+        working-directory: experimental
+        run: cargo fmt --check
+      - name: Unused dependencies
+        if: &prepared ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: cargo machete
+      - name: Dependency policy (main workspace)
+        if: *prepared
+        run: cargo deny --locked check
+      - name: Clippy (main workspace)
+        if: *rust-ready
+        run: cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
+      - name: Rustdoc
+        if: *rust-ready
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --locked --workspace --all-features --no-deps
+      - name: Fuzz targets compile check
+        if: *rust-ready
+        run: cargo check --locked --manifest-path fuzz/Cargo.toml --bins
+      - name: mdBook
+        if: *prepared
+        run: |
+          mdbook-mermaid install docs
+          mdbook build docs
+
+  formal-verification:
+    name: Formal Verification (Lean 4)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Lean 4 toolchain via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build and verify formal/ledger (kernel-level axiom audit)
+        run: |
+          cd formal/ledger
+          lake build
+          lake env lean AuditAxioms.lean
+
+  test-workspace:
+    name: Workspace tests and published schemas (all features)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        id: rust
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        id: tools
+        with:
+          tool: cargo-nextest
+      - name: Run full workspace test suite (FAST_IO + FAST_KDF)
+        env:
+          EVIDENCE_TEST_FAST_IO: "1"
+          EVIDENCE_TEST_FAST_KDF: "1"
+        run: cargo nextest run --locked --workspace --all-features --profile pr
+      - name: Run production durability & KDF contract tests (no FAST flags)
+        if: *prepared
+        run: cargo nextest run --locked --workspace --all-features --profile pr-durability
+      - name: Run doc-tests
+        if: *rust-ready
+        run: cargo test --locked --workspace --all-features --doc
+
+  feature-matrix:
+    name: Feature Matrix (span-select & evidence)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        id: tools
+        with:
+          tool: cargo-hack
+      - name: Check span-select feature powerset
+        run: cargo hack check --locked -p span-select --feature-powerset
+      - name: Check evidence feature powerset
+        if: *prepared
+        run: cargo hack check --locked -p evidence --feature-powerset
+
+  experimental-cli:
+    name: Experimental CLI Extensions (wiki & knowledge)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        id: rust
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: experimental
+      - uses: taiki-e/install-action@v2
+        id: tools
+        with:
+          tool: cargo-nextest
+      - name: Clippy (wiki & knowledge)
+        if: *rust-ready
+        run: cargo clippy --manifest-path experimental/Cargo.toml --locked -p evidence-wiki -p evidence-knowledge --all-targets --all-features -- -D warnings
+      - name: Tests (wiki & knowledge, all features)
+        if: *prepared
+        env:
+          EVIDENCE_TEST_FAST_IO: "1"
+          EVIDENCE_TEST_FAST_KDF: "1"
+        run: cargo nextest run --config-file .config/nextest.toml --manifest-path experimental/Cargo.toml --locked -p evidence-wiki -p evidence-knowledge --all-features --profile pr

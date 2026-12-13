@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-32"
+at = "lines:1-19"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:### The Scheduler",
@@ -14,7 +14,7 @@ note = "The module owns the configuration of the wiki, stored in .evidence-wiki/
 
 [[evidence]]
 id = "wiki-config"
-at = "lines:34-75"
+at = "lines:21-62"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:## Pages",
@@ -23,7 +23,7 @@ note = "The configuration keys lang, home, pages, exclude, server, check, and ag
 
 [[evidence]]
 id = "server-config"
-at = "lines:76-92"
+at = "lines:64-79"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:## The Server's Security Model",
@@ -32,7 +32,7 @@ note = "`[server] addr`, defaulting to the loopback address the server listens o
 
 [[evidence]]
 id = "check-config"
-at = "lines:94-117"
+at = "lines:81-104"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:### The Maintenance Report",
@@ -41,13 +41,13 @@ note = "`[check]` thresholds of the maintenance report: term_pages, mention_char
 
 [[evidence]]
 id = "agent-config"
-at = "lines:119-142"
+at = "lines:106-129"
 from = "spec.extensions.wiki#heading:### The Scheduler"
 note = "An `[[agents]]` entry: name, run, interval, timeout, at_start, env, and enabled."
 
 [[evidence]]
 id = "defaults"
-at = "lines:144-164"
+at = "lines:131-151"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:### The Scheduler",
@@ -56,7 +56,7 @@ note = "Default values: lang en, pages wiki, addr 127.0.0.1:4000, term_pages 3, 
 
 [[evidence]]
 id = "load-and-parse"
-at = "lines:166-220"
+at = "lines:153-207"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:### The Scheduler",
@@ -66,7 +66,7 @@ note = "Reads the configuration or its defaults, rejecting agents with an empty 
 
 [[evidence]]
 id = "template"
-at = "lines:222-261"
+at = "lines:209-248"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:### The Scheduler",
@@ -75,12 +75,12 @@ note = "The configuration file written by init, with the documented keys and com
 
 [[evidence]]
 id = "tests"
-at = "lines:263-317"
+at = "lines:250-304"
 from = [
   "spec.extensions.wiki#heading:## Setting Up a Wiki",
   "spec.extensions.wiki#heading:### The Scheduler",
-  "code.evidence-wiki.config#lines:166-220",
-  "code.evidence-wiki.config#lines:222-261",
+  "code.evidence-wiki.config#lines:153-207",
+  "code.evidence-wiki.config#lines:209-248",
 ]
 note = "Unit tests: the template parses with its defaults, and agent definitions are checked for empty run, duplicate names, and invalid names."
 

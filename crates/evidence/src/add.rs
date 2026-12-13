@@ -229,10 +229,12 @@ pub(crate) fn add(layout: &Layout, cwd: &Path, opts: &AddOptions) -> Result<Path
     tx.stage_bytes(&evid, text.as_bytes())?;
     let mut work = crate::history::Worktree::open(layout)?;
     work.stage_definition(
-        &ledger_id,
-        &evid,
-        &text,
-        dependencies,
+        crate::history::DefinitionRevision {
+            id: &ledger_id,
+            path: &evid,
+            text: &text,
+            dependencies,
+        },
         false,
         jiff::Timestamp::now(),
         &mut tx,

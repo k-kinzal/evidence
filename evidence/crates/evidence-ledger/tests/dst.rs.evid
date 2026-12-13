@@ -62,13 +62,13 @@ from = [
   "formal.ledger.journal#lines:247-325",
   "formal.ledger.journal#lines:327-446",
   "code.evidence.journal#lines:49-334",
-  "code.evidence.journal#lines:336-589",
+  "code.evidence.journal#lines:336-587",
 ]
 note = "Simulates redo crash phases (including `final_entries` and target-disjointness normalization) and multi-unit undo abort / mid-rollback `.done` crash recovery with `-wal`/`-shm` sidecar cleanup."
 
 [[evidence]]
 id = "adversarial-server-fs-crash-and-concurrency"
-at = "lines:1392-1991"
+at = "lines:1392-1993"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Atomicity",
@@ -79,7 +79,7 @@ from = [
   "formal.ledger.journal#lines:327-446",
   "code.evidence-ledger.transport.reconcile#lines:17-180",
   "code.evidence.distributed.store#lines:483-727",
-  "code.evidence.journal#lines:591-752",
+  "code.evidence.journal#lines:589-750",
 ]
 note = "Verifies honest `Peer::fetch` defense against adversarial servers (`usize::MAX` count, child-sum mismatch, orphan records, poisoned `Branches`), filesystem `Ledger::at` + `Journal` crash & `catalog.sqlite` deletion rebuild, concurrent `Offer`/author/GC lock contention, hierarchical `DisjointKeys` rejection, and real-path `.previous` / intra-entry undo crash recovery."
 

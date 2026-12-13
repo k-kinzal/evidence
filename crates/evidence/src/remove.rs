@@ -115,10 +115,12 @@ fn stage_delete(
     let text = std::fs::read_to_string(&knowledge.evid_path)
         .map_err(|e| Error::io(&knowledge.evid_path, e))?;
     work.stage_definition(
-        &knowledge.id,
-        &knowledge.evid_path,
-        &text,
-        knowledge.dependencies().into_iter().collect(),
+        crate::history::DefinitionRevision {
+            id: &knowledge.id,
+            path: &knowledge.evid_path,
+            text: &text,
+            dependencies: knowledge.dependencies().into_iter().collect(),
+        },
         true,
         now,
         tx,

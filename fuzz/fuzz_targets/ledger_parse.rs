@@ -8,13 +8,13 @@ use std::io::{Cursor, Read as _};
 use std::str::FromStr as _;
 
 use evidence_ledger::confidentiality::{
-    open_grant, ConfidentialGrant, Envelope, GrantAccess, GrantKeySource, ScopedKey,
+    ConfidentialGrant, Envelope, GrantAccess, GrantKeySource, ScopedKey, open_grant,
 };
 use evidence_ledger::objects::{ChunkStore, EncryptionKey, ObjectKind, Tree};
 use evidence_ledger::transport::Policy;
 use evidence_ledger::{
-    decode_record, encode_record, BranchManifest, ObjectId, ObjectRoot, Record, RecordLinks,
-    SeededEntropy, SharedObjects, Visibility,
+    BranchManifest, ObjectId, ObjectRoot, Record, RecordLinks, SeededEntropy, SharedObjects,
+    Visibility, decode_record, encode_record,
 };
 use libfuzzer_sys::fuzz_target;
 use serde::{Deserialize, Serialize};

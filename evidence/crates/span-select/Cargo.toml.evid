@@ -23,7 +23,7 @@ note = "Property testing of selector behavior."
 
 [[evidence]]
 id = "features"
-at = "lines:32-38"
+at = "toml:/features"
 from = ["spec.interfaces#heading:## Selectors", "spec.overview#heading:## Components"]
 note = "Optional serialization of selectors as tables and JSON Schema generation from the same types."
 

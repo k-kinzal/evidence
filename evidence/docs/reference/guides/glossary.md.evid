@@ -31,7 +31,7 @@ from = [
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.reproduction#heading:## Reconstruction",
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence.distributed.worktree#lines:1342-1383",
+  "code.evidence.distributed.worktree#lines:1355-1396",
   "doc.book.distributed.acquisitions#lines:1",
 ]
 note = "A subject writer explicitly declares external acquisition. Its record can travel, and other participants obtain the source using the reconstruction contract."
@@ -44,7 +44,7 @@ from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
   "code.evidence.update",
-  "code.evidence.update#lines:1210-1236",
+  "code.evidence.update#lines:1196-1222",
   "doc.reference.guides.glossary#heading:## Journal",
 ]
 note = "Adoption commits subject and run record in one journal transaction, and a failed run or a result rejected by `verify` or `schema` adopts nothing, as Updating defines and the update's adopt and failure paths implement."
@@ -56,8 +56,8 @@ from = [
   "agents#heading:### Verification of Evidence Correctness",
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence.assessment#lines:15-194",
-  "code.evidence-assess.lib#lines:365-518",
+  "code.evidence.assessment#lines:81-234",
+  "code.evidence-assess.lib#lines:364-517",
   "schema.asse",
   "doc.book.tools.citation-assessment#lines:1",
   "code.evidence-assess.recording#lines:165-266",
@@ -70,7 +70,7 @@ at = "heading:## Bare peer"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.distributed.mod#lines:88-93",
-  "code.evidence.distributed.worktree#lines:2009-2018",
+  "code.evidence.distributed.worktree#lines:2015-2024",
   "doc.book.server.bare-peers#lines:1",
 ]
 note = "A bare peer from `init --bare` holds records and shared content without working files and serves as the hub teams push to and clone from, as the Ledger's participants section and the bare-peer code define."
@@ -82,7 +82,7 @@ from = [
   "spec.ledger#heading:### Branches",
   "code.evidence.distributed.record#lines:1-17",
   "code.evidence.distributed.worktree#lines:47-82",
-  "code.evidence.distributed.worktree#lines:2200-2210",
+  "code.evidence.distributed.worktree#lines:2206-2216",
   "doc.reference.evidence-switch#lines:1",
   "doc.book.branching.nutshell#lines:1",
 ]
@@ -94,8 +94,8 @@ at = "heading:## Broad range"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.format.config#lines:18-42",
-  "code.evidence.coverage#lines:150-168",
-  "code.evidence.coverage#lines:262-347",
+  "code.evidence.coverage#lines:150-167",
+  "code.evidence.coverage#lines:253-338",
   "doc.reference.guides.config-file#lines:1",
   "doc.book.tools.coverage#lines:1",
 ]
@@ -120,9 +120,9 @@ at = "heading:## Conflict"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.merge#lines:120-154",
-  "code.evidence.distributed.worktree#lines:1892-1933",
+  "code.evidence.distributed.worktree#lines:1898-1939",
   "code.evidence.distributed.mod#lines:396-425",
-  "code.evidence.distributed.worktree#lines:2784-2871",
+  "code.evidence.distributed.worktree#lines:2787-2874",
   "doc.book.branching.resolving-conflicts#lines:1",
 ]
 note = "Concurrent versions that cannot be combined become a `conflict` record with both sides as parents, listed by status, written as markers or taken with `resolve --take`, as Merging and Conflicts defines and the merge, status and resolve code implement."
@@ -134,11 +134,11 @@ from = [
   "spec.extensions.assess#heading:## Counted Lines",
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Usage Coverage",
-  "code.evidence.coverage#lines:170-177",
-  "code.evidence.coverage#lines:333-347",
+  "code.evidence.assessment#lines:253-260",
+  "code.evidence.coverage#lines:324-338",
   "code.evidence-assess.coverage#lines:50-82",
   "doc.book.tools.coverage#lines:1",
-  "code.evidence.coverage#lines:179-246",
+  "code.evidence.coverage#lines:170-237",
 ]
 note = "Coverage counts non-blank lines of the subject or lines selected by incoming citations. Semantic support is a separate assessment."
 
@@ -177,7 +177,7 @@ from = [
   "spec.updating#heading:## Propagation",
   "code.evidence.workspace#lines:64-106",
   "code.evidence.workspace#lines:156-161",
-  "code.evidence.workspace#lines:1254-1294",
+  "code.evidence.workspace#lines:1250-1290",
   "code.evidence.storage_policy#lines:66-85",
   "code.evidence-graph.lib",
   "code.evidence.graph",
@@ -227,8 +227,8 @@ from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.interfaces#heading:### Targets",
   "spec.ledger#heading:## History",
-  "code.evidence.format.document#lines:714-725",
-  "code.evidence.workspace#lines:873-1001",
+  "code.evidence.format.document#lines:680-691",
+  "code.evidence.workspace#lines:869-997",
   "code.evidence-ledger.record#lines:174-177",
   "code.evidence.derivation#lines:53-59",
 ]
@@ -241,11 +241,11 @@ from = [
   "agents#heading:## Architecture",
   "spec.interfaces#heading:## Extensions",
   "spec.extensions#heading:## What Makes Something an Extension",
-  "code.evidence-cli.main#lines:13-37",
+  "code.evidence-cli.main#lines:12-36",
   "code.evidence-cli.extensions#lines:15-28",
   "doc.book.customizing.extensions#lines:1",
   "spec.interfaces#heading:## The Rust Client",
-  "code.evidence-client.extensions#lines:71-144",
+  "code.evidence-client.extensions#lines:78-151",
 ]
 note = "An implementation of Core's Extension interface has its own rules and reports. A client registers it, and the CLI provides an adapter for executable extensions."
 
@@ -267,7 +267,7 @@ from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Commands",
   "code.evidence.status#lines:25-69",
-  "code.evidence-cli.commands#lines:376-425",
+  "code.evidence-cli.commands#lines:374-423",
   "doc.book.basics.checking-status#lines:1",
 ]
 note = "The knowledge states `due`, `suspect`, `stale`, `modified`, `failed`, `missing` and `broken`, with `ok` knowledge not listed by status, are the states The State of Knowledge defines and the health type and status command implement."
@@ -278,7 +278,7 @@ at = "heading:## Input"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
-  "code.evidence.update#lines:742-836",
+  "code.evidence.update#lines:737-830",
   "code.evidence.status#lines:639-697",
   "code.evidence.storage_policy#lines:66-85",
 ]
@@ -326,8 +326,8 @@ at = "heading:## Local-only"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
-  "code.evidence.distributed.worktree#lines:1778-1818",
-  "code.evidence.distributed.worktree#lines:1874-1918",
+  "code.evidence.distributed.worktree#lines:1784-1824",
+  "code.evidence.distributed.worktree#lines:1880-1924",
   "doc.book.distributed.acquisitions#lines:1",
 ]
 note = "A version whose content cannot be restored elsewhere still travels as a record with its reason and is listed by status as `local-only`, as Structure Without Content defines and the local-only reasons and status issues implement."
@@ -360,7 +360,7 @@ at = "heading:## Merge"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.merge#lines:21-66",
-  "code.evidence.distributed.worktree#lines:2537-2636",
+  "code.evidence.distributed.worktree#lines:2542-2640",
   "doc.book.branching.basic-branching-and-merging#lines:1",
 ]
 note = "`evidence merge BRANCH` records a `merge` with both sides as parents and turns what cannot be combined into a conflict, as Merging and Conflicts defines and the merge record and branch merge implement."
@@ -413,7 +413,7 @@ from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.worktree#lines:2074-2134",
+  "code.evidence.distributed.worktree#lines:2080-2140",
   "doc.book.basics.working-with-peers#lines:1",
 ]
 note = "A peer is a worktree or bare peer holding records, exchanged by push, clone and update through a remote, where transfer only adds, as AGENTS.md and the participants section define and the transport and push implement."
@@ -546,7 +546,7 @@ at = "heading:## Selector"
 from = [
   "spec.interfaces#heading:## Selectors",
   "spec.model#heading:## Parts of Knowledge",
-  "code.span-select.lib#lines:205-236",
+  "code.span-select.lib#lines:204-235",
   "doc.reference.guides.evid-format#heading:## Selectors",
 ]
 note = "A selector names part of a document as text or a single-key table, in `at` of an entry or a reference, as Selectors defines and the selector type implements."
@@ -597,7 +597,7 @@ at = "heading:## Subject"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.interfaces#heading:### One Subject per File",
-  "code.evidence.workspace#lines:1391-1398",
+  "code.evidence.workspace#lines:1387-1394",
 ]
 note = "The subject is the file or directory an evidence file describes, at the evidence file's path without `.evid` unless `subject` says otherwise, as One Subject per File defines and `subject_of` implements."
 
@@ -607,7 +607,7 @@ at = "heading:## Upstream"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:495-510",
+  "code.evidence.distributed.worktree#lines:514-529",
   "doc.reference.guides.config-file#heading:### branch.<name>.remote",
   "doc.book.branching.branch-management#lines:1",
 ]
@@ -625,10 +625,10 @@ at = "heading:## Version"
 from = [
   "spec.ledger#heading:## History",
   "spec.interfaces#heading:### Targets",
-  "code.evidence-cli.commands#lines:460-488",
+  "code.evidence-cli.commands#lines:458-486",
   "code.evidence.distributed.inspect#lines:145-159",
-  "code.evidence.distributed.worktree#lines:2721-2742",
-  "test.evidence-cli.distributed#lines:1534-1600",
+  "code.evidence.distributed.worktree#lines:2724-2745",
+  "test.evidence-cli.distributed#lines:1528-1594",
   "doc.book.basics.viewing-history#lines:1",
 ]
 note = "A version is a record ID, shortened by `log` and written `ID@VERSION` as an unambiguous prefix in `diff` and `revert`, as History and Targets define and the log output and version prefix resolution implement."
@@ -638,7 +638,7 @@ id = "worktree"
 at = "heading:## Worktree"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:2009-2018",
+  "code.evidence.distributed.worktree#lines:2015-2024",
   "code.evidence.distributed.mod#lines:436-446",
 ]
 note = "A worktree is a project with working files where productions run, as opposed to a bare peer, as the participants section defines and the bare-peer check and worktree-only operations implement."

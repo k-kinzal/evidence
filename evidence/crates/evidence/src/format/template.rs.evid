@@ -41,7 +41,7 @@ note = "Test module header and a lookup that renders each kind of placeholder vi
 
 [[evidence]]
 id = "test-expands-placeholders-and-escapes"
-at = "lines:138-152"
+at = "lines:141-152"
 from = [
   "spec.interfaces#heading:### Placeholders",
   "code.evidence.format.template#lines:42-68",

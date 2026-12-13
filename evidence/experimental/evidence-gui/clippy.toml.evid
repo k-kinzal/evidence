@@ -1,0 +1,17 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "test.evidence-gui.boundaries"
+subject = "../../../experimental/evidence-gui/clippy.toml"
+visibility = "public"
+
+[evidence]
+id = "dispatch"
+from = [
+  "spec.interfaces#heading:## The Rust Client",
+  "spec.extensions#heading:### Boundary of the Core",
+  "spec.extensions.workbench",
+]
+note = "Keep report lookup and coverage measurement behind the registered Assess implementation."
+
+[meta]
+title = "experimental/evidence-gui/clippy.toml"
+tags = ["test"]

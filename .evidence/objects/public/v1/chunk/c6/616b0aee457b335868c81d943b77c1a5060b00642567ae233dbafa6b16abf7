@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Acceptance criteria for evidence status --json in this checkout",
+  "type": "object",
+  "required": ["status"],
+  "properties": {
+    "status": {
+      "type": "object",
+      "required": ["pending_adoptions", "diagnostics", "knowledge", "distributed"],
+      "properties": {
+        "pending_adoptions": { "const": 0 },
+        "diagnostics": { "type": "array", "maxItems": 0 },
+        "distributed": { "type": "array" },
+        "knowledge": {
+          "description": "Only subjects needing attention appear in this list. Due and suspect are review signals.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "subject", "currency"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "subject": { "type": "string", "minLength": 1 },
+              "currency": { "enum": ["ok", "due", "suspect"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

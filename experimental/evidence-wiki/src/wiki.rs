@@ -862,14 +862,14 @@ mod tests {
         assert_eq!(at_limit.id, "at-limit");
         assert_eq!(at_limit.view, View::Text);
         assert_eq!(at_limit.bytes, Some(TEXT_LIMIT as u64));
-        assert!(at_limit.text.as_deref() == Some(text.as_str()));
-        assert!(at_limit.plain == prefix);
+        assert_eq!(at_limit.text.as_deref(), Some(text.as_str()));
+        assert_eq!(at_limit.plain, prefix);
 
         assert_eq!(over_limit.id, "over-limit");
         assert_eq!(over_limit.view, View::Binary);
         assert_eq!(over_limit.bytes, Some(TEXT_LIMIT as u64 + 1));
         assert!(over_limit.text.is_none());
-        assert!(over_limit.plain.is_empty());
+        assert_eq!(over_limit.plain, "");
         Ok(())
     }
 }

@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use std::fs;
 use std::io::{Read as _, Write as _};
 use std::path::{Path, PathBuf};
@@ -49,10 +47,10 @@ fn writes_a_full_chunk_and_preserves_the_terminal_bytes() {
     assert_eq!(reader.read(&mut [0; 1]).unwrap(), 0);
     let report = store.verify().unwrap();
     assert_eq!(report.checked, 3);
-    assert!(report.corrupt.is_empty());
+    assert_eq!(report.corrupt, []);
 
     let empty = store.put(std::io::empty()).unwrap();
-    assert!(store.manifest_chunks(&empty).unwrap().is_empty());
+    assert_eq!(store.manifest_chunks(&empty).unwrap(), []);
     let mut reader = store.open(&empty).unwrap();
     assert_eq!(reader.size(), 0);
     assert_eq!(reader.digest(), ObjectId::of(b""));
@@ -82,13 +80,13 @@ fn rejects_wrong_content_and_detects_corruption_even_in_partial_replicas() {
     fs::remove_file(part_path(&root, "chunk", chunk)).unwrap();
     let partial = store.verify_available().unwrap();
     assert_eq!(partial.checked, 1);
-    assert!(partial.corrupt.is_empty());
+    assert_eq!(partial.corrupt, []);
     assert_eq!(store.verify().unwrap().corrupt, [id]);
 
     store.import_part(false, &chunk, bytes).unwrap();
     store.import_part(false, &chunk, bytes).unwrap();
     assert_eq!(store.read_part(false, &chunk).unwrap(), bytes);
-    assert!(store.verify_available().unwrap().corrupt.is_empty());
+    assert_eq!(store.verify_available().unwrap().corrupt, []);
     fs::write(part_path(&root, "chunk", chunk), b"modified").unwrap();
     let report = store.verify_available().unwrap();
     assert_eq!(report.checked, 2);

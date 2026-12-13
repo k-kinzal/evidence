@@ -73,11 +73,11 @@ pub(crate) fn build(
 
     let mut evidence = Vec::new();
     for reference in entry.from.refs() {
-        let resolved = version_of(reference).and_then(|v| {
+        let selection = version_of(reference).and_then(|v| {
             let fragment = resolver.fragment(&v, reference.path(), reference.selector())?;
             Ok((v, fragment))
         });
-        match resolved {
+        match selection {
             Ok((version, fragment)) => evidence.push(PinnedReference {
                 directory: version.object().kind == evidence_ledger::objects::ObjectKind::Tree,
                 key: reference.key(),
@@ -343,11 +343,11 @@ pub(crate) fn pin(
         for reference in entries.iter().flat_map(|entry| entry.from.refs()) {
             let resolved_id = knowledge.resolve_target(&reference.target);
             if resolved_id != Some(knowledge.id.as_str()) || reference.is_fixed() {
-                let resolved = references
+                let version = references
                     .entry((reference.target.as_str(), reference.version()))
                     .or_insert_with(|| resolver.version_of(knowledge, reference));
                 if !reference.is_fixed()
-                    && let Ok(ver) = resolved
+                    && let Ok(ver) = version
                     && let Some(ref_knowledge) = ws.resolve_ref(knowledge, reference)
                     && ref_knowledge.definition.origin() == KnowledgeOrigin::Written
                 {
@@ -644,8 +644,7 @@ fn commit(
         lock.stage_state(
             layout,
             &mut tx,
-            &p.knowledge.id,
-            &p.text,
+            p.knowledge,
             &state,
             content,
             crate::snapshot::executable(&p.knowledge.subject_path),
@@ -653,9 +652,10 @@ fn commit(
         transitions.push(work.stage_subject(
             p.knowledge,
             &p.text,
-            Some(p.subject.snapshot()),
-            Some(p.subject.object()),
-            lock.entry(&p.knowledge.id),
+            crate::history::SubjectRevision {
+                content: p.subject.object(),
+                adoption: lock.entry(&p.knowledge.id),
+            },
             crate::history::RecordKind::Pin,
             now,
             &mut tx,

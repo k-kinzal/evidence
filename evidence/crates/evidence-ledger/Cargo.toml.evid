@@ -22,13 +22,13 @@ note = "SHA-256 and hex for identities, Argon2id/HKDF/XChaCha20-Poly1305/zeroize
 
 [[evidence]]
 id = "dev-dependencies"
-at = "lines:31-33"
+at = "lines:31-32"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
 ]
-note = "Property testing (`proptest`) and temporary stores (`tempfile`) used by PBT, DST, and object-store verification."
+note = "Property tests use `proptest` to check record identity and object storage."
 
 [[evidence]]
 id = "canonical-serde"

@@ -240,7 +240,7 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
     let initial_evid = std::fs::read_to_string(&added)?;
     std::fs::write(&added, format!("{initial_evid}\nvisibility = \"public\"\n"))?;
     assert!(added.is_file());
-    assert!(client.validate(&[])?.is_empty());
+    assert_eq!(client.validate(&[])?, []);
     assert_eq!(client.show("notes")?.id, "notes");
 
     let pin1 = client.pin(
@@ -258,7 +258,7 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
         status.knowledge.is_empty(),
         "Currency::Ok knowledge must be filtered out"
     );
-    assert!(status.diagnostics.is_empty());
+    assert_eq!(status.diagnostics, []);
 
     // Edit both subject and definition, pin v2, then test DiffFilter & revert_version("id@ver")
     let log1 = client.version_log("notes", None, false)?;
@@ -285,7 +285,7 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
     let v2 = log2[0].version.to_string();
 
     let diff = client.version_diff(&format!("notes@{v1}"), Some(&format!("notes@{v2}")))?;
-    assert!(!diff.definition.is_empty());
+    assert_ne!(diff.definition, Vec::<String>::new());
     assert!(diff.subject.is_some());
     assert!(diff.changes.iter().any(|c| c == "subject"));
 
@@ -348,7 +348,7 @@ fn client_facade_covers_status_diff_filters_revert_and_config()
     std::fs::remove_dir_all(&pending_dir)?;
 
     // gc + update + remove
-    assert!(client.gc()?.corrupt.is_empty());
+    assert_eq!(client.gc()?.corrupt, Vec::<String>::new());
     let up = client.update(&UpdateOptions::default(), &SyncOptions::default())?;
     assert!(!up.has_failures());
     let removed = client.remove("notes", false, false)?;
@@ -386,5 +386,102 @@ fn both_dispatch_paths_share_one_instance_and_reject_foreign_calls_before_invoca
     assert_eq!(first.call_named::<(), usize, Error>("counter", ())?, 1);
     assert_eq!(first.call(handle, ())?, 2);
     assert_eq!(second.call(foreign, ())?, 0);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn removing_an_extension_preserves_claims_pins_freshness_and_reproduction()
+-> Result<(), Box<dyn std::error::Error>> {
+    use evidence::format::EVID_SCHEMA_URL;
+    use evidence_client::{Currency, PinOptions, RefVersion, SyncOptions, UpdateOptions};
+
+    struct Annotate;
+
+    impl Extension for Annotate {
+        type Request = ();
+        type Response = ();
+        type Error = Error;
+
+        fn call(&self, directory: &Path, (): ()) -> EvResult<()> {
+            evidence::Project::open(directory)?.record(|tx| {
+                let (span, _) = tx.select_span("note", RefVersion::Current, None, None)?;
+                tx.record_derived(
+                    "annotation",
+                    ["note".to_owned()].into(),
+                    b"reviewed",
+                    vec![span.version()],
+                )?;
+                Ok(())
+            })
+        }
+    }
+
+    let temp = tempfile::tempdir()?;
+    let mut client = Client::new(temp.path());
+    let root = client.initialize(None, false)?;
+    std::fs::write(root.join("source.txt"), "alpha\n")?;
+    std::fs::write(root.join("note.txt"), "Based on alpha.\n")?;
+    for (id, grounds) in [
+        ("source", ""),
+        (
+            "copy",
+            r#"[evidence]
+from = ["source"]
+by = "copy"
+[commands.copy]
+run = ["cp", "{input.source}", "{output}"]"#,
+        ),
+        (
+            "note",
+            r#"[evidence]
+id = "claim"
+from = ["copy"]"#,
+        ),
+    ] {
+        std::fs::write(
+            root.join(format!("{id}.txt.evid")),
+            format!(
+                "\"$schema\" = '{EVID_SCHEMA_URL}'\nid = '{id}'\nvisibility = 'public'\n{grounds}\n"
+            ),
+        )?;
+    }
+    let sync = SyncOptions {
+        offline: true,
+        ..SyncOptions::default()
+    };
+    assert!(
+        !client
+            .update(&UpdateOptions::default(), &sync)?
+            .has_failures()
+    );
+    client.pin(
+        &PinOptions {
+            targets: vec!["note".into()],
+            ..PinOptions::default()
+        },
+        true,
+    )?;
+    let before = client.show("note")?;
+    assert_eq!(before.status.currency, Currency::Ok);
+    assert_eq!(before.status.claims.len(), 1);
+    assert!(before.state().pins.contains_key("claim"));
+    let targets = ["copy".to_owned()];
+    let reproduction = client.reproduce(&targets)?;
+    assert!(reproduction.all_reproduced());
+
+    let handle = client.register(Annotate);
+    client.call(handle, ())?;
+    drop(client);
+
+    let reopened = Client::new(&root);
+    let after = reopened.show("note")?;
+    assert_eq!(after.status.claims, before.status.claims);
+    assert_eq!(after.status.currency, before.status.currency);
+    assert_eq!(after.state().pins, before.state().pins);
+    assert_eq!(reopened.reproduce(&targets)?, reproduction);
+    let annotations = evidence::Project::open(&root)?.derived_records("note", "annotation")?;
+    assert_eq!(annotations.len(), 1);
+    assert_eq!(annotations[0].bytes, b"reviewed");
     Ok(())
 }

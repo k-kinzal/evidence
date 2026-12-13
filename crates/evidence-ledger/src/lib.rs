@@ -5,7 +5,6 @@
 //! isolation, and synchronizes records and objects over replaceable [`FactStorage`],
 //! [`PartStorage`], [`Entropy`], and [`transport::PeerTransport`] ports without interpreting
 //! client record semantics.
-#![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 pub mod confidentiality;

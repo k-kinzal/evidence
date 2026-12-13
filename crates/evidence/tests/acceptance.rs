@@ -1,6 +1,6 @@
 //! Project workflows for updates, pins, revisions, and coverage.
+#![cfg(test)]
 #![cfg(unix)]
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use std::path::PathBuf;
 

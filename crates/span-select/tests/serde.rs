@@ -1,5 +1,4 @@
 #![cfg(feature = "serde")]
-#![allow(clippy::unwrap_used)]
 
 use span_select::Selector;
 

@@ -3,17 +3,80 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use clap::ValueEnum;
 use evidence::Knowledge;
 use evidence::format::{ObjectId, Reference, Selector, SnapshotIdSchema, TimestampSchema};
 use jiff::Timestamp;
+use num::{ToPrimitive, rational::Ratio};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::Provider;
-use crate::policy::CoveragePolicy;
-
 /// Canonical `$schema` URL and format version for `.asse` evaluation reports.
 pub const ASSE_SCHEMA_URL: &str = "https://evidence-cli.github.io/schemas/v1/asse.schema.json";
+
+/// Provider of an external Decision API.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    ValueEnum,
+    Serialize,
+    Deserialize,
+    JsonSchema,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum Provider {
+    /// Typesafe JEV `SystemOne` API.
+    Jev,
+    /// `OpenAI` Decisions API.
+    Openai,
+    /// Google Gemini Decisions API.
+    Gemini,
+    /// Azure AI Foundry `SystemOne` API.
+    Foundry,
+    /// Azure `OpenAI` Decisions API.
+    AzureOpenai,
+    /// Cloudflare Workers AI `SystemOne` API.
+    Cloudflare,
+    /// Local Ollama `SystemOne` API.
+    Ollama,
+    /// Local vLLM `SystemOne` API.
+    Vllm,
+    /// Local llama.cpp `SystemOne` API.
+    LlamaCpp,
+    /// Generic `SystemOne` Decision API.
+    SystemOne,
+}
+
+impl Provider {
+    /// Canonical kebab-case provider name.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Jev => "jev",
+            Self::Openai => "openai",
+            Self::Gemini => "gemini",
+            Self::Foundry => "foundry",
+            Self::AzureOpenai => "azure-openai",
+            Self::Cloudflare => "cloudflare",
+            Self::Ollama => "ollama",
+            Self::Vllm => "vllm",
+            Self::LlamaCpp => "llama-cpp",
+            Self::SystemOne => "system-one",
+        }
+    }
+}
+
+impl fmt::Display for Provider {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
 
 /// Default maximum number of evidence entries sharing identical citations grouped per request.
 pub const DEFAULT_QUESTIONS_PER_REQUEST: u16 = 16;
@@ -170,27 +233,30 @@ impl AssessmentFile {
     }
 }
 
-fn default_broad_share() -> f64 {
-    CoveragePolicy::DEFAULT_BROAD_SHARE
-}
+// Omitted measurements use the defaults of the assessment file format.
+pub(crate) const DEFAULT_BROAD_SHARE: f64 = 0.5;
+pub(crate) const DEFAULT_BROAD_MIN_LINES: usize = 40;
 
-#[allow(clippy::trivially_copy_pass_by_ref)]
-fn is_default_broad_share(value: &f64) -> bool {
-    (*value - CoveragePolicy::DEFAULT_BROAD_SHARE).abs() <= f64::EPSILON
+fn default_broad_share() -> f64 {
+    DEFAULT_BROAD_SHARE
 }
 
 fn default_broad_min_lines() -> usize {
-    CoveragePolicy::DEFAULT_BROAD_MIN_LINES
+    DEFAULT_BROAD_MIN_LINES
 }
 
-#[allow(clippy::trivially_copy_pass_by_ref)]
-fn is_default_broad_min_lines(value: &usize) -> bool {
-    *value == CoveragePolicy::DEFAULT_BROAD_MIN_LINES
-}
+const IS_DEFAULT_BROAD_SHARE: fn(&f64) -> bool =
+    |value| value.to_bits() == DEFAULT_BROAD_SHARE.to_bits();
+const IS_DEFAULT_BROAD_MIN_LINES: fn(&usize) -> bool = |value| *value == DEFAULT_BROAD_MIN_LINES;
+const IS_ZERO: fn(&usize) -> bool = |value| *value == 0;
 
-#[allow(clippy::trivially_copy_pass_by_ref)]
-fn is_zero(value: &usize) -> bool {
-    *value == 0
+pub(crate) fn share(n: usize, total: usize) -> f64 {
+    if total == 0 {
+        0.0
+    } else {
+        // Round the ratio once, even when individual counts exceed f64 precision.
+        Ratio::new_raw(n, total).to_f64().unwrap_or_default()
+    }
 }
 
 /// Deterministic structural coverage and specificity evaluation (`[coverage]`).
@@ -200,26 +266,26 @@ pub struct CoverageAssessment {
     /// Share (`0.0..=1.0`) of counted non-blank lines above which a selection is broad.
     #[serde(
         default = "default_broad_share",
-        skip_serializing_if = "is_default_broad_share"
+        skip_serializing_if = "IS_DEFAULT_BROAD_SHARE"
     )]
     #[schemars(range(min = 0.0, max = 1.0))]
     pub broad_share: f64,
     /// Minimum counted non-blank lines before a file can have broad ranges.
     #[serde(
         default = "default_broad_min_lines",
-        skip_serializing_if = "is_default_broad_min_lines"
+        skip_serializing_if = "IS_DEFAULT_BROAD_MIN_LINES"
     )]
     pub broad_min_lines: usize,
     /// Counted non-blank lines covered by matched evidence entries.
     pub matched: usize,
     /// Counted non-blank lines covered by suspect evidence entries.
-    #[serde(default, skip_serializing_if = "is_zero")]
+    #[serde(default, skip_serializing_if = "IS_ZERO")]
     pub suspect: usize,
     /// Counted non-blank lines covered by stale or unpinned evidence entries.
-    #[serde(default, skip_serializing_if = "is_zero")]
+    #[serde(default, skip_serializing_if = "IS_ZERO")]
     pub stale: usize,
     /// Counted non-blank lines covered by broken evidence entries.
-    #[serde(default, skip_serializing_if = "is_zero")]
+    #[serde(default, skip_serializing_if = "IS_ZERO")]
     pub broken: usize,
     /// Counted non-blank lines covered by no evidence entry.
     pub uncovered: usize,
@@ -243,13 +309,13 @@ impl CoverageAssessment {
     /// Share (`0.0..=1.0`) of counted non-blank lines in matched entries.
     #[must_use]
     pub fn ratio(&self) -> f64 {
-        crate::report::share(self.matched, self.total())
+        share(self.matched, self.total())
     }
 
     /// Share (`0.0..=1.0`) of counted non-blank lines in matched non-broad entries.
     #[must_use]
     pub fn narrow_ratio(&self) -> f64 {
-        crate::report::share(self.narrow_matched, self.total())
+        share(self.narrow_matched, self.total())
     }
 
     fn validate(&self) -> evidence::Result<()> {

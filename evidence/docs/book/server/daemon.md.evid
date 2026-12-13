@@ -9,7 +9,7 @@ at = "lines:1-12"
 from = [
   "spec.extensions.daemon#lines:1-7",
   "spec.extensions#heading:## What Makes Something an Extension",
-  "code.evidence-cli.main#lines:13-37",
+  "code.evidence-cli.main#lines:12-36",
   "code.evidence-cli.extensions#lines:15-28",
   "manifest.evidence-daemon#lines:1-9",
 ]
@@ -69,7 +69,7 @@ from = [
   "spec.extensions.daemon#heading:## Pushing Records",
   "code.evidence-daemon.lib",
   "code.evidence-ledger.transport.mod",
-  "code.evidence-cli.commands#lines:571-592",
+  "code.evidence-cli.commands#lines:569-589",
   "test.evidence-ledger.transport",
   "test.evidence-daemon.cli#lines:215-240",
   "test.evidence-daemon.cli#lines:132-185",

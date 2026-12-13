@@ -809,7 +809,7 @@ fn evaluate_entry(
             .filter(|p| matches(p))
             .or_else(|| records.iter().find(|p| matches(p)))
     };
-    let mut resolved = Vec::new();
+    let mut citations = Vec::new();
     for (index, reference) in refs.iter().enumerate() {
         let r = resolver.resolve(knowledge, reference);
         let ref_key = reference.key();
@@ -843,7 +843,7 @@ fn evaluate_entry(
                     .extend(pending_reference(resolver, knowledge, reference, now));
             }
         }
-        resolved.push(r);
+        citations.push(r);
     }
 
     let mut selected = BTreeSet::new();
@@ -914,7 +914,7 @@ fn evaluate_entry(
                     ));
                 }
             }
-            for (index, (reference, found)) in refs.iter().zip(&resolved).enumerate() {
+            for (index, (reference, found)) in refs.iter().zip(&citations).enumerate() {
                 let Ok(found) = found else { continue };
                 let ref_key = reference.key();
                 let Some(pinned) = pinned_reference(index, reference) else {

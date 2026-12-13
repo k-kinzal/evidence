@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use super::*;
 use crate::format::EVID_SCHEMA_URL;
 use crate::state::ConfidentialSnapshot;

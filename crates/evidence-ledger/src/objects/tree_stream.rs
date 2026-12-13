@@ -120,7 +120,6 @@ fn stream(error: io::Error) -> crate::Error {
 
 #[cfg(test)]
 mod tests {
-    #![allow(clippy::unwrap_used)]
 
     use std::fs;
     use std::io;

@@ -1,0 +1,42 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "doc.contributing"
+subject = "../CONTRIBUTING.md"
+visibility = "public"
+
+[[evidence]]
+id = "development"
+at = "heading:## During development"
+from = [
+  "test.evidence.architecture",
+  "ci.pr",
+  "test.evidence-client.client#lines:392-487",
+  "code.evidence.format.state#lines:402-443",
+]
+note = "Keep structural rules and dependency policy separate. Check the affected workspaces and run focused tests during development."
+
+[[evidence]]
+id = "review"
+at = "heading:## What to review"
+from = [
+  "agents#heading:## Architecture",
+  "spec.extensions#heading:### Boundary of the Core",
+  "spec.verification#heading:## What an Examination Never Changes",
+  "spec.readme#heading:## How This Specification Is Traced",
+]
+note = "Review ownership, independent facts, removal of an Extension and changes in the support for a claim."
+
+[[evidence]]
+id = "schedule"
+at = "heading:## When checks run"
+from = [
+  "ci.pr",
+  "ci.nightly",
+  "ci.weekly",
+  "ci.gui",
+  "ci.self-trace",
+]
+note = "Explain how checks are spread across pull requests and scheduled jobs."
+
+[meta]
+title = "CONTRIBUTING.md"
+tags = ["docs"]

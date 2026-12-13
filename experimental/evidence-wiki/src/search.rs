@@ -192,11 +192,11 @@ fn score(wiki: &Wiki, i: usize, terms: &[String], whole: &str) -> Option<SearchH
             s += 4.0;
             mark("path");
         }
-        let count = body.matches(t.as_str()).count();
-        if count > 0 {
-            #[allow(clippy::cast_precision_loss)]
-            let c = count as f64;
-            s += 1.0 + c.ln();
+        let frequency = body
+            .matches(t.as_str())
+            .fold(0.0_f64, |count, _| count + 1.0);
+        if frequency > 0.0 {
+            s += 1.0 + frequency.ln();
             mark("text");
         }
         if s == 0.0 {
@@ -339,7 +339,7 @@ mod tests {
             vec!["supply", "bill of materials", "sbom"]
         );
         assert_eq!(terms("脆弱性 管理"), vec!["脆弱性", "管理"]);
-        assert!(terms("  ").is_empty());
+        assert_eq!(terms("  "), Vec::<String>::new());
     }
 
     #[test]

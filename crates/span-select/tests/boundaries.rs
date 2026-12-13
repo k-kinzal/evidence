@@ -1,5 +1,3 @@
-#![allow(clippy::float_cmp, clippy::unwrap_used)]
-
 use span_select::{LineRange, SelectError, Selector, Span, find_unique};
 
 #[test]

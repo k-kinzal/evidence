@@ -1,5 +1,5 @@
 //! Evidence that names a space of knowledge with a query.
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#![cfg(test)]
 
 use std::path::PathBuf;
 

@@ -32,6 +32,11 @@ ignore = true
 multiple-versions = "warn"
 wildcards = "deny"
 allow-wildcard-paths = true
+deny = [
+    { name = "evidence-extension", reason = "Core defines the Extension contract" },
+    { name = "evidence-transport", reason = "Ledger owns transport" },
+    { name = "xtask", reason = "Use the standard Cargo tools directly" },
+]
 
 [sources]
 unknown-registry = "deny"

@@ -435,21 +435,21 @@ pub fn query(
         let t = wiki.table(i)?;
         tables.push((k, wiki.page(i).id.clone(), t));
     }
-    let mut named: Vec<(String, &table::Table)> = Vec::new();
+    let mut bindings: Vec<(String, &table::Table)> = Vec::new();
     for (k, id, t) in &tables {
         if *k == 0 {
-            named.push(("t".to_owned(), t));
+            bindings.push(("t".to_owned(), t));
         }
         let name = table::sql_name(id);
         let ambiguous = tables
             .iter()
             .any(|(_, other, _)| other != id && table::sql_name(other) == name);
         let name = if ambiguous { id.clone() } else { name };
-        if !named.iter().any(|(existing, _)| existing == &name) {
-            named.push((name, t));
+        if !bindings.iter().any(|(existing, _)| existing == &name) {
+            bindings.push((name, t));
         }
     }
-    table::query(&named, sql, max_rows)
+    table::query(&bindings, sql, max_rows)
 }
 
 fn overview(wiki: &Wiki) -> Value {

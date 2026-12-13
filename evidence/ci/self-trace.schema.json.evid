@@ -1,0 +1,16 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "ci.self-trace.schema"
+subject = "../../.config/self-trace.schema.json"
+visibility = "public"
+
+[evidence]
+id = "status"
+from = [
+  "spec.readme#heading:## How This Specification Is Traced",
+  "spec.interfaces#heading:### Output",
+]
+note = "Require a complete attention report with no pending adoption or diagnostics. Due and suspect entries remain visible for review."
+
+[meta]
+title = ".config/self-trace.schema.json"
+tags = ["ci"]

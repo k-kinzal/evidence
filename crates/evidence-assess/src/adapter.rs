@@ -1,15 +1,11 @@
-use std::fmt;
 use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail, ensure};
-use clap::ValueEnum;
-use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use ureq::tls::{Certificate, RootCerts, TlsConfig};
 
-use crate::records::{DecisionLabel, DecisionProbabilities};
+use crate::records::{DecisionLabel, DecisionProbabilities, Provider};
 
 const OPTIONS: [(DecisionLabel, &str); 4] = [
     (
@@ -30,45 +26,6 @@ const OPTIONS: [(DecisionLabel, &str); 4] = [
     ),
 ];
 
-/// Provider of an external Decision API.
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    PartialOrd,
-    Ord,
-    Hash,
-    ValueEnum,
-    Serialize,
-    Deserialize,
-    JsonSchema,
-)]
-#[serde(rename_all = "kebab-case")]
-pub enum Provider {
-    /// Typesafe JEV `SystemOne` API.
-    Jev,
-    /// `OpenAI` Decisions API.
-    Openai,
-    /// Google Gemini Decisions API.
-    Gemini,
-    /// Azure AI Foundry `SystemOne` API.
-    Foundry,
-    /// Azure `OpenAI` Decisions API.
-    AzureOpenai,
-    /// Cloudflare Workers AI `SystemOne` API.
-    Cloudflare,
-    /// Local Ollama `SystemOne` API.
-    Ollama,
-    /// Local vLLM `SystemOne` API.
-    Vllm,
-    /// Local llama.cpp `SystemOne` API.
-    LlamaCpp,
-    /// Generic `SystemOne` Decision API.
-    SystemOne,
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Protocol {
     SystemOne,
@@ -77,23 +34,6 @@ enum Protocol {
 }
 
 impl Provider {
-    /// Canonical kebab-case provider name.
-    #[must_use]
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Jev => "jev",
-            Self::Openai => "openai",
-            Self::Gemini => "gemini",
-            Self::Foundry => "foundry",
-            Self::AzureOpenai => "azure-openai",
-            Self::Cloudflare => "cloudflare",
-            Self::Ollama => "ollama",
-            Self::Vllm => "vllm",
-            Self::LlamaCpp => "llama-cpp",
-            Self::SystemOne => "system-one",
-        }
-    }
-
     pub(crate) fn endpoint(self) -> Option<&'static str> {
         match self {
             Self::Jev => Some("https://api.typesafe.ai/v1/systemone"),
@@ -136,12 +76,6 @@ impl Provider {
     }
 }
 
-impl fmt::Display for Provider {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Connection {
     pub(crate) provider: Provider,
@@ -151,18 +85,15 @@ pub(crate) struct Connection {
 
 impl Connection {
     pub(crate) fn is_loopback(&self) -> bool {
-        self.endpoint
-            .parse::<ureq::http::Uri>()
-            .ok()
-            .is_some_and(|uri| {
-                uri.host().is_some_and(|host| {
-                    host.eq_ignore_ascii_case("localhost")
-                        || host
-                            .trim_matches(['[', ']'])
-                            .parse::<std::net::IpAddr>()
-                            .is_ok_and(|ip| ip.is_loopback())
-                })
+        self.endpoint.parse::<ureq::http::Uri>().is_ok_and(|uri| {
+            uri.host().is_some_and(|host| {
+                host.eq_ignore_ascii_case("localhost")
+                    || host
+                        .trim_matches(['[', ']'])
+                        .parse::<std::net::IpAddr>()
+                        .is_ok_and(|ip| ip.is_loopback())
             })
+        })
     }
 }
 

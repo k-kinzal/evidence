@@ -1,5 +1,4 @@
 //! `evidence-wiki`: a wiki over an Evidence project.
-#![forbid(unsafe_code)]
 
 use std::io::{BufRead as _, Write as _};
 use std::path::PathBuf;

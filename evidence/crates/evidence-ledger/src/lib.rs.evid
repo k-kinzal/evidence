@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "crate-boundary"
-at = "lines:1-48"
+at = "lines:1-47"
 from = [
   "spec.overview#heading:## Components",
   "spec.ledger#heading:## Records",
@@ -15,13 +15,13 @@ note = "Defines the Ledger public API surface and replaceable ports (`FactStorag
 
 [[evidence]]
 id = "ledger-result"
-at = "lines:29"
+at = "lines:28"
 from = "code.evidence-ledger.error#lines:3-44"
 note = "Exposes the shared Ledger result and error types."
 
 [[evidence]]
 id = "readme-doctests"
-at = "lines:50-52"
+at = "lines:49-51"
 from = "spec.ledger#heading:## Identity"
 note = "Compiles the crate README examples as doctests."
 

@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "test-sealed-metadata"
-at = "lines:1-28"
+at = "lines:1-26"
 from = ["spec.ledger#heading:## Confidentiality", "code.evidence-ledger.objects.cipher#lines:85-149"]
 note = "Checks that sealed metadata opens only with the same key and context, uses fresh nonces, and rejects truncation and tampering."
 
 [[evidence]]
 id = "test-frames-and-header"
-at = "lines:30-64"
+at = "lines:28-62"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Identity",
@@ -22,7 +22,7 @@ note = "Checks the frame layout, that both digests are returned, that the key is
 
 [[evidence]]
 id = "test-read-errors-and-nonces"
-at = "lines:66-113"
+at = "lines:64-111"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Identity",

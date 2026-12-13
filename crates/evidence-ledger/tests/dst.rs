@@ -3,7 +3,7 @@
 //! Every scenario is driven solely by a `u64` seed with injected storage, entropy, and
 //! fault-injecting in-memory wire channels. Any failure prints its exact seed for instant
 //! deterministic reproduction.
-#![allow(clippy::unwrap_used, clippy::panic)]
+#![cfg(test)]
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Read as _, Write as _};
@@ -1043,7 +1043,7 @@ fn dst_partial_replica_targeted_sync_and_missing_vs_corrupt_verification() {
         .verify_roots(partial_hist.values().flat_map(Record::objects))
         .unwrap();
     assert_eq!(report.missing.len(), 2);
-    assert!(report.corrupt.is_empty());
+    assert_eq!(report.corrupt, []);
 
     // Fetch ONLY blob_b's manifest + chunk, leave blob_a missing -> missing=[blob_a], corrupt=[].
     let mut mem_peer = Peer::memory(hub.clone());
@@ -1060,7 +1060,7 @@ fn dst_partial_replica_targeted_sync_and_missing_vs_corrupt_verification() {
         .verify_roots(partial_hist.values().flat_map(Record::objects))
         .unwrap();
     assert_eq!(report.missing, vec![blob_a]);
-    assert!(report.corrupt.is_empty());
+    assert_eq!(report.corrupt, []);
 
     // Inject silent bit-rot into blob_b's chunk -> verify_roots MUST flag corruption!
     let chunk_b = Part {
@@ -1899,13 +1899,15 @@ fn dst_journal_hierarchical_disjoint_and_real_crash_paths() {
             "final_entries": []
         });
         std::fs::write(tx_dir.join("manifest.json"), manifest.to_string()).unwrap();
-        std::fs::write(tx_dir.join("committed"), b"").unwrap();
+        std::fs::write(tx_dir.join("COMMITTED"), b"").unwrap();
         // Simulate crash mid-`place()`: old `target_tree` was moved to `.previous` before staged moved in.
-        std::fs::rename(&target_tree, tx_dir.join("0.previous")).unwrap();
+        std::fs::rename(&target_tree, tx_dir.join("entry-0.previous")).unwrap();
         std::mem::forget(tx);
 
         assert!(!target_tree.exists());
+        assert_eq!(sjournal.pending(), 1);
         assert_eq!(sjournal.recover().unwrap(), 1);
+        assert_eq!(sjournal.pending(), 0);
         assert_eq!(sjournal.recover().unwrap(), 0);
     }
     assert!(!target_tree.join("old.txt").exists());

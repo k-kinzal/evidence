@@ -1,0 +1,19 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+
+# The workbench displays typed replies from its registered Assess implementation.
+disallowed-methods = [
+    { path = "evidence_assess::AssessmentFile::read", reason = "Request AssessRequest::ReadReport through Client" },
+    { path = "evidence_assess::AssessmentFile::read_knowledge", reason = "Request AssessRequest::ReadReport through Client" },
+    { path = "evidence_assess::AssessmentFile::sidecar_path", reason = "Assess owns the mapping from a subject to a report" },
+    { path = "evidence_assess::report::coverage", reason = "Request AssessRequest::Coverage through Client" },
+    { path = "evidence_assess::report::coverage_with_config", reason = "Request AssessRequest::Coverage through Client" },
+    { path = "evidence_assess::report::usage", reason = "Request AssessRequest::Coverage through Client" },
+    # An inferred receiver can call these without naming Coverage.
+    { path = "evidence_assess::report::Coverage::subject", reason = "Request AssessRequest::Coverage through Client" },
+    { path = "evidence_assess::report::Coverage::usage", reason = "Request AssessRequest::Coverage through Client" },
+]
+disallowed-types = [
+    { path = "evidence_assess::report::Coverage", reason = "Assess measures coverage, the workbench displays the reports" },
+]

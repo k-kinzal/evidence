@@ -178,42 +178,57 @@ pub fn serve(dir: &Path, opts: &ServeOptions) -> Result<()> {
     Ok(())
 }
 
-fn header(name: &str, value: &str) -> Header {
-    #[allow(clippy::expect_used)]
-    Header::from_bytes(name.as_bytes(), value.as_bytes()).expect("valid header")
-}
-
 type Reply = Response<std::io::Cursor<Vec<u8>>>;
 
+fn with_headers(mut reply: Reply, headers: &[(&str, &str)]) -> Reply {
+    for &(name, value) in headers {
+        let Ok(header) = Header::from_bytes(name.as_bytes(), value.as_bytes()) else {
+            log(&format!("invalid response header {name}"));
+            // Never send the body without the headers required by its content type.
+            return Response::from_data(Vec::new()).with_status_code(500);
+        };
+        reply.add_header(header);
+    }
+    reply
+}
+
 fn bytes(status: u16, content_type: &str, body: Vec<u8>) -> Reply {
-    Response::from_data(body)
-        .with_status_code(status)
-        .with_header(header("Content-Type", content_type))
-        .with_header(header("Cache-Control", "no-cache"))
-        .with_header(header("X-Content-Type-Options", "nosniff"))
+    with_headers(
+        Response::from_data(body).with_status_code(status),
+        &[
+            ("Content-Type", content_type),
+            ("Cache-Control", "no-cache"),
+            ("X-Content-Type-Options", "nosniff"),
+        ],
+    )
 }
 
 fn html(status: u16, o: Output) -> Reply {
-    bytes(status, "text/html; charset=utf-8", o.html.into_bytes())
-        .with_header(header("Content-Security-Policy", crate::html::CSP))
-        .with_header(header("X-Frame-Options", "SAMEORIGIN"))
-        .with_header(header("Referrer-Policy", "no-referrer"))
+    with_headers(
+        bytes(status, "text/html; charset=utf-8", o.html.into_bytes()),
+        &[
+            ("Content-Security-Policy", crate::html::CSP),
+            ("X-Frame-Options", "SAMEORIGIN"),
+            ("Referrer-Policy", "no-referrer"),
+        ],
+    )
 }
 
 /// A file of [`crate::assets`]. Versioned library paths are cached for good.
 fn asset(a: &crate::assets::Asset) -> Reply {
-    let reply = Response::from_data(a.bytes.to_vec())
-        .with_status_code(200)
-        .with_header(header("Content-Type", a.content_type))
-        .with_header(header("X-Content-Type-Options", "nosniff"));
-    if a.immutable {
-        reply.with_header(header(
-            "Cache-Control",
-            "public, max-age=31536000, immutable",
-        ))
+    let cache = if a.immutable {
+        "public, max-age=31536000, immutable"
     } else {
-        reply.with_header(header("Cache-Control", "no-cache"))
-    }
+        "no-cache"
+    };
+    with_headers(
+        Response::from_data(a.bytes.to_vec()),
+        &[
+            ("Content-Type", a.content_type),
+            ("X-Content-Type-Options", "nosniff"),
+            ("Cache-Control", cache),
+        ],
+    )
 }
 
 fn json_reply(status: u16, v: &Value) -> Reply {
@@ -349,12 +364,14 @@ fn route(shared: &Shared, req: &mut Request) -> Reply {
         return post(shared, &path, &body);
     }
     if path == "/mcp" {
-        return bytes(
-            405,
-            "text/plain",
-            b"POST JSON-RPC messages to /mcp\n".to_vec(),
-        )
-        .with_header(header("Allow", "POST"));
+        return with_headers(
+            bytes(
+                405,
+                "text/plain",
+                b"POST JSON-RPC messages to /mcp\n".to_vec(),
+            ),
+            &[("Allow", "POST")],
+        );
     }
     if method != Method::Get && method != Method::Head {
         return error(405, "method not allowed");
@@ -462,10 +479,13 @@ fn route(shared: &Shared, req: &mut Request) -> Reply {
             if let Some(rel) = p.strip_prefix("/files/") {
                 return match site.published_file(rel) {
                     // Files never run script, even SVG opened directly.
-                    Some(b) => bytes(200, mime(rel), b).with_header(header(
-                        "Content-Security-Policy",
-                        "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
-                    )),
+                    Some(b) => with_headers(
+                        bytes(200, mime(rel), b),
+                        &[(
+                            "Content-Security-Policy",
+                            "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+                        )],
+                    ),
                     None => error(404, "no such file"),
                 };
             }

@@ -1,7 +1,7 @@
 //! Fast, broad in-process contract suite exercising the core lifecycle end-to-end
 //! without spawning CLI subprocesses or waiting on wall-clock sleeps.
+#![cfg(test)]
 #![cfg(unix)]
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -864,7 +864,10 @@ fn template_members_sync_without_writing_definitions() {
     assert_eq!(note.id, project.find("note").unwrap().id);
     assert_eq!(fs::read_to_string(&note.subject_path).unwrap(), "note\n");
     assert!(note.definition_path().is_none());
-    assert!(peer.version_diff("note", None).unwrap().changes.is_empty());
+    assert_eq!(
+        peer.version_diff("note", None).unwrap().changes,
+        Vec::<String>::new()
+    );
     let id = note.id.clone();
     author.write("rules.json", "[]");
     project

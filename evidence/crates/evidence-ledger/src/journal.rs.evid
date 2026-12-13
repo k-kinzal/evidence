@@ -21,7 +21,7 @@ note = "Implements `Transaction` staging (`stage_bytes`, `stage_path`, `objects`
 
 [[evidence]]
 id = "apply-recover-and-locks"
-at = "lines:336-589"
+at = "lines:336-587"
 from = [
   "spec.ledger#heading:## Atomicity",
   "formal.ledger.journal#lines:247-325",
@@ -30,13 +30,13 @@ note = "Implements idempotent `apply`, `Journal::recover`, `pending`, and shared
 
 [[evidence]]
 id = "filesystem-placement-and-fsync"
-at = "lines:591-752"
+at = "lines:589-750"
 from = "spec.ledger#heading:## Atomicity"
 note = "Implements atomic directory replacement with `.previous` backup/restore (`place`), `remove_path`, cross-filesystem `move_path`, `copy_tree`, detection of two spellings of one directory entry (`same_directory_entry`), and component-normalized `normalize_target`."
 
 [[evidence]]
 id = "journal-unit-tests"
-at = "lines:754-826"
+at = "lines:752-828"
 from = [
   "spec.ledger#heading:## Atomicity",
   "formal.ledger.journal#lines:247-325",

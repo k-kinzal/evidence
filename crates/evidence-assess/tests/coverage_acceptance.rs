@@ -1,6 +1,6 @@
 //! Usage coverage across project updates and fixed citations.
+#![cfg(test)]
 #![cfg(unix)]
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use evidence::state::{RunStatus, State};
 use evidence::{

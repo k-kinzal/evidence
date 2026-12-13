@@ -18,10 +18,10 @@ id = "per-knowledge-merging"
 at = "lines:10-17"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:2537-2636",
+  "code.evidence.distributed.worktree#lines:2542-2640",
   "code.evidence.distributed.merge#lines:67-118",
   "code.evidence.distributed.merge#lines:120-154",
-  "test.evidence.distributed.merge#lines:148-228",
+  "test.evidence.distributed.merge#lines:146-226",
 ]
 note = "Merging works per evidence ID and per part of the record, so disjoint changes never conflict and a conflict names one ID and part, as the merging rules and the per-part combination show."
 

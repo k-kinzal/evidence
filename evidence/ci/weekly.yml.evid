@@ -1,0 +1,16 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "ci.weekly"
+subject = "../../.github/workflows/weekly.yml"
+visibility = "public"
+
+[evidence]
+id = "test-shards"
+from = [
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "ci.mutants.weekly",
+]
+note = "The Sunday suite includes the focused cases. Each shard runs its baseline and tests a separate part of the same selection."
+
+[meta]
+title = ".github/workflows/weekly.yml"
+tags = ["ci"]

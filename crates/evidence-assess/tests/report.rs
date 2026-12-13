@@ -1,6 +1,6 @@
 //! Subject coverage from the adopted versions and claim freshness.
+#![cfg(test)]
 #![cfg(unix)]
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use evidence::state::RunStatus;
 use evidence::{ClaimState, Currency};
@@ -8,6 +8,76 @@ use evidence_assess::report::{LineStatus, coverage};
 
 mod support;
 use support::Fixture;
+
+impl Fixture {
+    fn currency(&self, id: &str) -> Currency {
+        let p = self.project();
+        p.status(p.get(id).unwrap()).currency
+    }
+
+    /// upstream/vulns.json (outside evidence) -> raw (fetched with `cp`) -> high (filtered with
+    /// `jq`) -> report.md (editable, with a claim on `high`).
+    fn pipeline(&self) {
+        self.write(
+            "upstream/vulns.json",
+            r#"[{"id":"CVE-1","severity":"high"},{"id":"CVE-2","severity":"low"}]"#,
+        );
+        self.write(
+            "schemas/vulns.schema.json",
+            r#"{"type":"array","items":{"type":"object","required":["id","severity"]}}"#,
+        );
+        self.write(
+            "data/raw.json.evid",
+            r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "raw"
+
+[evidence]
+by = "fetch"
+
+[commands.fetch]
+run = ["cp", "../upstream/vulns.json", "{output}"]
+
+[commands.fetch.verify]
+run = ["jq", "-e", "length > 0", "{output}"]
+
+[commands.fetch.reproduce]
+locate = { path = "upstream/vulns.json" }
+
+[commands.fetch.refresh]
+interval = "1h"
+"#,
+        );
+        self.write(
+            "data/high.json.evid",
+            r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "high"
+
+[evidence]
+by = "filter"
+from = "raw"
+
+[commands.filter]
+run = ["jq", "[.[] | select(.severity == \"high\")]", "{input.raw}"]
+stdout = true
+"#,
+        );
+        self.write(
+            "reports/triage.md",
+            "# Triage\n\n## Findings\n\nCVE-1 is high severity.\n\n## Background\n\nWritten by the team.\n\nUnbacked remark.\n",
+        );
+        self.write(
+            "reports/triage.md.evid",
+            r#""$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "triage"
+
+[evidence]
+id = "findings"
+at = "heading:## Findings"
+from = "high#json:/0"
+"#,
+        );
+    }
+}
 
 #[test]
 fn coverage_follows_the_pipeline_update_and_pin() {

@@ -5,13 +5,13 @@ visibility = "public"
 
 [[evidence]]
 id = "measurement"
-at = "lines:1-155"
+at = "lines:1-154"
 from = "agents#heading:### Verification of Evidence Correctness"
 note = "Record individual elapsed times with explicit fixture sizes and a separate warm-up to allow outside re-examination."
 
 [[evidence]]
 id = "core-workloads"
-at = "lines:157-335"
+at = "lines:156-334"
 from = [
   "code.evidence.project",
   "spec.model#heading:## The Knowledge Graph",
@@ -21,7 +21,7 @@ note = "Exercise graph reads, citations, updates, pins, and restoration using th
 
 [[evidence]]
 id = "ledger-workloads"
-at = "lines:337-475"
+at = "lines:336-474"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## Participants and Synchronization",

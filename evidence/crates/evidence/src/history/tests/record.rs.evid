@@ -5,19 +5,19 @@ visibility = "public"
 
 [[evidence]]
 id = "test-module-header-and-fixture"
-at = "lines:1-14"
+at = "lines:1-12"
 from = ["spec.ledger#heading:## Records", "code.evidence.distributed.record#lines:296-320"]
 note = "Imports and a fixture record for `notes` on main."
 
 [[evidence]]
 id = "test-canonical-bytes-only"
-at = "lines:16-70"
+at = "lines:14-68"
 from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.record#lines:70-142"]
 note = "A record decodes only under its own digest and only from its canonical bytes; a reformatted encoding of the same record is rejected as noncanonical."
 
 [[evidence]]
 id = "test-paths-ids-and-branches-validated"
-at = "lines:72-148"
+at = "lines:70-146"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:### Branches",
@@ -30,7 +30,7 @@ note = "Records with non-portable paths, a wrong version or ID, a subject outsid
 
 [[evidence]]
 id = "test-parents-conflicts-and-replay-inputs"
-at = "lines:150-259"
+at = "lines:148-257"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.reproduction#heading:## Replay",

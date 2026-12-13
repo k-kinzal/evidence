@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
@@ -96,7 +94,7 @@ fn addressed_records_are_immutable_and_inventory_skips_foreign_names() {
 
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().join("records");
-    assert!(list_at(&root).unwrap().is_empty());
+    assert_eq!(list_at(&root).unwrap(), []);
     let payload = encode_record(&TestRecord::new("notes", "notes.md")).unwrap();
     let id = ObjectId::of(&payload);
     let path = split_path(&root, &id);

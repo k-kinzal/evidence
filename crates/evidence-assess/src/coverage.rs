@@ -87,7 +87,7 @@ fn run_coverage(ctx: &Display<'_>, target: &str, min: Option<f64>, lines: bool) 
     let report = ctx.coverage.subject(knowledge)?;
     let below = min.is_some_and(|m| below_minimum(report.ratio, m));
     if ctx.out.json {
-        ctx.out.emit("coverage", &report)?;
+        emit_json("coverage", &report)?;
         return Ok(if below { EXIT_PROBLEMS } else { 0 });
     }
     let o = &ctx.out;
@@ -181,11 +181,6 @@ fn print_broad(o: Out, b: &evidence_assess::report::BroadRange) {
     );
 }
 
-#[allow(clippy::trivially_copy_pass_by_ref)]
-fn slice_empty(slice: &&[serde_json::Value]) -> bool {
-    slice.is_empty()
-}
-
 /// Subject coverage of several subjects: one row each and the total.
 fn run_coverages(
     ctx: &Display<'_>,
@@ -223,14 +218,14 @@ fn run_coverages(
         struct CoverageSummary<'a> {
             reports: &'a [evidence_assess::report::CoverageReport],
             skipped: &'a [serde_json::Value],
-            #[serde(skip_serializing_if = "slice_empty")]
+            #[serde(skip_serializing_if = "<[serde_json::Value]>::is_empty")]
             errors: &'a [serde_json::Value],
             counts: &'a evidence_assess::report::CoverageCounts,
             ratio: f64,
             narrow_ratio: f64,
             broad: usize,
         }
-        ctx.out.emit(
+        emit_json(
             "coverage",
             &CoverageSummary {
                 reports: &reports,
@@ -329,7 +324,7 @@ fn run_usage(
             narrow_ratio: f64,
             broad: usize,
         }
-        ctx.out.emit(
+        emit_json(
             "usage",
             &UsageSummary {
                 reports: &reports,
@@ -483,10 +478,10 @@ fn run_broad(ctx: &Display<'_>, targets: &[String]) -> Result<i32> {
             #[serde(skip_serializing_if = "BTreeMap::is_empty")]
             overrides: &'a BTreeMap<&'a str, Thresholds>,
             broad: &'a [evidence_assess::report::BroadRange],
-            #[serde(skip_serializing_if = "slice_empty")]
+            #[serde(skip_serializing_if = "<[serde_json::Value]>::is_empty")]
             errors: &'a [serde_json::Value],
         }
-        ctx.out.emit(
+        emit_json(
             "broad",
             &BroadSummary {
                 broad_share: cfg.effective_broad_share(),
@@ -612,18 +607,17 @@ impl Out {
         };
         self.paint(format!("{:<9}", s.as_str()), style)
     }
+}
 
-    /// Prints `{"version": 1, "<key>": value}`.
-    #[allow(clippy::unused_self)]
-    fn emit<T: Serialize>(self, key: &str, value: &T) -> anyhow::Result<()> {
-        let mut obj = serde_json::Map::new();
-        obj.insert("version".into(), JSON_VERSION.into());
-        obj.insert(key.into(), serde_json::to_value(value)?);
-        let mut stdout = std::io::stdout().lock();
-        serde_json::to_writer_pretty(&mut stdout, &serde_json::Value::Object(obj))?;
-        writeln!(stdout)?;
-        Ok(())
-    }
+/// Prints `{"version": 1, "<key>": value}`.
+fn emit_json<T: Serialize>(key: &str, value: &T) -> anyhow::Result<()> {
+    let mut obj = serde_json::Map::new();
+    obj.insert("version".into(), JSON_VERSION.into());
+    obj.insert(key.into(), serde_json::to_value(value)?);
+    let mut stdout = std::io::stdout().lock();
+    serde_json::to_writer_pretty(&mut stdout, &serde_json::Value::Object(obj))?;
+    writeln!(stdout)?;
+    Ok(())
 }
 
 #[cfg(test)]

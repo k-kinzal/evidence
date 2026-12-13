@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use evidence_ledger::confidentiality::{SALT_LEN, seal_dual_wrap};
 
 use super::*;

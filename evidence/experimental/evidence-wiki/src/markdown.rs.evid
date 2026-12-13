@@ -74,13 +74,13 @@ note = "Escapes text for HTML bodies and attributes."
 
 [[evidence]]
 id = "harmless-html"
-at = "lines:282-298"
+at = "lines:282-299"
 from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "Raw HTML is kept only when it consists of a small set of formatting tags without attributes."
 
 [[evidence]]
 id = "links-trait-and-embed"
-at = "lines:300-323"
+at = "lines:301-324"
 from = [
   "spec.extensions.wiki#heading:## Names and Links",
   "spec.extensions.wiki#heading:## Rendering and Safety",
@@ -89,25 +89,25 @@ note = "How the wiki resolves wiki links, relative links (recording files to pub
 
 [[evidence]]
 id = "needs-and-rendered"
-at = "lines:325-362"
+at = "lines:326-363"
 from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "Which drawing libraries a rendered page needs, so they are loaded only on pages that use them, and the rendered HTML with the files it refers to and which markers were placed."
 
 [[evidence]]
 id = "note"
-at = "lines:364-375"
+at = "lines:365-376"
 from = "spec.extensions.wiki#heading:## Evidence on a Page"
 note = "A claim marker to place after the text of the claimed lines."
 
 [[evidence]]
 id = "place-notes"
-at = "lines:377-402"
+at = "lines:378-403"
 from = "spec.extensions.wiki#heading:## Evidence on a Page"
 note = "Places each marker after the last paragraph or list item inside the claimed lines, or else after the innermost one containing its last line."
 
 [[evidence]]
 id = "render-setup"
-at = "lines:404-468"
+at = "lines:405-469"
 from = [
   "spec.extensions.wiki#heading:## Evidence on a Page",
   "spec.extensions.wiki#heading:## Rendering and Safety",
@@ -116,7 +116,7 @@ note = "Starts rendering: skips metadata, collects fenced code, and inserts clai
 
 [[evidence]]
 id = "render-headings-and-code"
-at = "lines:469-523"
+at = "lines:470-524"
 from = [
   "spec.extensions.wiki#heading:## Names and Links",
   "spec.extensions.wiki#heading:## Rendering and Safety",
@@ -125,7 +125,7 @@ note = "Renders headings with their anchors and a section link, and starts fence
 
 [[evidence]]
 id = "render-links"
-at = "lines:524-588"
+at = "lines:525-589"
 from = [
   "spec.extensions.wiki#heading:## Names and Links",
   "spec.extensions.wiki#heading:## Rendering and Safety",
@@ -134,7 +134,7 @@ note = "Wiki links and relative links lead to their pages or attachments and are
 
 [[evidence]]
 id = "render-images"
-at = "lines:589-627"
+at = "lines:590-628"
 from = [
   "spec.extensions.wiki#heading:## Names and Links",
   "spec.extensions.wiki#heading:## Rendering and Safety",
@@ -143,19 +143,19 @@ note = "`![[Name]]` embeds a table as a grid or an image; relative images lead t
 
 [[evidence]]
 id = "render-html-and-math"
-at = "lines:628-665"
+at = "lines:629-666"
 from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "Raw HTML that is not harmless is shown as text; mathematics marks the page as needing KaTeX; the HTML is produced and its files collected."
 
 [[evidence]]
 id = "safe-url"
-at = "lines:652-660"
+at = "lines:653-661"
 from = "spec.extensions.wiki#heading:## Rendering and Safety"
 note = "Allows relative URLs and the http, https, and mailto schemes."
 
 [[evidence]]
 id = "code-block"
-at = "lines:662-713"
+at = "lines:663-714"
 from = [
   "spec.extensions.wiki#heading:## Rendering and Safety",
   "spec.extensions.wiki#heading:## Names and Links",
@@ -164,7 +164,7 @@ note = "Fenced mermaid, dot or graphviz, and vega-lite blocks become diagrams dr
 
 [[evidence]]
 id = "tests"
-at = "lines:715-753"
+at = "lines:716-754"
 from = [
   "spec.extensions.wiki#heading:## Names and Links",
   "spec.extensions.wiki#heading:## Search and Grep",

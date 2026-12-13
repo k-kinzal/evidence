@@ -5,11 +5,11 @@ visibility = "public"
 
 [[evidence]]
 id = "test-line-boundaries"
-at = "lines:5-41"
+at = "lines:3-39"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:115-156",
-  "code.span-select.lib#lines:405-438",
+  "code.span-select.lib#lines:114-155",
+  "code.span-select.lib#lines:404-437",
   "code.span-select.lines#lines:1-49",
   "code.span-select.lines#lines:30-48",
   "code.span-select.lines#lines:51-53",
@@ -18,13 +18,13 @@ note = "Checks line boundaries with CRLF and without a final newline, ranges pas
 
 [[evidence]]
 id = "test-reanchor"
-at = "lines:43-75"
-from = ["spec.freshness#heading:## The State of a Claim", "code.span-select.lib#lines:558-599"]
+at = "lines:41-73"
+from = ["spec.freshness#heading:## The State of a Claim", "code.span-select.lib#lines:557-598"]
 note = "Checks that exact content is preferred, that whitespace-tolerant matching is a fallback, and that missing or repeated content gives no suggestion."
 
 [[evidence]]
 id = "test-json-whitespace"
-at = "lines:77-92"
+at = "lines:75-90"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.json#lines:16-41",
@@ -34,7 +34,7 @@ note = "Checks that a pointer resolves through whitespace, escapes, and exponent
 
 [[evidence]]
 id = "test-markers"
-at = "lines:94-113"
+at = "lines:92-111"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.marker#lines:1-13",
@@ -45,7 +45,7 @@ note = "Checks that marker names match whole words and that missing, empty, and 
 
 [[evidence]]
 id = "test-headings"
-at = "lines:115-142"
+at = "lines:113-140"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.markdown#lines:1-46",
@@ -56,7 +56,7 @@ note = "Checks matching by text including inline code, level prefixes, and surro
 
 [[evidence]]
 id = "test-json-member-names"
-at = "lines:144-179"
+at = "lines:142-177"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.json#lines:43-114",
@@ -66,7 +66,7 @@ note = "Checks that member names are decoded before comparison while the selecte
 
 [[evidence]]
 id = "test-json-errors"
-at = "lines:181-207"
+at = "lines:179-205"
 from = ["spec.interfaces#heading:## Selectors", "code.span-select.json#lines:43-228"]
 note = "Checks that a document that is not JSON fails with the reason at the offending token."
 

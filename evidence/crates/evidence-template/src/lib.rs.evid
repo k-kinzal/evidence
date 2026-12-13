@@ -44,7 +44,7 @@ note = "Reads a scalar field from the item and inserts it as text; a missing fie
 
 [[evidence]]
 id = "tests"
-at = "lines:185-236"
+at = "lines:185-235"
 from = "doc.reference.guides.evid-format#heading:## Templates ([each])"
 note = "Unit tests of item keys, text substitution with literal braces, whole placeholders, placeholder paths, and pointer checks."
 

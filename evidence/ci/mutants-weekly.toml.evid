@@ -1,0 +1,17 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "ci.mutants.weekly"
+subject = "../../.config/mutants-weekly.toml"
+visibility = "public"
+
+[evidence]
+id = "decisions"
+from = [
+  "ci.mutants.daily",
+  "agents#heading:## Architecture",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+]
+note = "Include related production code for status, measurement, registration, history, selectors and Extensions."
+
+[meta]
+title = ".config/mutants-weekly.toml"
+tags = ["ci"]

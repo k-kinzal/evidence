@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use super::*;
 
 #[test]
@@ -210,7 +208,7 @@ tags = [\"old\"]\n",
         merged.dependencies,
         BTreeSet::from(["first".into(), "second".into()])
     );
-    assert!(merged.conflicts.is_empty());
+    assert_eq!(merged.conflicts, Vec::<String>::new());
     assert!(merged.definition.starts_with("# Documented notes\n"));
     let definition = document::definition_in(&merged.definition).unwrap();
     assert_eq!(definition["meta"]["title"].as_str(), Some("New title"));
@@ -265,7 +263,7 @@ fn merging_a_new_method_discards_conflicting_observations_and_requests_a_run() {
     .unwrap();
     assert_eq!(merged.kind, RecordKind::Merge);
     assert!(merged.needs_run);
-    assert!(merged.conflicts.is_empty());
+    assert_eq!(merged.conflicts, Vec::<String>::new());
     assert_eq!(merged.adoption, AcceptedSubject::default());
     assert!(
         parents

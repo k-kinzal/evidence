@@ -85,7 +85,7 @@ at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-ledger.transport.mod",
-  "code.evidence-cli.main#lines:52-67",
+  "code.evidence-cli.main#lines:51-66",
 ]
 note = "The daemon prints nothing on success; a session error is sent to the client, which reports it prefixed with `peer:`."
 

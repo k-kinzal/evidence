@@ -5,21 +5,23 @@ visibility = "public"
 
 [[evidence]]
 id = "static-docs-and-self-trace-gate"
-at = "lines:17-65"
+at = "lines:20-87"
 from = [
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
-  "spec.extensions.assess#heading:## Usage Coverage",
+  "test.evidence.architecture",
+  "ci.self-trace",
 ]
-note = "PR static quality gate running formatting, clippy, deny, machete, schemas, rustdoc, fuzz compile check, fresh `.evid` status gate, and narrow-coverage check."
+note = "Check dependency and lint boundaries, restore the project, and report the static checks independently."
 
 [[evidence]]
 id = "lean-formal-verification-and-tests"
-at = "lines:68-132"
+at = "lines:89-169"
 from = [
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
   "formal.ledger.audit_axioms",
+  "test.evidence-schema.cli",
 ]
-note = "PR formal verification (`lake build` + kernel `AuditAxioms.lean`), fast + production-durability workspace tests, feature powersets, and experimental CLI checks."
+note = "Audit Lean proofs, check published schemas in the workspace tests, run production durability tests separately, check doctests and feature combinations, and exercise the experimental commands."
 
 [meta]
 title = ".github/workflows/pr.yml"

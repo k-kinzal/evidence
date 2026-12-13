@@ -17,7 +17,7 @@ note = "The workspace holds the regular commands and libraries; fuzz targets and
 
 [[evidence]]
 id = "dependencies"
-at = "lines:54-62"
+at = "lines:53-60"
 from = "spec.overview#heading:## Components"
 note = "Shared declarations for support crates, Core, extensions, and the client, following the workspace dependency direction."
 

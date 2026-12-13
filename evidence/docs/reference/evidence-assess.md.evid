@@ -39,11 +39,11 @@ from = [
   "agents#heading:### Verification of Evidence Correctness",
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence-assess.lib#lines:394-518",
-  "code.evidence.assessment#lines:15-194",
+  "code.evidence-assess.lib#lines:393-517",
+  "code.evidence.assessment#lines:81-234",
   "schema.asse",
   "code.evidence-assess.recording#lines:1-266",
-  "code.evidence-assess.coverage-config#lines:293-329",
+  "code.evidence-assess.coverage-config#lines:292-328",
 ]
 note = "Describe the observations, acceptance rules and writes for verification, including the location of each report and the snapshots retained for project records."
 
@@ -57,9 +57,9 @@ from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.coverage#lines:50-82",
-  "code.evidence-assess.lib#lines:520-575",
-  "code.evidence-assess.lib#lines:577-667",
-  "code.evidence.coverage#lines:179-246",
+  "code.evidence-assess.lib#lines:519-574",
+  "code.evidence-assess.lib#lines:576-666",
+  "code.evidence.coverage#lines:170-237",
 ]
 note = "Stateless measurements and decision checks never write reports. A decision evaluates claims with direct citations."
 
@@ -68,8 +68,9 @@ id = "description-providers"
 at = "heading:### Decision API Providers"
 from = [
   "spec.extensions.assess#heading:## Evaluators and Credentials",
-  "code.evidence-assess.adapter#lines:33-253",
-  "test.evidence-assess.unit.adapter#lines:17-148",
+  "code.evidence.assessment#lines:17-79",
+  "code.evidence-assess.adapter#lines:29-184",
+  "test.evidence-assess.unit.adapter#lines:15-146",
   "test.evidence-assess.cli#lines:144-293",
 ]
 note = "The provider table of default models, endpoints, and header-only credential environment variables matches the specification and adapter implementation."
@@ -82,7 +83,7 @@ from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## Evaluators and Credentials",
   "code.evidence-assess.main#lines:21-93",
-  "code.evidence-assess.lib#lines:205-269",
+  "code.evidence-assess.lib#lines:204-268",
 ]
 note = "Global options (`-C`, `--provider`, `--endpoint`, `--model`, `--api-key-env`, `--jobs`, `--timeout`, `--json`, `--allow-confidential`) and `verify` flags (`--record`, `--output`, `--no-coverage`, `--no-decision`, `--min`, `--narrow-min`, `--disallow-broad`, `--questions-per-request`)."
 
@@ -93,8 +94,8 @@ from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence-assess.coverage-config#lines:9-329",
-  "test.evidence-assess.records#lines:893-1003",
+  "code.evidence-assess.coverage-config#lines:9-328",
+  "test.evidence-assess.records#lines:895-1011",
 ]
 note = "`[extensions.assess.coverage]`, `[extensions.assess.decision]`, and per-subject `[meta.assess]` overrides."
 

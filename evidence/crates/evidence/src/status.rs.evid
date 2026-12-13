@@ -129,7 +129,7 @@ note = "Compare the method and elapsed interval with the run that produced the a
 
 [[evidence]]
 id = "production-reasons-inputs-and-protection"
-at = "lines:612-628"
+at = "lines:613-628"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.ledger#heading:## Confidentiality",

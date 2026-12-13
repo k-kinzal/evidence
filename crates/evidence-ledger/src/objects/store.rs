@@ -924,7 +924,7 @@ pub(crate) fn list_at(dir: &Path) -> Result<Vec<ObjectId>, Error> {
 }
 
 fn remove(path: &Path) -> Result<u64, Error> {
-    let size = fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+    let size = fs::metadata(path).map_or(0, |m| m.len());
     match fs::remove_file(path) {
         Ok(()) => Ok(size),
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(0),
@@ -1219,7 +1219,6 @@ fn make_symlink(_target: &str, dest: &Path) -> Result<(), Error> {
 
 #[cfg(test)]
 mod tests {
-    #![allow(clippy::unwrap_used)]
 
     use super::*;
 

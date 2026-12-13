@@ -1,5 +1,3 @@
-#![allow(clippy::unwrap_used)]
-
 use span_select::{SelectError, Selector};
 
 #[cfg(feature = "yaml")]

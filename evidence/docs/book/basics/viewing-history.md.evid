@@ -19,7 +19,7 @@ from = [
   "spec.ledger#heading:## Immutability",
   "code.evidence.distributed.record#lines:92-149",
   "code.evidence-ledger.record#lines:70-142",
-  "test.evidence.distributed.record#lines:16-70",
+  "test.evidence.distributed.record#lines:14-68",
 ]
 note = "History is held per evidence ID as a chain of records naming their parents by hash, so rewriting changes every later ID and changes are only added; the Git comparison follows the vision's per-identifier history."
 
@@ -33,10 +33,10 @@ from = [
   "code.evidence.distributed.inspect#lines:43-71",
   "code.evidence.distributed.inspect#lines:161-216",
   "code.evidence.distributed.inspect#lines:218-286",
-  "code.evidence.distributed.worktree#lines:2744-2774",
-  "code.evidence-cli.commands#lines:460-488",
+  "code.evidence.distributed.worktree#lines:2747-2777",
+  "code.evidence-cli.commands#lines:458-486",
   "code.evidence-cli.cli#lines:75-96",
-  "test.evidence-cli.distributed#lines:1534-1600",
+  "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "`log ID` prints each version newest first with its short ID, kind, self-reported time, author, changed parts, and parents; the seven record kinds, `--branch`, and `--all` are those of the record model and the `log` command."
 
@@ -46,10 +46,10 @@ at = "heading:### Full Identifiers"
 from = [
   "spec.ledger#heading:## Records",
   "spec.interfaces#heading:### Output",
-  "code.evidence.distributed.worktree#lines:2721-2742",
+  "code.evidence.distributed.worktree#lines:2724-2745",
   "code.evidence.distributed.record#lines:92-149",
-  "code.evidence-cli.commands#lines:460-488",
-  "test.evidence.distributed.worktree#lines:146-196",
+  "code.evidence-cli.commands#lines:458-486",
+  "test.evidence.distributed.worktree#lines:144-194",
 ]
 note = "A version is named by an unambiguous prefix of its identity, and `log --json` shows the full record with its definition text, dependencies, and parents."
 
@@ -70,10 +70,10 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.distributed.inspect#lines:218-286",
   "code.evidence.distributed.inspect#lines:503-533",
-  "code.evidence-cli.commands#lines:490-531",
+  "code.evidence-cli.commands#lines:488-529",
   "code.evidence-cli.cli#lines:75-96",
-  "test.evidence-cli.distributed#lines:1388-1449",
-  "test.evidence-cli.distributed#lines:1534-1600",
+  "test.evidence-cli.distributed#lines:1382-1443",
+  "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "`diff` prints changed definition values, the subject diff, claims whose selection changed, and changed pins, and `--definition`, `--subject`, and `--stat` restrict it as `show_diff` does."
 

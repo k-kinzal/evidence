@@ -144,7 +144,7 @@ pub struct UpdateReport {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub skipped: Vec<Skipped>,
     /// Records received from configured peers.
-    #[serde(skip_serializing_if = "is_zero")]
+    #[serde(skip_serializing_if = "IS_ZERO")]
     pub fetched: usize,
     /// Incoming changes and distributed worktree problems.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -157,10 +157,7 @@ pub struct UpdateReport {
     pub diagnostics: Vec<Diagnostic>,
 }
 
-#[allow(clippy::trivially_copy_pass_by_ref)] // serde passes a reference.
-fn is_zero(value: &usize) -> bool {
-    *value == 0
-}
+const IS_ZERO: fn(&usize) -> bool = |value| *value == 0;
 
 impl UpdateReport {
     /// Whether a run, restoration, or distributed adoption failed.
@@ -328,12 +325,10 @@ pub(crate) fn execute_plan(
             let plan = Plan {
                 selected: &selected,
                 changed_definitions: &changed_definitions,
-                explicit,
+                options: opts,
                 changed: &changed,
             };
-            let reasons = decide(
-                &ws, &node, knowledge, entry, cmd_name, cmd, &plan, opts, now,
-            );
+            let reasons = decide(&ws, &node, knowledge, entry, cmd, &plan, now);
             if reasons.is_empty() {
                 tracing::debug!(id = %knowledge.id, command = %cmd_name, "up to date");
             } else {
@@ -378,7 +373,7 @@ pub(crate) fn execute_plan(
         let mut rules_changed = false;
         let results = run_level(layout, &ws, &planned, jobs, now);
         for (node, reasons, result, started) in results {
-            let run = adopt(work, layout, &ws, &node, reasons, result, started, now);
+            let run = adopt(work, &ws, &node, reasons, result, started, now);
             ran.insert(node.clone());
             if run.status == Some(RunStatus::Changed) {
                 changed.insert(node.clone());
@@ -516,24 +511,24 @@ fn affected(ws: &Workspace, changed: &HashSet<String>, ran: &HashSet<String>) ->
 struct Plan<'a> {
     changed_definitions: &'a HashSet<String>,
     selected: &'a HashSet<String>,
-    explicit: bool,
+    options: &'a UpdateOptions,
     changed: &'a HashSet<Node>,
 }
 
-#[allow(clippy::too_many_arguments)]
 fn decide(
     ws: &Workspace,
     node: &Node,
     knowledge: &Knowledge,
     entry: &EvidenceEntry,
-    cmd_name: &str,
     cmd: &Command,
     plan: &Plan<'_>,
-    opts: &UpdateOptions,
     now: Timestamp,
 ) -> Vec<RunReason> {
-    let named = plan.explicit && plan.selected.contains(&knowledge.id);
-    let member_of_selection = plan.explicit
+    let cmd_name = &node.command;
+    let opts = plan.options;
+    let explicit = !opts.targets.is_empty();
+    let named = explicit && plan.selected.contains(&knowledge.id);
+    let member_of_selection = explicit
         && !opts.isolated
         && knowledge
             .derivation()
@@ -549,12 +544,12 @@ fn decide(
             )
         })
         .collect();
-    if !plan.explicit
+    if !explicit
         || named
         || member_of_selection
         || !opts.isolated && plan.changed_definitions.contains(&knowledge.id)
     {
-        if opts.force && (!plan.explicit || named) {
+        if opts.force && (!explicit || named) {
             return vec![RunReason::new("forced", "forced")];
         }
         if named {
@@ -741,7 +736,6 @@ fn file_name(knowledge: &Knowledge) -> std::ffi::OsString {
 
 /// Runs one command in `tmp` and checks its output. Nothing outside `tmp` and the object
 /// store is changed.
-#[allow(clippy::too_many_lines)]
 fn stage(
     layout: &Layout,
     ws: &Workspace,
@@ -1039,10 +1033,8 @@ fn check_output_tree(path: &Path) -> Result<(), String> {
 }
 
 /// Adopts a staged run, or records a failed attempt, and reports it.
-#[allow(clippy::too_many_arguments)]
 fn adopt(
     work: &mut crate::history::Worktree,
-    layout: &Layout,
     ws: &Workspace,
     node: &Node,
     reasons: Vec<RunReason>,
@@ -1075,8 +1067,7 @@ fn adopt(
             report.run = Some(staged.run.clone());
             report.inputs = inputs_used(&staged.inputs);
             let tmp = staged.tmp.clone();
-            let adopted =
-                adopt_staged(work, layout, ws, knowledge, node, &staged, now, &mut report);
+            let adopted = adopt_staged(work, ws, knowledge, &staged, now, &mut report);
             let _ = std::fs::remove_dir_all(&tmp);
             adopted
         }
@@ -1093,16 +1084,13 @@ fn adopt(
             report.status = Some(RunStatus::Failed);
             report.content = None;
             report.message = Some(message.clone());
-            if let Err(e) = record_failure(
-                layout,
-                ws,
-                knowledge,
-                node,
-                basis,
-                report.run.as_deref(),
-                &message,
-                now,
-            ) {
+            let attempt = FailedAttempt {
+                basis: Some(basis),
+                at: now,
+                run: report.run.clone(),
+                message,
+            };
+            if let Err(e) = record_failure(work.layout, ws, knowledge, &node.command, attempt) {
                 tracing::warn!(id = %knowledge.id, error = %e, "recording a failed attempt");
             }
         }
@@ -1123,17 +1111,15 @@ fn inputs_used(inputs: &BTreeMap<String, InputVersion>) -> Vec<InputUsed> {
         .collect()
 }
 
-#[allow(clippy::too_many_arguments)]
 fn adopt_staged(
     work: &mut crate::history::Worktree,
-    layout: &Layout,
     ws: &Workspace,
     knowledge: &Knowledge,
-    node: &Node,
     staged: &Staged,
     now: Timestamp,
     report: &mut RunReport,
 ) -> Result<RunStatus, String> {
+    let layout = work.layout;
     let text = staged.plan.validate(knowledge)?;
     let (entry, cmd_name, Some(cmd)) = knowledge
         .definition
@@ -1142,7 +1128,7 @@ fn adopt_staged(
     else {
         return Err("the command disappeared during the run".into());
     };
-    if cmd_name != node.command {
+    if cmd_name != report.command {
         return Err("the command changed during the run".into());
     }
     let mut lock = AdoptedSubjects::for_id(layout, &knowledge.id).map_err(|e| e.to_string())?;
@@ -1310,16 +1296,8 @@ fn adopt_staged(
         .map_err(|e| e.to_string())?
         .map(crate::adoption::SharedContent::Confidential)
     };
-    lock.stage_state(
-        layout,
-        &mut tx,
-        &knowledge.id,
-        &text,
-        &state,
-        shared,
-        executable,
-    )
-    .map_err(|e| format!("{}: {e}", knowledge.evid_rel))?;
+    lock.stage_state(layout, &mut tx, knowledge, &state, shared, executable)
+        .map_err(|e| format!("{}: {e}", knowledge.evid_rel))?;
     let status = if changed {
         RunStatus::Changed
     } else {
@@ -1329,9 +1307,10 @@ fn adopt_staged(
         .stage_subject(
             knowledge,
             &text,
-            state.content.as_ref().map(|c| c.snapshot),
-            Some(published_subject.0),
-            lock.entry(&knowledge.id),
+            crate::history::SubjectRevision {
+                content: published_subject.0,
+                adoption: lock.entry(&knowledge.id),
+            },
             crate::history::RecordKind::Run,
             now,
             &mut tx,
@@ -1343,16 +1322,12 @@ fn adopt_staged(
 }
 
 /// Records a failed attempt. Adopted content, run records, and pins stay as they were.
-#[allow(clippy::too_many_arguments)]
 fn record_failure(
     layout: &Layout,
     ws: &Workspace,
     knowledge: &Knowledge,
-    node: &Node,
-    basis: ObjectId,
-    run: Option<&str>,
-    message: &str,
-    now: Timestamp,
+    command: &str,
+    attempt: FailedAttempt,
 ) -> Result<()> {
     let text = knowledge.definition_text()?;
     if ws.definition_revisions(knowledge).any(|(path, id)| {
@@ -1369,18 +1344,10 @@ fn record_failure(
         .state(layout, &knowledge.id)
         .and_then(crate::protection::writable)
         .map_err(Error::Invalid)?;
-    state.failures.insert(
-        node.command.clone(),
-        FailedAttempt {
-            basis: Some(basis),
-            at: now,
-            run: run.map(str::to_owned),
-            message: message.to_owned(),
-        },
-    );
+    state.failures.insert(command.to_owned(), attempt);
     let shared = lock.shared(&knowledge.id);
     let mut tx = layout.journal().begin("failed-run")?;
-    lock.stage_state(layout, &mut tx, &knowledge.id, &text, &state, shared, None)?;
+    lock.stage_state(layout, &mut tx, knowledge, &state, shared, None)?;
     Ok(tx.commit()?)
 }
 

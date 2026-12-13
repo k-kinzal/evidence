@@ -1,0 +1,17 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "ci.mutants.daily"
+subject = "../../.config/mutants-daily.toml"
+visibility = "public"
+
+[evidence]
+id = "decisions"
+from = [
+  "code.evidence.format.state#lines:149-169",
+  "code.evidence.assessment#lines:115-234",
+  "spec.extensions.assess#heading:## External Re-examination",
+]
+note = "Focus mutation tests on adopted runs, cited versions and report destinations."
+
+[meta]
+title = ".config/mutants-daily.toml"
+tags = ["ci"]
