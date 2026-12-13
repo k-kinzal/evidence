@@ -1,0 +1,63 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core.boundary"
+subject = "../../../../formal/core/EvidenceCore/Boundary.lean"
+visibility = "public"
+
+[[evidence]]
+id = "scope"
+at = "lines:1-15"
+from = "spec.core-verification#heading:## What the proofs assume"
+
+[[evidence]]
+id = "dependencies"
+at = "marker:dependencies"
+from = [
+  "spec.model#heading:## Confidentiality",
+  "formal.ledger.confidentiality#lines:47-82",
+  "formal.ledger.confidentiality#lines:135-147",
+  "spec.core-verification#lines:29",
+]
+
+[[evidence]]
+id = "templates"
+at = "marker:templates"
+from = [
+  "spec.model#lines:104-138",
+  "spec.updating#heading:## Conditions for Adoption",
+  "spec.model#heading:## Confidentiality",
+  "spec.core-verification#lines:30",
+]
+
+[[evidence]]
+id = "reports"
+at = "marker:reports"
+from = [
+  "spec.extensions#heading:### Derived Records",
+  "spec.verification#heading:## What an Examination Never Changes",
+  "formal.core.production#marker:transitions",
+  "formal.core.boundary#marker:dependencies",
+  "spec.core-verification#lines:28",
+]
+
+[[evidence]]
+id = "journal"
+at = "marker:journal"
+from = [
+  "spec.updating#heading:## Adopting Atomically",
+  "formal.ledger.journal#lines:253-308",
+  "formal.ledger.journal#lines:371-404",
+  "spec.core-verification#lines:22",
+]
+
+[[evidence]]
+id = "ancestry"
+at = "marker:ancestry"
+from = [
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "formal.ledger.dag#lines:19-61",
+  "spec.core-verification#lines:18",
+]
+
+[meta]
+title = "formal/core/EvidenceCore/Boundary.lean"
+tags = ["formal"]

@@ -9,7 +9,7 @@ at = "lines:1-6"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Commands",
-  "code.evidence-cli.commands#lines:374-423",
+  "code.evidence-cli.commands#lines:382-431",
 ]
 note = "Top-anchored: `status` answers what is no longer current and why, as the state of knowledge defines and the `status` command reports."
 
@@ -21,7 +21,7 @@ from = [
   "spec.freshness#heading:## The State of Knowledge",
   "code.evidence.status#lines:1-23",
   "code.evidence.status#lines:378-413",
-  "code.evidence-cli.commands#lines:415-422",
+  "code.evidence-cli.commands#lines:423-430",
   "test.evidence-cli.cli#lines:286-300",
 ]
 note = "Status writes nothing and compares the files and evidence files with the records, folding production and claim states into the knowledge and printing `Everything is up to date.` when nothing needs attention; the read-only test shows it writes nothing."
@@ -33,9 +33,9 @@ from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Output",
   "code.evidence.status#lines:25-69",
-  "code.evidence.status#lines:543-610",
-  "code.evidence.status#lines:576-610",
-  "code.evidence-cli.commands#lines:386-411",
+  "code.evidence.status#lines:549-616",
+  "code.evidence.status#lines:582-616",
+  "code.evidence-cli.commands#lines:394-419",
   "code.evidence-cli.output#lines:61-70",
   "test.evidence-cli.cli#lines:551-599",
   "test.evidence.project#lines:1381-1396",
@@ -63,10 +63,10 @@ at = "heading:## Sharing Problems"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:415-422",
-  "code.evidence.distributed.worktree#lines:1784-1824",
-  "code.evidence.distributed.worktree#lines:1880-1924",
-  "code.evidence.distributed.worktree#lines:1897-1910",
+  "code.evidence-cli.commands#lines:423-430",
+  "code.evidence.distributed.worktree#lines:1865-1905",
+  "code.evidence.distributed.worktree#lines:1961-2005",
+  "code.evidence.distributed.worktree#lines:1978-1991",
   "test.evidence.distributed.worktree#lines:196-240",
   "test.evidence-cli.distributed#lines:308-377",
 ]
@@ -80,7 +80,7 @@ from = [
   "spec.verification#heading:## What Currency Leaves Open",
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.status#lines:105-139",
-  "code.evidence.status#lines:639-697",
+  "code.evidence.status#lines:645-702",
   "code.evidence.distributed.inspect#lines:73-143",
   "test.evidence.acceptance#lines:351-458",
 ]
@@ -92,13 +92,13 @@ at = "heading:## Status in Scripts"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:374-423",
+  "code.evidence-cli.commands#lines:382-431",
   "code.evidence.status#lines:71-103",
   "code.evidence.status#lines:178-225",
   "code.evidence.status#lines:242-281",
   "code.evidence-cli.output#lines:73-81",
-  "code.evidence-cli.commands#lines:226-276",
-  "code.evidence-cli.commands#lines:293-367",
+  "code.evidence-cli.commands#lines:234-284",
+  "code.evidence-cli.commands#lines:301-375",
   "test.evidence-cli.cli#lines:658-683",
 ]
 note = "`status` exits 0 whatever it finds and emits one JSON envelope with knowledge, diagnostics, distributed issues, and pending adoptions, each reason with a stable code; `update` exits 1 when a run fails or a pin is refused."

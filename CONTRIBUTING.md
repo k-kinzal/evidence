@@ -34,6 +34,36 @@ Fix lint findings at their source. Evaluate a recurring false positive against t
 workspace's lint policy in `Cargo.toml` and Clippy's settings in `clippy.toml`.
 Local `allow` and `expect` attributes fail the structural check.
 
+## Checking Core decisions
+
+Build the CLI from this checkout with `cargo build --locked -p evidence-cli` and
+use `./target/debug/evidence` for the commands below. Before exchanging new records,
+upgrade participants that read them. Earlier builds reject the new `execution` and
+`file_name` fields. The updated reader preserves existing record IDs in both public
+encodings. It can [reproduce an older run](spec/reproduction.md#selecting-the-execution-to-reproduce)
+when the historical observation identifies its method. Rust callers constructing
+`RunRecord` or `InputVersion` directly must supply the new optional fields.
+
+Start with the [required comparisons](spec/core-verification.md#required-comparisons).
+Install elan, Python 3.11 or newer and `jq` alongside the Rust tools. Run the following
+at the repository root with a new output directory for each measurement.
+
+```sh
+python3 formal/core/check.py target/core-pr
+python3 formal/core/check.py target/core-long --nightly --seed 59165
+```
+
+The first command runs the proofs, axiom audit, case generation, public API comparisons
+and a restore and reproduction in a disposable checkout. The second runs longer histories.
+The report directory contains `report.json`, raw command logs and observations by test.
+To replay a CI failure, use the mode and seed from that report.
+
+When changing a rule, review its premises, both sides of the comparison and the citations
+in `evidence/`. Rebuild `evidence`, then run `evidence update --offline --isolated knowledge.core-cases`
+if the generator changed. Follow the [pin review procedure](spec/README.md#how-this-specification-is-traced)
+for the affected claims. The check reads the [test matrix](spec/core-verification.md)
+from the specification and rejects missing cases or observations.
+
 ## What to review
 
 - For a Core or Ledger change, identify the general property or the bug in an existing

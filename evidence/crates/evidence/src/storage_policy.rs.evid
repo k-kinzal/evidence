@@ -18,13 +18,20 @@ note = "Collects the dependencies of a new version; the first one that is encryp
 [[evidence]]
 id = "decide-storage"
 at = "lines:29-63"
-from = ["spec.ledger#heading:## Confidentiality", "spec.model#heading:## Confidentiality"]
+from = [
+  "spec.ledger#heading:## Confidentiality",
+  "spec.model#heading:## Confidentiality",
+  "formal.core.boundary#marker:dependencies",
+]
 note = "With project encryption off, plaintext, refused with the reason when the definition requests encryption or a dependency is encrypted or unknown; with it on, `visibility = \"public\"` gives plaintext only when every dependency is known plaintext, else refused with the reason, and anything else is encrypted."
 
 [[evidence]]
 id = "subject-dependencies"
 at = "lines:66-85"
-from = "spec.ledger#heading:## Confidentiality"
+from = [
+  "spec.ledger#heading:## Confidentiality",
+  "formal.core.boundary#marker:dependencies",
+]
 note = "The versions a new version rests on: the template input its definition was rendered from and what its entries written by hand cite, apart from the present version of the knowledge itself."
 
 [[evidence]]

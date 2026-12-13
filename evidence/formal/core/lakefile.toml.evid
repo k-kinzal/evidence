@@ -1,0 +1,16 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "manifest.formal.core"
+subject = "../../../formal/core/lakefile.toml"
+visibility = "public"
+
+[[evidence]]
+id = "library"
+from = [
+  "manifest.formal.ledger",
+  "spec.core-verification#heading:## What the proofs assume",
+  "config.formal.core.toolchain",
+]
+
+[meta]
+title = "formal/core/lakefile.toml"
+tags = ["formal"]

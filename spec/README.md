@@ -52,6 +52,11 @@ the updated per-ID adoption references, immutable records and newly shared chunk
 were reviewed. Citation evaluations have their own records and coverage can be inspected
 with `evidence assess coverage --used spec/ --from evidence/crates`.
 
+Before sharing, check a fresh copy without local keys. A pin can still match a
+passage from an older snapshot that is no longer published. All pins in one record
+must be shareable together to be readable without a key. If needed, review the
+unchanged passages against the current public snapshots and pin them together.
+
 ### Generated evidence
 
 The [standalone architecture diagram](../evidence/knowledge/architecture.mmd) is generated
@@ -60,3 +65,9 @@ records the extraction command and declares the `## Architecture` section of `ag
 its input. `evidence update --offline knowledge.architecture` runs that command against the
 captured input and records the result. A change outside the selected section leaves the
 production current during an untargeted update.
+
+The [Core decision rules](core-verification.md) link each required comparison to the
+corresponding Lean theorems, Rust implementation and public API test through their
+`.evid` claims. [The case table](../crates/evidence/tests/data/core-cases.tsv) is
+generated from the executable definitions. A fresh measurement checks the adopted
+table, the complete set of cases and the observed results independently of pinning.

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use evidence_ledger::objects::{
     EntryKind, Error, ObjectId, ObjectKind, Storage, Store, Tree, TreeEntry, hash_path,
-    hash_path_filtered,
+    hash_path_filtered, hash_path_ref,
 };
 use proptest::prelude::*;
 
@@ -581,6 +581,7 @@ fn a_blob_with_tree_bytes_does_not_shadow_the_tree_or_its_children() {
         .put_bytes(&store.read_tree(&root.digest).unwrap().encode())
         .unwrap();
     assert_eq!(root.digest, blob);
+    assert_eq!(hash_path_ref(&source, &include_all).unwrap(), root);
     store.prune([root.digest]).unwrap();
     let target = dir.path().join("restored");
     store.materialize_ref(root, &target).unwrap();
@@ -595,6 +596,9 @@ fn a_blob_with_tree_bytes_does_not_shadow_the_tree_or_its_children() {
             &file,
         )
         .unwrap();
+    let file_address = hash_path_ref(&file, &include_all).unwrap();
+    assert_eq!(file_address.digest, root.digest);
+    assert_ne!(file_address, root);
     assert_eq!(
         fs::read(file).unwrap(),
         store.read_tree(&root.digest).unwrap().encode()

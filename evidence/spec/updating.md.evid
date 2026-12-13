@@ -114,6 +114,15 @@ from = [
   "agents#heading:### Knowledge Relationships Through Evidence",
 ]
 
+[[evidence]]
+id = "execution-observations"
+at = "heading:## Definition revisions and execution observations"
+from = [
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "agents#heading:#### History",
+  "agents#heading:#### Atomicity",
+]
+
 [meta]
 title = "Updating"
 tags = ["spec"]

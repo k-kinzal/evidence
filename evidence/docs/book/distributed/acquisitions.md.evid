@@ -28,7 +28,7 @@ id = "each-peer-runs-its-own"
 at = "heading:## Each Peer Runs Its Own Acquisitions"
 from = [
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
-  "code.evidence.update#lines:737-1016",
+  "code.evidence.update#lines:754-1029",
 ]
 note = "Without `reproduce.run`, a received acquisition arrives without content and the recipient's update runs the acquisition itself, possibly getting other data, as the capture of acquisition records and the reproduction spec's local-only versions describe."
 
@@ -38,9 +38,9 @@ at = "heading:## Reconstructing a Published Version"
 from = [
   "spec.reproduction#heading:## Reconstruction",
   "spec.interfaces#heading:### Productions",
-  "code.evidence.format.evid#lines:823-831",
+  "code.evidence.format.evid#lines:838-846",
   "code.evidence.exec#lines:246-272",
-  "code.evidence.update#lines:737-1016",
+  "code.evidence.update#lines:754-1029",
   "test.evidence-cli.distributed#lines:1788-1969",
   "code.evidence.exec#lines:559-593",
 ]
@@ -52,9 +52,9 @@ at = "heading:## Acquisitions Peers Cannot Rebuild"
 from = [
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence.distributed.worktree#lines:1784-1824",
-  "code.evidence.distributed.worktree#lines:1880-1924",
-  "code.evidence.distributed.worktree#lines:2080-2140",
+  "code.evidence.distributed.worktree#lines:1865-1905",
+  "code.evidence.distributed.worktree#lines:1961-2005",
+  "code.evidence.distributed.worktree#lines:2161-2221",
 ]
 note = "An acquisition without `reproduce.run` is local-only with that reason, reported by status and push, while its record still travels, as the local-only reason and push implement."
 
@@ -65,7 +65,7 @@ from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.reproduction#heading:## Replay",
   "code.evidence.storage_policy#lines:29-63",
-  "code.evidence.replay#lines:316-381",
+  "code.evidence.replay#lines:322-387",
   "test.evidence-cli.distributed#lines:1788-1969",
 ]
 note = "An acquisition rests on no dependency and is encrypted by default, its derived knowledge too, and peers open derived knowledge by replay once they hold the exact acquired bytes, as the storage policy and replay define."

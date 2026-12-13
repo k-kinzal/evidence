@@ -150,10 +150,11 @@ contents of directory subjects.
 ## Versions and Identity
 
 Every state of a subject that has been recorded is a **version**, and its content is a
-**snapshot**. A snapshot is identified by its content alone. The ID of a file is computed from
-its bytes, and the ID of a directory from the names, kinds, and IDs of its entries. The same
-content therefore has the same ID wherever it is computed, different content has a different ID,
-and the ID does not depend on how or where the content is stored.
+**snapshot**. A snapshot's identity is its kind (file or directory) and its content digest.
+The digest of a file is computed from its bytes, and the digest of a directory from the names,
+kinds, and IDs of its entries. A file containing the encoding of a directory has the same
+digest as that directory. Their kinds distinguish them. Neither component of this identity
+depends on how or where the content is stored.
 
 Because identity is derived from content, naming a version names exactly one content. A version
 can be compared with another by its ID, and content received from anywhere can be checked
@@ -244,8 +245,9 @@ citations support it.
 
 A reference normally follows the knowledge it names: it means whatever the present version of
 that knowledge is. A reference can instead be **fixed** to a revision, a snapshot named by its
-ID (`@sha256:...` or `revision`), and then it means that content permanently. A fixed reference
-is how a claim cites what a source said at a particular time.
+ID (`@sha256:...` or `revision`), and then it means that content permanently. Resolving a
+digest alone requires a unique kind in the applicable store. If both kinds are available,
+resolution fails. The current target cannot disambiguate the historical version.
 
 ```toml
 # summary.md.evid

@@ -22,7 +22,7 @@ from = [
   "spec.interfaces#heading:### One Subject per File",
   "code.evidence.workspace#lines:32-62",
   "code.evidence.workspace#lines:222-337",
-  "code.evidence.workspace#lines:1387-1394",
+  "code.evidence.workspace#lines:1386-1393",
   "code.evidence.format.evid#lines:21-61",
 ]
 note = "A subject paired with an evidence file named after it with `.evid`, identified by an evidence ID, with recorded state kept in `.evidence/` rather than in the subject; the model, the interface, and knowledge discovery define this."
@@ -59,10 +59,10 @@ from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.update#lines:510-588",
-  "code.evidence.workspace#lines:1250-1290",
-  "code.evidence.status#lines:861-936",
-  "code.evidence.pin#lines:418-471",
+  "code.evidence.update#lines:510-604",
+  "code.evidence.workspace#lines:1249-1289",
+  "code.evidence.status#lines:860-945",
+  "code.evidence.pin#lines:411-463",
   "test.evidence-cli.cli#lines:551-599",
 ]
 note = "`update` reruns affected productions in dependency order and skips unchanged ones, while written knowledge becomes stale per claim until it is pinned with `update --pin`."
@@ -116,9 +116,9 @@ from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.interfaces#heading:### Commands",
   "code.evidence.status#lines:25-69",
-  "code.evidence.status#lines:543-610",
-  "code.evidence.status#lines:576-610",
-  "code.evidence-cli.commands#lines:374-423",
+  "code.evidence.status#lines:549-616",
+  "code.evidence.status#lines:582-616",
+  "code.evidence-cli.commands#lines:382-431",
   "test.evidence-cli.cli#lines:551-599",
 ]
 note = "The knowledge states and their meanings, `status` listing all knowledge not `ok`, and the edit-status-update-pin loop."

@@ -1,0 +1,217 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "spec.core-verification"
+subject = "../../spec/core-verification.md"
+visibility = "public"
+
+[[evidence]]
+id = "limits"
+at = "lines:1-7"
+from = [
+  "agents#heading:### Verification of Evidence Correctness",
+  "agents#heading:## Architecture",
+  "spec.verification#heading:## What Core Provides",
+]
+
+[[evidence]]
+id = "required"
+at = "lines:9-17"
+from = [
+  "agents#heading:### Verification of Evidence Correctness",
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+]
+
+[[evidence]]
+id = "history"
+at = "lines:18"
+from = [
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.updating#heading:## When a Run Fails",
+  "spec.ledger#heading:## History",
+]
+
+[[evidence]]
+id = "identity"
+at = "lines:19"
+from = [
+  "spec.model#heading:## Versions and Identity",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+]
+
+[[evidence]]
+id = "citation"
+at = "lines:20"
+from = [
+  "spec.model#heading:## Claims and Citations",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.freshness#heading:## The State of a Claim",
+]
+
+[[evidence]]
+id = "judgment"
+at = "lines:21"
+from = [
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.freshness#heading:## The State of Knowledge",
+]
+
+[[evidence]]
+id = "candidate"
+at = "lines:22"
+from = [
+  "spec.updating#heading:## Conditions for Adoption",
+  "spec.interfaces#heading:#### Subject Schema Validation",
+  "spec.updating#heading:## Adopting Atomically",
+  "spec.updating#heading:## When a Run Fails",
+]
+
+[[evidence]]
+id = "context"
+at = "lines:23"
+from = [
+  "spec.freshness#heading:## The Present Version",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## What a Run Sees",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+]
+
+[[evidence]]
+id = "propagation"
+at = "lines:24"
+from = [
+  "spec.freshness#heading:## Sameness of Content",
+  "spec.updating#heading:## Propagation",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+]
+
+[[evidence]]
+id = "planning"
+at = "lines:25"
+from = [
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.updating#heading:## Order and Parallelism",
+  "spec.interfaces#heading:## Validation",
+]
+
+[[evidence]]
+id = "batch"
+at = "lines:26"
+from = [
+  "spec.updating#heading:## Updating and Pinning",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.updating#heading:## Adopting Atomically",
+]
+
+[[evidence]]
+id = "schedule"
+at = "lines:27"
+from = [
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## When a Run Fails",
+  "spec.updating#heading:## Choosing What Runs",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+]
+
+[[evidence]]
+id = "report"
+at = "lines:28"
+from = [
+  "spec.verification#heading:## What an Examination Never Changes",
+  "spec.extensions#heading:### Derived Records",
+]
+
+[[evidence]]
+id = "policy"
+at = "lines:29"
+from = [
+  "spec.model#heading:## Confidentiality",
+  "spec.reproduction#heading:## How a Recipient Obtains Content",
+]
+
+[[evidence]]
+id = "template"
+at = "lines:30"
+from = [
+  "spec.model#lines:104-138",
+  "spec.interfaces#heading:## Validation",
+  "spec.updating#heading:## Conditions for Adoption",
+]
+
+[[evidence]]
+id = "slots"
+at = "lines:31"
+from = [
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.model#heading:## Claims and Citations",
+]
+
+[[evidence]]
+id = "writer"
+at = "lines:32"
+from = [
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+]
+
+[[evidence]]
+id = "observation"
+at = "lines:33"
+from = [
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "spec.updating#heading:## Propagation",
+]
+
+[[evidence]]
+id = "readoption"
+at = "lines:34"
+from = [
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+]
+
+[[evidence]]
+id = "distinction"
+at = "lines:36-40"
+from = [
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
+]
+
+[[evidence]]
+id = "sequences"
+at = "lines:42-46"
+from = [
+  "agents#heading:### Verification of Evidence Correctness",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+]
+
+[[evidence]]
+id = "assumptions"
+at = "heading:## What the proofs assume"
+from = [
+  "agents#heading:## Architecture",
+  "agents#heading:### Verification of Evidence Correctness",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+]
+
+[[evidence]]
+id = "measurements"
+at = "heading:## Evidence for a comparison"
+from = [
+  "agents#heading:### Verification of Evidence Correctness",
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "spec.verification#heading:## What an Examination Never Changes",
+]
+
+[meta]
+title = "spec/core-verification.md"
+tags = ["spec"]

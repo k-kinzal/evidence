@@ -21,13 +21,13 @@ note = "The accepted subject records shareable content and pins. The local index
 
 [[evidence]]
 id = "entry-and-replace"
-at = "lines:207-219"
+at = "lines:218-230"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "The in-memory view can replace or remove a single accepted subject by ID."
 
 [[evidence]]
 id = "load"
-at = "lines:221-316"
+at = "lines:232-327"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.reproduction#heading:## What a Record Offers",
@@ -36,7 +36,7 @@ note = "The active branch heads identify the immutable records from which the wo
 
 [[evidence]]
 id = "state"
-at = "lines:318-372"
+at = "lines:329-383"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
@@ -46,7 +46,7 @@ note = "Reads the private state of a piece of knowledge, falling back to the sha
 
 [[evidence]]
 id = "pending-and-shared"
-at = "lines:374-383"
+at = "lines:385-394"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.updating#heading:## The Boundary with Reproduction",
@@ -55,41 +55,45 @@ note = "The accepted subject identifies a pending restoration and its shared rep
 
 [[evidence]]
 id = "stage-state"
-at = "lines:385-492"
+at = "lines:396-515"
 from = [
   "spec.ledger#heading:## Atomicity",
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Sharing Through Git and Peers",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "formal.core.reproduction#marker:association",
+  "formal.core.boundary#marker:dependencies",
 ]
 note = "Stages the state and accepted head of a piece of knowledge together. Shares plain pins when the subject and citations match published plaintext snapshots and everything its queries selected has a public definition."
 
 [[evidence]]
 id = "stage-restored-and-lock"
-at = "lines:494-503"
+at = "lines:517-526"
 from = ["spec.ledger#heading:## Atomicity", "spec.ledger#heading:## Sharing Through Git and Peers"]
 note = "Restoration stages private worktree state against the selected record."
 
 [[evidence]]
 id = "stage-remove"
-at = "lines:505-514"
+at = "lines:528-537"
 from = ["spec.ledger#heading:## Atomicity", "spec.ledger#heading:## Sharing Through Git and Peers"]
 note = "Removes the lock entry of a piece of knowledge and stages the deletion of its private state within the removing transaction."
 
 [[evidence]]
 id = "collection-support"
-at = "lines:153-173"
+at = "lines:164-184"
 from = "spec.ledger#heading:## The Object Store"
 note = "Lists the shared objects that collection retains for an accepted subject: its public or confidential snapshot and its sealed pins."
 
 [[evidence]]
 id = "render"
-at = "lines:236-316"
+at = "lines:247-327"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "The worktree builds its in-memory adoption map from selected Ledger heads."
 
 [[evidence]]
 id = "entry-pending-and-locked-pins"
-at = "lines:517-546"
+at = "lines:540-569"
 from = [
   "spec.updating#heading:## The Boundary with Reproduction",
   "spec.ledger#heading:## Confidentiality",
@@ -98,13 +102,13 @@ note = "An entry with a shared snapshot is an accepted version waiting to be ope
 
 [[evidence]]
 id = "lock-path-and-identity"
-at = "lines:548-550"
+at = "lines:571-573"
 from = "spec.ledger#heading:## Sharing Through Git and Peers"
 note = "Shared heads live under the Ledger root."
 
 [[evidence]]
 id = "stage-private-state"
-at = "lines:552-581"
+at = "lines:575-609"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
@@ -113,7 +117,7 @@ note = "Binds private state to the evidence ID and its lock entry and stages it,
 
 [[evidence]]
 id = "read-private-state"
-at = "lines:583-603"
+at = "lines:611-637"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Confidentiality",
@@ -122,24 +126,46 @@ note = "The worktree reads state by evidence ID from its local index and opens c
 
 [[evidence]]
 id = "publish-pins"
-at = "lines:605-660"
+at = "lines:686-746"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.reproduction#heading:## What a Record Offers",
+  "spec.model#heading:## Versions and Identity",
+  "formal.core.identity#marker:snapshots",
+  "formal.core.boundary#marker:dependencies",
 ]
 note = "Publishes pins in plaintext only when the subject and every cited version are published in plaintext and every selected piece of knowledge has a public definition, dropping self-reported fields; otherwise seals them with the project key."
 
 [[evidence]]
 id = "json-error"
-at = "lines:662-667"
-from = ["spec.ledger#heading:## Sharing Through Git and Peers", "code.evidence.adoption#lines:236-316"]
+at = "lines:748-753"
+from = ["spec.ledger#heading:## Sharing Through Git and Peers", "code.evidence.adoption#lines:247-327"]
 note = "Serialization errors identify the adopted subject as their source."
 
 [[evidence]]
 id = "content-roots"
-at = "lines:127-174"
-from = ["spec.ledger#heading:## Records", "spec.reproduction#heading:## What a Record Offers"]
+at = "lines:127-185"
+from = [
+  "spec.ledger#heading:## Records",
+  "spec.reproduction#heading:## What a Record Offers",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "formal.core.boundary#marker:dependencies",
+]
 note = "The shared content a record names: a public plaintext snapshot, a confidential snapshot, or a located source that names no object, plus its sealed pins."
+
+[[evidence]]
+id = "local-execution"
+at = "lines:639-684"
+from = [
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.reproduction#heading:## Reproduction and Confidentiality",
+  "formal.core.reproduction#marker:association",
+  "formal.core.production#marker:history",
+  "formal.core.production#marker:judgments",
+  "spec.freshness#heading:## Remembering a Judgment",
+]
+note = "Bind the selected observation, manual judgments and prior context to the immutable record ID under worktree protection."
 
 [meta]
 title = "crates/evidence/src/adoption.rs"

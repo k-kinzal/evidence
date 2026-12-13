@@ -1,0 +1,16 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core.generate"
+subject = "../../../formal/core/Generate.lean"
+visibility = "public"
+
+[[evidence]]
+id = "tsv"
+from = [
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "formal.core.examples#marker:format",
+  "formal.core.examples#marker:rows",
+]
+
+[meta]
+title = "formal/core/Generate.lean"
+tags = ["formal"]

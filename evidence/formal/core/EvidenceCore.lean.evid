@@ -1,0 +1,17 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core"
+subject = "../../../formal/core/EvidenceCore.lean"
+visibility = "public"
+
+[[evidence]]
+id = "imports"
+from = [
+  "spec.core-verification#heading:## What the proofs assume",
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "formal.core.boundary#marker:dependencies",
+  "formal.core.witnesses#marker:adopted",
+]
+
+[meta]
+title = "formal/core/EvidenceCore.lean"
+tags = ["formal"]

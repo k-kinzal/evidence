@@ -33,7 +33,7 @@ from = [
   "code.evidence.layout#lines:421-432",
   "code.evidence.layout#lines:386-393",
   "code.evidence.distributed.mod#lines:88-93",
-  "code.evidence.distributed.worktree#lines:2015-2024",
+  "code.evidence.distributed.worktree#lines:2096-2105",
   "code.evidence.distributed.mod#lines:285-318",
   "code.evidence.distributed.mod#lines:436-446",
   "test.evidence-cli.cli#lines:286-300",
@@ -47,7 +47,7 @@ from = [
   "spec.interfaces#heading:### Commands",
   "code.evidence-cli.cli#lines:41-50",
   "code.evidence-cli.commands#lines:174-182",
-  "code.evidence.distributed.worktree#lines:2015-2024",
+  "code.evidence.distributed.worktree#lines:2096-2105",
   "doc.reference.setup#heading:## Global Options",
 ]
 note = "`--bare` writes the marker and the record directory, and PATH defaults to and is resolved against the working directory, as the declaration and `init` show."
@@ -91,7 +91,7 @@ from = [
   "code.evidence-cli.commands#lines:174-182",
   "code.evidence.project#lines:108-117",
   "code.evidence.error#lines:1-22",
-  "code.evidence.distributed.worktree#lines:2015-2024",
+  "code.evidence.distributed.worktree#lines:2096-2105",
   "code.evidence.distributed.mod#lines:436-446",
   "test.evidence-cli.cli#lines:286-300",
 ]

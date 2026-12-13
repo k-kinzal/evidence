@@ -102,7 +102,7 @@ property, which depends on how the part is addressed.
 
 | Addressed by | Content of the part | Found after the part moves |
 |---|---|---|
-| the whole subject (`at` omitted) | the whole subject | always |
+| the whole subject (`at` omitted) | snapshot kind and digest | always |
 | a range of lines (`lines`) | the lines' text, without trailing whitespace | no |
 | a heading (`heading`) | the section's text, without trailing whitespace | yes |
 | a marker (`marker`) | the text between the markers, without trailing whitespace | yes |
@@ -192,7 +192,7 @@ judgment itself.
 | the identity of the normalized entry definition (`id`, `at`, `from`, `note`) | a changed definition is a different claim |
 | the version of the subject | names the content that was judged |
 | the identity of the claimed part | detects a change of the claimed text |
-| for each reference, the resolved Ledger ID and version it resolved to | names the content that was cited |
+| for each reference, its slot, normalized reference, resolved Ledger ID and version | identifies the source and content of this citation |
 | for each reference of a part, the identity of the part | detects a change of exactly what was cited |
 | the Ledger ID, and the entry key if it is an entry, of everything the queries select | detects what is added to the space |
 | who pinned it and when | self-reported; never the basis for any decision |
@@ -240,6 +240,13 @@ A claim is **broken** when the question cannot be asked at all, because the know
 does not exist, a fixed revision is not available, a part cannot be located, a query is invalid, or its shared
 encrypted pin record is unavailable in this worktree (`pin-locked`). A broken claim is neither
 current nor out of date, and it has to be repaired before anything can be said about it.
+
+Each declared citation must match the pin at its own position, even when several citations
+name one target. A missing slot or a different reference is stale. A current reference
+also becomes stale when the same path now names a different Ledger ID, even for identical
+content. Fixed revisions follow the named snapshot independently of a path's present owner.
+Older pins may use the reference's display spelling and omit a target ID. Compare every
+recorded fact in the corresponding slot. Never skip comparison of the selected content.
 
 A **stale** claim always names what differs. When the claimed part differs only because its
 text has moved, and the pinned text can still be found in exactly one place, exactly or apart from
@@ -297,8 +304,9 @@ The method fingerprint comprises everything that determines what a run yields:
 It excludes `timeout` settings (on the command, `verify`, and `reproduce`),
 `[commands.<name>.refresh].interval`, and opaque `[meta]`, because those change when or how
 long a command runs or carry non-Core metadata rather than changing what the command produces.
-An input changes when it resolves to different content than the run read; for an input that
-selects a part or directory entry, this is measured by the identity of that part. An input
+For current inputs, compare the resolved Ledger ID, recorded storage class when known, and
+content against the adopted run. For a selection, compare the identity of that part or
+selected file. For a whole subject compare kind and digest. An input
 that has not been generated yet does not put the knowledge that reads it out of date. The
 pending knowledge is the input itself.
 

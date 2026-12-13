@@ -2,6 +2,7 @@
 /target/
 /experimental/target/
 /formal/ledger/.lake/
+/formal/core/.lake/
 
 # insta: snapshots awaiting review (`cargo insta review`)
 *.snap.new

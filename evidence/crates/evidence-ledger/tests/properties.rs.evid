@@ -67,7 +67,7 @@ from = [
   "formal.ledger.dag#lines:484-536",
   "formal.ledger.sync#lines:197-364",
   "formal.ledger.sync#lines:366-694",
-  "code.evidence-ledger.objects.store#lines:1055-1218",
+  "code.evidence-ledger.objects.store#lines:1061-1224",
   "code.evidence-ledger.transport.reconcile#lines:17-180",
   "code.evidence.distributed.store#lines:729-881",
 ]

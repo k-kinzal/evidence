@@ -36,8 +36,8 @@ id = "the-running-project"
 at = "heading:## The Running Project"
 from = [
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence.distributed.worktree#lines:1784-1824",
-  "code.evidence.distributed.worktree#lines:1880-1924",
+  "code.evidence.distributed.worktree#lines:1865-1905",
+  "code.evidence.distributed.worktree#lines:1961-2005",
   "test.evidence.distributed.worktree#lines:196-240",
 ]
 note = "The private root and its derived knowledge is local-only with the reasons of Structure Without Content, the derived ones having replay objects that open only with the exact input bytes."

@@ -149,7 +149,8 @@ preparation):
 - **File path**: `./` and `../` paths resolve relative to the `.evid` directory; bare relative
   paths resolve against the `.evid` directory if the file exists there, otherwise against the
   project root. Local `$ref` URIs inside the schema resolve as local files and their digests are
-  included in the command fingerprint.
+  included in the command fingerprint. Validation uses the captured schema and its captured
+  references. A different fingerprint at the adoption check fails the attempt.
 - **Inline object**: a JSON Schema written directly as a TOML table under `[schema]`.
 - **Boolean**: `true` accepts every parsed value; `false` rejects every value.
 - **Format decoding**: `json`, `toml`, and `yaml` validate as a single JSON value; `jsonl`

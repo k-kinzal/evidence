@@ -29,10 +29,10 @@ from = [
   "spec.ledger#heading:## Atomicity",
   "code.evidence.distributed.mod#lines:388-390",
   "code.evidence.distributed.mod#lines:436-446",
-  "code.evidence.distributed.worktree#lines:571-582",
-  "code.evidence.distributed.worktree#lines:2390-2424",
-  "code.evidence.distributed.worktree#lines:2426-2540",
-  "code.evidence.distributed.worktree#lines:1077-1203",
+  "code.evidence.distributed.worktree#lines:625-636",
+  "code.evidence.distributed.worktree#lines:2486-2525",
+  "code.evidence.distributed.worktree#lines:2527-2641",
+  "code.evidence.distributed.worktree#lines:1140-1262",
   "test.evidence-cli.distributed#lines:442-523",
   "test.evidence-cli.distributed#lines:1191-1242",
   "test.evidence-cli.distributed#lines:1244-1291",
@@ -45,7 +45,7 @@ at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Global Options",
   "code.evidence-cli.cli#lines:58-74",
-  "code.evidence.distributed.worktree#lines:2218-2283",
+  "code.evidence.distributed.worktree#lines:2314-2379",
   "doc.reference.setup#heading:## Global Options",
 ]
 note = "`BRANCH` names `main`, a local branch, or one known from fetched records, as branch resolution accepts; the global options are described in the setup reference."
@@ -56,8 +56,8 @@ at = "heading:## Configuration"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:514-529",
-  "code.evidence.distributed.worktree#lines:571-582",
+  "code.evidence.distributed.worktree#lines:568-583",
+  "code.evidence.distributed.worktree#lines:625-636",
 ]
 note = "Configured remotes are opened for missing objects and `branch.NAME.remote` restricts which versions advance the target branch."
 
@@ -73,7 +73,7 @@ at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.main#lines:51-66",
-  "code.evidence.distributed.worktree#lines:2426-2540",
+  "code.evidence.distributed.worktree#lines:2527-2641",
   "code.evidence.distributed.mod#lines:436-446",
   "test.evidence-cli.distributed#lines:1244-1291",
   "test.evidence-cli.distributed#lines:442-523",
@@ -86,8 +86,8 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:### Branches",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence.distributed.worktree#lines:2426-2540",
-  "code.evidence.distributed.worktree#lines:1077-1203",
+  "code.evidence.distributed.worktree#lines:2527-2641",
+  "code.evidence.distributed.worktree#lines:1140-1262",
   "code.evidence.distributed.mod#lines:436-446",
   "test.evidence-cli.distributed#lines:999-1090",
   "test.evidence-cli.distributed#lines:442-523",

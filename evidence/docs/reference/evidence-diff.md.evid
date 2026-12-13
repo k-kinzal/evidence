@@ -33,8 +33,8 @@ from = [
   "spec.interfaces#heading:### Targets",
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence.distributed.inspect#lines:145-159",
-  "code.evidence.distributed.worktree#lines:2724-2745",
-  "code.evidence.distributed.worktree#lines:2779-2785",
+  "code.evidence.distributed.worktree#lines:2825-2846",
+  "code.evidence.distributed.worktree#lines:2880-2886",
   "test.evidence-cli.distributed#lines:244-306",
   "test.evidence-cli.distributed#lines:1293-1353",
   "test.evidence-cli.distributed#lines:1528-1594",
@@ -48,7 +48,7 @@ at = "heading:## Options"
 from = [
   "spec.ledger#heading:## History",
   "code.evidence-cli.cli#lines:75-96",
-  "code.evidence-cli.commands#lines:488-529",
+  "code.evidence-cli.commands#lines:496-537",
   "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "Filters the comparison to TOML key changes with --definition and to subject changes with --subject. --stat lists changed parts."
@@ -68,7 +68,7 @@ at = "heading:## Output"
 from = [
   "spec.ledger#heading:## History",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:488-529",
+  "code.evidence-cli.commands#lines:496-537",
   "code.evidence.distributed.inspect#lines:19-41",
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence.distributed.inspect#lines:161-216",
@@ -91,8 +91,8 @@ from = [
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.main#lines:51-66",
   "code.evidence.distributed.inspect#lines:73-143",
-  "code.evidence.distributed.worktree#lines:2724-2745",
-  "code.evidence.distributed.worktree#lines:2779-2785",
+  "code.evidence.distributed.worktree#lines:2825-2846",
+  "code.evidence.distributed.worktree#lines:2880-2886",
   "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "Differences never change the exit status; an unknown or ambiguous version, an invalid prefix, mismatched IDs or paths, and concurrent heads without a version are errors that exit 2."
@@ -102,10 +102,10 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## History",
-  "code.evidence-cli.commands#lines:488-529",
+  "code.evidence-cli.commands#lines:496-537",
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence.distributed.inspect#lines:535-569",
-  "code.evidence.distributed.worktree#lines:2724-2745",
+  "code.evidence.distributed.worktree#lines:2825-2846",
   "test.evidence-cli.distributed#lines:1382-1443",
   "test.evidence-cli.distributed#lines:1528-1594",
   "test.evidence-cli.distributed#lines:1596-1693",

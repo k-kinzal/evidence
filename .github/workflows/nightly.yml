@@ -19,6 +19,11 @@ jobs:
     with:
       usage: true
 
+  core:
+    uses: ./.github/workflows/core.yml
+    with:
+      nightly: true
+
   dependencies:
     name: Dependency advisories and policy
     runs-on: ubuntu-latest

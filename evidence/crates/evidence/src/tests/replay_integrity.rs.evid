@@ -15,7 +15,7 @@ at = "lines:6-48"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## Waiting for Content",
-  "code.evidence.replay#lines:532-541",
+  "code.evidence.replay#lines:538-547",
 ]
 note = "An absent replay object does not open and the version keeps waiting; a truncated one is rejected."
 
@@ -25,7 +25,7 @@ at = "lines:50-68"
 from = [
   "spec.reproduction#heading:## Replay",
   "code.evidence-ledger.confidentiality#lines:325-350",
-  "code.evidence.replay#lines:422-458",
+  "code.evidence.replay#lines:428-464",
 ]
 note = "Builds an authenticated snapshot for the same evidence ID and dependency streams, so that the test exercises validation of its enclosed metadata."
 
@@ -35,7 +35,7 @@ at = "lines:69-85"
 from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## What Is Guaranteed",
-  "code.evidence.replay#lines:622-655",
+  "code.evidence.replay#lines:628-661",
 ]
 note = "A replay object that authenticates but carries a malformed state, or a state whose inputs are not the replay inputs (also at the metadata size limit), is rejected, and nothing is written to the working files."
 

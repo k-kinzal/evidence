@@ -20,7 +20,7 @@ from = [
   "code.evidence-ledger.objects.store#lines:188-214",
   "code.evidence-ledger.objects.chunks#lines:1-11",
   "code.evidence.layout#lines:512-515",
-  "code.evidence.replay#lines:310-314",
+  "code.evidence.replay#lines:316-320",
 ]
 note = "The local store keeps blobs, trees, and sealed objects for this worktree, the shared plain, replay, and pins stores hold manifests of at most 4 MiB parts for peers and Git, and the identity never depends on the storage."
 
@@ -46,8 +46,8 @@ id = "productions-and-the-lockfile"
 at = "heading:## Production observations and adoptions"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.adoption#lines:34-174",
-  "code.evidence.adoption#lines:236-316",
+  "code.evidence.adoption#lines:34-185",
+  "code.evidence.adoption#lines:247-327",
   "code.evidence.plain#lines:58-64",
   "test.evidence-cli.cli#lines:1129-1220",
 ]
@@ -61,8 +61,8 @@ from = [
   "code.evidence-ledger.objects.tree#lines:1-6",
   "code.evidence-ledger.objects.tree#lines:8-50",
   "code.evidence-ledger.objects.tree#lines:97-114",
-  "code.evidence-ledger.objects.store#lines:970-1027",
-  "code.evidence.adoption#lines:34-174",
+  "code.evidence-ledger.objects.store#lines:976-1033",
+  "code.evidence.adoption#lines:34-185",
   "test.evidence-ledger.objects.store#lines:17-52",
   "test.evidence-ledger.objects.store#lines:154-185",
 ]
@@ -89,8 +89,8 @@ from = [
   "code.evidence-ledger.objects.store#lines:298-336",
   "code.evidence-ledger.objects.cipher#lines:151-159",
   "code.evidence.layout#lines:456-493",
-  "code.evidence.replay#lines:184-204",
-  "code.evidence.adoption#lines:605-660",
+  "code.evidence.replay#lines:184-207",
+  "code.evidence.adoption#lines:686-746",
   "test.evidence.project#lines:583-696",
   "test.evidence-ledger.objects.store#lines:499-555",
 ]

@@ -9,6 +9,8 @@ from = [
   "ci.mutants.daily",
   "agents#heading:## Architecture",
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.freshness#heading:## The State of a Claim",
 ]
 note = "Include related production code for status, measurement, registration, history, selectors and Extensions."
 

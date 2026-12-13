@@ -45,7 +45,7 @@ note = "Implements full-store integrity auditing (`verify`), reachability traver
 
 [[evidence]]
 id = "hashing-snapshots-and-symlink-containment"
-at = "lines:935-1255"
+at = "lines:935-1261"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## The Object Store",

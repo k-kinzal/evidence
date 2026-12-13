@@ -80,7 +80,7 @@ note = "Creates `.evidence/` in PATH, or a bare peer with `--bare`."
 
 [[evidence]]
 id = "update-pin"
-at = "lines:226-276"
+at = "lines:234-284"
 from = [
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## Remembering a Judgment",
@@ -90,7 +90,7 @@ note = "`update --pin` pins the targets instead of running anything, reports eac
 
 [[evidence]]
 id = "update-run"
-at = "lines:277-290"
+at = "lines:285-298"
 from = [
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -100,7 +100,7 @@ note = "Passes targets, `--force`, `--isolated`, `--dry-run`, `--jobs`, `--offli
 
 [[evidence]]
 id = "show-update-header"
-at = "lines:293-306"
+at = "lines:301-314"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:### Output",
@@ -112,7 +112,7 @@ note = "Uses Core's attention result as the exit status, includes diagnostics in
 
 [[evidence]]
 id = "show-update-notes-and-restored"
-at = "lines:307-329"
+at = "lines:315-337"
 from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:### Definition Diagnostics",
@@ -123,7 +123,7 @@ note = "Show skipped and restored knowledge. An otherwise empty update reports t
 
 [[evidence]]
 id = "show-update-runs"
-at = "lines:330-358"
+at = "lines:338-366"
 from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## When a Run Fails",
@@ -133,19 +133,19 @@ note = "One line per run with its fixed-width status word, the subject and claim
 
 [[evidence]]
 id = "show-update-affected"
-at = "lines:359-366"
+at = "lines:367-374"
 from = "spec.updating#heading:## Propagation"
 note = "Reports the knowledge downstream of what changed that did not run as affected."
 
 [[evidence]]
 id = "short-id"
-at = "lines:369-372"
-from = ["spec.interfaces#heading:### Output", "code.evidence-cli.commands#lines:293-367"]
+at = "lines:377-380"
+from = ["spec.interfaces#heading:### Output", "code.evidence-cli.commands#lines:301-375"]
 note = "Shortens snapshot IDs for human-readable update lines."
 
 [[evidence]]
 id = "show-status-collect"
-at = "lines:374-385"
+at = "lines:382-393"
 from = [
   "code.evidence-client.lib#lines:179-217",
   "spec.interfaces#heading:### Commands",
@@ -158,7 +158,7 @@ note = "Use the typed client status report and render it as JSON or terminal out
 
 [[evidence]]
 id = "show-status-pairs"
-at = "lines:386-411"
+at = "lines:394-419"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.freshness#heading:## The State of a Claim",
@@ -168,13 +168,13 @@ note = "Print knowledge and claim reasons once, suppressing a repeated claim sum
 
 [[evidence]]
 id = "show-status-diagnostics"
-at = "lines:412-414"
+at = "lines:420-422"
 from = ["spec.interfaces#heading:## Validation", "spec.interfaces#heading:### Output"]
 note = "Prints each diagnostic with its severity, code, file, line, JSON Pointer, and message."
 
 [[evidence]]
 id = "show-status-notices"
-at = "lines:415-422"
+at = "lines:423-430"
 from = [
   "spec.ledger#heading:## Atomicity",
   "spec.ledger#heading:### Structure Without Content",
@@ -184,7 +184,7 @@ note = "Prints Ledger notices such as local-only content and conflicts, and the 
 
 [[evidence]]
 id = "show-issues"
-at = "lines:447-456"
+at = "lines:455-464"
 from = [
   "spec.interfaces#heading:### Output",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -193,13 +193,13 @@ note = "Prints the Ledger's notices for a command, or emits them as the command'
 
 [[evidence]]
 id = "show-log"
-at = "lines:458-486"
+at = "lines:466-494"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## Records"]
 note = "`log` lists the versions of an ID from the newest with their kind, self-reported time and author, changes, and parents."
 
 [[evidence]]
 id = "show-diff"
-at = "lines:488-529"
+at = "lines:496-537"
 from = [
   "spec.ledger#heading:## History",
   "spec.interfaces#heading:### Output",
@@ -208,7 +208,7 @@ note = "Display definition keys and template derivation changes together. Honor 
 
 [[evidence]]
 id = "config-load"
-at = "lines:531-612"
+at = "lines:539-620"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Global Options",
@@ -217,13 +217,13 @@ note = "`config` works outside a project with the global layer and otherwise use
 
 [[evidence]]
 id = "config-list"
-at = "lines:533-554"
+at = "lines:541-562"
 from = "spec.interfaces#heading:### Layers and Precedence"
 note = "`config list` prints every effective value, with `--show-origin` the layer it comes from."
 
 [[evidence]]
 id = "config-get"
-at = "lines:555-568"
+at = "lines:563-576"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Exit Status",
@@ -232,15 +232,24 @@ note = "`config get` prints one value and exits 1 when the key is not set."
 
 [[evidence]]
 id = "config-set"
-at = "lines:569-589"
+at = "lines:577-597"
 from = "spec.interfaces#heading:### Writing Configuration"
 note = "`config set` writes to the project layer, or the local or global one; outside a project only `--global` is allowed."
 
 [[evidence]]
 id = "config-path"
-at = "lines:590-610"
+at = "lines:598-618"
 from = "spec.interfaces#heading:### Layers and Precedence"
 note = "`config path` lists the files of the layers and whether each exists."
+
+[[evidence]]
+id = "reproduction-outcome"
+at = "lines:184-232"
+from = [
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "spec.model#heading:## Versions and Identity",
+  "spec.interfaces#heading:### Exit Status",
+]
 
 [meta]
 title = "crates/evidence-cli/src/commands.rs"

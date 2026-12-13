@@ -1,0 +1,13 @@
+name = "core_formal"
+version = "0.1.0"
+defaultTargets = ["EvidenceCore"]
+
+[leanOptions]
+warningAsError = true
+
+[[require]]
+name = "ledger_formal"
+path = "../ledger"
+
+[[lean_lib]]
+name = "EvidenceCore"

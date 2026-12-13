@@ -3,15 +3,53 @@ id = "test.evidence.reproduction"
 subject = "../../../../crates/evidence/tests/reproduction.rs"
 visibility = "public"
 
-[evidence]
-id = "reproduction-and-parallel-update-spec-tests"
+[[evidence]]
+id = "fixture"
+at = "lines:1-34"
 from = [
-  "code.evidence.reproduce",
-  "spec.reproduction#heading:## What It Is to Reproduce a Version",
-  "spec.updating#heading:## Order and Parallelism",
-  "spec.ledger#heading:## Atomicity",
+  "code.evidence.project#lines:42-64",
+  "code.evidence.project#lines:108-117",
 ]
-note = "Verifies reproduction edge cases (unproduced, acquisition, encrypted inputs, stdout, directory, failed re-exec), parallel `jobs = 2` execution, read/recovery journal handling, and a command `cwd` inside the project mapped into the private copy so reproduction leaves the working file untouched."
+
+[[evidence]]
+id = "reproduction-and-parallel-update-spec-tests"
+at = "lines:35-170"
+from = [
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
+  "code.evidence.reproduce#lines:223-383",
+  "code.evidence.reproduce#lines:467-515",
+  "formal.core.reproduction#marker:reconstruction",
+]
+
+[[evidence]]
+id = "parallel"
+at = "lines:172-211"
+from = [
+  "spec.updating#heading:## Order and Parallelism",
+  "code.evidence.update#lines:665-706",
+  "formal.core.planning#marker:stages",
+]
+
+[[evidence]]
+id = "journal"
+at = "lines:213-251"
+from = [
+  "spec.updating#heading:## Adopting Atomically",
+  "code.evidence.project#lines:82-106",
+  "spec.ledger#heading:## Atomicity",
+  "formal.core.boundary#marker:journal",
+]
+
+[[evidence]]
+id = "working-directory"
+at = "lines:253-283"
+from = [
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "code.evidence.reproduce#lines:517-585",
+  "code.evidence.reproduce#lines:385-466",
+]
 
 [meta]
 title = "crates/evidence/tests/reproduction.rs"

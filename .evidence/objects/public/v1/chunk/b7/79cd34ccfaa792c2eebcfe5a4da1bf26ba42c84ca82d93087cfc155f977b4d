@@ -1,0 +1,47 @@
+name: Core decisions
+
+on:
+  workflow_call:
+    inputs:
+      nightly:
+        description: Exercise longer generated histories and report citation usage
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  correspondence:
+    name: Check Core proofs, citations and public API behavior
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install elan and select the recorded toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Run comparisons and independently reproduce the adopted cases
+        env:
+          NIGHTLY: ${{ inputs.nightly }}
+        run: |
+          args=()
+          if [[ "$NIGHTLY" == true ]]; then
+            args+=(--nightly --seed "$((GITHUB_RUN_ID % 4294967296))")
+          fi
+          python3 formal/core/check.py "$RUNNER_TEMP/core-report" "${args[@]}"
+      - name: Retain the measurements and counterexamples on success or failure
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: core-comparisons
+          path: ${{ runner.temp }}/core-report
+          if-no-files-found: error
+          retention-days: 14

@@ -16,7 +16,7 @@ use crate::fingerprint;
 use crate::format::{
     Command, EvidenceEntry, FromRefs, Interval, KnowledgeOrigin, RefVersion, Reference,
 };
-use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot};
+use crate::snapshot::{ResolveError, Resolver, Version, disk_object};
 use crate::state::{RunRecord, SnapshotStorage};
 use crate::storage_policy;
 use crate::subject_schema;
@@ -532,7 +532,13 @@ pub(crate) fn attempt_basis(
                 .version_of(knowledge, input)
                 .and_then(|v| {
                     let fragment = resolver.fragment(&v, input.path(), input.selector())?;
-                    Ok((fragment.unwrap_or(v.snapshot()), v.storage()))
+                    let target = knowledge.resolve_target(&input.target);
+                    Ok((
+                        target,
+                        v.directory(),
+                        fragment.unwrap_or(v.snapshot()),
+                        v.storage(),
+                    ))
                 })
                 .map_err(|error| error.code())
         })
@@ -584,7 +590,7 @@ fn command_reasons_with(
         if let Some(interval) = elapsed_interval(cmd, record.at, now) {
             out.push(CommandReason::Due(interval, record.at));
         }
-        out.extend(input_reasons(resolver, knowledge, entry, record));
+        out.extend(input_reasons(resolver, knowledge, entry, record, None));
     } else if state.pending.is_some() {
         out.push(CommandReason::Waiting);
         return out;
@@ -628,25 +634,29 @@ fn command_reasons_with(
     }
     if !knowledge.subject_path.exists() {
         out.push(CommandReason::OutputMissing);
-    } else if let Some(adopted) = state.content.as_ref().map(|c| c.snapshot)
-        && disk_snapshot(&knowledge.subject_path) != Some(adopted)
+    } else if let Some(adopted) = &state.content
+        && disk_object(&knowledge.subject_path) != Some(adopted.object())
     {
-        out.push(CommandReason::Modified(adopted));
+        out.push(CommandReason::Modified(adopted.snapshot));
     }
     out
 }
 
-fn input_reasons(
+/// If a producer is given, consider only inputs supplied by that producer.
+pub(crate) fn input_reasons(
     resolver: &Resolver<'_>,
     knowledge: &Knowledge,
     entry: &EvidenceEntry,
     record: &RunRecord,
+    producer: Option<&str>,
 ) -> Vec<CommandReason> {
     let mut out = Vec::new();
     for (alias, input) in entry.from.entries() {
         let name = FromRefs::input_name(alias, input);
         let used = record.inputs.get(&name);
-        if input.is_fixed() {
+        if input.is_fixed()
+            || producer.is_some_and(|id| knowledge.resolve_target(&input.target) != Some(id))
+        {
             // A fixed input changes only when its definition does (a command change).
             continue;
         }
@@ -674,16 +684,11 @@ fn input_reasons(
             None => true,
             Some(used) if used.id != target.id => true,
             Some(used) if used.storage.is_some() && used.storage != now.storage() => true,
-            Some(used) => {
-                if input.selector().is_some() || input.path().is_some() {
-                    match resolver.fragment(&now, input.path(), input.selector()) {
-                        Ok(f) => f != used.fragment,
-                        Err(_) => true,
-                    }
-                } else {
-                    now.snapshot() != used.snapshot
-                }
-            }
+            Some(used) => !resolver
+                .fragment(&now, input.path(), input.selector())
+                .is_ok_and(|f| {
+                    now.matches_selection(f, used.snapshot, used.directory, used.fragment)
+                }),
         };
         if changed {
             out.push(CommandReason::InputChanged(format!(
@@ -797,17 +802,11 @@ fn evaluate_entry(
     let pinned_reference = |index: usize, reference: &Reference| {
         let records = &pin?.evidence;
         let key = reference.key();
-        let target = knowledge.resolve_target(&reference.target);
-        // Older pins used the display form even for references containing delimiters.
-        // The declaration order and resolved target recover their original association.
-        let matches = |p: &crate::state::PinnedReference| {
-            (p.key == key || p.key == reference.to_string())
-                && (p.target_id.is_none() || p.target_id.as_deref() == target)
-        };
+        // A pin records references in declaration order. Do not reuse another slot
+        // for a missing one. Older pins used the display form as their key.
         records
             .get(index)
-            .filter(|p| matches(p))
-            .or_else(|| records.iter().find(|p| matches(p)))
+            .filter(|p| p.key == key || p.key == reference.to_string())
     };
     let mut citations = Vec::new();
     for (index, reference) in refs.iter().enumerate() {
@@ -894,7 +893,11 @@ fn evaluate_entry(
                 );
             }
             if let Some(claimed) = claimed
-                && claimed != pin.content.fragment
+                && (claimed != pin.content.fragment
+                    || entry.at.is_none()
+                        && subject
+                            .as_ref()
+                            .is_ok_and(|(v, _)| v.directory() != pin.content.directory))
             {
                 status.push(
                     ClaimState::Stale,
@@ -917,14 +920,20 @@ fn evaluate_entry(
             for (index, (reference, found)) in refs.iter().zip(&citations).enumerate() {
                 let Ok(found) = found else { continue };
                 let ref_key = reference.key();
-                let Some(pinned) = pinned_reference(index, reference) else {
-                    continue;
-                };
-                let changed = match found.fragment {
-                    Some(f) => pinned.fragment != Some(f),
-                    None => pinned.snapshot != found.version.snapshot(),
-                };
-                if changed {
+                let agrees = pinned_reference(index, reference).is_some_and(|pinned| {
+                    let target_matches = reference.is_fixed()
+                        || pinned.target_id.as_deref().is_none_or(|id| {
+                            knowledge.resolve_target(&reference.target) == Some(id)
+                        });
+                    target_matches
+                        && found.version.matches_selection(
+                            found.fragment,
+                            pinned.snapshot,
+                            pinned.directory,
+                            pinned.fragment,
+                        )
+                });
+                if !agrees {
                     status.push(
                         ClaimState::Stale,
                         "reference-changed",
@@ -944,7 +953,7 @@ fn current_difference(
     reference: &Reference,
     fixed: &crate::snapshot::Resolved,
 ) -> Option<Notice> {
-    let RefVersion::Revision(revision) = reference.version() else {
+    let RefVersion::Revision(_) = reference.version() else {
         return None;
     };
     let notice = |detail, message: String| Notice {
@@ -971,7 +980,7 @@ fn current_difference(
             ));
         }
     };
-    if current.snapshot() == revision {
+    if current.object() == fixed.version.object() {
         return None;
     }
     let short = current.snapshot().short();

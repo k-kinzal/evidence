@@ -1365,6 +1365,32 @@ fn reproduce_verifies_production_identity_and_detects_mismatch() {
 }
 
 #[test]
+fn reproduce_explains_a_change_of_kind_with_the_same_digest() {
+    let p = Project::new();
+    p.write("listing", "cas-fs-tree 1\n");
+    p.write(
+        "out.evid",
+        &format!(r#""$schema" = {SCHEMA:?}
+id = "out"
+[evidence]
+by = "make"
+[commands.make]
+run = ["sh", "-c", 'if test -e flag; then cp listing "$1"; else mkdir "$1"; fi', "make", "{{output}}"]
+"#),
+    );
+    p.cmd(&["update", "--offline"]).assert().success();
+    p.write("flag", "");
+    p.cmd(&["reproduce", "out"])
+        .assert()
+        .code(1)
+        .stdout(predicate::str::contains("file and directory differ"));
+    let json = p.json(&["reproduce", "out"]);
+    let result = &json["reproduce"]["results"][0];
+    assert_eq!(result["status"], "mismatch");
+    assert_eq!(result["expected"], result["actual"]);
+}
+
+#[test]
 fn git_does_not_convert_line_endings_in_published_chunks() {
     let p = Project::new();
     let body = "first line\r\nsecond line\n";

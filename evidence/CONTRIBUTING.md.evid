@@ -10,7 +10,7 @@ from = [
   "test.evidence.architecture",
   "ci.pr",
   "test.evidence-client.client#lines:392-487",
-  "code.evidence.format.state#lines:402-443",
+  "code.evidence.format.state#lines:483-525",
 ]
 note = "Keep structural rules and dependency policy separate. Check the affected workspaces and run focused tests during development."
 
@@ -34,8 +34,25 @@ from = [
   "ci.weekly",
   "ci.gui",
   "ci.self-trace",
+  "ci.core#lines:1-28",
+  "spec.core-verification#heading:## Evidence for a comparison",
 ]
 note = "Explain how checks are spread across pull requests and scheduled jobs."
+
+[[evidence]]
+id = "core"
+at = "heading:## Checking Core decisions"
+from = [
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "formal.core.check#marker:driver",
+  "ci.core#lines:29-47",
+  "spec.readme#heading:### Generated evidence",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "code.evidence.format.state#lines:280-295",
+  "code.evidence.format.state#lines:325-336",
+  "code.evidence.adoption.wire#lines:27-58",
+  "test.evidence.core-regressions#marker:legacy",
+]
 
 [meta]
 title = "CONTRIBUTING.md"

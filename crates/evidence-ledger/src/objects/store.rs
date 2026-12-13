@@ -939,7 +939,13 @@ pub fn hash_path(path: &Path) -> Result<ObjectId, Error> {
 
 /// Like [`hash_path`], skipping entries for which `filter` returns `false`.
 pub fn hash_path_filtered(path: &Path, filter: Filter<'_>) -> Result<ObjectId, Error> {
-    snapshot(path, Path::new(""), filter, &mut HashSink).map(|(_, id)| id)
+    Ok(hash_path_ref(path, filter)?.digest)
+}
+
+/// Computes the same typed address as [`Store::capture`] without storing the content.
+pub fn hash_path_ref(path: &Path, filter: Filter<'_>) -> Result<ObjectRef, Error> {
+    let (kind, digest) = snapshot(path, Path::new(""), filter, &mut HashSink)?;
+    Ok(ObjectRef::entry(kind, digest))
 }
 
 trait Sink {

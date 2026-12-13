@@ -29,10 +29,10 @@ from = [
   "spec.ledger#heading:## History",
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence.distributed.mod#lines:427-446",
-  "code.evidence.distributed.worktree#lines:2642-2664",
-  "code.evidence.distributed.worktree#lines:2666-2722",
-  "code.evidence.distributed.worktree#lines:2724-2745",
-  "code.evidence.distributed.worktree#lines:2390-2424",
+  "code.evidence.distributed.worktree#lines:2743-2765",
+  "code.evidence.distributed.worktree#lines:2767-2823",
+  "code.evidence.distributed.worktree#lines:2825-2846",
+  "code.evidence.distributed.worktree#lines:2486-2525",
   "test.evidence-cli.distributed#lines:999-1090",
   "test.evidence-cli.distributed#lines:1528-1594",
   "test.evidence-cli.distributed#lines:244-306",
@@ -57,8 +57,8 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:2666-2722",
-  "code.evidence.distributed.worktree#lines:571-582",
+  "code.evidence.distributed.worktree#lines:2767-2823",
+  "code.evidence.distributed.worktree#lines:625-636",
 ]
 note = "`user.name` is the author of the `revert` record and configured remotes are opened for the earlier snapshot."
 
@@ -79,7 +79,7 @@ from = [
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.main#lines:51-66",
   "code.evidence.distributed.mod#lines:427-446",
-  "code.evidence.distributed.worktree#lines:2642-2722",
+  "code.evidence.distributed.worktree#lines:2743-2823",
 ]
 note = "Every refusal of `revert` is an error that exits 2, per the exit status table and the CLI error mapping."
 
@@ -89,9 +89,9 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## Immutability",
   "code.evidence-cli.commands#lines:121-147",
-  "code.evidence-cli.commands#lines:458-486",
-  "code.evidence.distributed.worktree#lines:2642-2745",
-  "code.evidence.distributed.worktree#lines:2390-2424",
+  "code.evidence-cli.commands#lines:466-494",
+  "code.evidence.distributed.worktree#lines:2743-2846",
+  "code.evidence.distributed.worktree#lines:2486-2525",
   "test.evidence-cli.distributed#lines:999-1090",
   "test.evidence-cli.distributed#lines:1528-1594",
   "test.evidence-cli.distributed#lines:244-306",

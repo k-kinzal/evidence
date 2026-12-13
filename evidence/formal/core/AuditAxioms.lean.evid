@@ -1,0 +1,26 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core.audit_axioms"
+subject = "../../../formal/core/AuditAxioms.lean"
+visibility = "public"
+
+[[evidence]]
+id = "scope"
+at = "lines:1-11"
+from = [
+  "formal.core",
+  "spec.core-verification#heading:## What the proofs assume",
+]
+
+[[evidence]]
+id = "audit"
+at = "marker:audit"
+from = [
+  "spec.core-verification#heading:## What the proofs assume",
+  "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "formal.core",
+  "formal.ledger.audit_axioms#lines:1-18",
+]
+
+[meta]
+title = "formal/core/AuditAxioms.lean"
+tags = ["formal"]

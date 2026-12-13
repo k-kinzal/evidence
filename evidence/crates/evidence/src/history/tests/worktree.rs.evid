@@ -9,7 +9,7 @@ at = "lines:1-27"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.merge#lines:21-155",
-  "code.evidence.distributed.worktree#lines:506-512",
+  "code.evidence.distributed.worktree#lines:560-566",
 ]
 note = "A fixture definition record and a helper that records a conflict on `title`."
 
@@ -19,8 +19,8 @@ at = "lines:29-67"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:531-569",
-  "code.evidence.distributed.worktree#lines:2747-2777",
+  "code.evidence.distributed.worktree#lines:585-623",
+  "code.evidence.distributed.worktree#lines:2848-2878",
 ]
 note = "A conflict covering more concurrent edits supersedes an earlier one as head, keeps the base, and its resolution becomes the single head; the log of the branch contains every version except the superseded conflict, which only `--all` shows."
 
@@ -36,7 +36,7 @@ at = "lines:144-194"
 from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## History",
-  "code.evidence.distributed.worktree#lines:2724-2785",
+  "code.evidence.distributed.worktree#lines:2825-2886",
 ]
 note = "Version prefixes are scoped to the evidence ID, case-insensitive with or without `sha256:`, refused when ambiguous or not hexadecimal; the default version is refused while concurrent versions exist."
 
@@ -46,8 +46,8 @@ at = "lines:196-240"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:### Structure Without Content",
-  "code.evidence.distributed.worktree#lines:1880-1924",
-  "code.evidence.distributed.worktree#lines:2080-2140",
+  "code.evidence.distributed.worktree#lines:1961-2005",
+  "code.evidence.distributed.worktree#lines:2161-2221",
 ]
 note = "A private hand-written root is reported local-only with its reason, and pushing to the participant's own store sends nothing and changes neither records, view, nor files."
 
@@ -64,7 +64,7 @@ note = "Collection preserves restorable private content. Automatic collection al
 [[evidence]]
 id = "large-branch-index"
 at = "lines:372-410"
-from = ["spec.ledger#heading:## History", "code.evidence.distributed.worktree#lines:151-213"]
+from = ["spec.ledger#heading:## History", "code.evidence.distributed.worktree#lines:176-263"]
 note = "Reopening a worktree preserves the selected branch and branch names even with a two MiB local index entry."
 
 [[evidence]]
@@ -72,8 +72,8 @@ id = "capture-and-adoption"
 at = "lines:412-502"
 from = [
   "spec.updating#heading:## Updating and Pinning",
-  "code.evidence.distributed.worktree#lines:1500-1545",
-  "code.evidence.distributed.worktree#lines:1636-1681",
+  "code.evidence.distributed.worktree#lines:1569-1614",
+  "code.evidence.distributed.worktree#lines:1717-1762",
 ]
 note = "Capturing edits leaves accepted content in place until adoption and records a deletion once."
 
@@ -83,7 +83,7 @@ at = "lines:504-548"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.ledger#heading:## Atomicity",
-  "code.evidence.distributed.worktree#lines:571-582",
+  "code.evidence.distributed.worktree#lines:625-636",
   "code.evidence.distributed.mod#lines:186-269",
 ]
 note = "An invalid remote name fails the update before any version is adopted or any file changes; with a valid remote the update succeeds without a new version."
@@ -93,8 +93,8 @@ id = "test-switch-refusals"
 at = "lines:550-612"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.worktree#lines:2218-2283",
-  "code.evidence.distributed.worktree#lines:2426-2540",
+  "code.evidence.distributed.worktree#lines:2314-2379",
+  "code.evidence.distributed.worktree#lines:2527-2641",
 ]
 note = "Switching to a missing branch, a name that belongs to two lines, or a branch with unresolved concurrent versions is refused and leaves the branch, view, and working files unchanged."
 

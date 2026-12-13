@@ -14,64 +14,80 @@ note = "Module documentation and imports: every reader of content chooses the pr
 
 [[evidence]]
 id = "snapshot-filter-and-disk-snapshot"
-at = "lines:105-111"
-from = ["spec.ledger#heading:## Identity", "spec.model#heading:## Versions and Identity"]
+at = "lines:105-112"
+from = [
+  "spec.ledger#heading:## Identity",
+  "spec.model#heading:## Versions and Identity",
+  "formal.core.identity#marker:snapshots",
+  "code.evidence-ledger.objects.store#lines:935-957",
+]
 note = "Computes the working subject identity using the snapshot filter, which excludes Git metadata at every depth."
 
 [[evidence]]
 id = "version"
-at = "lines:210-285"
+at = "lines:211-313"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.model#heading:## Versions and Identity",
+  "formal.core.identity#marker:snapshots",
+  "formal.core.identity#marker:selection",
 ]
 note = "A resolved version: one kept in the object store, or a hand-written subject captured from disk with its bytes read once, each with its protection."
 
 [[evidence]]
 id = "resolve-error"
-at = "lines:287-330"
+at = "lines:315-358"
 from = ["spec.freshness#heading:## The State of a Claim", "spec.interfaces#heading:## Validation"]
 note = "Why a version or part cannot be resolved, with stable codes: unknown knowledge, a missing subject, never generated, a revision not stored, a protection conflict, unreadable, not text, or a selector that does not resolve."
 
 [[evidence]]
 id = "resolved"
-at = "lines:332-338"
+at = "lines:360-366"
 from = "spec.freshness#heading:## Sameness of Content"
 note = "A resolved citation: its version and the identity of the selected part, none for a whole subject."
 
 [[evidence]]
 id = "resolver"
-at = "lines:340-414"
+at = "lines:368-442"
 from = ["spec.freshness#heading:## The Present Version", "spec.ledger#heading:## Confidentiality"]
 note = "Shares storage decisions, bounded captures of editable files, and the graph queries select from within one inspection, so selected content and its identity use the same bytes."
 
 [[evidence]]
 id = "current"
-at = "lines:416-442"
-from = "spec.freshness#heading:## The Present Version"
+at = "lines:444-470"
+from = [
+  "spec.freshness#heading:## The Present Version",
+  "formal.core.identity#marker:version",
+]
 note = "The present version of a piece of knowledge: the adopted version of generated knowledge, or the captured file of hand-written knowledge, reused within one inspection."
 
 [[evidence]]
 id = "current-snapshot"
-at = "lines:444-463"
+at = "lines:472-491"
 from = "spec.freshness#heading:## The Present Version"
 note = "Returns an adopted or captured identity when available, otherwise hashes the editable subject on disk."
 
 [[evidence]]
 id = "stored"
-at = "lines:465-486"
+at = "lines:493-507"
 from = ["spec.freshness#heading:## The State of a Claim", "spec.ledger#heading:## The Object Store"]
 note = "A stored version is available only if the object store holds it."
 
 [[evidence]]
 id = "fixed"
-at = "lines:488-540"
-from = ["spec.freshness#heading:## The Present Version", "spec.ledger#heading:## Confidentiality"]
-note = "A citation fixed to a revision names that content permanently; its protection is taken from what the knowledge recorded, and is left undecided when records disagree."
+at = "lines:509-549"
+from = [
+  "spec.freshness#heading:## The Present Version",
+  "spec.ledger#heading:## Confidentiality",
+  "formal.core.identity#marker:version",
+  "spec.model#heading:## Claims and Citations",
+  "code.evidence-ledger.objects.store#lines:501-511",
+]
+note = "A fixed digest must resolve to an unambiguous kind in the applicable storage class."
 
 [[evidence]]
 id = "version-of-and-resolve"
-at = "lines:542-571"
+at = "lines:551-580"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.model#heading:## Claims and Citations",
@@ -80,13 +96,13 @@ note = "The version a citation resolves to, present or fixed, and the identity o
 
 [[evidence]]
 id = "fragment"
-at = "lines:573-591"
+at = "lines:582-600"
 from = "spec.freshness#heading:## Sameness of Content"
 note = "The identity of the part a path and selector select: none for the whole subject, the object of a file inside a directory, or the hash of the selected text."
 
 [[evidence]]
 id = "text-and-bytes"
-at = "lines:593-662"
+at = "lines:602-671"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.model#heading:## Pieces of Knowledge",
@@ -95,33 +111,45 @@ note = "Reads the text or bytes of a version, or of a file inside a directory ve
 
 [[evidence]]
 id = "object-at"
-at = "lines:664-684"
+at = "lines:673-691"
 from = [
   "spec.freshness#heading:## Sameness of Content",
   "spec.model#heading:## Versions and Identity",
+  "formal.core.identity#marker:selection",
+  "spec.model#heading:## Claims and Citations",
 ]
-note = "The identity of the object at a path inside a version."
+note = "A path inside a directory must resolve to a file before its digest can represent a selected part."
 
 [[evidence]]
 id = "keep"
-at = "lines:686-708"
+at = "lines:693-715"
 from = ["spec.ledger#heading:## The Object Store", "spec.updating#heading:## What a Run Sees"]
 note = "Stores a version in the object store, a captured file from the bytes already read, so that what was read is what is kept."
 
 [[evidence]]
 id = "describe"
-at = "lines:711-716"
-from = ["spec.freshness#heading:## The State of a Claim", "code.evidence.snapshot#lines:593-684"]
+at = "lines:718-723"
+from = ["spec.freshness#heading:## The State of a Claim", "code.evidence.snapshot#lines:602-691"]
 note = "Names a version, or a file inside it, in error messages."
 
 [[evidence]]
 id = "capture"
-at = "lines:718-755"
+at = "lines:725-765"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.model#heading:## Versions and Identity",
 ]
 note = "Captures a hand-written subject from disk, reading a small file's bytes once so that its identity and every part come from the same bytes."
+
+[[evidence]]
+id = "worktree-cache"
+at = "lines:114-168"
+from = [
+  "spec.model#heading:## Versions and Identity",
+  "spec.freshness#heading:## The Present Version",
+  "formal.core.identity#marker:snapshots",
+]
+note = "Cache a typed working-tree observation for an unchanged directory stamp."
 
 [meta]
 title = "crates/evidence/src/snapshot.rs"

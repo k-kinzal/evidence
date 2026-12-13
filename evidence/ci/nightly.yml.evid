@@ -5,17 +5,18 @@ visibility = "public"
 
 [[evidence]]
 id = "bench-mutants-and-self-trace"
-at = "lines:17-39"
+at = "lines:17-44"
 from = [
   "ci.self-trace",
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
+  "ci.core#lines:29-47",
 ]
 note = "Report citation usage, refresh advisories in the main workspace and check all dependency policies in experimental and fuzz."
 
 [[evidence]]
 id = "durability-msrv-coverage-and-fuzz"
-at = "lines:41-121"
+at = "lines:46-126"
 from = [
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
   "doc.fuzz",
@@ -24,7 +25,7 @@ note = "Test real I/O and key derivation, large transfers, MSRV, code coverage a
 
 [[evidence]]
 id = "measurements-and-mutations"
-at = "lines:123-169"
+at = "lines:128-174"
 from = [
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
   "ci.mutants.daily",

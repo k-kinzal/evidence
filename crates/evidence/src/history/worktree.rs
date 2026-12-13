@@ -16,7 +16,7 @@ type Store = Ledger<Record>;
 use crate::adoption::{AcceptedSubject, AdoptedSubjects, Pins, SharedContent};
 use crate::format::{self, KnowledgeOrigin, document};
 use crate::layout::{DIR, Layout};
-use crate::snapshot::disk_snapshot;
+use crate::snapshot::disk_object;
 use crate::state;
 use crate::workspace::{Knowledge, Workspace};
 use crate::{Error, Result};
@@ -66,8 +66,28 @@ impl Default for Branch {
 struct Applied {
     record: ObjectId,
     disk: Option<ObjectId>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    disk_kind: Option<ObjectKind>,
     #[serde(default)]
     replacing: bool,
+}
+
+impl Applied {
+    fn new(record: ObjectId, object: Option<ObjectRef>, replacing: bool) -> Self {
+        Self {
+            record,
+            disk: object.map(|o| o.digest),
+            disk_kind: object.map(|o| o.kind),
+            replacing,
+        }
+    }
+
+    fn object(&self) -> Option<ObjectRef> {
+        Some(ObjectRef {
+            digest: self.disk?,
+            kind: self.disk_kind?,
+        })
+    }
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -86,7 +106,11 @@ struct View {
 struct LocalSnapshot(ObjectRef);
 
 impl LocalSnapshot {
-    fn resolve(self, layout: &Layout) -> Result<Option<(ObjectRef, state::SnapshotStorage)>> {
+    fn resolve(
+        self,
+        layout: &Layout,
+        recorded: Option<state::SnapshotStorage>,
+    ) -> Result<Option<(ObjectRef, state::SnapshotStorage)>> {
         let local = layout.store()?;
         for class in [
             state::SnapshotStorage::Encrypted,
@@ -94,7 +118,7 @@ impl LocalSnapshot {
         ] {
             let store = local.scoped(class.into());
             let object = self.0;
-            if store.contains_ref(object) {
+            if recorded.is_none_or(|r| r == class) && store.contains_ref(object) {
                 return Ok(Some((object, class)));
             }
         }
@@ -103,9 +127,10 @@ impl LocalSnapshot {
 }
 
 /// The local object and the shareable facts adopted with it.
-pub(crate) struct SubjectRevision {
+pub(crate) struct SubjectRevision<'a> {
     pub(crate) content: ObjectRef,
     pub(crate) adoption: AcceptedSubject,
+    pub(crate) state: &'a state::State,
 }
 
 pub(crate) struct DefinitionRevision<'a> {
@@ -196,10 +221,35 @@ impl<'a> Worktree<'a> {
     fn from_history(
         layout: &'a Layout,
         store: Store,
-        view: View,
+        mut view: View,
         mut records: Records,
     ) -> Result<Self> {
         records.open_payloads(|r| r.opened(layout))?;
+        // Old indexes have only a digest. Recover the kind from the same
+        // adoption or an unambiguous stored version, never the edited path.
+        for row in view.applied.values_mut() {
+            if let Some(digest) = row.disk
+                && row.disk_kind.is_none()
+            {
+                if !row.replacing {
+                    row.disk_kind = view
+                        .local_snapshots
+                        .get(&row.record)
+                        .filter(|local| local.0.digest == digest)
+                        .map(|local| local.0.kind)
+                        .or_else(|| {
+                            records
+                                .get(&row.record)?
+                                .adoption
+                                .public_snapshot()
+                                .map(|plain| state::snapshot_ref(digest, plain.directory).kind)
+                        });
+                }
+                if row.disk_kind.is_none() {
+                    row.disk_kind = layout.store()?.reference(digest).ok().map(|o| o.kind);
+                }
+            }
+        }
         Ok(Self {
             layout,
             store,
@@ -217,12 +267,16 @@ impl<'a> Worktree<'a> {
         &self,
         knowledge: &Knowledge,
         text: &str,
-        revision: SubjectRevision,
+        revision: SubjectRevision<'_>,
         kind: RecordKind,
         now: Timestamp,
         tx: &mut Transaction,
     ) -> Result<Transition> {
-        let SubjectRevision { content, adoption } = revision;
+        let SubjectRevision {
+            content,
+            adoption,
+            state,
+        } = revision;
         let mut record = Record::new(
             knowledge.id.clone(),
             knowledge.evid_rel.clone(),
@@ -250,10 +304,7 @@ impl<'a> Worktree<'a> {
             kind
         };
         record.dependencies = knowledge.dependencies().into_iter().collect();
-        if let Some(replay) = adoption.confidential() {
-            record.dependencies.extend(replay.inputs.iter().cloned());
-        }
-        record.dependencies.remove(&knowledge.id);
+        adoption.include_inputs(&knowledge.id, &mut record.dependencies);
         record.local_only = Self::local_only(
             knowledge,
             &adoption,
@@ -273,7 +324,7 @@ impl<'a> Worktree<'a> {
                 .map(|input| format!("replay needs the exact locally available bytes of {input}"))
         });
         record.adoption = adoption;
-        self.stage_transition(record, Some(content.digest), Some(content), tx)
+        self.stage_transition(record, Some(content), Some((content, state)), tx)
     }
 
     fn stage_applied(&self, id: &str, applied: &Applied, tx: &mut Transaction) -> Result<()> {
@@ -291,38 +342,36 @@ impl<'a> Worktree<'a> {
     fn stage_transition(
         &self,
         record: Record,
-        disk: Option<ObjectId>,
-        local: Option<ObjectRef>,
+        disk: Option<ObjectRef>,
+        local: Option<(ObjectRef, &state::State)>,
         tx: &mut Transaction,
     ) -> Result<Transition> {
-        let keep_local = record.adoption.located().is_some()
+        let record = record.for_publication(self.layout)?;
+        let keep_local = !record.adoption.has_snapshot()
             || record
                 .adoption
                 .confidential()
-                .is_some_and(|r| r.project_key_wrap.is_some())
-            || (record.local_only.is_some() && !record.adoption.has_snapshot());
-        let record = record.for_publication(self.layout)?;
+                .is_some_and(|r| r.project_key_wrap.is_some());
         let hash = self.store.stage_authored(&self.records, &record, tx)?;
-        let applied = Applied {
-            record: hash,
-            disk,
-            replacing: false,
-        };
+        let applied = Applied::new(hash, disk, false);
         self.stage_applied(&record.id, &applied, tx)?;
         let index = self.layout.index();
-        let local = local.filter(|_| keep_local).map(LocalSnapshot);
-        if let Some(object) = local {
+        let local = local.filter(|_| keep_local);
+        if let Some((object, state)) = local {
             tx.stage_index(
                 &index,
                 "local_snapshot",
                 &hash.to_string(),
                 Some(&serde_json::to_vec(&object).map_err(record::invalid_json)?),
             )?;
+            if !record.adoption.has_snapshot() {
+                crate::adoption::stage_execution(self.layout, tx, hash, object, state)?;
+            }
         }
         Ok(Transition {
             record,
             applied,
-            local,
+            local: local.map(|(o, _)| LocalSnapshot(o)),
         })
     }
 
@@ -346,18 +395,18 @@ impl<'a> Worktree<'a> {
         self.view.applied.get(id).map(|applied| applied.record)
     }
 
-    pub(crate) fn replacement(&self, id: &str) -> Option<ObjectId> {
+    pub(crate) fn replacement(&self, id: &str) -> Option<ObjectRef> {
         self.view
             .applied
             .get(id)
             .filter(|row| row.replacing)
-            .and_then(|row| row.disk)
+            .and_then(Applied::object)
     }
 
     pub(crate) fn stage_materialized(
         &mut self,
         id: &str,
-        digest: ObjectId,
+        object: ObjectRef,
         tx: &mut Transaction,
     ) -> Result<()> {
         let record = if let Some(record) = self.applied(id) {
@@ -371,15 +420,11 @@ impl<'a> Worktree<'a> {
             .view
             .applied
             .get(id)
-            .is_some_and(|row| !row.replacing && row.disk == Some(digest))
+            .is_some_and(|row| !row.replacing && row.object() == Some(object))
         {
             return Ok(());
         }
-        let row = Applied {
-            record,
-            disk: Some(digest),
-            replacing: false,
-        };
+        let row = Applied::new(record, Some(object), false);
         tx.stage_index(
             &self.layout.index(),
             "applied",
@@ -473,10 +518,11 @@ impl<'a> Worktree<'a> {
         let disk = if deleted {
             None
         } else {
-            self.view.applied.get(id).and_then(|a| a.disk)
+            self.view.applied.get(id).and_then(Applied::object)
         };
         if !deleted && let Some(previous) = self.applied(id).and_then(|h| self.records.get(&h)) {
             record.adoption.clone_from(&previous.adoption);
+            record.adoption.include_inputs(id, &mut record.dependencies);
             record.local_only.clone_from(&previous.local_only);
         }
         if let Some(subject) = document::definition_in(text)
@@ -492,7 +538,15 @@ impl<'a> Worktree<'a> {
         if deleted {
             tx.stage_index(&self.layout.index(), "state", id, None)?;
         }
-        let transition = self.stage_transition(record, disk, None, tx)?;
+        let state = if deleted {
+            None
+        } else {
+            Some(crate::protection::state_in(self.layout, id).map_err(Error::Invalid)?)
+        };
+        let observation = state
+            .as_ref()
+            .and_then(|s| Some((s.content.as_ref()?.object(), s)));
+        let transition = self.stage_transition(record, disk, observation, tx)?;
         self.accept(transition);
         Ok(())
     }
@@ -766,7 +820,7 @@ impl<'a> Worktree<'a> {
                     .view
                     .applied
                     .get(&id)
-                    .is_some_and(|a| !a.replacing && a.disk.is_some());
+                    .is_some_and(|a| !a.replacing && a.object().is_some());
             let available = already_present || self.install_objects(&next)?;
             if !available && self.applied(&id).is_some() {
                 issue(
@@ -933,8 +987,8 @@ impl<'a> Worktree<'a> {
                             state.pending.is_none()
                                 && self.view.applied.get(id).is_some_and(|a| {
                                     !a.replacing
-                                        && a.disk.is_some()
-                                        && a.disk == disk_snapshot(&knowledge.subject_path)
+                                        && a.object().is_some()
+                                        && a.object() == disk_object(&knowledge.subject_path)
                                 })
                         })
                 })
@@ -991,14 +1045,23 @@ impl<'a> Worktree<'a> {
             }
         }
         let local = self.view.local_snapshots.get(&hash).copied();
-        if let Some(local) = local
-            && let Some((snapshot, storage)) = local.resolve(self.layout)?
-        {
-            return Ok(Some(Restoration {
-                snapshot,
-                storage,
-                state: None,
-            }));
+        if let Some(local) = local {
+            let state = crate::adoption::local_execution(self.layout, hash)?;
+            let content = state.as_ref().and_then(|s| s.content.as_ref());
+            if content.is_some_and(|c| c.object() != local.0) {
+                return Err(Error::Invalid(
+                    "execution and stored subject disagree".into(),
+                ));
+            }
+            if let Some((snapshot, storage)) =
+                local.resolve(self.layout, content.map(|c| c.storage))?
+            {
+                return Ok(Some(Restoration {
+                    snapshot,
+                    storage,
+                    state,
+                }));
+            }
         }
         Ok(None)
     }
@@ -1097,11 +1160,7 @@ impl<'a> Worktree<'a> {
             && applied.is_none()
             && let Some(hash) = existing_hash
         {
-            let tombstone = Applied {
-                record: hash,
-                disk: None,
-                replacing: false,
-            };
+            let tombstone = Applied::new(hash, None, false);
             self.stage_applied(&entry.id, &tombstone, tx)?;
             self.view.applied.insert(entry.id.clone(), tombstone);
             return Ok(hash);
@@ -1215,16 +1274,22 @@ impl<'a> Worktree<'a> {
             entry
                 .adoption
                 .public_snapshot()
-                .map(|plain| crate::plain::snapshot_id(self.layout, plain))
+                .map(|plain| crate::plain::snapshot_object(self.layout, plain))
                 .transpose()?
         } else {
             None
         };
         let accepted = applied
-            .and_then(|a| a.disk)
+            .and_then(Applied::object)
             .or(checkout_snapshot)
             .or_else(|| {
-                existing.and_then(|p| p.state.as_ref()?.content.as_ref().map(|c| c.snapshot))
+                existing.and_then(|p| {
+                    p.state
+                        .as_ref()?
+                        .content
+                        .as_ref()
+                        .map(state::ContentRecord::object)
+                })
             });
         let local_snapshot = if let Some(version) = &restoration {
             Some((version.snapshot, version.storage))
@@ -1232,7 +1297,7 @@ impl<'a> Worktree<'a> {
             .and_then(|hash| self.view.local_snapshots.get(&hash))
             .copied()
         {
-            id.resolve(self.layout)?
+            id.resolve(self.layout, None)?
         } else {
             None
         };
@@ -1251,7 +1316,7 @@ impl<'a> Worktree<'a> {
             && disk.is_some()
             && !entry.deleted;
         if replace_subject
-            && (disk != accepted && disk != local_snapshot.map(|(object, _)| object.digest)
+            && (disk != accepted && disk != local_snapshot.map(|(object, _)| object)
                 || existing.is_some_and(|p| p.subject_path != next_subject))
             && !explicit
         {
@@ -1262,8 +1327,7 @@ impl<'a> Worktree<'a> {
         }
         let output = if let Some((snapshot, class)) = local_snapshot
             && !entry.deleted
-            && (disk != Some(snapshot.digest)
-                || (snapshot.kind == ObjectKind::Tree) != next_subject.is_dir()
+            && (disk != Some(snapshot)
                 || entry
                     .adoption
                     .executable
@@ -1339,6 +1403,7 @@ impl<'a> Worktree<'a> {
         };
         locks.replace(&lock_id, new_lock);
         if let Some(version) = restoration {
+            let has_observation = version.state.is_some();
             let mut state = if let Some(state) = version.state {
                 state
             } else {
@@ -1346,30 +1411,31 @@ impl<'a> Worktree<'a> {
                     .state(self.layout, &entry.id)
                     .map_err(Error::Invalid)?
             };
-            if entry.adoption.confidential().is_none() {
+            if !has_observation && entry.adoption.confidential().is_none() {
                 let file = format::parse(&entry.definition, &next_path).file;
                 if let Some((_, cmd_name, _)) = file
                     .as_ref()
                     .and_then(format::EvidenceFile::subject_producer)
                 {
-                    state.content = Some(state::ContentRecord {
-                        directory: version.snapshot.kind == ObjectKind::Tree,
-                        snapshot: version.snapshot.digest,
-                        storage: version.storage,
-                        updated_at: entry
-                            .adoption
-                            .public_run()
-                            .map_or(jiff::Timestamp::UNIX_EPOCH, |run| run.at),
-                        command: Some(cmd_name.to_owned()),
-                        run: None,
-                    });
-                    state.runs.remove(cmd_name);
-                    if let Some(run) = entry.adoption.public_run() {
-                        state.runs.insert(cmd_name.to_owned(), run.clone());
-                    }
+                    state.restore_producer(
+                        state::ContentRecord {
+                            directory: version.snapshot.kind == ObjectKind::Tree,
+                            snapshot: version.snapshot.digest,
+                            storage: version.storage,
+                            updated_at: entry
+                                .adoption
+                                .public_run()
+                                .map_or(jiff::Timestamp::UNIX_EPOCH, |run| run.at),
+                            command: Some(cmd_name.to_owned()),
+                            run: None,
+                        },
+                        entry.adoption.public_run(),
+                    );
                 }
                 if entry.adoption.public_snapshot().is_some() {
                     state.observation = Some(state::SubjectObservation::RestoredPlain);
+                } else {
+                    state.observation = None;
                 }
                 state.shared_baseline = entry
                     .adoption
@@ -1377,19 +1443,22 @@ impl<'a> Worktree<'a> {
                     .map(|plain| plain.definition);
             }
             state.pending = None;
+            if !has_subject && existing_hash.is_none() && has_observation {
+                crate::adoption::stage_execution(self.layout, tx, hash, version.snapshot, &state)?;
+            }
             locks.stage_restored_state(self.layout, tx, &entry.id, &state)?;
         }
-        let applied = Applied {
-            record: hash,
-            disk: if withdraw_public_subject {
+        let applied = Applied::new(
+            hash,
+            if withdraw_public_subject {
                 None
             } else {
                 local_snapshot
-                    .map(|(snapshot, _)| snapshot.digest)
+                    .map(|(snapshot, _)| snapshot)
                     .or(if replace_subject { disk } else { accepted })
             },
-            replacing: replace_subject && local_snapshot.is_none(),
-        };
+            replace_subject && local_snapshot.is_none(),
+        );
         self.stage_applied(&entry.id, &applied, tx)?;
         self.view.applied.insert(entry.id.clone(), applied);
         Ok(hash)
@@ -1610,10 +1679,7 @@ impl<'a> Worktree<'a> {
                 .author
                 .clone_from(&self.layout.config().config.user.name);
             record.dependencies = knowledge.dependencies().into_iter().collect();
-            if let Some(replay) = adoption.confidential() {
-                record.dependencies.extend(replay.inputs.iter().cloned());
-            }
-            record.dependencies.remove(&knowledge.id);
+            adoption.include_inputs(&knowledge.id, &mut record.dependencies);
             record.adoption = adoption;
             record.derived = links;
             record.local_only = local_only;
@@ -1627,9 +1693,24 @@ impl<'a> Worktree<'a> {
             {
                 crate::snapshot::observed_disk(self.layout, &knowledge.subject_path, Some(tx))?
             } else {
-                previous.and_then(|a| a.disk)
+                previous.and_then(Applied::object)
             };
-            let transition = self.stage_transition(record, disk, None, tx)?;
+            let observation = knowledge
+                .state
+                .as_ref()
+                .and_then(|s| Some((s.content.as_ref()?.object(), s)));
+            let transition = self.stage_transition(record, disk, observation, tx)?;
+            // Sealing an edited definition can withdraw the public snapshot and
+            // pins. Bind the local observation to the actual published entry so
+            // a subsequent pin or failed attempt still sees the adopted result.
+            if transition.record.adoption != subjects.entry(&knowledge.id) {
+                subjects.replace(&knowledge.id, transition.record.adoption.clone());
+                if let Some(state) = &knowledge.state
+                    && state.pending.is_none()
+                {
+                    subjects.stage_restored_state(self.layout, tx, &knowledge.id, state)?;
+                }
+            }
             self.accept(transition);
             dirty = true;
         }
@@ -2144,6 +2225,19 @@ impl Worktree<'_> {
         &self,
         drop_history: bool,
     ) -> Result<Vec<(ObjectId, Option<ObjectKind>)>> {
+        fn pinned_objects(
+            pin: &state::PinRecord,
+        ) -> impl Iterator<Item = (ObjectId, Option<ObjectKind>)> + '_ {
+            let content = &pin.content;
+            std::iter::once(state::snapshot_ref(content.snapshot, content.directory))
+                .chain(
+                    pin.evidence
+                        .iter()
+                        .map(|r| state::snapshot_ref(r.snapshot, r.directory)),
+                )
+                .map(|r| (r.digest, Some(r.kind)))
+        }
+
         let mut retained = BTreeSet::new();
         if drop_history {
             // The current applied state already supplies storage-qualified roots.
@@ -2160,19 +2254,28 @@ impl Worktree<'_> {
                 );
             }
         }
-        let mut snapshots: Vec<(ObjectId, Option<ObjectKind>)> = self
-            .view
-            .local_snapshots
-            .iter()
-            .filter(|(hash, _)| !drop_history || retained.contains(hash))
-            .map(|(_, snapshot)| (snapshot.0.digest, Some(snapshot.0.kind)))
-            .collect();
+        let mut snapshots = Vec::new();
+        for (&hash, snapshot) in &self.view.local_snapshots {
+            if drop_history && !retained.contains(&hash) {
+                continue;
+            }
+            snapshots.push((snapshot.0.digest, Some(snapshot.0.kind)));
+            if let Some(state) = crate::adoption::local_execution(self.layout, hash)? {
+                snapshots.extend(state.pins.values().flat_map(pinned_objects));
+                for run in state.runs.values() {
+                    snapshots.extend(run.grounds().map(|r| (r.digest, Some(r.kind))));
+                }
+            }
+        }
         for (hash, record) in self.records.iter() {
             if drop_history && !retained.contains(hash) {
                 continue;
             }
             if let Some(origin) = &record.derivation {
                 snapshots.push((origin.snapshot, Some(ObjectKind::Blob)));
+            }
+            if let Some(Pins::Plain { claims }) = &record.adoption.pins {
+                snapshots.extend(claims.values().flat_map(pinned_objects));
             }
             if let Some(SharedContent::Public {
                 snapshot: plain,
@@ -2187,16 +2290,9 @@ impl Worktree<'_> {
                 snapshots.push((plain.object, Some(kind)));
                 if let Some(run) = run {
                     if let Some(subject) = run.subject {
-                        snapshots.push((subject, None));
+                        snapshots.push((subject, Some(kind)));
                     }
-                    for input in run.inputs.values() {
-                        let kind = if input.directory {
-                            ObjectKind::Tree
-                        } else {
-                            ObjectKind::Blob
-                        };
-                        snapshots.push((input.snapshot, Some(kind)));
-                    }
+                    snapshots.extend(run.grounds().map(|r| (r.digest, Some(r.kind))));
                 }
             }
         }
@@ -2412,8 +2508,13 @@ impl Worktree<'_> {
             && (knowledge.definition.origin() != KnowledgeOrigin::Written
                 || previous.disk.is_none()
                     && self.records[&previous.record].adoption == AcceptedSubject::default()
-                || previous.disk
-                    == crate::snapshot::observed_disk(self.layout, &knowledge.subject_path, None)?)
+                || previous.object().is_some()
+                    && previous.object()
+                        == crate::snapshot::observed_disk(
+                            self.layout,
+                            &knowledge.subject_path,
+                            None,
+                        )?)
         {
             return Ok(());
         }

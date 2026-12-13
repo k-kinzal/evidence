@@ -92,17 +92,39 @@ The `observation` field of knowledge status reports the last local observation. 
 Portable replay state omits it so receiving another participant's result cannot create a local
 execution comparison.
 
+## Selecting the execution to reproduce
+
+Follow the [observation of the adopted version](updating.md#definition-revisions-and-execution-observations).
+Check the command, available run IDs, typed result and storage against that version. Resolve
+the recorded definition digest and path, including across branches. Neither the current
+declaration nor the first run in parent order can establish which method produced the bytes.
+A restored public observation can omit the participant's private run ID.
+
+Use the recorded input names, IDs, basenames and complete versions. Check fixed revisions
+and selection digests against those versions. Recover an earlier public input or previous
+subject from retained chunks in scratch storage when available. A path subsequently
+bound to another ID cannot change the ID passed to the command. Use the selected run's
+locators for reacquisition. The absence of a necessary observation or version makes the
+check `non_reproducible`.
+
+Older observations can lack the execution manifest fields. Require corroborating historical
+execution data and an agreeing method fingerprint. Ambiguous methods are unavailable.
+For an older input without a basename, use the subject name of its recorded Ledger ID
+when still known and `input` otherwise. Private run IDs, previous locators, undeclared
+files and the execution environment need not travel with a public observation.
+A comparison exercises only the context that can be rebuilt.
+
 ## Waiting for Content
 
 A partial replica can hold an adoption before its objects arrive. An update retries restoration when the required objects, project key, or exact input versions become available. A failed restoration leaves the working subject and accepted version intact.
 
 ## Knowledge That Cannot Be Reproduced
 
-A command with `[commands.<name>.reproduce]` that omits `reproduce.run`, an explicitly local
-subject (`visibility = "local"`), or a hand-written subject has no transferable or re-executable
-reproduction path. The record preserves its existence and structure (and, for non-local
-acquisitions, its locators), so a recipient can distinguish non-reproducible knowledge from an
-object that has yet to arrive.
+A hand-written subject has no command to execute. An acquisition without `reproduce.run`
+has no way to reacquire the adopted version. A local subject (`visibility = "local"`)
+offers no content to a recipient. Its originating participant can still check an ordinary
+command using the retained local execution and its inputs. The record preserves the subject's
+existence and structure, so a recipient can distinguish these cases from a pending transfer.
 
 ## A Worked Example
 

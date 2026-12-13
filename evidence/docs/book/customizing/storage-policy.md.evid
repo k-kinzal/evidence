@@ -10,7 +10,7 @@ from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:### Structure Without Content",
   "code.evidence.storage_policy#lines:1-11",
-  "code.evidence.distributed.worktree#lines:1826-1878",
+  "code.evidence.distributed.worktree#lines:1907-1959",
 ]
 note = "A snapshot's storage and recovery grant determine which participants can open or restore it."
 
@@ -36,7 +36,7 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.storage_policy#lines:29-63",
   "code.evidence.storage_policy#lines:98-147",
-  "code.evidence.distributed.worktree#lines:1784-1824",
+  "code.evidence.distributed.worktree#lines:1865-1905",
   "test.evidence-cli.distributed#lines:83-90",
   "test.evidence.project#lines:583-696",
 ]
@@ -49,7 +49,7 @@ from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:### Structure Without Content",
   "code.evidence.storage_policy#lines:29-63",
-  "code.evidence.distributed.worktree#lines:1880-1924",
+  "code.evidence.distributed.worktree#lines:1961-2005",
   "test.evidence.project#lines:583-696",
 ]
 note = "Knowledge derived from a private root is encrypted with the propagated local-only reason, and a plaintext request over an encrypted dependency fails the run with the quoted message, as the decision code and tests show."
@@ -71,7 +71,7 @@ from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:## Confidentiality",
   "code.evidence-cli.commands#lines:40-67",
-  "code.evidence.distributed.worktree#lines:2080-2140",
+  "code.evidence.distributed.worktree#lines:2161-2221",
   "code.evidence.layout#lines:590-613",
   "code.evidence.distributed.record#lines:92-149",
   "test.evidence-cli.distributed#lines:1135-1189",

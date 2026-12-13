@@ -201,6 +201,14 @@ fn run_reproduce(ctx: &Ctx, targets: &[String]) -> Result<i32> {
                     snapshot.short()
                 );
             }
+            Reproducibility::Mismatch { expected, actual } if expected == actual => {
+                say!(
+                    "{} {}  file and directory differ despite the same digest {}",
+                    ctx.out.paint("mismatch  ", Style::Red),
+                    ctx.out.paint(&item.id, Style::Bold),
+                    expected.short()
+                );
+            }
             Reproducibility::Mismatch { expected, actual } => {
                 say!(
                     "{} {}  expected {}, got {}",

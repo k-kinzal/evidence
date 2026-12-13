@@ -135,7 +135,7 @@ changes earlier in the update and the retry rule below.
 |---|---|---|
 | never run | `never-run` | the command has no successful run |
 | definition changed | `command-changed` | the method fingerprint differs from the adopted run, or the earlier success belongs to a different adoption |
-| input changed | `input-changed` | an input resolves to different content, or an upstream result changed earlier in the update |
+| input changed | `input-changed` | a current input differs from the adopted run under the same comparison used for currency, including after an upstream run |
 | due | `due` | `[commands.<name>.refresh].interval` has elapsed since the last run |
 | modified | `modified` | the content where the subject is kept is not its adopted version |
 | missing | `output-missing` | the subject's content is gone |
@@ -157,14 +157,14 @@ which is how an external source is fetched again at any chosen time. The targets
 upstream. A target reads the present version of each of its inputs, and that present version is
 always the adopted one, which exists whether or not the input is stale (see
 [The Present Version](freshness.md)). Running the stale inputs first would be a different
-request, and naming them makes it. The targets do extend downstream. Knowledge that reads a
-target runs in the same update whenever the target's subject is adopted anew, so that the
-change travels along the graph as AGENTS.md requires. With `--isolated` the update runs only
-the targets and reports their dependents as affected instead.
+request, and naming them makes it. The targets do extend downstream. When a target changes,
+a consumer runs in the same update if its current input from that target differs from the
+input it used. For a selection, the comparison covers the selected part. With `--isolated`
+the update runs only the targets and reports their dependents as affected instead.
 
 | Request | Runs | Reported as affected |
 |---|---|---|
-| `evidence update` | every command with a reason, and everything downstream of what changed | written knowledge downstream of what changed |
+| `evidence update` | every command with a reason, including a change to an input earlier in this update | downstream knowledge that did not run |
 | `evidence update T` | `T`, and the commands downstream of `T` whose inputs changed in this update | written knowledge downstream of what changed |
 | `evidence update --isolated T` | `T` only | all knowledge downstream of `T` that did not run |
 
@@ -185,7 +185,8 @@ what it names. Since the order must be satisfiable, input edges must not form a 
 update that finds a cycle stops before running anything, names the cycle, and exits with status
 2. Running the commands outside the cycle would be possible, but it would leave the project in
 an arbitrary partial state, and the cycle is a mistake in the definitions that has to be
-repaired.
+repaired. This includes a producer naming its own current version in `from`. A fixed
+self-reference and the previous `{subject}` provided by Core add no such edge.
 
 The graph is divided into **stages** by depth. The first stage holds the commands that
 depend on no other command, and each further stage holds those whose dependencies all lie
@@ -287,12 +288,22 @@ command itself, with their trimmed standard output recorded as the value.
 
 ## Definition revisions and execution observations
 
-Each command run records the exact definition digest, input versions, identified method and
-typed output it observed. The observation has its own immutable manifest. An adoption references
-the selected observation and advances the identifier's branch head in the same transaction as the
-output. Editing a definition, restoring bytes, or pinning a manual change cannot create an
-execution observation. When merged definitions change the method, the parent observations remain
-in history and the merged definition needs a new execution.
+For each successful execution Core records the exact definition digest and path, producer
+name, method fingerprint, captured inputs, typed output and available previous context.
+Each input records its name, resolved Ledger ID, materialized basename, snapshot kind and
+digest, storage class, fixed status and any selection digest.
+
+The execution manifest belongs to the immutable adoption. It travels with eligible public
+or protected content. For a local result or an external locator the producing participant
+retains it privately under the record ID. Adoption commits the selected observation, output
+and branch head together. A failed attempt leaves that selection intact.
+
+Editing a definition, pinning, restoring bytes and reverting can carry an observation.
+Only a successful execution can create one. A revert selects the observation of the chosen
+version. Its parent records which head it displaced. When a merge changes the method,
+the parent observations remain in history and the merged definition needs a new execution.
+A restored version carries its own recorded judgments. Compare each of them with the current
+grounds. A review of the displaced version supplies no judgment for the selected one.
 
 ## Conditions for Adoption
 
@@ -305,8 +316,8 @@ what a run may yield is part of what defines generated knowledge.
 | the command succeeded | it started, exited with status 0, and finished within its time limit |
 | the subject was written | `{output}` exists and contains no symbolic links |
 | the subject is well-formed | a generated JSON, JSON Lines, or TOML subject parses as its format |
-| the subject satisfies its schema | when `schema` is declared, the candidate output passes JSON Schema validation |
-| the subject is accepted | `[commands.<name>.verify]`, if declared, exits with status 0 given the candidate as `{output}` |
+| the subject satisfies its schema | the candidate passes the schema captured for the run, including local `$ref` targets, and the same fingerprint still applies at the adoption check |
+| the subject is accepted | `[commands.<name>.verify]`, if declared, exits with status 0 and leaves the candidate's kind and digest unchanged |
 | the locator is known | every `[commands.<name>.reproduce].locate` entry evaluated without error |
 | the templates can render | every template that reads the current version of the subject renders valid definitions from the candidate |
 | the definition is the one that ran | the evidence file, or the template and any editable input that rendered the definition, still match their captured revisions |
@@ -353,13 +364,12 @@ the participant's local history. Read-only commands report pending recovery. See
 
 ## Propagation
 
-When a run adopts a new version, everything that rested on the old version has to be
-reconsidered, and how depends on the kind of knowledge downstream. A command that reads the
-new version as an input runs in a later stage of the same update, with the reason that its
-input changed in this update, so a change crosses any number of generated layers in a single
-update. A manual evidence entry that cites the new version becomes stale, as
-[The Currency of Knowledge](freshness.md) defines, and stays stale until it is pinned
-again. An update does not decide anything about written knowledge, so it only reports it.
+When a run adopts a new version, reconsider the current inputs it supplies before each
+downstream stage. Compare them against that consumer's adopted run using
+[the currency rules](freshness.md#the-currency-of-generated-knowledge). A change confined
+to an unselected part gives the consumer no reason to run. A change to a selected part can
+propagate through multiple generated layers in one update. The same comparison of selected
+content applies to manual citations. A stale claim waits for review and a new pin.
 
 At its end, the update reports as **affected** all knowledge that lies downstream of a subject
 adopted anew, along inputs or citations, and that did not run. For written
@@ -398,7 +408,7 @@ An online dry run previews peer records in memory. An offline dry run uses local
 Both leave the journal, receipts, keys, index, object store and working files untouched. A dry run plans
 every stage as if each planned run changed its result, so it reports an upper bound. A
 command that would run only because an upstream run changes its result may stay idle in
-the real update when that run turns out unchanged.
+the real update when that run turns out unchanged or changes only an unselected part.
 
 ## The Boundary with Reproduction
 

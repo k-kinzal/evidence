@@ -1,0 +1,26 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "test.evidence.core-support"
+subject = "../../../../../crates/evidence/tests/support/mod.rs"
+visibility = "public"
+
+[[evidence]]
+id = "fixture"
+at = "lines:1-33"
+from = [
+  "code.evidence.project#lines:42-64",
+  "code.evidence.project#lines:108-117",
+  "spec.interfaces#heading:## The Evidence File",
+]
+
+[[evidence]]
+id = "offline"
+at = "lines:35-64"
+from = [
+  "code.evidence.project#lines:449-479",
+  "spec.updating#heading:## Updating and Pinning",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+]
+
+[meta]
+title = "crates/evidence/tests/support/mod.rs"
+tags = ["test"]

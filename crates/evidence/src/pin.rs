@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use evidence_ledger::objects::ObjectId;
+use evidence_ledger::objects::{ObjectId, ObjectRef};
 use jiff::Timestamp;
 use serde::Serialize;
 
@@ -15,7 +15,7 @@ use crate::error::{Error, Result};
 use crate::fingerprint;
 use crate::format::{EvidenceEntry, KnowledgeOrigin, Reference};
 use crate::layout::Layout;
-use crate::snapshot::{ResolveError, Resolver, Version, capture, disk_snapshot};
+use crate::snapshot::{ResolveError, Resolver, Version, capture, disk_object};
 use crate::state::{PinRecord, PinnedContent, PinnedReference, PinnedTarget, SnapshotStorage};
 use crate::status::ANCHOR_LIMIT;
 use crate::storage_policy;
@@ -239,10 +239,8 @@ struct Planned<'a> {
     knowledge: &'a Knowledge,
     /// The evidence file text the pins are computed from.
     text: String,
-    /// The captured subject of editable knowledge.
-    captured: Option<ObjectId>,
     /// Referenced editable subjects verified at commit time against disk changes.
-    referenced_editables: Vec<(std::path::PathBuf, String, ObjectId)>,
+    referenced_editables: Vec<(std::path::PathBuf, String, ObjectRef)>,
     subject: Version,
     publish_plain: bool,
     pins: BTreeMap<String, PinRecord>,
@@ -354,7 +352,7 @@ pub(crate) fn pin(
                     referenced_editables.push((
                         ref_knowledge.subject_path.clone(),
                         ref_knowledge.subject_rel.clone(),
-                        ver.snapshot(),
+                        ver.object(),
                     ));
                 }
             }
@@ -386,11 +384,6 @@ pub(crate) fn pin(
                 report.knowledge.push(out);
                 continue;
             }
-        };
-        let captured = match &version {
-            Version::Captured { snapshot, .. } => Some(*snapshot),
-            Version::Frozen(snapshot, _) => Some(snapshot.root.digest),
-            Version::Stored(..) => None,
         };
         let keep = |v: Version| -> std::result::Result<Version, ResolveError> {
             if opts.dry_run {
@@ -455,7 +448,6 @@ pub(crate) fn pin(
         planned.push(Planned {
             knowledge,
             text,
-            captured,
             referenced_editables,
             subject: version,
             publish_plain,
@@ -492,9 +484,9 @@ fn subject_for_pin(
             .state
             .as_ref()
             .and_then(|s| s.content.as_ref())
-            .map(|c| c.snapshot)
+            .map(crate::state::ContentRecord::object)
             .ok_or_else(|| format!("`{}` has not been produced yet", knowledge.id))?;
-        match disk_snapshot(&knowledge.subject_path) {
+        match disk_object(&knowledge.subject_path) {
             None => {
                 return Err(format!(
                     "the working file {} is missing; `evidence update {}` restores the adopted version",
@@ -506,7 +498,7 @@ fn subject_for_pin(
                     "the working file {} differs from the adopted version {}; it is not a \
                      command result and cannot be pinned (restore it with `evidence update {}`)",
                     knowledge.subject_rel,
-                    adopted.short(),
+                    adopted.digest.short(),
                     knowledge.id
                 ));
             }
@@ -561,15 +553,13 @@ fn commit(
         )? {
             published.insert(&pin.knowledge.id, plain);
             lock.staged_public
-                .insert(pin.knowledge.id.clone(), pin.subject.snapshot());
+                .insert(pin.knowledge.id.clone(), pin.subject.object());
         }
     }
     let mut transitions = Vec::new();
     for p in planned {
         let current = p.knowledge.definition_text()?;
-        let subject_moved = p
-            .captured
-            .is_some_and(|c| disk_snapshot(&p.knowledge.subject_path) != Some(c));
+        let subject_moved = disk_object(&p.knowledge.subject_path) != Some(p.subject.object());
         if current != p.text
             || subject_moved
             || resolver
@@ -588,7 +578,7 @@ fn commit(
             )));
         }
         for (ref_path, ref_rel, expected) in &p.referenced_editables {
-            if disk_snapshot(ref_path) != Some(*expected) {
+            if disk_object(ref_path) != Some(*expected) {
                 tx.abort();
                 return Err(Error::Conflict(format!(
                     "referenced editable subject {ref_rel} changed while pinning; nothing was recorded"
@@ -613,7 +603,7 @@ fn commit(
         for (key, record) in &p.pins {
             state.pins.insert(key.clone(), record.clone());
         }
-        if p.captured.is_some() {
+        if p.knowledge.definition.origin() == KnowledgeOrigin::Written {
             state.shared_baseline = None;
         }
         let content = if let Some(snapshot) = plain {
@@ -655,6 +645,7 @@ fn commit(
             crate::history::SubjectRevision {
                 content: p.subject.object(),
                 adoption: lock.entry(&p.knowledge.id),
+                state: &state,
             },
             crate::history::RecordKind::Pin,
             now,
@@ -679,11 +670,6 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
     let text = knowledge.definition_text()?;
     let (version, body) =
         subject_for_pin(&resolver, knowledge, true, true).map_err(Error::Invalid)?;
-    let captured = match &version {
-        Version::Captured { snapshot, .. } => Some(*snapshot),
-        Version::Frozen(snapshot, _) => Some(snapshot.root.digest),
-        Version::Stored(..) => None,
-    };
     let stored = resolver.keep(&version)?;
     let source = PinSource {
         at: Timestamp::now(),
@@ -719,7 +705,6 @@ pub(crate) fn plan_then<F: FnOnce()>(layout: &Layout, target: &str, between: F) 
         &[Planned {
             knowledge,
             text,
-            captured,
             referenced_editables: Vec::new(),
             subject: stored,
             publish_plain: false,

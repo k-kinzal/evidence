@@ -29,9 +29,9 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.distributed.mod#lines:367-370",
   "code.evidence.distributed.mod#lines:372-386",
-  "code.evidence.distributed.worktree#lines:2206-2216",
-  "code.evidence.distributed.worktree#lines:2285-2324",
-  "code.evidence.distributed.worktree#lines:2326-2333",
+  "code.evidence.distributed.worktree#lines:2302-2312",
+  "code.evidence.distributed.worktree#lines:2381-2420",
+  "code.evidence.distributed.worktree#lines:2422-2429",
   "code.evidence-ledger.record#lines:174-177",
   "test.evidence-cli.distributed#lines:1092-1133",
   "test.evidence-cli.distributed#lines:442-523",
@@ -57,7 +57,7 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:514-529",
+  "code.evidence.distributed.worktree#lines:568-583",
   "code.evidence.distributed.mod#lines:367-386",
 ]
 note = "`user.name` is the author of the `define` records captured before branching, `branch.NAME.remote` restricts which records advance a branch but not the listed names, and `branch` never connects to peers, as the configuration and branch code show."
@@ -79,7 +79,7 @@ from = [
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.main#lines:51-66",
   "code.evidence.distributed.mod#lines:436-446",
-  "code.evidence.distributed.worktree#lines:2285-2333",
+  "code.evidence.distributed.worktree#lines:2381-2429",
   "test.evidence-cli.distributed#lines:1092-1133",
 ]
 note = "Every refusal of `branch` is an error, which the CLI maps to exit status 2; the tests show an existing name and the current branch refused with 2."
@@ -90,9 +90,9 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:### Branches",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence-cli.commands#lines:293-367",
-  "code.evidence.distributed.worktree#lines:2206-2216",
-  "code.evidence.distributed.worktree#lines:2285-2333",
+  "code.evidence-cli.commands#lines:301-375",
+  "code.evidence.distributed.worktree#lines:2302-2312",
+  "code.evidence.distributed.worktree#lines:2381-2429",
   "code.evidence.distributed.mod#lines:436-446",
   "test.evidence-cli.distributed#lines:1092-1133",
   "test.evidence-cli.distributed#lines:442-523",

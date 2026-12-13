@@ -9,9 +9,9 @@ at = "lines:1-18"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.extensions.daemon#heading:## Pushing Records",
-  "code.evidence.distributed.worktree#lines:571-582",
-  "code.evidence.distributed.worktree#lines:514-529",
-  "code.evidence.distributed.worktree#lines:2080-2140",
+  "code.evidence.distributed.worktree#lines:625-636",
+  "code.evidence.distributed.worktree#lines:568-583",
+  "code.evidence.distributed.worktree#lines:2161-2221",
 ]
 note = "Remotes exchange records and objects. Bare peers have no worktree, and the receiving worktree and daemon apply their respective branch policies."
 
@@ -21,8 +21,8 @@ at = "heading:## Centralized Workflow"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:531-557",
-  "code.evidence.distributed.worktree#lines:702-749",
+  "code.evidence.distributed.worktree#lines:585-611",
+  "code.evidence.distributed.worktree#lines:756-803",
   "test.evidence-cli.distributed#lines:830-938",
 ]
 note = "A push is never refused for being concurrent: the peer keeps both versions and whoever updates next joins them with a `merge` or `conflict` record that travels like any other, as the Ledger's heads and the update's integration implement and the divergence test verifies."
@@ -44,9 +44,9 @@ at = "heading:## Peer-to-Peer Workflow"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.worktree#lines:584-623",
-  "code.evidence.distributed.worktree#lines:514-529",
-  "code.evidence-cli.commands#lines:569-589",
+  "code.evidence.distributed.worktree#lines:638-677",
+  "code.evidence.distributed.worktree#lines:568-583",
+  "code.evidence-cli.commands#lines:577-597",
   "test.evidence-cli.distributed#lines:379-440",
 ]
 note = "Any project directory can be a remote, every update fetches from all remotes, and `branch.main.remote` keeps records from other remotes stored but unable to advance `main` until they arrive through the named one, as the remotes, the branch-remote restriction and the upstream test show."

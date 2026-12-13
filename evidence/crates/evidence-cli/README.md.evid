@@ -34,7 +34,7 @@ from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "code.evidence-cli.cli#lines:115-140",
-  "code.evidence-cli.commands#lines:277-290",
+  "code.evidence-cli.commands#lines:285-298",
   "test.evidence-cli.cli#lines:551-599",
 ]
 note = "Target selection and the flags that control update, synchronization, and pinning."
@@ -63,8 +63,8 @@ from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.main#lines:51-66",
-  "code.evidence-cli.commands#lines:374-385",
-  "code.evidence-cli.commands#lines:555-568",
+  "code.evidence-cli.commands#lines:382-393",
+  "code.evidence-cli.commands#lines:563-576",
   "code.evidence-cli.output#lines:73-81",
   "test.evidence-cli.cli#lines:389-437",
   "test.evidence-cli.cli#lines:539-549",

@@ -1,0 +1,56 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core.claims"
+subject = "../../../../formal/core/EvidenceCore/Claims.lean"
+visibility = "public"
+
+[[evidence]]
+id = "scope"
+at = "lines:1-11"
+from = "spec.core-verification#heading:## What the proofs assume"
+
+[[evidence]]
+id = "slots"
+at = "marker:slots"
+from = [
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "formal.core.identity#marker:selection",
+  "spec.core-verification#lines:20",
+  "spec.core-verification#lines:31",
+]
+
+[[evidence]]
+id = "resolution"
+at = "marker:resolution"
+from = [
+  "formal.core.claims#marker:slots",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.core-verification#lines:20",
+]
+
+[[evidence]]
+id = "decision"
+at = "marker:decision"
+from = [
+  "formal.core.claims#marker:slots",
+  "formal.core.claims#marker:resolution",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.core-verification#lines:20",
+  "spec.core-verification#lines:21",
+  "spec.core-verification#lines:31",
+  "spec.core-verification#lines:34",
+]
+
+[[evidence]]
+id = "batch"
+at = "marker:batch"
+from = [
+  "spec.updating#heading:## Updating and Pinning",
+  "formal.core.claims#marker:resolution",
+  "spec.updating#heading:## Adopting Atomically",
+  "spec.core-verification#lines:26",
+]
+
+[meta]
+title = "formal/core/EvidenceCore/Claims.lean"
+tags = ["formal"]

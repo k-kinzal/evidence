@@ -3,14 +3,86 @@ id = "code.evidence.reproduce"
 subject = "../../../../crates/evidence/src/reproduce.rs"
 visibility = "public"
 
-[evidence]
+[[evidence]]
 id = "reproduction"
+at = "lines:1-96"
 from = [
   "agents#heading:### Knowledge Reproducibility Through Evidence",
   "spec.reproduction#heading:## What It Is to Reproduce a Version",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
+  "formal.core.identity#marker:snapshots",
 ]
-note = "Re-executes the command of generated knowledge as its adopted record defines it, in an isolated copy of the project against the recorded input snapshots, and verifies content identity."
+
+[[evidence]]
+id = "recorded-method"
+at = "lines:98-194"
+from = [
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "formal.core.reproduction#marker:association",
+  "formal.core.reproduction#marker:inspection",
+  "formal.core.production#marker:transitions",
+]
+note = "Resolve the adopted observation to its definition revision and path. Require corroboration for a legacy execution."
+
+[[evidence]]
+id = "historical-objects"
+at = "lines:196-221"
+from = [
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "formal.core.identity#marker:snapshots",
+]
+
+[[evidence]]
+id = "writer"
+at = "lines:223-301"
+from = [
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
+  "spec.reproduction#heading:## Reconstruction",
+  "formal.core.reproduction#marker:association",
+  "formal.core.reproduction#marker:reconstruction",
+]
+
+[[evidence]]
+id = "recorded-inputs"
+at = "lines:303-383"
+from = [
+  "spec.updating#heading:## What a Run Sees",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "formal.core.reproduction#marker:reconstruction",
+  "formal.core.identity#marker:selection",
+]
+note = "Check each recorded slot, materialized name and selection and deliver the recorded ID to the process."
+
+[[evidence]]
+id = "previous-context"
+at = "lines:385-466"
+from = [
+  "spec.updating#heading:## What a Run Sees",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "formal.core.reproduction#marker:reconstruction",
+]
+
+[[evidence]]
+id = "typed-result"
+at = "lines:467-515"
+from = [
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "formal.core.identity#marker:snapshots",
+  "formal.core.reproduction#marker:reconstruction",
+]
+
+[[evidence]]
+id = "scratch"
+at = "lines:517-585"
+from = [
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "spec.verification#heading:## What an Examination Never Changes",
+]
 
 [meta]
 title = "crates/evidence/src/reproduce.rs"

@@ -33,8 +33,8 @@ from = [
   "code.evidence.distributed.inspect#lines:43-71",
   "code.evidence.distributed.inspect#lines:161-216",
   "code.evidence.distributed.inspect#lines:218-286",
-  "code.evidence.distributed.worktree#lines:2747-2777",
-  "code.evidence-cli.commands#lines:458-486",
+  "code.evidence.distributed.worktree#lines:2848-2878",
+  "code.evidence-cli.commands#lines:466-494",
   "code.evidence-cli.cli#lines:75-96",
   "test.evidence-cli.distributed#lines:1528-1594",
 ]
@@ -46,9 +46,9 @@ at = "heading:### Full Identifiers"
 from = [
   "spec.ledger#heading:## Records",
   "spec.interfaces#heading:### Output",
-  "code.evidence.distributed.worktree#lines:2724-2745",
+  "code.evidence.distributed.worktree#lines:2825-2846",
   "code.evidence.distributed.record#lines:92-149",
-  "code.evidence-cli.commands#lines:458-486",
+  "code.evidence-cli.commands#lines:466-494",
   "test.evidence.distributed.worktree#lines:144-194",
 ]
 note = "A version is named by an unambiguous prefix of its identity, and `log --json` shows the full record with its definition text, dependencies, and parents."
@@ -70,7 +70,7 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.distributed.inspect#lines:218-286",
   "code.evidence.distributed.inspect#lines:503-533",
-  "code.evidence-cli.commands#lines:488-529",
+  "code.evidence-cli.commands#lines:496-537",
   "code.evidence-cli.cli#lines:75-96",
   "test.evidence-cli.distributed#lines:1382-1443",
   "test.evidence-cli.distributed#lines:1528-1594",

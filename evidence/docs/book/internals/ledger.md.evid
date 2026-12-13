@@ -34,7 +34,7 @@ at = "heading:## Records Never Change"
 from = [
   "spec.ledger#heading:## Immutability",
   "code.evidence-ledger.fs#lines:32-55",
-  "code.evidence.distributed.worktree#lines:2642-2664",
+  "code.evidence.distributed.worktree#lines:2743-2765",
   "code.evidence-ledger.tests.record#lines:87-129",
   "test.evidence-cli.distributed#lines:244-306",
 ]
@@ -47,7 +47,7 @@ from = [
   "agents#heading:#### History",
   "spec.ledger#heading:## History",
   "code.evidence.distributed.store#lines:1182-1207",
-  "code.evidence.distributed.worktree#lines:2747-2777",
+  "code.evidence.distributed.worktree#lines:2848-2878",
 ]
 note = "Parents are previous records of the same ID while dependencies on other IDs are named inside the record, parents are part of the hashed bytes, and time and author are self-reported, as History specifies."
 
@@ -58,7 +58,7 @@ from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence.distributed.merge#lines:21-66",
   "code.evidence.distributed.merge#lines:120-154",
-  "code.evidence.distributed.worktree#lines:702-749",
+  "code.evidence.distributed.worktree#lines:756-803",
   "test.evidence-cli.distributed#lines:830-938",
   "test.evidence-cli.distributed#lines:1596-1693",
 ]
@@ -72,8 +72,8 @@ from = [
   "spec.ledger#heading:### Structure Without Content",
   "code.evidence-ledger.shared#lines:368-682",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.worktree#lines:584-623",
-  "code.evidence.distributed.worktree#lines:1784-1824",
+  "code.evidence.distributed.worktree#lines:638-677",
+  "code.evidence.distributed.worktree#lines:1865-1905",
   "test.evidence-cli.distributed#lines:190-242",
   "test.evidence-ledger.transport",
 ]
@@ -85,8 +85,8 @@ at = "heading:## The Receiver Decides"
 from = [
   "agents#heading:#### Decentralization",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:514-529",
-  "code.evidence.distributed.worktree#lines:763-804",
+  "code.evidence.distributed.worktree#lines:568-583",
+  "code.evidence.distributed.worktree#lines:817-858",
   "code.evidence-ledger.transport.mod",
   "test.evidence-cli.distributed#lines:379-440",
 ]
@@ -98,7 +98,7 @@ at = "heading:## Adoption Is Atomic"
 from = [
   "spec.ledger#heading:## Atomicity",
   "code.evidence.journal#lines:201-284",
-  "code.evidence.distributed.worktree#lines:1077-1396",
+  "code.evidence.distributed.worktree#lines:1140-1465",
 ]
 note = "An adoption stages its files and commits them as one journal transaction, as Atomicity specifies."
 

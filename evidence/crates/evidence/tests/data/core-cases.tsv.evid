@@ -1,0 +1,34 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "knowledge.core-cases"
+subject = "../../../../../crates/evidence/tests/data/core-cases.tsv"
+visibility = "public"
+format = "text"
+
+[evidence]
+by = "examples"
+from = {script = "formal.core.script", toolchain = "config.formal.core.toolchain", generator = "formal.core.generate", examples = "formal.core.examples", planning = "formal.core.planning", reproduction = "formal.core.reproduction", freshness = "formal.core.freshness", identity = "formal.core.identity", claims = "formal.core.claims", production = "formal.core.production", boundary = "formal.core.boundary", dag = "formal.ledger.dag", journal = "formal.ledger.journal", confidentiality = "formal.ledger.confidentiality"}
+
+[commands.examples]
+run = [
+  "sh",
+  "{input.script}",
+  "{input.toolchain}",
+  "{input.generator}",
+  "{input.examples}",
+  "{input.planning}",
+  "{input.reproduction}",
+  "{input.freshness}",
+  "{input.identity}",
+  "{input.claims}",
+  "{input.production}",
+  "{input.boundary}",
+  "{input.dag}",
+  "{input.journal}",
+  "{input.confidentiality}",
+]
+stdout = true
+
+
+[meta]
+title = "crates/evidence/tests/data/core-cases.tsv"
+tags = ["knowledge"]

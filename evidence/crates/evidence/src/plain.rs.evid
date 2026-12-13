@@ -40,32 +40,40 @@ note = "The identity of the definition a snapshot was accepted with, as named in
 
 [[evidence]]
 id = "snapshot-id"
-at = "lines:74-78"
-from = "spec.ledger#heading:## Identity"
+at = "lines:74-85"
+from = [
+  "spec.ledger#heading:## Identity",
+  "formal.core.identity#marker:snapshots",
+]
 note = "The identity of a published snapshot, read from its manifest or tree without materializing its data."
 
 [[evidence]]
 id = "verify"
-at = "lines:80-89"
+at = "lines:87-96"
 from = "spec.ledger#heading:## The Object Store"
 note = "Verifies the shared plaintext parts and every published root, and reports those that fail, as `evidence gc` does."
 
 [[evidence]]
 id = "restore-available"
-at = "lines:91-172"
+at = "lines:98-178"
 from = [
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## Atomicity",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "formal.core.identity#marker:snapshots",
 ]
 note = "Restores every piece of knowledge whose accepted version is a published plaintext snapshot and whose subject is absent or being replaced by an applied version, verifying its identity and committing it through the journal."
 
 [[evidence]]
 id = "recovered-state"
-at = "lines:174-219"
+at = "lines:180-226"
 from = [
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "formal.core.reproduction#marker:inspection",
+  "formal.core.production#marker:history",
 ]
 note = "The private state after restoring a plaintext version: the pins, the adopted snapshot of generated knowledge, and the shared run that wrote it; a shared run or local state recording a different snapshot is rejected."
 

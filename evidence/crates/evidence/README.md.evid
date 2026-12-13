@@ -124,7 +124,7 @@ from = [
   "test.evidence.format#lines:1-12",
   "test.evidence.format",
   "test.evidence.add",
-  "code.evidence.graph_props#lines:67-105",
+  "code.evidence.graph_props#lines:67-115",
   "manifest.workspace#lines:23",
 ]
 note = "Describes the test suites (acceptance workflows, end-to-end Project tests, library scaffolding and removal, format diagnostics and schemas, and property tests of graph planning), that they run real programs on Unix, and the crate's license."

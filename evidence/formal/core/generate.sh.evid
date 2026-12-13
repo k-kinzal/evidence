@@ -1,0 +1,27 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core.script"
+subject = "../../../formal/core/generate.sh"
+visibility = "public"
+
+[[evidence]]
+id = "capture"
+at = "lines:1-16"
+from = [
+  "spec.updating#heading:## What a Run Sees",
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "config.formal.core.toolchain",
+]
+
+[[evidence]]
+id = "build"
+at = "lines:17-25"
+from = [
+  "formal.core.generate",
+  "manifest.formal.core",
+  "config.formal.core.toolchain",
+  "spec.core-verification#heading:## Evidence for a comparison",
+]
+
+[meta]
+title = "formal/core/generate.sh"
+tags = ["formal"]

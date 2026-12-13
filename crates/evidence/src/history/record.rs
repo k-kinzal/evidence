@@ -386,9 +386,21 @@ impl evidence_ledger::Record for Record {
                     || run.run.is_some()
                     || !run.locator.is_empty()
                     || run.subject_storage != Some(state::SnapshotStorage::Plain)
+                    || run.execution.as_ref().is_some_and(|execution| {
+                        !document::valid_id(&execution.command)
+                            || !portable_path(&execution.path)
+                            || self
+                                .adoption
+                                .public_snapshot()
+                                .is_none_or(|s| s.directory != execution.directory)
+                            || execution.previous.as_ref().is_some_and(|c| {
+                                c.storage != state::SnapshotStorage::Plain || c.run.is_some()
+                            })
+                    })
                     || run.inputs.values().any(|input| {
                         input.storage != Some(state::SnapshotStorage::Plain)
-                            || !self.dependencies.contains(&input.id)
+                            || !(input.fixed && input.id == self.id
+                                || self.dependencies.contains(&input.id))
                     })
             })
             || (self.kind == RecordKind::Conflict) == self.conflicts.is_empty()
@@ -447,6 +459,17 @@ impl evidence_ledger::Record for Record {
             return Err(invalid());
         }
         let producer = file.subject_producer();
+        if self.kind == RecordKind::Run
+            && let Some(execution) = self
+                .adoption
+                .public_run()
+                .and_then(|run| run.execution.as_ref())
+            && (self.definition_revision() != Some(execution.definition)
+                || self.path != execution.path
+                || producer.is_none_or(|(_, name, _)| name != execution.command))
+        {
+            return Err(invalid());
+        }
         let has_reproduce = producer
             .and_then(|(_, _, cmd)| cmd)
             .is_some_and(format::Command::has_reproduce);

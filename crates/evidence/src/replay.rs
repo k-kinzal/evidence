@@ -21,7 +21,7 @@ use evidence_ledger::objects::{
 
 use crate::format::Command;
 use crate::layout::{Layout, RESERVED_PATH_NAMES};
-use crate::snapshot::{Resolver, disk_snapshot};
+use crate::snapshot::{Resolver, disk_object};
 use crate::state::{ConfidentialSnapshot, PendingSnapshot, PendingSource, SnapshotStorage, State};
 use crate::workspace::{Knowledge, Workspace};
 use crate::{Error, Result};
@@ -192,6 +192,9 @@ fn portable_state_metadata(state: &State) -> Result<Option<Vec<u8>>> {
     if let Some(content) = portable.content.as_mut() {
         content.run = None;
     }
+    if let Some(previous) = portable.previous_subject.as_mut() {
+        previous.run = None;
+    }
     for pin in portable.pins.values_mut() {
         pin.run = None;
         pin.recorded_by = None;
@@ -209,6 +212,7 @@ fn same_basis(id: &str, before: &State, after: &State) -> bool {
     before.content.as_ref().is_some_and(|content| {
         after.content.as_ref().is_some_and(|next| {
             next.snapshot == content.snapshot
+                && next.directory == content.directory
                 && next.storage == content.storage
                 && next.command == content.command
         })
@@ -216,7 +220,9 @@ fn same_basis(id: &str, before: &State, after: &State) -> bool {
         && before.runs.len() == after.runs.len()
         && before.runs.iter().all(|(name, run)| {
             after.runs.get(name).is_some_and(|next| {
-                run.fingerprint == next.fingerprint && run.inputs == next.inputs
+                run.fingerprint == next.fingerprint
+                    && run.inputs == next.inputs
+                    && run.execution == next.execution
             })
         })
         && dependencies(id, before) == dependencies(id, after)
@@ -483,7 +489,7 @@ fn restore(
     ws.store()
         .scoped(evidence_ledger::objects::Storage::Encrypted)
         .materialize_ref(actual, &body)?;
-    commit_restored(work, knowledge, pending, actual.digest, &body, &state)?;
+    commit_restored(work, knowledge, pending, actual, &body, &state)?;
     Ok(Some(state))
 }
 
@@ -713,12 +719,12 @@ pub(crate) fn commit_restored(
     work: &mut crate::history::Worktree<'_>,
     knowledge: &Knowledge,
     pending: &PendingSnapshot,
-    snapshot: ObjectId,
+    snapshot: ObjectRef,
     staged: &Path,
     state: &State,
 ) -> Result<()> {
     let layout = work.layout;
-    let disk = disk_snapshot(&knowledge.subject_path);
+    let disk = disk_object(&knowledge.subject_path);
     let replace = disk.is_some()
         && disk != Some(snapshot)
         && work.replacement(&knowledge.id) == disk

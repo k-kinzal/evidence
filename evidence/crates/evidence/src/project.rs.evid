@@ -197,7 +197,7 @@ id = "bare-peer"
 at = "lines:707-710"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:2015-2017",
+  "code.evidence.distributed.worktree#lines:2096-2098",
 ]
 note = "Expose whether the opened project is a bare peer without working subjects."
 

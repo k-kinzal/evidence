@@ -682,8 +682,27 @@ impl Command {
         self.refresh.as_ref().map(|r| r.interval)
     }
 
-    /// Whether the command reads `{subject}`, its own previous adopted result.
+    /// A command can reach its previous result directly or through the context file.
     pub(crate) fn uses_previous_subject(&self) -> bool {
+        let uses = |value: &str| {
+            super::template::placeholders(value).is_ok_and(|items| {
+                items.iter().any(|p| {
+                    matches!(
+                        p,
+                        super::template::Placeholder::Simple("subject" | "context")
+                    )
+                })
+            })
+        };
+        let reads = |spec: ExecSpec<'_>| {
+            spec.run
+                .iter()
+                .chain(spec.env.values())
+                .map(String::as_str)
+                .chain(spec.stdin)
+                .chain(spec.cwd)
+                .any(uses)
+        };
         let locate_values = self
             .reproduce
             .iter()
@@ -692,17 +711,13 @@ impl Command {
                 LocatorValue::Text(s) => std::slice::from_ref(s),
                 LocatorValue::Command(args) => args.as_slice(),
             });
-        self.run
-            .iter()
-            .chain(self.env.values())
-            .chain(&self.stdin)
-            .chain(&self.cwd)
-            .chain(locate_values)
-            .any(|value| {
-                super::template::placeholders(value).is_ok_and(|items| {
-                    items.contains(&super::template::Placeholder::Simple("subject"))
-                })
-            })
+        reads(self.exec_spec())
+            || self.verify.as_ref().is_some_and(|v| reads(v.exec_spec()))
+            || self
+                .reproduce
+                .as_ref()
+                .is_some_and(|r| reads(r.exec_spec(self)))
+            || locate_values.map(String::as_str).any(uses)
     }
 
     /// Process execution settings for the main `run` step.

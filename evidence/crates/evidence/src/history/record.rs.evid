@@ -43,37 +43,44 @@ note = "A first define record of an ID on branch main, with no parents and no co
 
 [[evidence]]
 id = "validate-structure"
-at = "lines:423-483"
+at = "lines:435-506"
 from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:### Merging and Conflicts",
+  "formal.core.boundary#marker:dependencies",
+  "spec.updating#heading:## Definition revisions and execution observations",
 ]
 note = "The Core validates the version, Evidence ID syntax, evidence file suffix, content offer, and conflict shape."
 
 [[evidence]]
 id = "validate-definition"
-at = "lines:431-466"
+at = "lines:443-489"
 from = [
   "spec.ledger#heading:## Records",
   "spec.reproduction#heading:## What a Record Offers",
   "spec.reproduction#heading:## Reconstruction",
+  "formal.core.boundary#marker:dependencies",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
 ]
 note = "Checks the definition text against the record: a template's record offers no snapshot; otherwise its subject stays inside the project, and an acquisition offers no snapshot, replay object, or plaintext pins, only locator values that match its command."
 
 [[evidence]]
 id = "validate-content-offers"
-at = "lines:368-421"
+at = "lines:368-433"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.reproduction#heading:## What a Record Offers",
   "spec.reproduction#heading:## Replay",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "formal.core.reproduction#marker:association",
+  "formal.core.identity#marker:snapshots",
 ]
 note = "Checks what can be read without a key: names, portable paths, a derivation whose template and key give the record's ID and whose template and input are dependencies, at most one shared form of the content, a public run resting only on plaintext dependencies, conflict shape, and replay inputs that are dependencies; a sealed record offers nothing in plaintext."
 
 [[evidence]]
 id = "invalid-json"
-at = "lines:507-509"
+at = "lines:530-532"
 from = ["spec.ledger#heading:## Identity", "code.evidence-ledger.record#lines:70-142"]
 note = "Maps errors from the Core’s local JSON files to an I/O diagnostic."
 
@@ -89,7 +96,7 @@ note = "The objects linked to a version by Extensions, by namespace, whose conte
 
 [[evidence]]
 id = "validate-plain-pins"
-at = "lines:467-484"
+at = "lines:490-507"
 from = ["spec.model#heading:## Confidentiality", "spec.freshness#heading:## Remembering a Judgment"]
 note = "Plaintext pins need a plaintext subject and plaintext citations, and carry no self-reported fields."
 

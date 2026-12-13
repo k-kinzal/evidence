@@ -1,7 +1,7 @@
 //! Resolves the versions, files and selections that make up the evidence graph.
 
 use crate::format::{ObjectId, RefVersion};
-use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot};
+use crate::snapshot::{ResolveError, Resolver, Version, disk_object};
 use crate::state::SnapshotStorage;
 use crate::{Error, Knowledge, Result, status};
 
@@ -195,10 +195,8 @@ impl SubjectSnapshot<'_, '_> {
 
     /// Whether the given path has the bytes of this version.
     pub fn matches_path(&self, path: &std::path::Path) -> bool {
-        std::fs::symlink_metadata(path).is_ok_and(|m| {
-            m.is_dir() == (self.version.object().kind == evidence_ledger::objects::ObjectKind::Tree)
-                && (m.is_file() || m.is_dir())
-        }) && disk_snapshot(path) == Some(self.snapshot())
+        std::fs::symlink_metadata(path).is_ok_and(|m| m.is_file() || m.is_dir())
+            && disk_object(path) == Some(self.version.object())
     }
 
     /// Reads one file from exactly this snapshot.
@@ -309,7 +307,7 @@ impl KnowledgeView {
                 .state
                 .as_ref()
                 .and_then(|s| s.content.as_ref())
-                .is_some_and(|c| disk_snapshot(&knowledge.subject_path) != Some(c.snapshot));
+                .is_some_and(|c| disk_object(&knowledge.subject_path) != Some(c.object()));
         let dependents = ws
             .dependents(&knowledge.id)
             .iter()

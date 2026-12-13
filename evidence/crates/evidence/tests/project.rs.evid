@@ -68,7 +68,7 @@ from = [
   "code.evidence.storage_policy#lines:14-64",
   "code.evidence.storage_policy#lines:29-63",
   "code.evidence.storage_policy#lines:66-85",
-  "code.evidence.update#lines:737-1016",
+  "code.evidence.update#lines:754-1029",
 ]
 note = "A production that reads its own previous subject depends on it, so after it was encrypted a later plaintext request fails, nothing is adopted, and no plaintext copy is written."
 
@@ -89,8 +89,8 @@ at = "lines:698-770"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.adoption#lines:318-372",
-  "code.evidence.adoption#lines:605-660",
+  "code.evidence.adoption#lines:329-383",
+  "code.evidence.adoption#lines:686-746",
   "code.evidence-ledger.local#lines:47-94",
   "code.evidence.project#lines:551-571",
 ]
@@ -102,8 +102,8 @@ at = "lines:684-695"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence.adoption#lines:221-372",
-  "code.evidence.adoption#lines:236-316",
+  "code.evidence.adoption#lines:232-383",
+  "code.evidence.adoption#lines:247-327",
   "code.evidence.project#lines:551-571",
 ]
 note = "A checkout holding the accepted records but not the published parts they name cannot restore the revision and writes no subject."
@@ -115,7 +115,7 @@ from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Conditions for Adoption",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence.status#lines:639-697",
+  "code.evidence.status#lines:645-702",
   "code.evidence.storage_policy#lines:14-64",
   "code.evidence.storage_policy#lines:29-63",
   "code.evidence.storage_policy#lines:66-85",
@@ -132,7 +132,7 @@ from = [
   "spec.freshness#heading:## Sameness of Content",
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence.update#lines:489-508",
-  "code.evidence.workspace#lines:1250-1290",
+  "code.evidence.workspace#lines:1249-1289",
 ]
 note = "The first update runs the pipeline in dependency order, records the locator and version history outside the evidence file, and a second has nothing to do; the unpinned report is stale until pinned; an irrelevant upstream change stays ok through an unchanged run, while a relevant one runs the target and its dependent and reports the report affected and stale."
 
@@ -142,7 +142,7 @@ at = "lines:1244-1281"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.status#lines:726-938",
+  "code.evidence.status#lines:731-947",
 ]
 note = "A claim fixed to a revision stays ok through upstream changes and forced updates, but editing its claimed heading away breaks it."
 
@@ -152,7 +152,7 @@ at = "lines:1283-1328"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
-  "code.evidence.update#lines:737-1016",
+  "code.evidence.update#lines:754-1029",
 ]
 note = "A result that violates `schema` or fails `verify` fails the run, keeps the previous content, does not cascade, and a later valid result clears the failure."
 
@@ -162,7 +162,7 @@ at = "lines:1330-1379"
 from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
-  "code.evidence.update#lines:489-588",
+  "code.evidence.update#lines:489-604",
 ]
 note = "After its interval a source is due and a dry run plans it and its dependent without running; an isolated update runs only the target and reports its dependents as affected; the next plain update catches up the stale dependent."
 
@@ -190,7 +190,7 @@ from = [
   "spec.ledger#heading:## The Object Store",
   "code.evidence.exec#lines:246-272",
   "code.evidence.snapshot#lines:22-26",
-  "code.evidence.store#lines:106-133",
+  "code.evidence.store#lines:114-141",
   "code.evidence.project#lines:575-616",
 ]
 note = "A directory acquisition made by `git clone` records its commit through a locator command, is identified by its entries without `.git`, and its old tree survives a normal prune through history but not a prune that drops history."
@@ -202,7 +202,7 @@ from = [
   "spec.updating#heading:## Order and Parallelism",
   "spec.interfaces#heading:## Validation",
   "code.evidence.workspace#lines:829-867",
-  "code.evidence.workspace#lines:1250-1384",
+  "code.evidence.workspace#lines:1249-1383",
 ]
 note = "A cycle among inputs and an input of unknown knowledge are reported as problems, and an update refuses to run because of the cycle."
 
@@ -256,7 +256,7 @@ from = [
   "spec.interfaces#heading:### One Subject per File",
   "spec.interfaces#heading:### Targets",
   "code.evidence.workspace#lines:869-997",
-  "code.evidence.workspace#lines:1292-1338",
+  "code.evidence.workspace#lines:1291-1337",
   "code.evidence.remove#lines:94-136",
 ]
 note = "A `subject` key places the subject elsewhere and targets find the knowledge by subject or evidence-file path; two evidence files for one subject are a `duplicate-subject` error; a subject outside the project draws a warning, still updates, and is kept by remove."
@@ -279,7 +279,7 @@ at = "lines:2381-2416"
 from = [
   "spec.freshness#heading:## The Present Version",
   "code.evidence.status#lines:286-289",
-  "code.evidence.snapshot#lines:340-461",
+  "code.evidence.snapshot#lines:368-489",
 ]
 note = "Verifies that two reports see the same cited snapshot in an inspection, and that a subsequent inspection of the same open project sees an intervening edit."
 

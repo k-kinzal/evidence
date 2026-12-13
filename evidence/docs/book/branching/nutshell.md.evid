@@ -21,11 +21,11 @@ id = "what-a-branch-is"
 at = "heading:## What a Branch Is"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.worktree#lines:2285-2324",
-  "code.evidence.distributed.worktree#lines:567-569",
-  "code.evidence.distributed.worktree#lines:2747-2777",
+  "code.evidence.distributed.worktree#lines:2381-2420",
+  "code.evidence.distributed.worktree#lines:621-623",
+  "code.evidence.distributed.worktree#lines:2848-2878",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence-cli.commands#lines:458-486",
+  "code.evidence-cli.commands#lines:466-494",
   "test.evidence-cli.distributed#lines:1092-1133",
 ]
 note = "A branch tracks a latest version per ID; `evidence branch NAME` prints nothing, copies nothing, starts from the current version of every ID and does not switch, and `log --branch` shows the shared history, as branch creation and the log command implement."
@@ -36,7 +36,7 @@ at = "heading:## Recording on a Branch"
 from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## History",
-  "code.evidence.distributed.worktree#lines:531-557",
+  "code.evidence.distributed.worktree#lines:585-611",
   "test.evidence-cli.distributed#lines:999-1090",
 ]
 note = "After `evidence switch`, every new record carries the current branch and the previous version as parent, so a pin and the runs it triggers diverge only the IDs they touch, as the record builder shows."
@@ -46,8 +46,8 @@ id = "switching-rewrites-files"
 at = "heading:## Switching Rewrites Your Files"
 from = [
   "spec.ledger#heading:### Branches",
-  "code.evidence.distributed.worktree#lines:2390-2424",
-  "code.evidence.distributed.worktree#lines:2426-2540",
+  "code.evidence.distributed.worktree#lines:2486-2525",
+  "code.evidence.distributed.worktree#lines:2527-2641",
   "test.evidence-cli.distributed#lines:1244-1291",
   "test.evidence-cli.distributed#lines:1191-1242",
 ]
@@ -58,7 +58,7 @@ id = "merging-per-part"
 at = "heading:## Merging Is per Knowledge and per Part"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:2542-2640",
+  "code.evidence.distributed.worktree#lines:2643-2741",
   "code.evidence.distributed.merge#lines:21-155",
 ]
 note = "The receiving worktree merges per evidence ID and field. Record parents preserve the merged histories, and conflicts retain their conflicting parts."

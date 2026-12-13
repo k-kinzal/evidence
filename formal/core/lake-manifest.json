@@ -1,0 +1,14 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"type": "path",
+   "scope": "",
+   "name": "ledger_formal",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../ledger",
+   "copy": false,
+   "configFile": "lakefile.toml"}],
+ "name": "core_formal",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

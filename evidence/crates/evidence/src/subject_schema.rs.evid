@@ -1,0 +1,50 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.evidence.subject-schema"
+subject = "../../../../crates/evidence/src/subject_schema.rs"
+visibility = "public"
+
+[[evidence]]
+id = "retrieval"
+at = "lines:1-62"
+from = [
+  "spec.interfaces#heading:#### Subject Schema Validation",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "formal.core.production#marker:preparation",
+]
+
+[[evidence]]
+id = "prepare"
+at = "lines:63-156"
+from = [
+  "spec.interfaces#heading:#### Subject Schema Validation",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## Conditions for Adoption",
+  "formal.core.production#marker:preparation",
+]
+note = "Capture the local schema and resolved resources as a validator and a fingerprint from the same preparation."
+
+[[evidence]]
+id = "check"
+at = "lines:157-209"
+from = [
+  "spec.interfaces#heading:#### Subject Schema Validation",
+  "spec.interfaces#heading:## Validation",
+  "spec.updating#heading:## Conditions for Adoption",
+]
+
+[[evidence]]
+id = "decode"
+at = "lines:210-262"
+from = [
+  "spec.interfaces#heading:#### Subject Schema Validation",
+  "spec.updating#heading:## Conditions for Adoption",
+]
+
+[[evidence]]
+id = "table"
+at = "lines:263-299"
+from = "spec.interfaces#heading:#### Subject Schema Validation"
+
+[meta]
+title = "crates/evidence/src/subject_schema.rs"
+tags = ["code"]

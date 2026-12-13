@@ -70,10 +70,10 @@ id = "reading-and-writing-values"
 at = "heading:### Reading and Writing Values"
 from = [
   "spec.interfaces#heading:### Writing Configuration",
-  "code.evidence-cli.commands#lines:533-554",
-  "code.evidence-cli.commands#lines:555-568",
-  "code.evidence-cli.commands#lines:569-589",
-  "code.evidence-cli.commands#lines:531-612",
+  "code.evidence-cli.commands#lines:541-562",
+  "code.evidence-cli.commands#lines:563-576",
+  "code.evidence-cli.commands#lines:577-597",
+  "code.evidence-cli.commands#lines:539-620",
   "code.evidence.layout#lines:169-214",
   "code.evidence.layout#lines:309-374",
   "test.evidence-cli.cli#lines:685-726",
@@ -86,7 +86,7 @@ id = "showing-origins"
 at = "heading:### Showing Origins"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence-cli.commands#lines:533-554",
+  "code.evidence-cli.commands#lines:541-562",
   "code.evidence.layout#lines:169-214",
   "test.evidence-cli.cli#lines:685-726",
 ]
@@ -112,7 +112,7 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.pin#lines:124-133",
-  "code.evidence-cli.commands#lines:458-486",
+  "code.evidence-cli.commands#lines:466-494",
 ]
 note = "`user.name` is an optional string recorded as the self-reported author of records and pins and shown by `log`, as the configuration type and the spec's History section say."
 
@@ -133,7 +133,7 @@ from = [
   "spec.updating#heading:## When a Run Fails",
   "spec.interfaces#heading:### Durations",
   "code.evidence.format.config#lines:53-63",
-  "code.evidence.update#lines:737-1016",
+  "code.evidence.update#lines:754-1029",
   "code.evidence.exec#lines:173-219",
   "code.evidence.exec#lines:387-428",
   "test.evidence.project#lines:2033-2072",
@@ -201,8 +201,8 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.format.config#lines:94-108",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.worktree#lines:571-582",
-  "code.evidence.distributed.worktree#lines:2061-2140",
+  "code.evidence.distributed.worktree#lines:625-636",
+  "code.evidence.distributed.worktree#lines:2142-2221",
   "test.evidence-cli.distributed#lines:379-440",
 ]
 note = "`remote.NAME.url` is a path or `tls://HOST[:PORT]` with default port 7467, every remote is fetched from unless offline, and `push` without a name uses the sole remote, as the spec and the transport and push code define and the distributed test checks."
@@ -213,7 +213,7 @@ at = "lines:262-276"
 from = [
   "spec.ledger#heading:### Branches",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:514-529",
+  "code.evidence.distributed.worktree#lines:568-583",
   "test.evidence-cli.distributed#lines:379-440",
 ]
 note = "`branch.NAME.remote` lets only local records and those received from that remote advance the branch, as the spec and the upstream restriction implement and the distributed test checks."

@@ -31,13 +31,19 @@ from = [
   "spec.verification#heading:## What Core Provides",
   "agents#heading:#### Security",
   "spec.model#heading:## Confidentiality",
+  "formal.core.boundary#marker:reports",
 ]
 note = "Freezes subject and span snapshots, retains input snapshots per namespace and owner without mutating the owner's Ledger history, stages companion files inside the worktree that are not a subject or definition, and stores derived payloads using the most restrictive input class."
 
 [[evidence]]
 id = "adoption"
 at = "lines:489-567"
-from = ["spec.extensions#heading:### Derived Records", "spec.ledger#heading:## Atomicity"]
+from = [
+  "spec.extensions#heading:### Derived Records",
+  "spec.ledger#heading:## Atomicity",
+  "formal.core.boundary#marker:reports",
+  "spec.verification#heading:## What an Examination Never Changes",
+]
 note = "Adopts snapshot retentions, derived records, and companion files atomically under one writer lock and journal, recording the owners' history together with the templates and inputs behind rendered owners."
 
 [meta]

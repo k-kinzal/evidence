@@ -23,8 +23,8 @@ from = [
   "code.evidence.layout#lines:127-143",
   "code.evidence.layout#lines:296-307",
   "code.evidence.layout#lines:434-449",
-  "code.evidence-cli.commands#lines:569-589",
-  "code.evidence-cli.commands#lines:531-612",
+  "code.evidence-cli.commands#lines:577-597",
+  "code.evidence-cli.commands#lines:539-620",
   "test.evidence-cli.cli#lines:685-726",
   "test.evidence-cli.cli#lines:728-808",
 ]
@@ -39,7 +39,7 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.pin#lines:124-133",
-  "code.evidence-cli.commands#lines:458-486",
+  "code.evidence-cli.commands#lines:466-494",
 ]
 note = "`user.name` is recorded as the self-reported author of pins and records and shown by `evidence log`, and plays no part in identities or trust."
 
@@ -50,8 +50,8 @@ from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.layout#lines:169-213",
-  "code.evidence-cli.commands#lines:532-554",
-  "code.evidence-cli.commands#lines:556-568",
+  "code.evidence-cli.commands#lines:540-562",
+  "code.evidence-cli.commands#lines:564-576",
   "code.evidence.format.config#lines:53-63",
   "code.evidence.format.config#lines:65-83",
   "code.evidence.format.config#lines:94-108",

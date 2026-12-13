@@ -5,17 +5,18 @@ visibility = "public"
 
 [[evidence]]
 id = "static-docs-and-self-trace-gate"
-at = "lines:20-87"
+at = "lines:20-90"
 from = [
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
   "test.evidence.architecture",
   "ci.self-trace",
+  "ci.core#lines:1-28",
 ]
 note = "Check dependency and lint boundaries, restore the project, and report the static checks independently."
 
 [[evidence]]
 id = "lean-formal-verification-and-tests"
-at = "lines:89-169"
+at = "lines:92-172"
 from = [
   "spec.ledger#heading:## Replaceable Ports and Quality Assurance",
   "formal.ledger.audit_axioms",

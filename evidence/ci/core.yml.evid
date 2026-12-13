@@ -1,0 +1,39 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "ci.core"
+subject = "../../.github/workflows/core.yml"
+visibility = "public"
+
+[[evidence]]
+id = "build"
+at = "lines:1-30"
+from = [
+  "spec.core-verification#heading:## What the proofs assume",
+  "manifest.formal.core",
+  "config.formal.core.toolchain",
+  "formal.core.check#marker:inventory",
+]
+
+[[evidence]]
+id = "comparisons"
+at = "lines:31-39"
+from = [
+  "spec.core-verification#lines:42-46",
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "formal.core.check#marker:driver",
+  "formal.core.check#marker:rules",
+  "formal.core.check#marker:records",
+  "test.evidence.core-correspondence#marker:sequences",
+]
+
+[[evidence]]
+id = "reports"
+at = "lines:40-47"
+from = [
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "formal.core.check#marker:measurements",
+  "formal.core.check#marker:restore",
+]
+
+[meta]
+title = ".github/workflows/core.yml"
+tags = ["ci"]

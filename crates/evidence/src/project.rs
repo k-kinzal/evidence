@@ -364,8 +364,8 @@ impl Project {
                             state.pending.is_none()
                                 && state.content.as_ref().is_some_and(|content| {
                                     content.storage == SnapshotStorage::Plain
-                                        && crate::snapshot::disk_snapshot(&knowledge.subject_path)
-                                            == Some(content.snapshot)
+                                        && crate::snapshot::disk_object(&knowledge.subject_path)
+                                            == Some(content.object())
                                         && knowledge.definition.subject_producer().is_some_and(
                                             |(entry, cmd_name, cmd)| {
                                                 cmd.is_some_and(|cmd| {

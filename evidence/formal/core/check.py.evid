@@ -1,0 +1,85 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core.check"
+subject = "../../../formal/core/check.py"
+visibility = "public"
+
+[[evidence]]
+id = "inputs"
+at = "lines:1-31"
+from = [
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "spec.core-verification#heading:## What the proofs assume",
+]
+
+[[evidence]]
+id = "inventory"
+at = "marker:inventory"
+from = [
+  "spec.core-verification#lines:9-17",
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "spec.readme#lines:30-52",
+  "formal.core.generate",
+]
+
+[[evidence]]
+id = "rules"
+at = "marker:rules"
+from = [
+  "spec.core-verification#lines:9-17",
+  "spec.core-verification#lines:42-46",
+  "spec.core-verification#heading:## What the proofs assume",
+  "formal.core.audit_axioms#marker:audit",
+  "formal.core.examples#marker:format",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "records"
+at = "marker:records"
+from = [
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.ledger#heading:## Identity",
+  "spec.ledger#heading:## Sharing Through Git and Peers",
+  "formal.core.claims#marker:slots",
+  "code.evidence.adoption#lines:686-746",
+]
+
+[[evidence]]
+id = "measurements"
+at = "marker:measurements"
+from = [
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "spec.core-verification#lines:42-46",
+  "test.evidence.core-correspondence#marker:sequences",
+  "test.evidence.core-correspondence#marker:comparison",
+  "formal.core.examples#marker:history",
+]
+
+[[evidence]]
+id = "restore"
+at = "marker:restore"
+from = [
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "ci.self-trace#lines:26-53",
+  "code.evidence.project#lines:245-280",
+]
+
+[[evidence]]
+id = "driver"
+at = "marker:driver"
+from = [
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "spec.core-verification#heading:## What the proofs assume",
+  "formal.core.audit_axioms#marker:audit",
+  "formal.core.generate",
+  "test.evidence.core-correspondence#marker:comparison",
+  "test.evidence.core-correspondence#marker:sequences",
+]
+
+[meta]
+title = "formal/core/check.py"
+tags = ["formal"]

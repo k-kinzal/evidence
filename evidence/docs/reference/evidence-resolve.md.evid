@@ -29,10 +29,10 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.distributed.mod#lines:396-425",
   "code.evidence.distributed.mod#lines:285-318",
-  "code.evidence.distributed.worktree#lines:2335-2358",
-  "code.evidence.distributed.worktree#lines:2377-2388",
-  "code.evidence.distributed.worktree#lines:2666-2722",
-  "code.evidence.distributed.worktree#lines:2787-2874",
+  "code.evidence.distributed.worktree#lines:2431-2454",
+  "code.evidence.distributed.worktree#lines:2473-2484",
+  "code.evidence.distributed.worktree#lines:2767-2823",
+  "code.evidence.distributed.worktree#lines:2888-2975",
   "test.evidence-cli.distributed#lines:940-997",
   "test.evidence-cli.distributed#lines:1596-1693",
   "test.evidence-cli.distributed#lines:1695-1734",
@@ -47,7 +47,7 @@ from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence-cli.cli#lines:58-74",
   "code.evidence.distributed.mod#lines:396-425",
-  "code.evidence.distributed.worktree#lines:2724-2745",
+  "code.evidence.distributed.worktree#lines:2825-2846",
   "test.evidence-cli.distributed#lines:308-377",
   "doc.reference.setup#heading:## Global Options",
 ]
@@ -60,8 +60,8 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:2666-2722",
-  "code.evidence.distributed.worktree#lines:571-582",
+  "code.evidence.distributed.worktree#lines:2767-2823",
+  "code.evidence.distributed.worktree#lines:625-636",
 ]
 note = "`user.name` is the author of the `resolve` record and configured remotes are opened for the sides' objects."
 
@@ -83,7 +83,7 @@ from = [
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.main#lines:51-66",
   "code.evidence.distributed.mod#lines:396-446",
-  "code.evidence.distributed.worktree#lines:2377-2388",
+  "code.evidence.distributed.worktree#lines:2473-2484",
   "test.evidence-cli.distributed#lines:308-377",
   "test.evidence-cli.distributed#lines:1695-1734",
 ]
@@ -95,10 +95,10 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence-cli.commands#lines:458-529",
+  "code.evidence-cli.commands#lines:466-537",
   "code.evidence.distributed.mod#lines:285-318",
   "code.evidence.distributed.mod#lines:396-425",
-  "code.evidence.distributed.worktree#lines:2787-2874",
+  "code.evidence.distributed.worktree#lines:2888-2975",
   "test.evidence-cli.distributed#lines:1596-1693",
   "test.evidence-cli.distributed#lines:940-997",
   "test.evidence-cli.distributed#lines:308-377",

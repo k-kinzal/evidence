@@ -1,0 +1,52 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core.witnesses"
+subject = "../../../../formal/core/EvidenceCore/Witnesses.lean"
+visibility = "public"
+
+[[evidence]]
+id = "scope"
+at = "lines:1-12"
+from = "spec.core-verification#heading:## What the proofs assume"
+
+[[evidence]]
+id = "separation"
+at = "marker:separation"
+from = [
+  "spec.core-verification#heading:## What the proofs assume",
+  "spec.core-verification#lines:42-46",
+  "spec.core-verification#lines:18",
+]
+
+[[evidence]]
+id = "adopted"
+at = "marker:adopted"
+from = [
+  "formal.core.witnesses#marker:separation",
+  "formal.core.examples#marker:history",
+  "formal.core.reproduction#marker:inspection",
+  "spec.core-verification#lines:18",
+]
+
+[[evidence]]
+id = "typed"
+at = "marker:typed"
+from = [
+  "formal.core.witnesses#marker:separation",
+  "formal.core.examples#marker:identity",
+  "formal.core.identity#marker:snapshots",
+  "spec.core-verification#lines:19",
+]
+
+[[evidence]]
+id = "cited"
+at = "marker:cited"
+from = [
+  "formal.core.witnesses#marker:separation",
+  "formal.core.examples#marker:citations",
+  "formal.core.claims#marker:decision",
+  "spec.core-verification#lines:20",
+]
+
+[meta]
+title = "formal/core/EvidenceCore/Witnesses.lean"
+tags = ["formal"]

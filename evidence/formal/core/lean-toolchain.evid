@@ -1,0 +1,15 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "config.formal.core.toolchain"
+subject = "../../../formal/core/lean-toolchain"
+visibility = "public"
+
+[[evidence]]
+id = "compiler"
+from = [
+  "config.formal.ledger.toolchain",
+  "spec.core-verification#heading:## Evidence for a comparison",
+]
+
+[meta]
+title = "formal/core/lean-toolchain"
+tags = ["formal"]

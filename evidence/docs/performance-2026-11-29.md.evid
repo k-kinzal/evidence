@@ -14,7 +14,7 @@ at = "heading:## Bottlenecks"
 from = [
   "bench.core-ledger",
   "data.performance.2026-11-29",
-  "code.evidence.snapshot#lines:340-463",
+  "code.evidence.snapshot#lines:368-491",
   "code.evidence.status#lines:286-289",
   "code.evidence.workspace#lines:1118-1148",
   "code.evidence.update#lines:489-508",
@@ -26,7 +26,7 @@ from = [
 [[evidence]]
 id = "clone"
 at = "heading:## Remaining cost of a local clone"
-from = ["data.performance.2026-11-29", "code.evidence.distributed.worktree#lines:1062-1204"]
+from = ["data.performance.2026-11-29", "code.evidence.distributed.worktree#lines:1125-1263"]
 
 [[evidence]]
 id = "synthetic"

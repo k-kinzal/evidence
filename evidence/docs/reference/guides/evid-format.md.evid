@@ -101,7 +101,7 @@ from = [
   "spec.interfaces#heading:### One Subject per File",
   "code.evidence.format.document#lines:277-481",
   "code.evidence.workspace#lines:869-997",
-  "code.evidence.workspace#lines:1387-1394",
+  "code.evidence.workspace#lines:1386-1393",
   "code.evidence.validate#lines:97-106",
   "test.evidence.project#lines:2151-2261",
   "test.evidence.format",
@@ -114,7 +114,7 @@ at = "heading:### format"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.model#heading:## Parts of Knowledge",
-  "code.evidence.format.evid#lines:1079-1139",
+  "code.evidence.format.evid#lines:1094-1154",
   "code.evidence.workspace#lines:185-190",
   "test.evidence.format#lines:61-89",
 ]
@@ -149,7 +149,7 @@ from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence.pin#lines:31-122",
-  "code.evidence.status#lines:726-938",
+  "code.evidence.status#lines:731-947",
   "test.evidence.acceptance#lines:329-458",
   "test.evidence.acceptance#lines:460-478",
 ]
@@ -213,8 +213,8 @@ id = "durations"
 at = "heading:## Durations"
 from = [
   "spec.interfaces#heading:### Durations",
-  "code.evidence.format.evid#lines:1141-1197",
-  "code.evidence.format.evid#lines:1199-1242",
+  "code.evidence.format.evid#lines:1156-1212",
+  "code.evidence.format.evid#lines:1214-1257",
 ]
 note = "Durations use fixed units with a day of 24 hours and reject months, years, zero, and negatives, as the spec and the interval parser define."
 

@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use evidence_ledger::objects::ObjectId;
+use evidence_ledger::objects::{ObjectId, hash_path_ref};
 use jiff::Timestamp;
 use serde::Serialize;
 
@@ -21,7 +21,7 @@ use crate::format::{
     Command, Diagnostic, EvidenceEntry, FromRefs, KnowledgeOrigin, RefVersion, document,
 };
 use crate::layout::Layout;
-use crate::snapshot::{ResolveError, Resolver, Version, disk_snapshot, snapshot_filter};
+use crate::snapshot::{ResolveError, Resolver, Version, disk_object, snapshot_filter};
 use crate::state::{ContentRecord, FailedAttempt, InputVersion, RunRecord, RunStatus};
 use crate::status::command_reasons;
 use crate::storage_policy;
@@ -533,10 +533,30 @@ fn decide(
         && knowledge
             .derivation()
             .is_some_and(|source| plan.selected.contains(&source.input));
+    let resolver = Resolver::for_inspection(ws);
+    let adopted = knowledge
+        .state
+        .as_ref()
+        .and_then(|s| s.adopted_run(cmd_name));
     let upstream: Vec<RunReason> = ws
         .node_dependencies(node)
         .into_iter()
         .filter(|d| plan.changed.contains(d))
+        // A dry run has no candidate to inspect. Otherwise a change outside the
+        // selected part cannot by itself force this command to run.
+        .filter(|d| {
+            opts.dry_run
+                || adopted.is_none_or(|run| {
+                    !crate::status::input_reasons(
+                        &resolver,
+                        knowledge,
+                        entry,
+                        run,
+                        Some(&d.knowledge),
+                    )
+                    .is_empty()
+                })
+        })
         .map(|d| {
             RunReason::new(
                 "input-changed",
@@ -561,15 +581,11 @@ fn decide(
             .and_then(|s| s.failures.get(cmd_name))
             && failure.basis
                 == Some(crate::status::attempt_basis(
-                    &Resolver::for_inspection(ws),
-                    knowledge,
-                    entry,
-                    cmd_name,
-                    cmd,
+                    &resolver, knowledge, entry, cmd_name, cmd,
                 ))
             && crate::status::elapsed_interval(cmd, failure.at, now).is_none()
         {
-            return upstream;
+            return Vec::new();
         }
         let mut reasons: Vec<RunReason> = command_reasons(ws, knowledge, entry, cmd_name, cmd, now)
             .into_iter()
@@ -589,6 +605,7 @@ fn decide(
 
 /// A run that finished successfully and waits to be adopted.
 struct Staged {
+    fingerprint: ObjectId,
     reacquired: bool,
     run: String,
     tmp: PathBuf,
@@ -797,7 +814,7 @@ fn stage(
         let target_name = target_knowledge.map_or_else(|| "input".into(), file_name);
         let dir = tmp.join("inputs").join(&name);
         std::fs::create_dir_all(&dir).map_err(|e| io(&dir, e))?;
-        let path = dir.join(target_name);
+        let path = dir.join(&target_name);
         stored
             .store(store)
             .materialize_ref(stored.object(), &path)
@@ -813,6 +830,7 @@ fn stage(
             InputVersion {
                 directory: stored.object().kind == evidence_ledger::objects::ObjectKind::Tree,
                 id: resolved_id.clone(),
+                file_name: target_name.to_str().map(str::to_owned),
                 snapshot,
                 storage,
                 fragment,
@@ -925,10 +943,8 @@ fn stage(
         return Err("command output must not be a symbolic link".into());
     }
     check_output_tree(&output)?;
-    let snapshot_fn = || {
-        evidence_ledger::objects::hash_path_filtered(&output, &snapshot_filter)
-            .map_err(|e| e.to_string())
-    };
+    let snapshot_fn = || hash_path_ref(&output, &snapshot_filter).map_err(|e| e.to_string());
+    let before_verify = snapshot_fn()?;
     if let Err(problem) = subject_schema::well_formed(&output, knowledge.format()) {
         return Err(format!("output is not well-formed: {problem}"));
     }
@@ -957,7 +973,6 @@ fn stage(
         crate::derivation::evaluate(template, items, ws, knowledge, storage)
             .map_err(|e| format!("{}: {e}", template.rel))?;
     }
-    let before_verify = snapshot_fn()?;
     if let Some(verify) = &cmd.verify {
         exec::run_spec(&ctx, verify.exec_spec(), None, timeout)
             .map_err(|e| format!("verification failed: {e}"))?;
@@ -974,18 +989,7 @@ fn stage(
                 "the recorded acquisition has no content identity to verify; update it at the source",
             )?;
             if !proof
-                .verifies(
-                    layout,
-                    &knowledge.id,
-                    evidence_ledger::objects::ObjectRef {
-                        digest: output_snapshot,
-                        kind: if output.is_dir() {
-                            evidence_ledger::objects::ObjectKind::Tree
-                        } else {
-                            evidence_ledger::objects::ObjectKind::Blob
-                        },
-                    },
-                )
+                .verifies(layout, &knowledge.id, output_snapshot)
                 .map_err(|error| error.to_string())?
             {
                 return Err("reacquired content does not match the recorded acquisition".into());
@@ -999,12 +1003,21 @@ fn stage(
     };
 
     let new_subject = Version::Captured {
-        snapshot: output_snapshot,
+        object: output_snapshot,
         path: output,
         bytes: None,
         storage,
     };
     Ok(Staged {
+        fingerprint: fingerprint::command_with_schema(
+            knowledge,
+            entry,
+            cmd_name,
+            cmd,
+            prepared_schema
+                .as_ref()
+                .map_or(&serde_json::Value::Null, |schema| &schema.signature),
+        ),
         reacquired,
         run: run.to_owned(),
         tmp: tmp.to_path_buf(),
@@ -1131,6 +1144,9 @@ fn adopt_staged(
     if cmd_name != report.command {
         return Err("the command changed during the run".into());
     }
+    if staged.fingerprint != fingerprint::command(knowledge, entry, cmd_name, cmd, ws.root()) {
+        return Err("the schema changed during the run; nothing was adopted".into());
+    }
     let mut lock = AdoptedSubjects::for_id(layout, &knowledge.id).map_err(|e| e.to_string())?;
     let mut state = lock
         .state(layout, &knowledge.id)
@@ -1145,7 +1161,7 @@ fn adopt_staged(
     let layout = &layout.staging(&mut tx).map_err(|e| e.to_string())?;
     let Version::Captured {
         path: output,
-        snapshot,
+        object,
         storage,
         ..
     } = &staged.output
@@ -1154,21 +1170,16 @@ fn adopt_staged(
     };
     let executable = crate::snapshot::executable(output);
     let stored = resolver.keep(&staged.output).map_err(|e| e.to_string())?;
-    if stored.snapshot() != *snapshot {
+    if stored.object() != *object {
         return Err("the staged output changed during the run".into());
     }
+    let snapshot = &object.digest;
     let published_subject = (stored.object(), stored.storage());
     let directory = stored.object().kind == evidence_ledger::objects::ObjectKind::Tree;
     let prev_snapshot = state.content.as_ref().map(|c| c.snapshot);
-    let content_changed = prev_snapshot != Some(*snapshot)
-        || state
-            .content
-            .as_ref()
-            .is_some_and(|c| c.directory != directory);
+    let content_changed = state.content.as_ref().is_none_or(|c| c.object() != *object);
     let changed = content_changed || state.content.as_ref().map(|c| c.storage) != Some(*storage);
-    if disk_snapshot(&knowledge.subject_path) != Some(*snapshot)
-        || knowledge.subject_path.is_dir() != directory
-    {
+    if disk_object(&knowledge.subject_path) != Some(*object) {
         crate::snapshot::check_replaceable(&knowledge.subject_path).map_err(|e| e.to_string())?;
         // The command may produce a Git checkout. Only publish its captured subject.
         crate::snapshot::visit_excluded(output, |path| {
@@ -1203,12 +1214,24 @@ fn adopt_staged(
         previous: prev_snapshot.map(|p| p.to_string()),
     });
 
-    let fp = fingerprint::command(knowledge, entry, cmd_name, cmd, ws.root());
+    let fp = staged.fingerprint;
+    let prior_input = previous_state
+        .content
+        .as_ref()
+        .filter(|_| cmd.uses_previous_subject());
     {
         use crate::state::SubjectObservation;
         let prev_run = previous_state
             .adopted_run(cmd_name)
-            .filter(|run| run.fingerprint == fp && run.inputs == staged.inputs)
+            .filter(|run| {
+                run.fingerprint == fp
+                    && run.inputs == staged.inputs
+                    && (!cmd.uses_previous_subject()
+                        || run.execution.as_ref().is_some_and(|e| {
+                            e.previous.as_ref().map(ContentRecord::object)
+                                == prior_input.map(ContentRecord::object)
+                        }))
+            })
             .and(previous_state.content.as_ref());
         state.observation = Some(match prev_run {
             _ if staged.reacquired => SubjectObservation::Reacquired,
@@ -1233,6 +1256,16 @@ fn adopt_staged(
             run: Some(staged.run.clone()),
             at: now,
             fingerprint: fp,
+            execution: Some(Box::new(crate::state::Execution {
+                definition: ObjectId::of(text.as_bytes()),
+                path: knowledge.evid_rel.clone(),
+                command: cmd_name.to_owned(),
+                directory,
+                previous: prior_input.cloned().map(|mut c| {
+                    c.run = None;
+                    c
+                }),
+            })),
             subject: Some(*snapshot),
             subject_storage: Some(*storage),
             inputs: staged.inputs.clone(),
@@ -1310,6 +1343,7 @@ fn adopt_staged(
             crate::history::SubjectRevision {
                 content: published_subject.0,
                 adoption: lock.entry(&knowledge.id),
+                state: &state,
             },
             crate::history::RecordKind::Run,
             now,

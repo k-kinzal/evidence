@@ -20,7 +20,7 @@ from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## The Object Store",
   "code.evidence-ledger.fs#lines:9-55",
-  "code.evidence-ledger.objects.store#lines:851-1045",
+  "code.evidence-ledger.objects.store#lines:851-1051",
 ]
 note = "Addressed files are written create-only, a different write to the same address is refused without changing the file, reads are bounded, and the inventory skips foreign names."
 

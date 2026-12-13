@@ -1,0 +1,38 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.evidence.adoption.wire"
+subject = "../../../../../crates/evidence/src/adoption/wire.rs"
+visibility = "public"
+
+[[evidence]]
+id = "offers"
+at = "lines:1-26"
+from = [
+  "spec.reproduction#heading:## What a Record Offers",
+  "spec.reproduction#heading:## Reconstruction",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+]
+
+[[evidence]]
+id = "decode"
+at = "lines:27-58"
+from = [
+  "spec.reproduction#heading:## What a Record Offers",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.ledger#heading:## Immutability",
+  "formal.core.reproduction#marker:association",
+]
+note = "Accept one content offer and reject inconsistent combinations of the two encodings."
+
+[[evidence]]
+id = "encode"
+at = "lines:60-82"
+from = [
+  "spec.reproduction#heading:## What a Record Offers",
+  "spec.ledger#heading:## Identity",
+  "spec.updating#heading:## Definition revisions and execution observations",
+]
+note = "Retain the original content representation when serializing an accepted record."
+
+[meta]
+title = "crates/evidence/src/adoption/wire.rs"
+tags = ["code"]

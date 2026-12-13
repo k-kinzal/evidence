@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use evidence_ledger::Visibility;
 use evidence_ledger::confidentiality::ScopedKey;
 use evidence_ledger::journal::Transaction;
-use evidence_ledger::objects::ObjectId;
+use evidence_ledger::objects::{ObjectId, ObjectRef};
 use serde::{Deserialize, Serialize};
 
 use crate::format;
@@ -16,7 +16,7 @@ use crate::layout::Layout;
 use crate::protection;
 use crate::state::{
     ConfidentialSnapshot, PendingSnapshot, PendingSource, PinRecord, PublicSnapshot, RunRecord,
-    SnapshotStorage, State,
+    SnapshotStorage, State, snapshot_ref,
 };
 use crate::{Error, Knowledge, Result};
 
@@ -43,7 +43,7 @@ pub(crate) struct AdoptedSubjects {
     by_explicit: BTreeMap<String, String>,
     /// Ids whose accepted definition is shared unsealed.
     public_definitions: BTreeSet<String>,
-    pub(crate) staged_public: BTreeMap<String, ObjectId>,
+    pub(crate) staged_public: BTreeMap<String, ObjectRef>,
 }
 
 #[derive(Debug)]
@@ -133,6 +133,17 @@ impl AcceptedSubject {
 
     pub(crate) fn public_run(&self) -> Option<&RunRecord> {
         self.content.as_ref().and_then(SharedContent::public_run)
+    }
+
+    /// An edit or pin can retain a result whose producing method used other inputs.
+    pub(crate) fn include_inputs(&self, owner: &str, ids: &mut BTreeSet<String>) {
+        if let Some(replay) = self.confidential() {
+            ids.extend(replay.inputs.iter().cloned());
+        }
+        if let Some(run) = self.public_run() {
+            ids.extend(run.inputs.values().map(|input| input.id.clone()));
+        }
+        ids.remove(owner);
     }
 
     pub(crate) fn confidential(&self) -> Option<&ConfidentialSnapshot> {
@@ -406,8 +417,14 @@ impl AdoptedSubjects {
                 None
             }
             Some(SharedContent::Public { snapshot, .. }) => {
-                let run = producer.and_then(|(_, cmd_name, cmd)| {
+                let run = producer.and_then(|(_, current, cmd)| {
                     cmd?;
+                    let cmd_name = state
+                        .content
+                        .as_ref()?
+                        .command
+                        .as_deref()
+                        .unwrap_or(current);
                     let mut run = state.adopted_run(cmd_name)?.clone();
                     if run.subject.is_none()
                         || run.subject_storage != Some(SnapshotStorage::Plain)
@@ -420,6 +437,12 @@ impl AdoptedSubjects {
                     }
                     run.run = None;
                     run.locator.clear();
+                    if let Some(execution) = &mut run.execution {
+                        execution.previous = execution
+                            .previous
+                            .take()
+                            .filter(|c| c.storage == SnapshotStorage::Plain);
+                    }
                     Some(run)
                 });
                 Some(SharedContent::Public { snapshot, run })
@@ -446,7 +469,7 @@ impl AdoptedSubjects {
                     if self.staged_public.get(target_id) == Some(&snapshot) {
                         return true;
                     }
-                    let digest = checked.entry(target_id.to_owned()).or_insert_with(|| {
+                    let object = checked.entry(target_id.to_owned()).or_insert_with(|| {
                         let plain = if target_id == id {
                             next_plain
                         } else {
@@ -460,9 +483,9 @@ impl AdoptedSubjects {
                                         .public_snapshot()
                                 })
                         }?;
-                        crate::plain::snapshot_id(layout, plain).ok()
+                        crate::plain::snapshot_object(layout, plain).ok()
                     });
-                    *digest == Some(snapshot)
+                    *object == Some(snapshot)
                 },
             )?
         };
@@ -563,6 +586,12 @@ fn stage_private_state(
     auth: &[u8],
     state: &State,
 ) -> Result<()> {
+    let value = encode_state(layout, auth, state)?;
+    tx.stage_index(&layout.index(), "state", id, Some(&value))?;
+    Ok(())
+}
+
+fn encode_state(layout: &Layout, auth: &[u8], state: &State) -> Result<Vec<u8>> {
     let payload = serde_json::to_vec(state).map_err(json_error)?;
     let mut value = ObjectId::of(auth).as_bytes().to_vec();
     if layout.config().config.store.encryption_enabled() {
@@ -576,15 +605,20 @@ fn stage_private_state(
     } else {
         value.extend_from_slice(&payload);
     }
-    tx.stage_index(&layout.index(), "state", id, Some(&value))?;
-    Ok(())
+    Ok(value)
 }
 
 fn read_local(layout: &Layout, id: &str, auth: &[u8]) -> Result<Option<State>, String> {
     let cached = layout.index().get("state", id).map_err(|e| e.to_string())?;
-    let Some(payload) = cached
-        .as_deref()
-        .and_then(|v| v.strip_prefix(&ObjectId::of(auth).as_bytes()[..]))
+    decode_state(layout, cached.as_deref(), auth)
+}
+
+fn decode_state(
+    layout: &Layout,
+    cached: Option<&[u8]>,
+    auth: &[u8],
+) -> Result<Option<State>, String> {
+    let Some(payload) = cached.and_then(|v| v.strip_prefix(&ObjectId::of(auth).as_bytes()[..]))
     else {
         return Ok(None);
     };
@@ -602,13 +636,60 @@ fn read_local(layout: &Layout, id: &str, auth: &[u8]) -> Result<Option<State>, S
     }
 }
 
+fn execution_context(hash: ObjectId) -> Vec<u8> {
+    [b"evidence-local-execution/v1\0".as_slice(), hash.as_bytes()].concat()
+}
+
+/// A local snapshot or a locator cannot transport the observation. Keep the
+/// selected run and its manual judgments under this immutable ID, with worktree protection.
+/// Never copy failed attempts, unrelated commands or a local comparison verdict.
+pub(crate) fn stage_execution(
+    layout: &Layout,
+    tx: &mut Transaction,
+    hash: ObjectId,
+    object: ObjectRef,
+    state: &State,
+) -> Result<()> {
+    let Some(content) = state.content.as_ref().filter(|c| c.object() == object) else {
+        return Ok(());
+    };
+    let Some(name) = content.command.as_ref() else {
+        return Ok(());
+    };
+    let Some(run) = state.adopted_run(name) else {
+        return Ok(());
+    };
+    let selected = State {
+        definition_source: state.definition_source.clone(),
+        content: Some(content.clone()),
+        previous_subject: state.previous_subject.clone(),
+        previous_locator: state.previous_locator.clone(),
+        pins: state.pins.clone(),
+        runs: BTreeMap::from([(name.clone(), run.clone())]),
+        ..State::default()
+    };
+    let value = encode_state(layout, &execution_context(hash), &selected)?;
+    tx.stage_index(
+        &layout.index(),
+        "execution",
+        &hash.to_string(),
+        Some(&value),
+    )?;
+    Ok(())
+}
+
+pub(crate) fn local_execution(layout: &Layout, hash: ObjectId) -> Result<Option<State>> {
+    let cached = layout.index().get("execution", &hash.to_string())?;
+    decode_state(layout, cached.as_deref(), &execution_context(hash)).map_err(Error::Invalid)
+}
+
 fn publish_pins(
     layout: &Layout,
     subject: &str,
     file: &format::Definition,
     pins: &BTreeMap<String, PinRecord>,
     public_definitions: &BTreeSet<String>,
-    mut published: impl FnMut(&str, ObjectId) -> bool,
+    mut published: impl FnMut(&str, ObjectRef) -> bool,
 ) -> Result<Option<Pins>> {
     if pins.is_empty() {
         return Ok(None);
@@ -621,7 +702,10 @@ fn publish_pins(
     let public = pins.iter().all(|(key, pin)| {
         written.contains(key)
             && pin.content.storage == Some(SnapshotStorage::Plain)
-            && published(subject, pin.content.snapshot)
+            && published(
+                subject,
+                snapshot_ref(pin.content.snapshot, pin.content.directory),
+            )
             && pin
                 .selected
                 .iter()
@@ -632,7 +716,9 @@ fn publish_pins(
                         .target_id
                         .as_deref()
                         .or_else(|| reference.key.split([':', '#', '@']).next())
-                        .is_some_and(|id| published(id, reference.snapshot))
+                        .is_some_and(|id| {
+                            published(id, snapshot_ref(reference.snapshot, reference.directory))
+                        })
             })
     });
     if public {

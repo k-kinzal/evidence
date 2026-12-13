@@ -1,0 +1,53 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core.identity"
+subject = "../../../../formal/core/EvidenceCore/Identity.lean"
+visibility = "public"
+
+[[evidence]]
+id = "scope"
+at = "lines:1-9"
+from = "spec.core-verification#heading:## What the proofs assume"
+
+[[evidence]]
+id = "snapshots"
+at = "marker:snapshots"
+from = [
+  "spec.model#heading:## Versions and Identity",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "spec.ledger#heading:## The Object Store",
+  "spec.core-verification#lines:19",
+]
+
+[[evidence]]
+id = "version"
+at = "marker:version"
+from = [
+  "spec.freshness#heading:## The Present Version",
+  "spec.model#heading:## Claims and Citations",
+  "formal.core.identity#marker:snapshots",
+  "spec.core-verification#lines:23",
+  "spec.core-verification#lines:24",
+]
+
+[[evidence]]
+id = "selection"
+at = "marker:selection"
+from = [
+  "spec.freshness#heading:## Sameness of Content",
+  "spec.model#heading:## Parts of Knowledge",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "formal.core.identity#marker:snapshots",
+  "spec.core-verification#lines:24",
+]
+
+[[evidence]]
+id = "severity"
+at = "marker:severity"
+from = [
+  "spec.freshness#heading:## The State of Knowledge",
+  "spec.core-verification#lines:21",
+]
+
+[meta]
+title = "formal/core/EvidenceCore/Identity.lean"
+tags = ["formal"]

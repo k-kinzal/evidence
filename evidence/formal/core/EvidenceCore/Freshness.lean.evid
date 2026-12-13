@@ -1,0 +1,48 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core.freshness"
+subject = "../../../../formal/core/EvidenceCore/Freshness.lean"
+visibility = "public"
+
+[[evidence]]
+id = "scope"
+at = "lines:1-12"
+from = "spec.core-verification#heading:## What the proofs assume"
+
+[[evidence]]
+id = "inputs"
+at = "marker:inputs"
+from = [
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## Propagation",
+  "formal.core.identity#marker:selection",
+  "spec.core-verification#lines:24",
+]
+
+[[evidence]]
+id = "currency"
+at = "marker:currency"
+from = [
+  "formal.core.freshness#marker:inputs",
+  "formal.core.identity#marker:severity",
+  "formal.core.production#marker:execution",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.core-verification#lines:23",
+  "spec.core-verification#lines:27",
+  "spec.core-verification#lines:32",
+]
+
+[[evidence]]
+id = "scheduling"
+at = "marker:scheduling"
+from = [
+  "formal.core.freshness#marker:currency",
+  "spec.updating#heading:## Choosing What Runs",
+  "spec.updating#heading:## When a Run Fails",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+  "spec.core-verification#lines:24",
+  "spec.core-verification#lines:27",
+]
+
+[meta]
+title = "formal/core/EvidenceCore/Freshness.lean"
+tags = ["formal"]

@@ -52,6 +52,7 @@ from = [
   "spec.model#heading:## Pieces of Knowledge",
   "agents#heading:#### Security",
   "agents#heading:#### Atomicity",
+  "formal.core.boundary#marker:templates",
 ]
 note = "Renders every item and rejects the whole evaluation on an empty or repeated key, an invalid definition, an unsafe or overlapping subject, a duplicate identifier, or a request for public visibility from a confidential input; rendered knowledge from a local input is local."
 

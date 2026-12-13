@@ -16,7 +16,7 @@ from = [
   "spec.ledger#heading:## Identity",
   "code.evidence-ledger.objects.store#lines:338-369",
   "code.evidence-ledger.objects.store#lines:493-553",
-  "code.evidence-ledger.objects.store#lines:935-1027",
+  "code.evidence-ledger.objects.store#lines:935-1033",
 ]
 note = "Checks that a stored directory has the identity computed without storing, resolves paths inside it, and materializes to the same identity."
 
@@ -54,7 +54,7 @@ at = "lines:154-185"
 from = [
   "spec.ledger#heading:## Identity",
   "code.evidence-ledger.objects.store#lines:538-610",
-  "code.evidence-ledger.objects.store#lines:987-1053",
+  "code.evidence-ledger.objects.store#lines:993-1059",
 ]
 note = "Checks that identical bytes with and without the executable bit are distinct entries and that both are restored."
 
@@ -146,8 +146,8 @@ id = "test-symlinks-and-exec"
 at = "lines:452-475"
 from = [
   "spec.ledger#heading:## Identity",
-  "code.evidence-ledger.objects.store#lines:970-1010",
-  "code.evidence-ledger.objects.store#lines:1007-1045",
+  "code.evidence-ledger.objects.store#lines:976-1016",
+  "code.evidence-ledger.objects.store#lines:1013-1051",
   "code.evidence-ledger.objects.store#lines:522-541",
 ]
 note = "Checks that symbolic links and executable bits survive storing and materializing with the same identity."
@@ -177,14 +177,14 @@ note = "Checks that encrypted objects keep their plaintext identity, are never s
 
 [[evidence]]
 id = "test-duplicate-writes-kind-isolation-and-escaping-symlinks"
-at = "lines:557-635"
+at = "lines:557-639"
 from = [
   "spec.ledger#heading:## Identity",
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## The Object Store",
   "code.evidence-ledger.objects.store#lines:246-336",
   "code.evidence-ledger.objects.store#lines:538-610",
-  "code.evidence-ledger.objects.store#lines:1055-1218",
+  "code.evidence-ledger.objects.store#lines:1061-1224",
 ]
 note = "Verifies plain reads and duplicate writes re-check stored bytes, blobs with tree-shaped bytes never shadow trees or their children, and materialization rejects symlinks escaping the tree root."
 

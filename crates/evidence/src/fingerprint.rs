@@ -99,6 +99,23 @@ pub(crate) fn command(
     cmd: &Command,
     project_root: &Path,
 ) -> ObjectId {
+    command_with_schema(
+        knowledge,
+        entry,
+        name,
+        cmd,
+        &subject_schema::command_signature(knowledge, project_root),
+    )
+}
+
+/// Use the validator's own signature when recording a prepared execution.
+pub(crate) fn command_with_schema(
+    knowledge: &Knowledge,
+    entry: &EvidenceEntry,
+    name: &str,
+    cmd: &Command,
+    schema: &Value,
+) -> ObjectId {
     let inputs: Vec<Value> = entry
         .from
         .entries()
@@ -138,7 +155,7 @@ pub(crate) fn command(
         "inputs": inputs,
         "verify": verify,
         "reproduce": reproduce,
-        "schema": subject_schema::command_signature(knowledge, project_root),
+        "schema": schema,
     });
     if let Value::Object(map) = &mut value {
         if let Some(format) = knowledge.definition.format {

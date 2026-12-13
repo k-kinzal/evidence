@@ -39,3 +39,8 @@ statement does not show that the evidence supports it, and the answer of an eval
 that the evaluator was right. A report therefore does not change the state of any evidence entry,
 is not read when currency is decided, and never pins anything. The [assessment report](extensions/assess.md#external-re-examination)
 specifies which observations can be checked from snapshots and which need further project state.
+
+The same separation applies when examining Core itself. The
+[required comparisons](core-verification.md) describe what a test checks. A versioned
+measurement reports which cases ran and what they observed. A new measurement leaves
+the specification, accepted knowledge and review decisions intact.

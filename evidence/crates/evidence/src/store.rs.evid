@@ -11,25 +11,32 @@ note = "Collection of the local object store and its roots; collection is part o
 
 [[evidence]]
 id = "roots-definitions-and-content"
-at = "lines:21-104"
-from = "spec.ledger#heading:## The Object Store"
+at = "lines:21-58"
+from = [
+  "spec.ledger#heading:## The Object Store",
+  "spec.model#heading:## Versions and Identity",
+]
 note = "Collection roots: fixed revisions written in definitions, the template input each rendered definition was read from, and the adopted content of every piece of knowledge."
 
 [[evidence]]
 id = "roots-runs-and-pins"
-at = "lines:21-104"
-from = "spec.ledger#heading:## The Object Store"
+at = "lines:59-112"
+from = [
+  "spec.ledger#heading:## The Object Store",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "formal.core.reproduction#marker:reconstruction",
+]
 note = "Collection roots: the results and inputs of runs, the previous subject of a command that reads it, and the versions named by pins."
 
 [[evidence]]
 id = "prune"
-at = "lines:106-118"
+at = "lines:114-126"
 from = ["spec.ledger#heading:## The Object Store", "spec.ledger#heading:## Atomicity"]
 note = "Library-only collection under the lock after recovering the journal. Unspecified: `drop_history` can remove snapshots that only the local history names."
 
 [[evidence]]
 id = "prune-locked"
-at = "lines:120-133"
+at = "lines:128-141"
 from = [
   "spec.ledger#heading:## The Object Store",
   "spec.verification#heading:## What Core Provides",

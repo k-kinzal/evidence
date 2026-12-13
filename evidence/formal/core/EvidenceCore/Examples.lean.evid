@@ -1,0 +1,189 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core.examples"
+subject = "../../../../formal/core/EvidenceCore/Examples.lean"
+visibility = "public"
+
+[[evidence]]
+id = "scope"
+at = "lines:1-14"
+from = [
+  "spec.core-verification#heading:## What the proofs assume",
+  "spec.core-verification#heading:## Evidence for a comparison",
+]
+
+[[evidence]]
+id = "format"
+at = "marker:format"
+from = [
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "formal.core.identity#marker:snapshots",
+]
+
+[[evidence]]
+id = "history"
+at = "marker:history"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:18",
+  "formal.core.reproduction#marker:association",
+  "formal.core.production#marker:history",
+  "formal.core.reproduction#marker:inspection",
+  "formal.core.boundary#marker:ancestry",
+]
+
+[[evidence]]
+id = "identity"
+at = "marker:identity"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:19",
+  "formal.core.identity#marker:snapshots",
+  "formal.core.reproduction#marker:reconstruction",
+]
+
+[[evidence]]
+id = "citations"
+at = "marker:citations"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:20",
+  "formal.core.claims#marker:slots",
+  "formal.core.claims#marker:decision",
+  "formal.core.claims#marker:resolution",
+  "spec.core-verification#lines:21",
+  "formal.core.identity#marker:severity",
+]
+
+[[evidence]]
+id = "production"
+at = "marker:production"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:22",
+  "formal.core.boundary#marker:journal",
+  "formal.core.production#marker:preparation",
+  "formal.core.production#marker:transitions",
+]
+
+[[evidence]]
+id = "inputs"
+at = "marker:inputs"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:23",
+  "formal.core.freshness#marker:currency",
+  "formal.core.identity#marker:version",
+  "formal.core.reproduction#marker:reconstruction",
+  "spec.core-verification#lines:24",
+  "formal.core.identity#marker:selection",
+  "formal.core.freshness#marker:inputs",
+  "formal.core.freshness#marker:scheduling",
+]
+
+[[evidence]]
+id = "planning"
+at = "marker:planning"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:25",
+  "formal.core.planning#marker:cycles",
+  "formal.core.planning#marker:edges",
+  "formal.core.planning#marker:progress",
+  "formal.core.planning#marker:stages",
+]
+
+[[evidence]]
+id = "review"
+at = "marker:review"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:26",
+  "formal.core.claims#marker:batch",
+]
+
+[[evidence]]
+id = "scheduling"
+at = "marker:scheduling"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:27",
+  "formal.core.freshness#marker:currency",
+  "formal.core.freshness#marker:scheduling",
+  "formal.core.production#marker:execution",
+]
+
+[[evidence]]
+id = "boundaries"
+at = "marker:boundaries"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:28",
+  "formal.core.boundary#marker:reports",
+  "spec.core-verification#lines:29",
+  "formal.core.boundary#marker:dependencies",
+  "spec.core-verification#lines:30",
+  "formal.core.boundary#marker:templates",
+]
+
+[[evidence]]
+id = "pins"
+at = "marker:pins"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:31",
+  "formal.core.claims#marker:slots",
+  "formal.core.claims#marker:decision",
+]
+
+[[evidence]]
+id = "writers"
+at = "marker:writers"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:32",
+  "formal.core.freshness#marker:currency",
+  "formal.core.reproduction#marker:association",
+]
+
+[[evidence]]
+id = "observations"
+at = "marker:observations"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:33",
+  "formal.core.production#marker:execution",
+]
+
+[[evidence]]
+id = "readoption"
+at = "marker:readoption"
+from = [
+  "formal.core.examples#marker:format",
+  "spec.core-verification#lines:34",
+  "formal.core.claims#marker:decision",
+  "formal.core.production#marker:judgments",
+]
+
+[[evidence]]
+id = "rows"
+at = "marker:rows"
+from = [
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "formal.core.examples#marker:history",
+  "formal.core.examples#marker:identity",
+  "formal.core.examples#marker:citations",
+  "formal.core.examples#marker:production",
+  "formal.core.examples#marker:inputs",
+  "formal.core.examples#marker:planning",
+  "formal.core.examples#marker:review",
+  "formal.core.examples#marker:scheduling",
+  "formal.core.examples#marker:boundaries",
+  "formal.core.examples#marker:pins",
+  "formal.core.examples#marker:writers",
+  "formal.core.examples#marker:observations",
+  "formal.core.examples#marker:readoption",
+]
+
+[meta]
+title = "formal/core/EvidenceCore/Examples.lean"
+tags = ["formal"]

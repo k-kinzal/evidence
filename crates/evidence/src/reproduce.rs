@@ -8,14 +8,16 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use evidence_ledger::objects::{ObjectId, hash_path_filtered};
+use evidence_ledger::objects::{ObjectId, hash_path_ref};
 use serde::Serialize;
 
 use crate::error::{Error, Result};
 use crate::exec::{self, RunContext, RunInput};
 use crate::format::{FromRefs, KnowledgeOrigin};
+use crate::history::{Record, RecordKind};
 use crate::layout::Layout;
-use crate::snapshot::{Resolver, snapshot_filter};
+use crate::snapshot::{Resolver, Version, snapshot_filter};
+use crate::state::{RunRecord, SnapshotStorage, snapshot_ref};
 use crate::workspace::{DefinitionSource, Knowledge, Workspace};
 
 /// Reproducibility of one piece of adopted knowledge.
@@ -93,6 +95,131 @@ pub(crate) fn reproduce(
     Ok(ReproductionReport { results })
 }
 
+/// Locate the source of the accepted execution. An adoption (especially a
+/// revert) can name a definition quite different from its causal predecessor.
+fn recorded_method(
+    layout: &Layout,
+    knowledge: &Knowledge,
+    name: &str,
+    run: &RunRecord,
+) -> Result<Option<(Knowledge, Record)>> {
+    let ledger = layout.ledger();
+    let Some(head) = ledger.accepted_head(&crate::history::current_line(layout)?, &knowledge.id)?
+    else {
+        return Ok(None);
+    };
+    let Some(record) = ledger.record(head)? else {
+        return Ok(None);
+    };
+    if record.deleted || record.needs_run || record.id != knowledge.id {
+        return Ok(None);
+    }
+    let matches = |record: Record| -> Result<Option<(Knowledge, Record)>> {
+        let record = record.opened(layout)?.unwrap_or(record);
+        if let Some(execution) = &run.execution {
+            if record.definition_revision() != Some(execution.definition)
+                || record.path != execution.path
+            {
+                return Ok(None);
+            }
+        } else if !matches!(record.kind, RecordKind::Run | RecordKind::Resolve) {
+            // Legacy observations lack a definition digest. Require an actual
+            // producer record, the same fingerprint and a matching observation.
+            return Ok(None);
+        }
+        let path = layout.root().join(&record.path);
+        let Some(file) = crate::format::parse(&record.definition, &path).file else {
+            return Ok(None);
+        };
+        let Some(subject_path) = crate::workspace::subject_of(&path, &file) else {
+            return Ok(None);
+        };
+        let mut recorded = knowledge.clone();
+        recorded.subject_path = subject_path;
+        recorded.evid_path = path;
+        recorded.evid_rel.clone_from(&record.path);
+        recorded.source = record
+            .derivation
+            .clone()
+            .map_or(DefinitionSource::File, DefinitionSource::Derived);
+        recorded.definition = file;
+        let Some((entry, cmd_name, Some(cmd))) = recorded.definition.subject_producer() else {
+            return Ok(None);
+        };
+        if name != cmd_name {
+            return Ok(None);
+        }
+        if run.execution.is_none() {
+            let same_run = record.adoption.public_run().map_or_else(
+                || record.at == Some(run.at),
+                |other| {
+                    other.at == run.at
+                        && other.subject == run.subject
+                        && other.inputs == run.inputs
+                        && other.fingerprint == run.fingerprint
+                },
+            );
+            if !same_run
+                || crate::fingerprint::command(&recorded, entry, name, cmd, layout.root())
+                    != run.fingerprint
+            {
+                return Ok(None);
+            }
+        }
+        Ok(Some((recorded, record)))
+    };
+    if let Some(found) = matches(record)? {
+        return Ok(Some(found));
+    }
+    // A pin, a definition-only edit, or a merge may carry the observation.
+    // Search the stream across branches, never choosing by timestamp or parent order.
+    let mut selected: Option<(Knowledge, Record)> = None;
+    for (id, record) in ledger.records_for(&knowledge.id)?.iter() {
+        if *id == head || !matches!(record.kind, RecordKind::Run | RecordKind::Resolve) {
+            continue;
+        }
+        if let Some(found) = matches(record.clone())? {
+            if run.execution.is_some() {
+                return Ok(Some(found));
+            }
+            if selected.as_ref().is_some_and(|(_, prior)| {
+                prior.definition != found.1.definition || prior.path != found.1.path
+            }) {
+                return Ok(None);
+            }
+            selected = Some(found);
+        }
+    }
+    Ok(selected)
+}
+
+/// A fresh checkout may have the public chunks of an earlier input without a
+/// materialized local copy. Only a typed match in the recorded stream qualifies.
+fn recorded_version(
+    layout: &Layout,
+    resolver: &Resolver<'_>,
+    id: &str,
+    snapshot: ObjectId,
+    storage: Option<SnapshotStorage>,
+    directory: bool,
+) -> Result<Version> {
+    let error = match resolver.stored(snapshot, storage, directory) {
+        Ok(version) => return Ok(version),
+        Err(error) => Error::Invalid(error.to_string()),
+    };
+    if storage == Some(SnapshotStorage::Plain) && crate::format::document::valid_id(id) {
+        for (_, record) in layout.ledger().records_for(id)?.iter() {
+            if let Some(plain) = record.adoption.public_snapshot()
+                && plain.directory == directory
+                && crate::plain::snapshot_id(layout, plain).ok() == Some(snapshot)
+            {
+                return Version::from_public(layout, plain, snapshot_ref(snapshot, directory));
+            }
+        }
+    }
+    Err(error)
+}
+
 fn reproduce_knowledge(
     layout: &Layout,
     ws: &Workspace,
@@ -105,70 +232,51 @@ fn reproduce_knowledge(
         status: Reproducibility::NonReproducible { reason },
     };
 
-    let ledger = layout.ledger();
-    let mut version =
-        ledger.accepted_head(&crate::history::current_line(layout)?, &knowledge.id)?;
-    let mut adopted = None;
-    while let Some(hash) = version {
-        let record = ledger
-            .record(hash)?
-            .ok_or_else(|| Error::Invalid(format!("missing record {hash}")))?;
-        let record = record.opened(layout)?.unwrap_or(record);
-        version = record.parents.first().copied();
-        let generated = record.kind == crate::history::RecordKind::Run;
-        if adopted.is_none() || generated {
-            adopted = Some(record);
-        }
-        if generated {
-            break;
-        }
-    }
-    let mut recorded_knowledge = knowledge.clone();
-    if let Some(record) = &adopted {
-        let path = layout.root().join(&record.path);
-        let Some(file) = crate::format::parse(&record.definition, &path).file else {
-            return Ok(non_reproducible(
-                None,
-                "recorded definition is unavailable".into(),
-            ));
-        };
-        recorded_knowledge.subject_path = crate::workspace::subject_of(&path, &file)
-            .unwrap_or_else(|| knowledge.subject_path.clone());
-        recorded_knowledge.evid_path = path;
-        recorded_knowledge.evid_rel.clone_from(&record.path);
-        recorded_knowledge.source = record
-            .derivation
-            .clone()
-            .map_or(DefinitionSource::File, DefinitionSource::Derived);
-        recorded_knowledge.definition = file;
-    }
-    let knowledge = &recorded_knowledge;
-    if knowledge.definition.origin() == KnowledgeOrigin::Written {
-        return Ok(non_reproducible(
-            None,
-            "written subject has no automated generation method".into(),
-        ));
-    }
-    let Some((entry, cmd_name, Some(cmd))) = knowledge.definition.subject_producer() else {
-        return Ok(non_reproducible(
-            None,
-            "no command produces this subject".into(),
-        ));
-    };
-    let prod_name = Some(cmd_name.to_owned());
     let state = knowledge.state();
     let Some(content) = &state.content else {
+        let reason = if knowledge.definition.origin() == KnowledgeOrigin::Written {
+            "written subject has no automated generation method"
+        } else {
+            "no adopted snapshot has been recorded yet"
+        };
         return Ok(non_reproducible(
-            prod_name,
-            "no adopted snapshot has been recorded yet".into(),
+            knowledge
+                .definition
+                .subject_producer()
+                .map(|(_, name, _)| name.to_owned()),
+            reason.into(),
         ));
     };
-    let expected = content.snapshot;
-    let run_record = state.adopted_run(cmd_name);
-    if state.runs.contains_key(cmd_name) && run_record.is_none() {
+    let prod_name = content.command.clone();
+    let Some((name, run_record)) = prod_name
+        .as_deref()
+        .and_then(|name| Some((name, state.adopted_run(name)?)))
+    else {
         return Ok(non_reproducible(
             prod_name,
-            "the recorded run does not match the adopted subject".into(),
+            "no matching execution observation for the adopted subject".into(),
+        ));
+    };
+    let Some((recorded, record)) = recorded_method(layout, knowledge, name, run_record)? else {
+        return Ok(non_reproducible(
+            prod_name,
+            "recorded definition is unavailable or ambiguous".into(),
+        ));
+    };
+    let knowledge = &recorded;
+    let Some((entry, cmd_name, Some(cmd))) = knowledge.definition.subject_producer() else {
+        return Ok(non_reproducible(
+            prod_name,
+            "no recorded command produces this subject".into(),
+        ));
+    };
+    let expected = content.object();
+    if run_record.subject != Some(expected.digest)
+        || run_record.inputs.len() != entry.from.entries().len()
+    {
+        return Ok(non_reproducible(
+            prod_name,
+            "incomplete execution observation".into(),
         ));
     }
 
@@ -180,14 +288,13 @@ fn reproduce_knowledge(
                 "command has no `reproduce.run` command".into(),
             ));
         }
-        let locator = run_record.map(|r| &r.locator).filter(|l| !l.is_empty());
-        let Some(locator) = locator else {
+        if run_record.locator.is_empty() || !run_record.locator.keys().eq(repro.locate.keys()) {
             return Ok(non_reproducible(
                 prod_name,
-                "recorded run has no locator values for reproduction".into(),
+                "recorded run has no matching locator values for reproduction".into(),
             ));
-        };
-        locators.clone_from(locator);
+        }
+        locators.clone_from(&run_record.locator);
         repro.exec_spec(cmd)
     } else {
         cmd.exec_spec()
@@ -199,34 +306,54 @@ fn reproduce_knowledge(
     let mut run_inputs = Vec::new();
     for (alias, input) in entry.from.entries() {
         let name = FromRefs::input_name(alias, input);
-        let version = if let Some(recorded) = run_record.and_then(|r| r.inputs.get(&name)) {
-            match resolver.stored(recorded.snapshot, recorded.storage, recorded.directory) {
-                Ok(v) => v,
-                Err(e) => {
-                    return Ok(non_reproducible(
-                        prod_name,
-                        format!(
-                            "recorded input `{name}` ({}) is unavailable: {e}",
-                            recorded.snapshot.short()
-                        ),
-                    ));
-                }
-            }
-        } else {
-            match resolver.version_of(knowledge, input) {
-                Ok(v) => v,
-                Err(e) => {
-                    return Ok(non_reproducible(
-                        prod_name,
-                        format!("input `{name}` is unavailable: {e}"),
-                    ));
-                }
+        let Some(recorded) = run_record.inputs.get(&name) else {
+            return Ok(non_reproducible(
+                prod_name,
+                format!("missing recorded input `{name}`"),
+            ));
+        };
+        let version = match recorded_version(
+            layout,
+            resolver,
+            &recorded.id,
+            recorded.snapshot,
+            recorded.storage,
+            recorded.directory,
+        ) {
+            Ok(version) => version,
+            Err(e) => {
+                return Ok(non_reproducible(
+                    prod_name,
+                    format!(
+                        "recorded input `{name}` ({}) is unavailable: {e}",
+                        recorded.snapshot.short()
+                    ),
+                ));
             }
         };
-        let target_knowledge = ws.resolve_ref(knowledge, input);
-        let target_name = target_knowledge
-            .and_then(|p| p.subject_path.file_name())
-            .map_or_else(|| "input".to_owned(), |n| n.to_string_lossy().into_owned());
+        if recorded.fixed != input.is_fixed()
+            || input.revision().is_some_and(|r| r != recorded.snapshot)
+            || resolver.fragment(&version, input.path(), input.selector()) != Ok(recorded.fragment)
+        {
+            return Ok(non_reproducible(
+                prod_name,
+                format!("inconsistent recorded input `{name}`"),
+            ));
+        }
+        let target_name = recorded
+            .file_name
+            .as_deref()
+            .or_else(|| {
+                // Pre-existing observations did not store the materialized basename.
+                ws.get(&recorded.id)?.subject_path.file_name()?.to_str()
+            })
+            .unwrap_or("input");
+        if Path::new(target_name).file_name() != Some(std::ffi::OsStr::new(target_name)) {
+            return Ok(non_reproducible(
+                prod_name,
+                format!("invalid recorded filename for `{name}`"),
+            ));
+        }
         let dir = tmp.path().join("inputs").join(&name);
         std::fs::create_dir_all(&dir).map_err(|e| Error::io(&dir, e))?;
         let materialized = dir.join(target_name);
@@ -244,15 +371,14 @@ fn reproduce_knowledge(
             Some(inner) => materialized.join(inner),
             None => materialized,
         };
-        let resolved_id = target_knowledge.map_or_else(|| input.target.clone(), |p| p.id.clone());
         run_inputs.push(RunInput {
-            id: resolved_id,
+            id: recorded.id.clone(),
             name,
             path,
             snapshot: version.snapshot().to_string(),
             storage: version.storage(),
             reference: input.clone(),
-            fixed: input.is_fixed(),
+            fixed: recorded.fixed,
         });
     }
 
@@ -265,54 +391,48 @@ fn reproduce_knowledge(
     let subject_dir = tmp.path().join("subject");
     std::fs::create_dir(&subject_dir).map_err(|e| Error::io(&subject_dir, e))?;
     let subject = subject_dir.join(&file_name);
-    let mut prior = state.previous_subject.as_ref().map(|c| c.snapshot);
-    if let Some(previous) = &state.previous_subject
-        && (cmd.uses_previous_subject()
-            || resolver
-                .stored(
-                    previous.snapshot,
-                    Some(previous.storage),
-                    previous.directory,
-                )
-                .is_ok())
-    {
-        let version = match resolver.stored(
+    let previous = run_record
+        .execution
+        .as_ref()
+        .map_or(state.previous_subject.as_ref(), |execution| {
+            execution.previous.as_ref()
+        });
+    let prior = previous.map(|c| c.snapshot);
+    if let Some(previous) = previous {
+        match recorded_version(
+            layout,
+            resolver,
+            &knowledge.id,
             previous.snapshot,
             Some(previous.storage),
             previous.directory,
         ) {
-            Ok(version) => version,
-            Err(error) => {
+            Ok(version) => version
+                .read_store(store)
+                .materialize_ref(version.object(), &subject)?,
+            Err(e) if cmd.uses_previous_subject() => {
                 return Ok(non_reproducible(
                     prod_name,
-                    format!("previous subject is unavailable: {error}"),
+                    format!("previous subject is unavailable: {e}"),
                 ));
             }
-        };
-        version
-            .read_store(store)
-            .materialize_ref(version.object(), &subject)?;
-    } else if let Some(parent) = adopted.as_ref().and_then(|r| r.parents.first()) {
-        let previous = ledger.record(*parent)?;
-        if let Some(plain) = previous.as_ref().and_then(|r| r.adoption.public_snapshot()) {
-            let scratch = evidence_ledger::objects::Store::at(tmp.path().join("objects"));
-            let kind = crate::plain::snapshot_kind(plain);
-            let digest = layout
-                .shared_objects()
-                .restore_snapshot(&scratch, plain.object, kind)?;
-            scratch.materialize_ref(
-                evidence_ledger::objects::ObjectRef { kind, digest },
-                &subject,
-            )?;
-            prior = Some(digest);
+            Err(_) => {}
         }
+    } else if run_record.execution.is_none()
+        && cmd.uses_previous_subject()
+        && !record.parents.is_empty()
+    {
+        return Ok(non_reproducible(
+            prod_name,
+            "previous subject was not recorded".into(),
+        ));
     }
     let output = out_dir.join(file_name);
     let cache = tmp.path().join("cache");
     std::fs::create_dir(&cache).map_err(|e| Error::io(&cache, e))?;
     let root = tmp.path().join("project");
     copy_worktree(layout.root(), &root)?;
-    if let Some(record) = adopted.as_ref().filter(|r| r.derivation.is_none()) {
+    if record.derivation.is_none() {
         let path = root.join(&record.path);
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| Error::io(parent, e))?;
@@ -339,9 +459,7 @@ fn reproduce_knowledge(
         &ctx,
         knowledge,
         cmd_name,
-        run_record
-            .and_then(|r| r.run.as_deref())
-            .unwrap_or_default(),
+        run_record.run.as_deref().unwrap_or_default(),
         prior,
         state.previous_locator.as_ref(),
     )
@@ -369,7 +487,7 @@ fn reproduce_knowledge(
             "re-execution did not produce a valid non-symlink output".into(),
         ));
     }
-    let actual = match hash_path_filtered(&output, &snapshot_filter) {
+    let actual = match hash_path_ref(&output, &snapshot_filter) {
         Ok(id) => id,
         Err(e) => {
             return Ok(non_reproducible(
@@ -379,9 +497,14 @@ fn reproduce_knowledge(
         }
     };
     let status = if actual == expected {
-        Reproducibility::Reproduced { snapshot: actual }
+        Reproducibility::Reproduced {
+            snapshot: actual.digest,
+        }
     } else {
-        Reproducibility::Mismatch { expected, actual }
+        Reproducibility::Mismatch {
+            expected: expected.digest,
+            actual: actual.digest,
+        }
     };
     Ok(KnowledgeReproduction {
         id: knowledge.id.clone(),

@@ -22,7 +22,7 @@ from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:### Branches",
   "code.evidence-ledger.record#lines:70-75",
-  "code.evidence.distributed.record#lines:368-483",
+  "code.evidence.distributed.record#lines:368-506",
   "code.evidence-ledger.record#lines:174-177",
   "code.evidence-ledger.record#lines:183-189",
 ]
@@ -35,7 +35,7 @@ from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.reproduction#heading:## Replay",
   "code.evidence-ledger.record#lines:70-75",
-  "code.evidence.distributed.record#lines:368-483",
+  "code.evidence.distributed.record#lines:368-506",
   "code.evidence-ledger.record#lines:174-177",
 ]
 note = "A conflict needs sorted unique parents, at least two of them, and conflicting parts; a replay object needs 1 to 256 sorted unique inputs that are dependencies; malformed dependencies are refused."

@@ -95,6 +95,16 @@ from = [
   "agents#heading:#### Identity",
 ]
 
+[[evidence]]
+id = "execution-selection"
+at = "heading:## Selecting the execution to reproduce"
+from = [
+  "agents#heading:### Knowledge Reproducibility Through Evidence",
+  "agents#heading:#### History",
+  "agents#heading:#### Identity",
+  "spec.updating#heading:## Definition revisions and execution observations",
+]
+
 [meta]
 title = "Reproduction"
 tags = ["spec"]

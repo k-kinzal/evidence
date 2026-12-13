@@ -75,7 +75,7 @@ note = "The largest claimed text a pin keeps so that moved text can be found aga
 [[evidence]]
 id = "statuses"
 at = "lines:286-298"
-from = ["spec.freshness#heading:## The State of Knowledge", "code.evidence.snapshot#lines:340-412"]
+from = ["spec.freshness#heading:## The State of Knowledge", "code.evidence.snapshot#lines:368-440"]
 note = "Computes the status of every piece of knowledge using one inspection of definitions, records and present content."
 
 [[evidence]]
@@ -102,111 +102,131 @@ at = "lines:378-413"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.freshness#heading:## The State of a Claim",
+  "formal.core.identity#marker:severity",
+  "formal.core.claims#marker:decision",
 ]
 note = "Folds the state of every claim into its knowledge: a broken claim makes it broken, a stale claim stale, a suspect claim suspect, and claim notices become notices of the knowledge without changing the state."
 
 [[evidence]]
 id = "production-reasons-failure-and-never-run"
-at = "lines:518-610"
+at = "lines:518-616"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Choosing What Runs",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
-  "code.evidence.format.state#lines:149-169",
+  "code.evidence.format.state#lines:149-193",
+  "formal.core.freshness#marker:currency",
+  "formal.core.freshness#marker:scheduling",
+  "spec.updating#heading:## When a Run Fails",
 ]
 note = "Account for a failed attempt and the conditions for retry, an unavailable version, a restored baseline or a command that has never run."
 
 [[evidence]]
 id = "production-reasons-definition-and-due"
-at = "lines:576-610"
+at = "lines:582-616"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Choosing What Runs",
   "spec.interfaces#heading:### Productions",
-  "code.evidence.format.state#lines:149-169",
+  "code.evidence.format.state#lines:149-193",
+  "formal.core.freshness#marker:currency",
+  "formal.core.reproduction#marker:association",
 ]
 note = "Compare the method and elapsed interval with the run that produced the adopted version. A prior success for the same command name cannot stand in for another producer."
 
 [[evidence]]
 id = "production-reasons-inputs-and-protection"
-at = "lines:613-628"
+at = "lines:619-634"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.ledger#heading:## Confidentiality",
-  "code.evidence.status#lines:639-697",
+  "code.evidence.status#lines:645-702",
 ]
 note = "Input changes, and plaintext content becoming stale when its dependencies no longer allow plaintext."
 
 [[evidence]]
 id = "production-reasons-missing-and-modified"
-at = "lines:629-637"
+at = "lines:635-643"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.freshness#heading:## The Present Version",
   "spec.updating#heading:## Choosing What Runs",
+  "formal.core.identity#marker:snapshots",
+  "formal.core.freshness#marker:currency",
 ]
 note = "A subject whose content is gone is missing; content where it is kept that is not the adopted version is modified."
 
 [[evidence]]
 id = "input-reasons"
-at = "lines:639-697"
+at = "lines:645-702"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.freshness#heading:## Sameness of Content",
   "spec.ledger#heading:## Confidentiality",
+  "formal.core.identity#marker:selection",
+  "formal.core.freshness#marker:inputs",
+  "spec.updating#heading:## Propagation",
 ]
 note = "An input changed when it resolves to other content than the run read, measured by the identity of the selected part when it cites a part; fixed inputs change only with the definition, and an input not generated yet is not a reason."
 
 [[evidence]]
 id = "evaluate-claim-references"
-at = "lines:726-938"
+at = "lines:801-846"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Remembering a Judgment",
   "code.evidence.graph",
+  "formal.core.claims#marker:resolution",
+  "formal.core.claims#marker:slots",
 ]
-note = "Compares an entry with its pin. A part, reference, or query that cannot be resolved makes it broken; a changed definition, claimed part, or cited part makes it stale; something its queries select beyond what was pinned makes it suspect. Fixed and pending references add notices."
+note = "Resolve each declared citation once, matching its slot and reference key before reading pinned facts."
 
 [[evidence]]
 id = "evaluate-claim-pin-and-definition"
-at = "lines:861-893"
+at = "lines:860-892"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.reproduction#heading:## What a Record Offers",
+  "formal.core.claims#marker:decision",
 ]
 note = "A claim never pinned is stale (broken when the shared pins are encrypted and unavailable here); a changed definition makes it stale."
 
 [[evidence]]
 id = "evaluate-claim-claimed-part-and-suggestion"
-at = "lines:896-913"
+at = "lines:895-918"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Sameness of Content",
+  "formal.core.identity#marker:selection",
 ]
 note = "A changed claimed part makes the claim stale; when the pinned text is found unchanged in exactly one other place, that place is offered as a suggestion and never applied."
 
 [[evidence]]
 id = "evaluate-claim-cited-parts"
-at = "lines:918-938"
+at = "lines:920-947"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Sameness of Content",
+  "formal.core.claims#marker:decision",
+  "formal.core.claims#marker:slots",
+  "formal.core.identity#marker:selection",
 ]
-note = "A cited part whose identity, or a whole citation whose version, differs from the pin makes the claim stale."
+note = "Require a matching pin for each resolved citation. Check the Ledger ID of a current target and the identity of the chosen part."
 
 [[evidence]]
 id = "current-difference"
-at = "lines:940-998"
+at = "lines:949-1007"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.freshness#heading:## The State of Knowledge",
+  "formal.core.identity#marker:version",
 ]
 note = "For a citation fixed to a revision, a notice of whether the cited part is changed, unchanged, or absent in the present version."
 
 [[evidence]]
 id = "pending-reference"
-at = "lines:1000-1042"
+at = "lines:1009-1051"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.freshness#heading:## The State of Knowledge",
@@ -224,7 +244,7 @@ note = "Derive status codes and scheduling decisions from the same reasons. A fa
 
 [[evidence]]
 id = "evaluate-entries"
-at = "lines:699-724"
+at = "lines:704-729"
 from = "spec.freshness#heading:## The State of a Claim"
 note = "Evaluates the entries of a piece of knowledge written by hand against one reading of its present version."
 

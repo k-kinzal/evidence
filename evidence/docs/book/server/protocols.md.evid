@@ -23,7 +23,7 @@ from = [
   "code.evidence-ledger.record#lines:70-142",
   "code.evidence.distributed.store#lines:1182-1207",
   "code.evidence-ledger.shared#lines:368-682",
-  "code.evidence.distributed.worktree#lines:2080-2140",
+  "code.evidence.distributed.worktree#lines:2161-2221",
   "test.evidence.distributed.record#lines:14-68",
   "test.evidence-cli.distributed#lines:190-242",
 ]
@@ -46,7 +46,7 @@ id = "local-paths-pros-and-cons"
 at = "lines:74-82"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:2061-2078",
+  "code.evidence.distributed.worktree#lines:2142-2159",
   "code.evidence.distributed.store#lines:194-200",
   "code.evidence-ledger.fs#lines:9-30",
 ]
@@ -58,7 +58,7 @@ at = "lines:84-100"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-ledger.transport.mod",
-  "code.evidence.distributed.worktree#lines:763-804",
+  "code.evidence.distributed.worktree#lines:817-858",
   "test.evidence.distributed.worktree#lines:196-240",
 ]
 note = "Pushing to a working copy stores the records in its store, and its next update adopts them like fetched ones, as the local offer and the update's adoption implement."

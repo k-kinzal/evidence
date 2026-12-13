@@ -27,8 +27,8 @@ at = "heading:## Description"
 from = [
   "spec.ledger#heading:## The Object Store",
   "code.evidence.distributed.inspect#lines:582-612",
-  "code.evidence.store#lines:120-133",
-  "code.evidence.distributed.worktree#lines:1898-1939",
+  "code.evidence.store#lines:128-141",
+  "code.evidence.distributed.worktree#lines:1979-2020",
   "test.evidence-cli.distributed#lines:1470-1526",
 ]
 note = "The order of the check (lock, journal recovery, verification of local and shared stores, pruning only when clean and not bare, the list in `gc.json`) follows the Object Store section and the Core's `gc`, and the test shows a damaged shared part reported without anything removed."
@@ -79,7 +79,7 @@ from = [
   "spec.ledger#heading:## The Object Store",
   "code.evidence-cli.commands#lines:145-165",
   "code.evidence.distributed.inspect#lines:582-612",
-  "code.evidence.distributed.worktree#lines:1898-1939",
+  "code.evidence.distributed.worktree#lines:1979-2020",
   "test.evidence-cli.distributed#lines:1470-1526",
 ]
 note = "The transcripts show the summary line, a bare peer that is not pruned, a damaged shared chunk reported with its manifest and exit 1 followed by `corrupt-object` in `status`, and the JSON form, all behavior the corrupt-chunk test verifies."

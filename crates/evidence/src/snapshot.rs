@@ -104,10 +104,11 @@ pub(crate) fn restore_executable(path: &Path, executable: Option<bool>) -> crate
 
 /// Hash of the subject as it is on disk, or `None` if it does not exist.
 pub(crate) fn disk_snapshot(path: &Path) -> Option<ObjectId> {
-    if !path.exists() {
-        return None;
-    }
-    evidence_ledger::objects::hash_path_filtered(path, &snapshot_filter).ok()
+    disk_object(path).map(|object| object.digest)
+}
+
+pub(crate) fn disk_object(path: &Path) -> Option<ObjectRef> {
+    evidence_ledger::objects::hash_path_ref(path, &snapshot_filter).ok()
 }
 
 /// A cache hit is only a working-tree observation. Execution and inspection still
@@ -116,12 +117,12 @@ pub(crate) fn observed_disk(
     layout: &crate::layout::Layout,
     path: &Path,
     tx: Option<&mut evidence_ledger::journal::Transaction>,
-) -> crate::Result<Option<ObjectId>> {
+) -> crate::Result<Option<ObjectRef>> {
     #[cfg(unix)]
     {
         let stamp = || directory_stamp(path).ok();
         let Some(before) = stamp() else {
-            return Ok(disk_snapshot(path));
+            return Ok(disk_object(path));
         };
         let index = layout.index();
         let key = layout.relative(path);
@@ -134,20 +135,20 @@ pub(crate) fn observed_disk(
             None => Some(bytes),
         });
         if let Some(bytes) = cached
-            && let Ok((cached, digest)) = serde_json::from_slice(&bytes)
+            && let Ok((cached, object)) = serde_json::from_slice(&bytes)
             && before == cached
         {
-            return Ok(Some(digest));
+            return Ok(Some(object));
         }
-        let digest = disk_snapshot(path);
+        let object = disk_object(path);
         if stamp() != Some(before) {
             return Err(crate::Error::Conflict(format!(
                 "{} changed during capture",
                 path.display()
             )));
         }
-        if let (Some(digest), Some(tx)) = (digest, tx) {
-            let bytes = serde_json::to_vec(&(before, digest))
+        if let (Some(object), Some(tx)) = (object, tx) {
+            let bytes = serde_json::to_vec(&(before, object))
                 .map_err(|e| crate::Error::Invalid(e.to_string()))?;
             let bytes = match cipher {
                 Some(key) => key
@@ -157,12 +158,12 @@ pub(crate) fn observed_disk(
             };
             tx.stage_index(&index, "stat", &key, Some(&bytes))?;
         }
-        Ok(digest)
+        Ok(object)
     }
     #[cfg(not(unix))]
     {
         let _ = (layout, tx);
-        Ok(disk_snapshot(path))
+        Ok(disk_object(path))
     }
 }
 
@@ -217,7 +218,7 @@ pub(crate) enum Version {
     /// An editable subject as captured from disk. A file's bytes are read once, so the
     /// snapshot id and every fragment come from the same bytes.
     Captured {
-        snapshot: ObjectId,
+        object: ObjectRef,
         path: PathBuf,
         bytes: Option<Arc<Vec<u8>>>,
         storage: SnapshotStorage,
@@ -232,33 +233,60 @@ pub(crate) struct FrozenSnapshot {
 }
 
 impl Version {
+    /// Import an old public version into disposable storage for a read-only inspection.
+    pub(crate) fn from_public(
+        layout: &crate::layout::Layout,
+        plain: crate::state::PublicSnapshot,
+        expected: ObjectRef,
+    ) -> crate::Result<Self> {
+        let directory = tempfile::tempdir().map_err(|e| crate::Error::io("snapshot scratch", e))?;
+        let store = Store::at(directory.path());
+        let kind = crate::plain::snapshot_kind(plain);
+        let digest = layout
+            .shared_objects()
+            .restore_snapshot(&store, plain.object, kind)?;
+        let root = ObjectRef { kind, digest };
+        if root != expected {
+            return Err(crate::Error::Invalid(
+                "unexpected public snapshot identity".into(),
+            ));
+        }
+        Ok(Self::Frozen(
+            Arc::new(FrozenSnapshot {
+                root,
+                store,
+                _directory: directory,
+            }),
+            SnapshotStorage::Plain,
+        ))
+    }
+
     /// Snapshot id.
     pub(crate) fn snapshot(&self) -> ObjectId {
-        match self {
-            Self::Stored(object, _) => object.digest,
-            Self::Frozen(snapshot, _) => snapshot.root.digest,
-            Self::Captured { snapshot, .. } => *snapshot,
-        }
+        self.object().digest
     }
 
     pub(crate) fn object(&self) -> ObjectRef {
         match self {
-            Self::Stored(object, _) => *object,
+            Self::Stored(object, _) | Self::Captured { object, .. } => *object,
             Self::Frozen(snapshot, _) => snapshot.root,
-            Self::Captured {
-                snapshot,
-                bytes,
-                path,
-                ..
-            } => ObjectRef {
-                digest: *snapshot,
-                kind: if bytes.is_none() && path.is_dir() {
-                    ObjectKind::Tree
-                } else {
-                    ObjectKind::Blob
-                },
-            },
         }
+    }
+
+    pub(crate) fn directory(&self) -> bool {
+        self.object().kind == ObjectKind::Tree
+    }
+
+    /// A selected file or passage is independent of the rest of its container.
+    pub(crate) fn matches_selection(
+        &self,
+        fragment: Option<ObjectId>,
+        snapshot: ObjectId,
+        directory: bool,
+        previous_fragment: Option<ObjectId>,
+    ) -> bool {
+        fragment == previous_fragment
+            && (fragment.is_some() || self.snapshot() == snapshot && self.directory() == directory)
     }
 
     pub(crate) fn storage(&self) -> Option<SnapshotStorage> {
@@ -470,14 +498,7 @@ impl<'a> Resolver<'a> {
         directory: bool,
     ) -> Result<Version, ResolveError> {
         let store = storage.map_or_else(|| self.store.clone(), |c| self.store.scoped(c.into()));
-        let object = ObjectRef {
-            digest: id,
-            kind: if directory {
-                ObjectKind::Tree
-            } else {
-                ObjectKind::Blob
-            },
-        };
+        let object = crate::state::snapshot_ref(id, directory);
         if store.contains_ref(object) {
             Ok(Version::Stored(object, storage))
         } else {
@@ -517,26 +538,14 @@ impl<'a> Resolver<'a> {
             }
             storage => storage,
         };
-        let directory = if let Some(directory) = knowledge
-            .and_then(|p| p.state.as_ref()?.content.as_ref())
-            .filter(|c| c.snapshot == id)
-            .map(|c| c.directory)
-        {
-            directory
-        } else {
-            let store = storage.map_or_else(|| self.store.clone(), |c| self.store.scoped(c.into()));
-            store
-                .reference(id)
-                .map_err(|e| match e {
-                    evidence_ledger::objects::Error::NotFound(_) => {
-                        ResolveError::NotStored(id.short())
-                    }
-                    other => ResolveError::Unreadable(other.to_string()),
-                })?
-                .kind
-                == ObjectKind::Tree
-        };
-        self.stored(id, storage, directory)
+        // A digest-only declaration is ambiguous when the store has both
+        // kinds. A later adoption cannot choose a kind for the fixed revision.
+        let store = storage.map_or_else(|| self.store.clone(), |c| self.store.scoped(c.into()));
+        let object = store.reference(id).map_err(|e| match e {
+            evidence_ledger::objects::Error::NotFound(_) => ResolveError::NotStored(id.short()),
+            other => ResolveError::Unreadable(other.to_string()),
+        })?;
+        Ok(Version::Stored(object, storage))
     }
 
     /// The version a reference declared in `from_pair` resolves to.
@@ -661,26 +670,24 @@ impl<'a> Resolver<'a> {
         }
     }
 
-    /// The id of the object at `path` inside `version`.
+    /// A path selects a file. A subtree with the same digest cannot stand in for it.
     fn object_at(&self, version: &Version, path: &str) -> Result<ObjectId, ResolveError> {
-        match version {
+        let object = match version {
             Version::Stored(_, _) | Version::Frozen(_, _) => version
                 .read_store(self.store)
                 .resolve_ref(version.object(), path)
-                .map(|o| o.digest)
-                .map_err(|_| ResolveError::Unreadable(describe(&version.snapshot(), Some(path)))),
-            Version::Captured { bytes: Some(_), .. } => {
-                Err(ResolveError::Unreadable(path.to_owned()))
-            }
-            Version::Captured { path: root, .. } => {
-                if !evidence_ledger::portable_path(path) {
-                    return Err(ResolveError::Unreadable(path.into()));
-                }
-                let file = root.join(path);
-                evidence_ledger::objects::hash_path(&file)
-                    .map_err(|_| ResolveError::Unreadable(file.display().to_string()))
-            }
-        }
+                .ok(),
+            Version::Captured {
+                path: root,
+                bytes: None,
+                ..
+            } if evidence_ledger::portable_path(path) => disk_object(&root.join(path)),
+            Version::Captured { .. } => None,
+        };
+        object
+            .filter(|o| o.kind == ObjectKind::Blob)
+            .map(|o| o.digest)
+            .ok_or_else(|| ResolveError::Unreadable(describe(&version.snapshot(), Some(path))))
     }
 
     /// Stores a version in the object store (an editable subject is captured into it), and
@@ -726,7 +733,10 @@ pub(crate) fn capture(
     if meta.is_file() && meta.len() <= evidence_ledger::objects::CHUNK_SIZE as u64 {
         let bytes = std::fs::read(path).map_err(|_| ResolveError::Unreadable(label.to_owned()))?;
         return Ok(Version::Captured {
-            snapshot: ObjectId::of(&bytes),
+            object: ObjectRef {
+                kind: ObjectKind::Blob,
+                digest: ObjectId::of(&bytes),
+            },
             path: path.to_path_buf(),
             bytes: Some(Arc::new(bytes)),
             storage,

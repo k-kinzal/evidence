@@ -44,49 +44,57 @@ note = "A confidential snapshot: its encrypted object, its data key wrapped for 
 
 [[evidence]]
 id = "adopted-run"
-at = "lines:149-169"
+at = "lines:168-193"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Choosing What Runs",
+  "formal.core.reproduction#marker:association",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
 ]
-note = "Identify the success responsible for the adopted subject using the recorded producer, run and content identities where available. Earlier successes can still supply command-specific context."
+note = "Identify the writer by all available command, run, output, storage and execution facts."
 
 [[evidence]]
 id = "state-is-empty"
-at = "lines:171-175"
+at = "lines:195-199"
 from = "spec.model#heading:## Pieces of Knowledge"
 note = "Whether nothing has been recorded for a piece of knowledge."
 
 [[evidence]]
 id = "snapshot-storage"
-at = "lines:177-194"
+at = "lines:201-218"
 from = "spec.ledger#heading:## Confidentiality"
 note = "Whether a recorded version is plaintext or encrypted."
 
 [[evidence]]
 id = "content-record"
-at = "lines:196-217"
+at = "lines:220-241"
 from = "spec.freshness#heading:## The Present Version"
 note = "The adopted version of generated knowledge and the run that produced it."
 
 [[evidence]]
 id = "run-record"
-at = "lines:219-245"
+at = "lines:280-309"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.interfaces#heading:### Productions",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "formal.core.production#marker:execution",
 ]
 note = "The last successful run: the identity of the method, the subject it wrote, the version of every input, and the recorded locator values."
 
 [[evidence]]
 id = "input-version"
-at = "lines:247-269"
-from = "spec.freshness#heading:## The Currency of Generated Knowledge"
+at = "lines:325-350"
+from = [
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "formal.core.identity#marker:selection",
+]
 note = "The version of an input a run read, the identity of its selected part, and whether it was fixed."
 
 [[evidence]]
 id = "failed-attempt"
-at = "lines:271-287"
+at = "lines:352-368"
 from = [
   "spec.updating#heading:## When a Run Fails",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
@@ -95,7 +103,7 @@ note = "The last failed attempt of a command, kept apart from its last successfu
 
 [[evidence]]
 id = "pin-record"
-at = "lines:289-316"
+at = "lines:370-397"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The State of a Claim",
@@ -104,27 +112,67 @@ note = "A pin: the identity of the claim's definition, the subject version and c
 
 [[evidence]]
 id = "pinned-content"
-at = "lines:331-347"
+at = "lines:412-428"
 from = "spec.freshness#heading:## Remembering a Judgment"
 note = "The subject side of a pin: its version and the identity of the claimed part."
 
 [[evidence]]
 id = "pinned-reference"
-at = "lines:349-371"
+at = "lines:430-452"
 from = "spec.freshness#heading:## Remembering a Judgment"
 note = "One citation of a pin: its key, the version it resolved to, and the identity of the cited part."
 
 [[evidence]]
 id = "run-status"
-at = "lines:373-400"
+at = "lines:454-481"
 from = ["spec.updating#heading:## The Life of a Run", "spec.updating#heading:## When a Run Fails"]
 note = "A run reports changed, unchanged or failed. Failure keeps the previously adopted version."
 
 [[evidence]]
 id = "adopted-run-identities"
-at = "lines:402-443"
-from = ["spec.updating#heading:## Conditions for Adoption", "spec.updating#heading:## Definition revisions and execution observations"]
+at = "lines:483-525"
+from = [
+  "spec.updating#heading:## Conditions for Adoption",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "formal.core.reproduction#marker:association",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+]
 note = "A matching output alone cannot identify the adopted run. Vary the writer, the optional run identities and the subject independently."
+
+[[evidence]]
+id = "restore-producer"
+at = "lines:149-167"
+from = [
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "formal.core.production#marker:history",
+  "formal.core.reproduction#marker:inspection",
+]
+
+[[evidence]]
+id = "content-address"
+at = "lines:242-259"
+from = [
+  "spec.model#heading:## Versions and Identity",
+  "formal.core.identity#marker:snapshots",
+]
+
+[[evidence]]
+id = "execution"
+at = "lines:261-278"
+from = [
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "formal.core.production#marker:preparation",
+  "formal.core.production#marker:execution",
+]
+
+[[evidence]]
+id = "historical-inputs"
+at = "lines:311-323"
+from = [
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.updating#heading:## What a Run Sees",
+  "formal.core.reproduction#marker:reconstruction",
+]
 
 [meta]
 title = "crates/evidence/src/state.rs"

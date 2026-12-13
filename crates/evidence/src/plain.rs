@@ -2,12 +2,12 @@
 
 use std::collections::HashSet;
 
-use evidence_ledger::objects::{ObjectId, ObjectKind, Storage, Store};
+use evidence_ledger::objects::{ObjectId, ObjectKind, ObjectRef, Storage, Store};
 
 use crate::format::{Command, KnowledgeOrigin};
 use crate::layout::Layout;
 use crate::replay;
-use crate::snapshot::disk_snapshot;
+use crate::snapshot::disk_object;
 use crate::state::{
     ContentRecord, PendingSnapshot, PendingSource, PublicSnapshot, RunRecord, SnapshotStorage,
     State,
@@ -19,7 +19,7 @@ pub(crate) fn publish(
     layout: &Layout,
     store: &Store,
     knowledge: &Knowledge,
-    version: (evidence_ledger::objects::ObjectRef, Option<SnapshotStorage>),
+    version: (ObjectRef, Option<SnapshotStorage>),
 ) -> Result<Option<PublicSnapshot>> {
     let (snapshot, Some(SnapshotStorage::Plain)) = version else {
         return Ok(None);
@@ -77,6 +77,13 @@ pub(crate) fn snapshot_id(layout: &Layout, plain: PublicSnapshot) -> Result<Obje
         .snapshot_id(plain.object, snapshot_kind(plain))?)
 }
 
+pub(crate) fn snapshot_object(layout: &Layout, plain: PublicSnapshot) -> Result<ObjectRef> {
+    Ok(ObjectRef {
+        kind: snapshot_kind(plain),
+        digest: snapshot_id(layout, plain)?,
+    })
+}
+
 pub(crate) fn verify(
     layout: &Layout,
     roots: impl IntoIterator<Item = PublicSnapshot>,
@@ -127,7 +134,8 @@ pub(crate) fn restore_available(
         let plain = *plain;
         if !unresolved
             && knowledge.subject_path.exists()
-            && replacement == Some(snapshot_id(layout, plain)?)
+            && replacement == Some(snapshot_object(layout, plain)?)
+            && knowledge.subject_path.is_dir() == plain.directory
         {
             continue;
         }
@@ -146,19 +154,17 @@ pub(crate) fn restore_available(
         )?;
         let tmp = replay::staging_dir(layout)?;
         let body = tmp.path().join("subject");
+        let object = ObjectRef {
+            kind: snapshot_kind(plain),
+            digest: actual,
+        };
         if !knowledge.subject_path.exists() || replacement.is_some() {
-            store.materialize_ref(
-                evidence_ledger::objects::ObjectRef {
-                    kind: snapshot_kind(plain),
-                    digest: actual,
-                },
-                &body,
-            )?;
-            if disk_snapshot(&body) != Some(actual) {
+            store.materialize_ref(object, &body)?;
+            if disk_object(&body) != Some(object) {
                 return Err(invalid());
             }
         }
-        replay::commit_restored(work, knowledge, &pending, actual, &body, &state)?;
+        replay::commit_restored(work, knowledge, &pending, object, &body, &state)?;
         recovered.push((knowledge.id.clone(), state));
     }
     let mut restored = HashSet::new();
@@ -181,38 +187,39 @@ fn recovered_state(
 ) -> Result<State> {
     local.observation = Some(crate::state::SubjectObservation::RestoredPlain);
     if local.pending.as_ref() == Some(pending) {
-        let producer = knowledge.definition.subject_producer();
-        let mut runs = std::collections::BTreeMap::new();
-        if let (Some((_, cmd_name, _)), Some(run)) = (producer, public_run) {
-            if run.subject != Some(snapshot) {
-                return Err(invalid());
-            }
-            runs.insert(cmd_name.to_owned(), run.clone());
+        if public_run.is_some_and(|run| run.subject != Some(snapshot)) {
+            return Err(invalid());
         }
-        return Ok(State {
+        let mut state = State {
             observation: local.observation,
             pins: local.pins,
             pins_locked: local.pins_locked,
             shared_baseline: Some(plain.definition),
-            runs,
-            content: (knowledge.definition.origin() == KnowledgeOrigin::Generated).then(|| {
+            ..State::default()
+        };
+        if knowledge.definition.origin() == KnowledgeOrigin::Generated {
+            state.restore_producer(
                 ContentRecord {
                     directory: plain.directory,
                     snapshot,
                     storage: SnapshotStorage::Plain,
                     updated_at: jiff::Timestamp::UNIX_EPOCH,
-                    command: producer.map(|(_, name, _)| name.to_owned()),
+                    command: knowledge
+                        .definition
+                        .subject_producer()
+                        .map(|(_, name, _)| name.to_owned()),
                     run: None,
-                }
-            }),
-            ..State::default()
-        });
+                },
+                public_run,
+            );
+        }
+        return Ok(state);
     }
-    if local
-        .content
-        .as_ref()
-        .is_some_and(|c| c.snapshot != snapshot || c.storage != SnapshotStorage::Plain)
-    {
+    if local.content.as_ref().is_some_and(|c| {
+        c.snapshot != snapshot
+            || c.directory != plain.directory
+            || c.storage != SnapshotStorage::Plain
+    }) {
         return Err(invalid());
     }
     Ok(local)

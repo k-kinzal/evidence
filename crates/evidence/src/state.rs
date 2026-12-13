@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use evidence_ledger::objects::ObjectId;
+use evidence_ledger::objects::{ObjectId, ObjectKind, ObjectRef};
 use jiff::Timestamp;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -147,6 +147,24 @@ impl ConfidentialSnapshot {
 }
 
 impl State {
+    /// Install only the producer observation that arrived with these bytes.
+    /// Context left behind by a displaced local run belongs to that other version.
+    pub(crate) fn restore_producer(&mut self, mut content: ContentRecord, run: Option<&RunRecord>) {
+        self.previous_subject = run.and_then(|r| r.execution.as_ref()?.previous.clone());
+        self.previous_locator = None;
+        self.runs.clear();
+        self.failures.clear();
+        if let Some(run) = run {
+            if let Some(execution) = &run.execution {
+                content.command = Some(execution.command.clone());
+            }
+            if let Some(name) = &content.command {
+                self.runs.insert(name.clone(), run.clone());
+            }
+        }
+        self.content = Some(content);
+    }
+
     /// The success that produced the adopted subject. Restored records can omit local run IDs.
     /// Other successes remain useful for command-specific context such as previous locators.
     pub(crate) fn adopted_run(&self, name: &str) -> Option<&RunRecord> {
@@ -162,6 +180,12 @@ impl State {
                 .zip(run.run.as_ref())
                 .is_some_and(|(a, b)| a != b)
             || run.subject.is_some_and(|id| id != content.snapshot)
+            || run
+                .subject_storage
+                .is_some_and(|storage| storage != content.storage)
+            || run.execution.as_ref().is_some_and(|execution| {
+                execution.command != name || execution.directory != content.directory
+            })
         {
             return None;
         }
@@ -216,6 +240,43 @@ pub struct ContentRecord {
     pub run: Option<String>,
 }
 
+impl ContentRecord {
+    pub(crate) fn object(&self) -> ObjectRef {
+        snapshot_ref(self.snapshot, self.directory)
+    }
+}
+
+/// Reconstitute the typed address from the two fields in the v1 encoding.
+pub(crate) fn snapshot_ref(digest: ObjectId, directory: bool) -> ObjectRef {
+    ObjectRef {
+        digest,
+        kind: if directory {
+            ObjectKind::Tree
+        } else {
+            ObjectKind::Blob
+        },
+    }
+}
+
+/// Source and result of one execution. A later edit or pin can carry this
+/// observation even when its own definition and parents have changed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Execution {
+    /// Digest of the exact definition text used at execution.
+    #[schemars(with = "SnapshotIdSchema")]
+    pub definition: ObjectId,
+    /// Definition path used to resolve the subject and command directory.
+    pub path: String,
+    /// Producer that ran, independently of the current declaration.
+    pub command: String,
+    /// Kind of the result recorded in `RunRecord::subject`.
+    pub directory: bool,
+    /// Previous subject made available to this execution, if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous: Option<ContentRecord>,
+}
+
 /// The last successful run of a command.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -229,6 +290,9 @@ pub struct RunRecord {
     /// Fingerprint of the command definition the run used.
     #[schemars(with = "SnapshotIdSchema")]
     pub fingerprint: ObjectId,
+    /// Absent on older observations. Never inferred from the current declaration.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub execution: Option<Box<Execution>>,
     /// The subject version the run wrote.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<SnapshotIdSchema>")]
@@ -244,6 +308,20 @@ pub struct RunRecord {
     pub locator: BTreeMap<String, String>,
 }
 
+impl RunRecord {
+    /// Historical objects needed to replay this execution after a later adoption.
+    pub(crate) fn grounds(&self) -> impl Iterator<Item = ObjectRef> + '_ {
+        self.inputs
+            .values()
+            .map(|v| snapshot_ref(v.snapshot, v.directory))
+            .chain(
+                self.execution
+                    .iter()
+                    .filter_map(|e| e.previous.as_ref().map(ContentRecord::object)),
+            )
+    }
+}
+
 /// The version of an input used by a run.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -253,6 +331,9 @@ pub struct InputVersion {
     pub directory: bool,
     /// Resolved Ledger evidence id.
     pub id: String,
+    /// Basename supplied in the input directory, independent of later moves.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_name: Option<String>,
     /// Snapshot used.
     #[schemars(with = "SnapshotIdSchema")]
     pub snapshot: ObjectId,
@@ -424,6 +505,7 @@ fn adopted_run_requires_agreement_on_every_known_fact() {
             run: last_run.map(str::to_owned),
             at: Timestamp::UNIX_EPOCH,
             fingerprint: ObjectId::of(b"command a"),
+            execution: None,
             subject: Some(subject),
             subject_storage: Some(SnapshotStorage::Plain),
             inputs: BTreeMap::new(),

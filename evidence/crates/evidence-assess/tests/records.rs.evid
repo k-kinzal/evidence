@@ -68,7 +68,7 @@ from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
   "code.evidence.attachments#lines:274-325",
-  "code.evidence.store#lines:120-133",
+  "code.evidence.store#lines:128-141",
 ]
 note = "Verifies that `<subject>.asse` recorded by `verify --record` retains evaluated snapshots across working-tree edits and `gc` without mutating Subject Ledger history, enabling independent external re-examination."
 

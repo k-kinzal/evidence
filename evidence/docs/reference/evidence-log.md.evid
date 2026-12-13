@@ -33,8 +33,8 @@ from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Branches",
   "code.evidence.distributed.record#lines:19-37",
-  "code.evidence.distributed.worktree#lines:531-569",
-  "code.evidence.distributed.worktree#lines:2747-2777",
+  "code.evidence.distributed.worktree#lines:585-623",
+  "code.evidence.distributed.worktree#lines:2848-2878",
   "code.evidence.distributed.inspect#lines:43-71",
   "test.evidence-cli.distributed#lines:442-523",
 ]
@@ -47,8 +47,8 @@ from = [
   "spec.interfaces#heading:### Targets",
   "spec.ledger#heading:### Branches",
   "code.evidence-cli.cli#lines:75-96",
-  "code.evidence.distributed.worktree#lines:2218-2283",
-  "code.evidence.distributed.worktree#lines:2747-2777",
+  "code.evidence.distributed.worktree#lines:2314-2379",
+  "code.evidence.distributed.worktree#lines:2848-2878",
   "test.evidence-cli.distributed#lines:442-523",
   "test.evidence-cli.distributed#lines:1528-1594",
 ]
@@ -62,8 +62,8 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.format.config#lines:94-108",
-  "code.evidence.distributed.worktree#lines:514-529",
-  "code.evidence.distributed.worktree#lines:531-557",
+  "code.evidence.distributed.worktree#lines:568-583",
+  "code.evidence.distributed.worktree#lines:585-611",
   "test.evidence-cli.distributed#lines:379-440",
 ]
 note = "`branch.NAME.remote` restricts which records advance a branch's heads and so where the default history starts, and `user.name` is the self-reported author recorded with each version, per the configuration types and the heads code; the upstream-policy test compares logs under that restriction."
@@ -75,13 +75,13 @@ from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## History",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:458-486",
+  "code.evidence-cli.commands#lines:466-494",
   "code.evidence.distributed.inspect#lines:19-41",
   "code.evidence.distributed.inspect#lines:43-71",
   "code.evidence.distributed.inspect#lines:161-216",
   "code.evidence.distributed.inspect#lines:218-286",
   "code.evidence.distributed.record#lines:92-145",
-  "code.evidence.distributed.worktree#lines:2335-2370",
+  "code.evidence.distributed.worktree#lines:2431-2466",
   "test.evidence-cli.distributed#lines:244-306",
   "test.evidence-cli.distributed#lines:308-377",
   "test.evidence-cli.distributed#lines:1528-1594",
@@ -94,8 +94,8 @@ at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.main#lines:51-66",
-  "code.evidence.distributed.worktree#lines:2218-2283",
-  "code.evidence.distributed.worktree#lines:2747-2777",
+  "code.evidence.distributed.worktree#lines:2314-2379",
+  "code.evidence.distributed.worktree#lines:2848-2878",
 ]
 note = "An ID without versions on the branch or an unknown branch is an error, which the CLI maps to exit status 2."
 
@@ -105,8 +105,8 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:458-486",
-  "code.evidence.distributed.worktree#lines:2747-2777",
+  "code.evidence-cli.commands#lines:466-494",
+  "code.evidence.distributed.worktree#lines:2848-2878",
   "test.evidence-cli.distributed#lines:442-523",
   "test.evidence-cli.distributed#lines:940-997",
   "test.evidence-cli.distributed#lines:999-1090",

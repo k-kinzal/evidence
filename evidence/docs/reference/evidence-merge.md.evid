@@ -30,9 +30,9 @@ from = [
   "spec.ledger#heading:## Immutability",
   "code.evidence.distributed.mod#lines:367-370",
   "code.evidence.distributed.mod#lines:417-425",
-  "code.evidence.distributed.worktree#lines:571-582",
-  "code.evidence.distributed.worktree#lines:2077-2101",
-  "code.evidence.distributed.worktree#lines:2206-2283",
+  "code.evidence.distributed.worktree#lines:625-636",
+  "code.evidence.distributed.worktree#lines:2158-2182",
+  "code.evidence.distributed.worktree#lines:2302-2379",
   "test.evidence-cli.distributed#lines:999-1090",
   "test.evidence-cli.distributed#lines:1244-1291",
 ]
@@ -52,9 +52,9 @@ from = [
   "code.evidence.distributed.merge#lines:476-479",
   "code.evidence.distributed.merge#lines:481-551",
   "code.evidence.distributed.merge#lines:554-604",
-  "code.evidence.distributed.worktree#lines:856-976",
-  "code.evidence.distributed.worktree#lines:1984-2013",
-  "code.evidence.distributed.worktree#lines:2080-2140",
+  "code.evidence.distributed.worktree#lines:910-1030",
+  "code.evidence.distributed.worktree#lines:2065-2094",
+  "code.evidence.distributed.worktree#lines:2161-2221",
   "test.evidence-cli.distributed#lines:1244-1291",
   "test.evidence-cli.distributed#lines:1596-1693",
   "test.evidence-cli.distributed#lines:1695-1734",
@@ -70,7 +70,7 @@ at = "lines:65-67"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence.distributed.mod#lines:79-86",
-  "code.evidence.distributed.worktree#lines:2542-2640",
+  "code.evidence.distributed.worktree#lines:2643-2741",
   "test.evidence-cli.distributed#lines:442-523",
 ]
 note = "`merge` works on records already held and runs no production; fetching another branch is done by `update --branch`."
@@ -81,7 +81,7 @@ at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Global Options",
   "code.evidence-cli.cli#lines:58-74",
-  "code.evidence.distributed.worktree#lines:2542-2640",
+  "code.evidence.distributed.worktree#lines:2643-2741",
   "test.evidence-cli.distributed#lines:1244-1291",
   "doc.reference.setup#heading:## Global Options",
 ]
@@ -93,8 +93,8 @@ at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence-cli.commands#lines:447-456",
-  "code.evidence.distributed.worktree#lines:750-762",
+  "code.evidence-cli.commands#lines:455-464",
+  "code.evidence.distributed.worktree#lines:804-816",
   "test.evidence-cli.distributed#lines:1244-1291",
   "test.evidence-cli.distributed#lines:1596-1693",
 ]
@@ -118,9 +118,9 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:447-486",
-  "code.evidence.distributed.worktree#lines:2542-2640",
-  "code.evidence.distributed.worktree#lines:1898-1939",
+  "code.evidence-cli.commands#lines:455-494",
+  "code.evidence.distributed.worktree#lines:2643-2741",
+  "code.evidence.distributed.worktree#lines:1979-2020",
   "code.evidence.distributed.merge#lines:554-629",
   "test.evidence-cli.distributed#lines:1244-1291",
   "test.evidence-cli.distributed#lines:999-1090",

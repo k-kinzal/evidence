@@ -8,7 +8,7 @@ id = "intro"
 at = "lines:1-7"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.distributed.worktree#lines:1826-1878",
+  "code.evidence.distributed.worktree#lines:1907-1959",
   "code.evidence.adoption#lines:1-21",
   "test.evidence-cli.cli#lines:1129-1220",
 ]

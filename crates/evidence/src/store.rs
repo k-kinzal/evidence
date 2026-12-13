@@ -66,14 +66,22 @@ fn referenced_snapshots(ws: &Workspace) -> HashSet<Root> {
             out.insert((c.snapshot, Some(kind(c.directory)), Some(c.storage.into())));
         }
         for run in state.runs.values() {
+            if let Some(c) = run.execution.as_ref().and_then(|e| e.previous.as_ref()) {
+                out.insert((c.snapshot, Some(kind(c.directory)), Some(c.storage.into())));
+            }
             out.extend(run.subject.map(|id| {
                 (
                     id,
-                    state
-                        .content
+                    run.execution
                         .as_ref()
-                        .filter(|c| c.snapshot == id)
-                        .map(|c| kind(c.directory)),
+                        .map(|e| kind(e.directory))
+                        .or_else(|| {
+                            state
+                                .content
+                                .as_ref()
+                                .filter(|c| c.snapshot == id)
+                                .map(|c| kind(c.directory))
+                        }),
                     run.subject_storage.map(Into::into),
                 )
             }));

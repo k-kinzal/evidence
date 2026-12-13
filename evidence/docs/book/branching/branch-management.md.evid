@@ -20,8 +20,8 @@ from = [
   "code.evidence-cli.commands#lines:68-120",
   "code.evidence-ledger.record#lines:174-177",
   "code.evidence.format.document#lines:680-691",
-  "code.evidence.distributed.worktree#lines:2285-2324",
-  "code.evidence.distributed.worktree#lines:2206-2216",
+  "code.evidence.distributed.worktree#lines:2381-2420",
+  "code.evidence.distributed.worktree#lines:2302-2312",
   "test.evidence-cli.distributed#lines:1092-1133",
 ]
 note = "`evidence branch` lists branches with `*` on the current one, `branch NAME` creates without switching, and names follow the evidence ID rules, with invalid and existing names refused by `invalid or existing branch`, as the listing, the name check and branch creation implement and the branch test verifies."
@@ -32,8 +32,8 @@ at = "heading:## Looking at Other Branches"
 from = [
   "spec.ledger#heading:## History",
   "code.evidence-cli.cli#lines:75-96",
-  "code.evidence.distributed.worktree#lines:2747-2777",
-  "code.evidence.distributed.worktree#lines:2724-2745",
+  "code.evidence.distributed.worktree#lines:2848-2878",
+  "code.evidence.distributed.worktree#lines:2825-2846",
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence.distributed.inspect#lines:535-569",
   "test.evidence-cli.distributed#lines:1528-1594",
@@ -47,8 +47,8 @@ from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Immutability",
   "code.evidence-cli.cli#lines:75-96",
-  "code.evidence.distributed.worktree#lines:2019-2024",
-  "code.evidence.distributed.worktree#lines:2285-2324",
+  "code.evidence.distributed.worktree#lines:2100-2105",
+  "code.evidence.distributed.worktree#lines:2381-2420",
   "test.evidence-cli.distributed#lines:1092-1133",
   "test.evidence-cli.distributed#lines:1528-1594",
 ]
@@ -61,10 +61,10 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-cli.commands#lines:40-67",
   "code.evidence-cli.commands#lines:174-182",
-  "code.evidence-cli.commands#lines:569-589",
-  "code.evidence-cli.commands#lines:293-367",
+  "code.evidence-cli.commands#lines:577-597",
+  "code.evidence-cli.commands#lines:301-375",
   "code.evidence.distributed.mod#lines:95-161",
-  "code.evidence.distributed.worktree#lines:2080-2140",
+  "code.evidence.distributed.worktree#lines:2161-2221",
   "test.evidence-cli.distributed#lines:146-188",
 ]
 note = "A bare peer, a local remote, `push` and `clone` print `Initialized …`, `Set …`, `Sent N record(s) and M object part(s).`, `Cloned …`, `Received N record(s).` and one `restored` line per piece of knowledge, as these commands implement and the clone test verifies."
@@ -74,7 +74,7 @@ id = "push-current-branch"
 at = "lines:112-137"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.distributed.worktree#lines:2080-2140",
+  "code.evidence.distributed.worktree#lines:2161-2221",
   "code.evidence.distributed.store#lines:1161-1179",
   "code.evidence-ledger.transport.mod",
   "test.evidence-cli.distributed#lines:379-440",
@@ -89,8 +89,8 @@ from = [
   "spec.ledger#heading:### Branches",
   "code.evidence.distributed.mod#lines:79-86",
   "code.evidence.distributed.mod#lines:231-269",
-  "code.evidence.distributed.worktree#lines:1880-1924",
-  "code.evidence.distributed.worktree#lines:2080-2140",
+  "code.evidence.distributed.worktree#lines:1961-2005",
+  "code.evidence.distributed.worktree#lines:2161-2221",
   "test.evidence-cli.distributed#lines:442-523",
 ]
 note = "A branch fetched from a peer becomes visible locally and can be switched to. Use log with the branch and evidence ID to read its records."
@@ -101,9 +101,9 @@ at = "lines:178-200"
 from = [
   "spec.interfaces#heading:## Configuration",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence-cli.commands#lines:532-554",
+  "code.evidence-cli.commands#lines:540-562",
   "code.evidence.layout#lines:169-204",
-  "code.evidence.distributed.worktree#lines:514-529",
+  "code.evidence.distributed.worktree#lines:568-583",
   "test.evidence-cli.cli#lines:728-808",
   "doc.book.distributed.maintaining#heading:## Controlling Which Peer Moves Main",
 ]

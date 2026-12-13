@@ -1,0 +1,15 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "manifest.formal.core.lock"
+subject = "../../../formal/core/lake-manifest.json"
+visibility = "public"
+
+[[evidence]]
+id = "local-package"
+from = [
+  "manifest.formal.core",
+  "manifest.formal.ledger",
+]
+
+[meta]
+title = "formal/core/lake-manifest.json"
+tags = ["formal"]

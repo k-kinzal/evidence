@@ -35,7 +35,7 @@ from = [
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
   "code.evidence.distributed.mod#lines:95-161",
   "code.evidence.distributed.mod#lines:186-269",
-  "code.evidence.distributed.worktree#lines:1784-1824",
+  "code.evidence.distributed.worktree#lines:1865-1905",
   "test.evidence-cli.distributed#lines:146-188",
   "test.evidence-cli.distributed#lines:1135-1189",
 ]
@@ -72,8 +72,8 @@ at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.commands#lines:40-67",
-  "code.evidence-cli.commands#lines:293-367",
-  "code.evidence-cli.commands#lines:307-329",
+  "code.evidence-cli.commands#lines:301-375",
+  "code.evidence-cli.commands#lines:315-337",
   "test.evidence-cli.distributed#lines:146-188",
 ]
 note = "`Cloned evidence project in ROOT` is followed by the update's report, and with `--json` only the `update` envelope is written, as the CLI's clone dispatch shows."
@@ -83,7 +83,7 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:293-367",
+  "code.evidence-cli.commands#lines:301-375",
   "code.evidence.distributed.mod#lines:95-161",
   "code.evidence-ledger.transport.mod",
   "test.evidence-cli.distributed#lines:146-188",
@@ -97,8 +97,8 @@ from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.reproduction#heading:## Waiting for Content",
   "code.evidence.distributed.mod#lines:95-161",
-  "code.evidence.distributed.worktree#lines:1784-1824",
-  "code.evidence-cli.commands#lines:307-329",
+  "code.evidence.distributed.worktree#lines:1865-1905",
+  "code.evidence-cli.commands#lines:315-337",
   "test.evidence-cli.distributed#lines:146-188",
   "test.evidence-cli.distributed#lines:1135-1189",
   "test.evidence-daemon.cli#lines:187-213",

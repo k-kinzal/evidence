@@ -1,0 +1,365 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "test.evidence.core-correspondence"
+subject = "../../../../crates/evidence/tests/core_correspondence.rs"
+visibility = "public"
+
+[[evidence]]
+id = "fixture"
+at = "lines:1-17"
+from = [
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "test.evidence.core-support#lines:1-33",
+]
+
+[[evidence]]
+id = "comparison"
+at = "marker:comparison"
+from = [
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "formal.core.examples#marker:format",
+  "code.evidence.project#lines:245-280",
+  "code.evidence.project#lines:529-542",
+  "spec.verification#heading:## What an Examination Never Changes",
+]
+
+[[evidence]]
+id = "history"
+at = "marker:history"
+from = [
+  "spec.core-verification#lines:18",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.updating#heading:## When a Run Fails",
+  "spec.ledger#heading:## History",
+  "formal.core.witnesses#marker:adopted",
+  "formal.core.reproduction#marker:association",
+  "formal.core.production#marker:history",
+  "formal.core.reproduction#marker:inspection",
+  "formal.core.boundary#marker:ancestry",
+  "formal.core.witnesses#marker:separation",
+  "formal.core.examples#marker:history",
+  "knowledge.core-cases#lines:1-64",
+  "code.evidence.reproduce#lines:98-194",
+  "code.evidence.format.state#lines:149-193",
+  "code.evidence.distributed.worktree#lines:2767-2823",
+  "code.evidence.distributed.worktree#lines:1402-1453",
+  "code.evidence.adoption#lines:639-684",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "identity"
+at = "marker:identity"
+from = [
+  "spec.core-verification#lines:19",
+  "spec.model#heading:## Versions and Identity",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "formal.core.identity#marker:snapshots",
+  "formal.core.reproduction#marker:reconstruction",
+  "formal.core.witnesses#marker:typed",
+  "formal.core.examples#marker:identity",
+  "knowledge.core-cases#lines:65-73",
+  "code.evidence.reproduce#lines:467-515",
+  "code.evidence.snapshot#lines:265-291",
+  "code.evidence-ledger.objects.store#lines:935-958",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "citation"
+at = "marker:citation"
+from = [
+  "spec.core-verification#lines:20",
+  "spec.model#heading:## Claims and Citations",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.freshness#heading:## The State of a Claim",
+  "formal.core.claims#marker:slots",
+  "formal.core.witnesses#marker:cited",
+  "formal.core.claims#marker:decision",
+  "formal.core.claims#marker:resolution",
+  "formal.core.examples#marker:citations",
+  "knowledge.core-cases#lines:74-81",
+  "code.evidence.status#lines:801-846",
+  "code.evidence.status#lines:920-947",
+  "code.evidence.snapshot#lines:265-291",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "judgment"
+at = "marker:judgment"
+from = [
+  "spec.core-verification#lines:21",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.freshness#heading:## The State of Knowledge",
+  "formal.core.identity#marker:severity",
+  "formal.core.claims#marker:decision",
+  "formal.core.examples#marker:citations",
+  "knowledge.core-cases#lines:82-88",
+  "code.evidence.status#lines:801-892",
+  "code.evidence.status#lines:895-947",
+  "code.evidence.status#lines:378-413",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "candidate"
+at = "marker:candidate"
+from = [
+  "spec.core-verification#lines:22",
+  "spec.updating#heading:## Conditions for Adoption",
+  "spec.interfaces#heading:#### Subject Schema Validation",
+  "spec.updating#heading:## Adopting Atomically",
+  "spec.updating#heading:## When a Run Fails",
+  "formal.core.boundary#marker:journal",
+  "formal.core.production#marker:preparation",
+  "formal.core.production#marker:transitions",
+  "formal.core.examples#marker:production",
+  "knowledge.core-cases#lines:89-96",
+  "code.evidence.update#lines:936-983",
+  "code.evidence.update#lines:1127-1179",
+  "code.evidence.subject-schema#lines:63-156",
+  "code.evidence.update#lines:1358-1387",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "context"
+at = "marker:context"
+from = [
+  "spec.core-verification#lines:23",
+  "spec.freshness#heading:## The Present Version",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## What a Run Sees",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "formal.core.freshness#marker:currency",
+  "formal.core.identity#marker:version",
+  "formal.core.reproduction#marker:reconstruction",
+  "formal.core.examples#marker:inputs",
+  "knowledge.core-cases#lines:97-100",
+  "code.evidence.reproduce#lines:303-383",
+  "code.evidence.update#lines:754-850",
+  "code.evidence.update#lines:1389-1460",
+  "code.evidence.status#lines:645-702",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "propagation"
+at = "marker:propagation"
+from = [
+  "spec.core-verification#lines:24",
+  "spec.freshness#heading:## Sameness of Content",
+  "spec.updating#heading:## Propagation",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+  "formal.core.identity#marker:version",
+  "formal.core.identity#marker:selection",
+  "formal.core.freshness#marker:inputs",
+  "formal.core.freshness#marker:scheduling",
+  "formal.core.examples#marker:inputs",
+  "knowledge.core-cases#lines:101-130",
+  "code.evidence.status#lines:645-702",
+  "code.evidence.snapshot#lines:509-549",
+  "code.evidence.update#lines:510-604",
+  "code.evidence.update#lines:293-372",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "planning"
+at = "marker:planning"
+from = [
+  "spec.core-verification#lines:25",
+  "spec.model#heading:## The Knowledge Graph",
+  "spec.updating#heading:## Order and Parallelism",
+  "spec.interfaces#heading:## Validation",
+  "formal.core.planning#marker:cycles",
+  "formal.core.planning#marker:edges",
+  "formal.core.planning#marker:progress",
+  "formal.core.planning#marker:stages",
+  "formal.core.examples#marker:planning",
+  "knowledge.core-cases#lines:131-144",
+  "code.evidence.workspace#lines:1165-1194",
+  "code.evidence.workspace#lines:1249-1289",
+  "code.evidence.update#lines:293-354",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "batch"
+at = "marker:batch"
+from = [
+  "spec.core-verification#lines:26",
+  "spec.updating#heading:## Updating and Pinning",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.updating#heading:## Adopting Atomically",
+  "formal.core.claims#marker:batch",
+  "formal.core.examples#marker:review",
+  "knowledge.core-cases#lines:145-148",
+  "code.evidence.pin#lines:292-359",
+  "code.evidence.pin#lines:529-579",
+  "code.evidence.pin#lines:560-659",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "schedule"
+at = "marker:schedule"
+from = [
+  "spec.core-verification#lines:27",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## When a Run Fails",
+  "spec.updating#heading:## Choosing What Runs",
+  "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
+  "formal.core.freshness#marker:currency",
+  "formal.core.freshness#marker:scheduling",
+  "formal.core.production#marker:execution",
+  "formal.core.examples#marker:scheduling",
+  "knowledge.core-cases#lines:149-166",
+  "code.evidence.status#lines:498-548",
+  "code.evidence.status#lines:549-616",
+  "code.evidence.update#lines:510-604",
+  "code.evidence.update#lines:1180-1250",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "report"
+at = "marker:report"
+from = [
+  "spec.core-verification#lines:28",
+  "spec.verification#heading:## What an Examination Never Changes",
+  "spec.extensions#heading:### Derived Records",
+  "formal.core.boundary#marker:reports",
+  "formal.core.examples#marker:boundaries",
+  "knowledge.core-cases#lines:167-169",
+  "code.evidence.attachments#lines:420-487",
+  "code.evidence.attachments#lines:489-567",
+  "code.evidence.project#lines:282-295",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "policy"
+at = "marker:policy"
+from = [
+  "spec.core-verification#lines:29",
+  "spec.model#heading:## Confidentiality",
+  "spec.reproduction#heading:## How a Recipient Obtains Content",
+  "formal.core.boundary#marker:dependencies",
+  "formal.core.examples#marker:boundaries",
+  "knowledge.core-cases#lines:170-175",
+  "code.evidence.storage_policy#lines:14-85",
+  "code.evidence.update#lines:852-872",
+  "code.evidence.pin#lines:360-387",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "template"
+at = "marker:template"
+from = [
+  "spec.core-verification#lines:30",
+  "spec.model#lines:104-138",
+  "spec.interfaces#heading:## Validation",
+  "spec.updating#heading:## Conditions for Adoption",
+  "formal.core.boundary#marker:templates",
+  "formal.core.examples#marker:boundaries",
+  "knowledge.core-cases#lines:176-181",
+  "code.evidence.derivation#lines:171-283",
+  "code.evidence.derivation#lines:53-59",
+  "code.evidence.workspace#lines:547-693",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "slots"
+at = "marker:slots"
+from = [
+  "spec.core-verification#lines:31",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.model#heading:## Claims and Citations",
+  "formal.core.claims#marker:slots",
+  "formal.core.claims#marker:decision",
+  "formal.core.examples#marker:pins",
+  "knowledge.core-cases#lines:182-193",
+  "code.evidence.status#lines:801-846",
+  "code.evidence.status#lines:920-947",
+  "code.evidence.format.evid#lines:991-1008",
+  "code.evidence.format.state#lines:430-452",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "writer"
+at = "marker:writer"
+from = [
+  "spec.core-verification#lines:32",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "formal.core.freshness#marker:currency",
+  "formal.core.reproduction#marker:association",
+  "formal.core.examples#marker:writers",
+  "knowledge.core-cases#lines:194-201",
+  "code.evidence.format.state#lines:168-193",
+  "code.evidence.status#lines:549-616",
+  "code.evidence.format.state#lines:261-309",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "observation"
+at = "marker:observation"
+from = [
+  "spec.core-verification#lines:33",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "spec.updating#heading:## Propagation",
+  "formal.core.production#marker:execution",
+  "formal.core.examples#marker:observations",
+  "knowledge.core-cases#lines:202-209",
+  "code.evidence.update#lines:1180-1250",
+  "code.evidence.update#lines:1251-1276",
+  "code.evidence.format.evid#lines:685-721",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "readoption"
+at = "marker:readoption"
+from = [
+  "spec.core-verification#lines:34",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.freshness#heading:## The State of a Claim",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "formal.core.claims#marker:decision",
+  "formal.core.production#marker:judgments",
+  "formal.core.examples#marker:readoption",
+  "knowledge.core-cases#lines:210-221",
+  "code.evidence.adoption#lines:639-684",
+  "code.evidence.distributed.worktree#lines:1402-1453",
+  "code.evidence.distributed.worktree#lines:2767-2823",
+  "code.evidence.status#lines:920-947",
+  "test.evidence.core-correspondence#marker:comparison",
+]
+
+[[evidence]]
+id = "sequences"
+at = "marker:sequences"
+from = [
+  "spec.core-verification#lines:42-46",
+  "spec.core-verification#heading:## Evidence for a comparison",
+  "test.evidence.core-correspondence#marker:history",
+  "formal.core.examples#marker:history",
+  "knowledge.core-cases#lines:1-64",
+  "formal.core.production#marker:history",
+  "formal.core.reproduction#marker:inspection",
+]
+
+[meta]
+title = "crates/evidence/tests/core_correspondence.rs"
+tags = ["test"]

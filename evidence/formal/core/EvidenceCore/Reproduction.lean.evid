@@ -1,0 +1,48 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core.reproduction"
+subject = "../../../../formal/core/EvidenceCore/Reproduction.lean"
+visibility = "public"
+
+[[evidence]]
+id = "scope"
+at = "lines:1-12"
+from = "spec.core-verification#heading:## What the proofs assume"
+
+[[evidence]]
+id = "association"
+at = "marker:association"
+from = [
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "formal.core.production#marker:execution",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.core-verification#lines:18",
+  "spec.core-verification#lines:32",
+]
+
+[[evidence]]
+id = "reconstruction"
+at = "marker:reconstruction"
+from = [
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.reproduction#heading:## Reconstruction",
+  "formal.core.production#marker:transitions",
+  "formal.core.identity#marker:snapshots",
+  "formal.core.identity#marker:selection",
+  "spec.core-verification#lines:19",
+  "spec.core-verification#lines:23",
+]
+
+[[evidence]]
+id = "inspection"
+at = "marker:inspection"
+from = [
+  "formal.core.reproduction#marker:reconstruction",
+  "formal.core.production#marker:transitions",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.verification#heading:## What an Examination Never Changes",
+  "spec.core-verification#lines:18",
+]
+
+[meta]
+title = "formal/core/EvidenceCore/Reproduction.lean"
+tags = ["formal"]

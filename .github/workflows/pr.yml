@@ -38,6 +38,9 @@ jobs:
   self-trace:
     uses: ./.github/workflows/self-trace.yml
 
+  core:
+    uses: ./.github/workflows/core.yml
+
   static-and-docs:
     name: Format, Clippy, dependencies and docs
     runs-on: ubuntu-latest

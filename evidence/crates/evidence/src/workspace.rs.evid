@@ -125,55 +125,63 @@ note = "Queries direct relationships and follows current-version edges transitiv
 
 [[evidence]]
 id = "run-graph-edges"
-at = "lines:1150-1195"
-from = "spec.updating#heading:## Order and Parallelism"
+at = "lines:1150-1194"
+from = [
+  "spec.updating#heading:## Order and Parallelism",
+  "formal.core.planning#marker:edges",
+  "formal.core.planning#marker:cycles",
+]
 note = "The run graph: a command runs after the commands that produce its inputs, unless they are fixed."
 
 [[evidence]]
 id = "run-levels"
-at = "lines:1250-1290"
-from = "spec.updating#heading:## Order and Parallelism"
+at = "lines:1249-1289"
+from = [
+  "spec.updating#heading:## Order and Parallelism",
+  "formal.core.planning#marker:stages",
+  "formal.core.planning#marker:progress",
+]
 note = "Divides the run graph into stages by depth, each depending only on earlier stages, and fails on a cycle."
 
 [[evidence]]
 id = "select"
-at = "lines:1292-1338"
+at = "lines:1291-1337"
 from = "spec.interfaces#heading:### Targets"
 note = "Resolves targets: an evidence ID first, then a template, which selects the knowledge it renders, otherwise a path that names a subject or evidence file, or a directory selecting every piece of knowledge beneath it; a target selecting nothing is an error. Unspecified: the specification does not name templates as targets."
 
 [[evidence]]
 id = "find-cycle"
-at = "lines:1353-1385"
-from = ["spec.updating#heading:## Order and Parallelism", "code.evidence.workspace#lines:1250-1290"]
+at = "lines:1352-1384"
+from = ["spec.updating#heading:## Order and Parallelism", "code.evidence.workspace#lines:1249-1289"]
 note = "Names one cycle of the run graph for the error message."
 
 [[evidence]]
 id = "subject-of"
-at = "lines:1387-1394"
+at = "lines:1386-1393"
 from = "spec.interfaces#heading:### One Subject per File"
 note = "The subject of an evidence file: its own path without `.evid`, or `subject` relative to the evidence file's directory."
 
 [[evidence]]
 id = "inside"
-at = "lines:1396-1403"
+at = "lines:1395-1402"
 from = "spec.interfaces#heading:### One Subject per File"
 note = "Whether a path lies inside the project root, also through a symlinked parent."
 
 [[evidence]]
 id = "normalize"
-at = "lines:1405-1420"
+at = "lines:1404-1419"
 from = "spec.interfaces#heading:### One Subject per File"
 note = "Resolves `.` and `..` without touching the file system, since a subject may not exist yet."
 
 [[evidence]]
 id = "absolutize"
-at = "lines:1422-1428"
+at = "lines:1421-1427"
 from = "spec.interfaces#heading:### Targets"
 note = "Makes a target path relative to the working directory absolute."
 
 [[evidence]]
 id = "direct-current-dependents"
-at = "lines:1340-1350"
+at = "lines:1339-1349"
 from = "spec.model#heading:## The Knowledge Graph"
 note = "Finds the knowledge that follows a single present version when checking removal."
 
@@ -192,12 +200,15 @@ note = "Resolves the target of every reference to a piece of knowledge, by path 
 [[evidence]]
 id = "expand-templates"
 at = "lines:547-736"
-from = "spec.model#heading:## Pieces of Knowledge"
+from = [
+  "spec.model#heading:## Pieces of Knowledge",
+  "formal.core.boundary#marker:templates",
+]
 note = "Renders every template whose input resolves, after any template that renders that input, from the input's present version or fixed revision, and records the derivation of each rendered definition. An unknown input, a missing item reader, or a failed evaluation becomes a diagnostic; for inspection, a template whose item reader is missing keeps its last recorded members."
 
 [[evidence]]
 id = "template-order"
-at = "lines:1197-1248"
+at = "lines:1196-1247"
 from = "spec.updating#heading:## Order and Parallelism"
 note = "A rendered definition's command runs after the producer of the input that rendered it, and the producers of template inputs, with what they depend on, are staged ahead of all other commands."
 

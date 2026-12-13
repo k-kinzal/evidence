@@ -18,7 +18,7 @@ id = "per-knowledge-merging"
 at = "lines:10-17"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence.distributed.worktree#lines:2542-2640",
+  "code.evidence.distributed.worktree#lines:2643-2741",
   "code.evidence.distributed.merge#lines:67-118",
   "code.evidence.distributed.merge#lines:120-154",
   "test.evidence.distributed.merge#lines:146-226",
@@ -31,7 +31,7 @@ at = "lines:19-22"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.status#lines:918-938",
+  "code.evidence.status#lines:921-947",
 ]
 note = "Productions rebuild and claims go stale on a branch just as on main, because an update and the Core's judgments apply to whatever branch the working files show."
 

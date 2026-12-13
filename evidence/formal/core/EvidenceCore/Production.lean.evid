@@ -1,0 +1,69 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "formal.core.production"
+subject = "../../../../formal/core/EvidenceCore/Production.lean"
+visibility = "public"
+
+[[evidence]]
+id = "scope"
+at = "lines:1-11"
+from = "spec.core-verification#heading:## What the proofs assume"
+
+[[evidence]]
+id = "preparation"
+at = "marker:preparation"
+from = [
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.updating#heading:## Conditions for Adoption",
+  "spec.interfaces#heading:#### Subject Schema Validation",
+  "formal.core.identity#marker:selection",
+  "spec.core-verification#lines:22",
+]
+
+[[evidence]]
+id = "execution"
+at = "marker:execution"
+from = [
+  "formal.core.production#marker:preparation",
+  "spec.freshness#heading:## The Currency of Generated Knowledge",
+  "spec.reproduction#heading:## What It Is to Reproduce a Version",
+  "spec.core-verification#lines:27",
+  "spec.core-verification#lines:33",
+]
+
+[[evidence]]
+id = "transitions"
+at = "marker:transitions"
+from = [
+  "formal.core.production#marker:preparation",
+  "formal.core.production#marker:execution",
+  "formal.core.claims#marker:batch",
+  "spec.updating#heading:## When a Run Fails",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.core-verification#lines:22",
+]
+
+[[evidence]]
+id = "history"
+at = "marker:history"
+from = [
+  "formal.core.production#marker:transitions",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.reproduction#heading:## Selecting the execution to reproduce",
+  "spec.core-verification#lines:18",
+]
+
+[[evidence]]
+id = "judgments"
+at = "marker:judgments"
+from = [
+  "formal.core.production#marker:transitions",
+  "formal.core.claims#marker:batch",
+  "formal.core.claims#marker:decision",
+  "spec.updating#heading:## Definition revisions and execution observations",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "spec.core-verification#lines:34",
+]
+
+[meta]
+title = "formal/core/EvidenceCore/Production.lean"
+tags = ["formal"]

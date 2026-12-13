@@ -1185,7 +1185,6 @@ impl Workspace {
             }
             if let Some(target) = self.resolve_ref(knowledge, input)
                 && let Some(dep_node) = producer(target)
-                && dep_node != *node
                 && !out.contains(&dep_node)
             {
                 out.push(dep_node);

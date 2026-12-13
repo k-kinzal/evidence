@@ -92,6 +92,16 @@ proptest! {
     }
 
     #[test]
+    fn a_single_current_self_edge_is_a_cycle((n, mut edges) in graph(), i in 0usize..10) {
+        let i = i % n;
+        edges.push((i, i));
+        let (_dir, project) = write_project(n, &edges);
+        let ws = Workspace::load(&project).unwrap();
+        prop_assert!(ws.diagnostics.iter().any(|d| d.code == "self-input"));
+        prop_assert!(matches!(ws.run_levels(), Err(crate::Error::Cycle(_))));
+    }
+
+    #[test]
     fn back_edges_are_cycles((n, edges) in graph()) {
         // Pick a dependency path a -> ... -> b and add b -> a.
         let Some(&(a, b)) = edges.first() else { return Ok(()) };
