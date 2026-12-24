@@ -53,8 +53,8 @@ policy (`[extensions.assess]` in `config.toml` / `config.local.toml`), per-subje
    by `--no-decision` or `decision = false`. Claims with only queries still count for
    structural coverage. Claims that cite identical texts in the same order can share a
    request within one subject.
-4. Checks thresholds, breadth, allowed labels and refusals. If neither check produced an
-   observation, text output says `skip`. With no policy failure the exit status remains 0.
+4. Checks thresholds, breadth, allowed labels, refusals and `allow_unreliable`. If neither check
+   produced an observation and no entry is unreliable, text output says `skip`. With no policy failure the exit status remains 0.
 5. Writes only on request. `--record` stages all project sidecars with the subject and
    fixed snapshots named in the reports. A change during evaluation cannot substitute a
    newer citation. If the evaluated version is unavailable, the old records remain.
@@ -166,6 +166,8 @@ disk.
 Under `[extensions.assess]` in `config.toml` / `config.local.toml`, and per-subject under
 `[meta.assess]` in `<subject>.evid` (`coverage = false`, `decision = false`, or sub-tables):
 
+- `allow_unreliable` (boolean, default `true`): with `false`, `verify` fails for each entry that is
+  marked [`unreliable`](guides/evid-format.md#unreliable-evidence-unreliable) or rests on one that is
 - `coverage.enabled` (boolean, default `true`)
 - `coverage.broad_share` (`0.0..=1.0`, default `0.5`)
 - `coverage.broad_min_lines` (integer, default `40`)
@@ -184,7 +186,7 @@ Under `[extensions.assess]` in `config.toml` / `config.local.toml`, and per-subj
 : Every check succeeded and all evaluated entries passed active policy gates.
 
 `1`
-: A threshold, breadth gate, label policy, or evaluator refusal failed (after `.asse` was
+: A threshold, breadth gate, label policy, unreliable-entry policy, or evaluator refusal failed (after `.asse` was
   written when `--record` or `--output` was requested on `verify`).
 
 `2`

@@ -206,6 +206,13 @@ fn print_verify(
             },
         );
         writeln!(stdout, "{status:<4}  {}  {cov_summary}", knowledge.id)?;
+        if !knowledge.report.unreliable.is_empty() {
+            writeln!(
+                stdout,
+                "      unreliable {}",
+                knowledge.report.unreliable.join(", ")
+            )?;
+        }
         for dec in &knowledge.report.decision {
             for entry in &dec.evidence {
                 let verdict = answer_text(entry);

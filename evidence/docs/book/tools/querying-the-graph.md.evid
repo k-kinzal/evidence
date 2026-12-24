@@ -23,8 +23,9 @@ from = [
   "spec.model#heading:## Claims and Citations",
   "code.evidence-graph.lib",
   "code.evidence.graph",
+  "spec.model#heading:## Unreliable Evidence",
 ]
-note = "The node labels, IDs, properties, and edge labels in the tables are exactly what Core's graph builds, and the graph and query tests check the shared Unresolved node, citation properties, metadata, and `SELECTS` edges."
+note = "The node labels, IDs, properties, and edge labels in the tables are exactly what Core's graph builds, and the graph and query tests check the shared Unresolved node, citation properties, metadata, `SELECTS` edges, and `INHERITS_UNRELIABLE` edges."
 
 [[evidence]]
 id = "showing-the-graph"
@@ -41,7 +42,7 @@ note = "Without a query the whole graph is printed as DOT with `Label: id` node 
 
 [[evidence]]
 id = "asking-questions"
-at = "lines:93-121"
+at = "lines:94-122"
 from = [
   "spec.extensions.graph",
   "spec.interfaces#heading:### Exit Status",

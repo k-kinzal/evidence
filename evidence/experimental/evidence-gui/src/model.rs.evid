@@ -28,7 +28,7 @@ note = "Builds the detail of a piece of knowledge: its Core view, its metadata, 
 id = "review"
 at = "lines:136-162"
 from = [
-  "code.evidence-client.lib#lines:179-217",
+  "code.evidence-client.lib#lines:179-225",
   "design.evidence-gui#heading:## Reviewing claims and coverage",
 ]
 note = "Join inspected statuses by ID and subject path. A pending adoption or a changed listing prevents a complete review."

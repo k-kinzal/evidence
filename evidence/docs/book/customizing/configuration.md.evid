@@ -23,7 +23,7 @@ from = [
   "code.evidence.layout#lines:26-55",
   "code.evidence.layout#lines:127-143",
   "code.evidence.layout#lines:296-307",
-  "code.evidence-cli.commands#lines:539-620",
+  "code.evidence-cli.commands#lines:556-637",
   "test.evidence-cli.cli#lines:728-808",
 ]
 note = "The global path order, project and local files, environment on top, the local file being Git-ignored, and `config path` listing the three files match the layer spec, the layout code, and the config tests."
@@ -35,7 +35,7 @@ from = [
   "spec.interfaces#heading:### Writing Configuration",
   "spec.interfaces#heading:### Strict Validation",
   "code.evidence.layout#lines:309-374",
-  "code.evidence-cli.commands#lines:577-597",
+  "code.evidence-cli.commands#lines:594-614",
   "code.evidence-cli.cli#lines:142-170",
   "test.evidence-cli.cli#lines:685-726",
   "test.evidence-cli.cli#lines:728-808",
@@ -49,8 +49,8 @@ from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Exit Status",
   "code.evidence.layout#lines:169-204",
-  "code.evidence-cli.commands#lines:540-562",
-  "code.evidence-cli.commands#lines:564-576",
+  "code.evidence-cli.commands#lines:557-579",
+  "code.evidence-cli.commands#lines:581-593",
   "test.evidence-cli.cli#lines:685-726",
   "test.evidence-cli.cli#lines:728-808",
 ]

@@ -5,18 +5,18 @@ visibility = "public"
 
 [[evidence]]
 id = "assess-and-meta-policy"
-at = "lines:1-67"
+at = "lines:1-74"
 from = [
   "spec.extensions#heading:### Boundary of the Core",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.interfaces#heading:### What Belongs in Configuration",
 ]
-note = "Defines `[extensions.assess]` project/local policy and per-subject `[meta.assess]` (`false` or sub-table overrides) for coverage and Decision evaluation."
+note = "Defines `[extensions.assess]` project/local policy and per-subject `[meta.assess]` (`false` or sub-table overrides) for coverage and Decision evaluation. `allow_unreliable` can be set at both levels."
 
 [[evidence]]
 id = "coverage-and-decision-settings"
-at = "lines:69-290"
+at = "lines:76-300"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
@@ -27,13 +27,13 @@ note = "Resolve and validate per-subject coverage, evaluator and acceptance sett
 
 [[evidence]]
 id = "acceptance"
-at = "lines:292-328"
+at = "lines:302-345"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Exit Statuses",
   "spec.extensions.assess#heading:## External Re-examination",
 ]
-note = "Reapply thresholds, breadth rules and allowed labels to the observations in an existing report without calling an evaluator or editing the report."
+note = "Reapply thresholds, the rule on unreliable entries, breadth rules and allowed labels to the observations in an existing report without calling an evaluator or editing the report."
 
 [meta]
 title = "crates/evidence-assess/src/policy.rs"

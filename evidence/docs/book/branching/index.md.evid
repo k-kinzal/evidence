@@ -31,7 +31,7 @@ at = "lines:19-22"
 from = [
   "spec.ledger#heading:## Participants and Synchronization",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.status#lines:921-947",
+  "code.evidence.status#lines:943-972",
 ]
 note = "Productions rebuild and claims go stale on a branch just as on main, because an update and the Core's judgments apply to whatever branch the working files show."
 

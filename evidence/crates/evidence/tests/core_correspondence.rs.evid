@@ -60,7 +60,7 @@ from = [
   "formal.core.examples#marker:identity",
   "knowledge.core-cases#lines:65-73",
   "code.evidence.reproduce#lines:467-515",
-  "code.evidence.snapshot#lines:265-291",
+  "code.evidence.snapshot#lines:266-292",
   "code.evidence-ledger.objects.store#lines:935-958",
   "test.evidence.core-correspondence#marker:comparison",
 ]
@@ -79,9 +79,9 @@ from = [
   "formal.core.claims#marker:resolution",
   "formal.core.examples#marker:citations",
   "knowledge.core-cases#lines:74-81",
-  "code.evidence.status#lines:801-846",
-  "code.evidence.status#lines:920-947",
-  "code.evidence.snapshot#lines:265-291",
+  "code.evidence.status#lines:823-868",
+  "code.evidence.status#lines:942-972",
+  "code.evidence.snapshot#lines:266-292",
   "test.evidence.core-correspondence#marker:comparison",
 ]
 
@@ -96,9 +96,9 @@ from = [
   "formal.core.claims#marker:decision",
   "formal.core.examples#marker:citations",
   "knowledge.core-cases#lines:82-88",
-  "code.evidence.status#lines:801-892",
-  "code.evidence.status#lines:895-947",
-  "code.evidence.status#lines:378-413",
+  "code.evidence.status#lines:823-914",
+  "code.evidence.status#lines:917-972",
+  "code.evidence.status#lines:398-433",
   "test.evidence.core-correspondence#marker:comparison",
 ]
 
@@ -140,7 +140,7 @@ from = [
   "code.evidence.reproduce#lines:303-383",
   "code.evidence.update#lines:754-850",
   "code.evidence.update#lines:1389-1460",
-  "code.evidence.status#lines:645-702",
+  "code.evidence.status#lines:665-722",
   "test.evidence.core-correspondence#marker:comparison",
 ]
 
@@ -159,8 +159,8 @@ from = [
   "formal.core.freshness#marker:scheduling",
   "formal.core.examples#marker:inputs",
   "knowledge.core-cases#lines:101-130",
-  "code.evidence.status#lines:645-702",
-  "code.evidence.snapshot#lines:509-549",
+  "code.evidence.status#lines:665-722",
+  "code.evidence.snapshot#lines:517-557",
   "code.evidence.update#lines:510-604",
   "code.evidence.update#lines:293-372",
   "test.evidence.core-correspondence#marker:comparison",
@@ -217,8 +217,8 @@ from = [
   "formal.core.production#marker:execution",
   "formal.core.examples#marker:scheduling",
   "knowledge.core-cases#lines:149-166",
-  "code.evidence.status#lines:498-548",
-  "code.evidence.status#lines:549-616",
+  "code.evidence.status#lines:518-568",
+  "code.evidence.status#lines:569-636",
   "code.evidence.update#lines:510-604",
   "code.evidence.update#lines:1180-1250",
   "test.evidence.core-correspondence#marker:comparison",
@@ -261,7 +261,7 @@ id = "template"
 at = "marker:template"
 from = [
   "spec.core-verification#lines:30",
-  "spec.model#lines:104-138",
+  "spec.model#lines:105-139",
   "spec.interfaces#heading:## Validation",
   "spec.updating#heading:## Conditions for Adoption",
   "formal.core.boundary#marker:templates",
@@ -285,9 +285,9 @@ from = [
   "formal.core.claims#marker:decision",
   "formal.core.examples#marker:pins",
   "knowledge.core-cases#lines:182-193",
-  "code.evidence.status#lines:801-846",
-  "code.evidence.status#lines:920-947",
-  "code.evidence.format.evid#lines:991-1008",
+  "code.evidence.status#lines:823-868",
+  "code.evidence.status#lines:942-972",
+  "code.evidence.format.evid#lines:997-1014",
   "code.evidence.format.state#lines:430-452",
   "test.evidence.core-correspondence#marker:comparison",
 ]
@@ -305,7 +305,7 @@ from = [
   "formal.core.examples#marker:writers",
   "knowledge.core-cases#lines:194-201",
   "code.evidence.format.state#lines:168-193",
-  "code.evidence.status#lines:549-616",
+  "code.evidence.status#lines:569-636",
   "code.evidence.format.state#lines:261-309",
   "test.evidence.core-correspondence#marker:comparison",
 ]
@@ -323,7 +323,7 @@ from = [
   "knowledge.core-cases#lines:202-209",
   "code.evidence.update#lines:1180-1250",
   "code.evidence.update#lines:1251-1276",
-  "code.evidence.format.evid#lines:685-721",
+  "code.evidence.format.evid#lines:691-727",
   "test.evidence.core-correspondence#marker:comparison",
 ]
 
@@ -343,7 +343,7 @@ from = [
   "code.evidence.adoption#lines:639-684",
   "code.evidence.distributed.worktree#lines:1402-1453",
   "code.evidence.distributed.worktree#lines:2767-2823",
-  "code.evidence.status#lines:920-947",
+  "code.evidence.status#lines:942-972",
   "test.evidence.core-correspondence#marker:comparison",
 ]
 

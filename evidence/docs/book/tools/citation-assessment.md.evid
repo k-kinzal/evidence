@@ -23,7 +23,7 @@ from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.main#lines:52-94",
   "code.evidence-assess.adapter#lines:10-27",
-  "code.evidence-assess.lib#lines:393-574",
+  "code.evidence-assess.lib#lines:393-579",
 ]
 note = "Distinguishes stateless spot checks (`coverage` and `decision`) from policy-driven `verify` (with `--record` / `--output`) and summarizes the four-class Decision probability distribution."
 
@@ -35,10 +35,10 @@ from = [
   "spec.extensions.assess#heading:## Evaluators and Credentials",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "code.evidence-assess.main#lines:21-93",
-  "code.evidence-assess.coverage-config#lines:9-328",
+  "code.evidence-assess.coverage-config#lines:9-345",
   "code.evidence.assessment#lines:17-79",
   "code.evidence-assess.adapter#lines:29-186",
-  "test.evidence-assess.records#lines:895-1011",
+  "test.evidence-assess.records#lines:896-1012",
 ]
 note = "Shows single-entry `decision`, directory `verify --record`, `[extensions.assess]` configuration in `config.toml`, per-subject `[meta.assess]` opt-out, and `--allow-confidential`."
 
@@ -48,9 +48,9 @@ at = "heading:## What .asse Records (and Leaves Out)"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence.assessment#lines:81-769",
+  "code.evidence.assessment#lines:81-774",
   "schema.asse",
-  "test.evidence-assess.records#lines:494-821",
+  "test.evidence-assess.records#lines:494-822",
   "code.evidence-assess.recording#lines:165-266",
 ]
 note = "Check evaluated fragments with the referenced snapshots. Reconstructing coverage also requires the historical definitions, pins and query matches."
@@ -61,7 +61,7 @@ at = "heading:## Exit Status"
 from = [
   "spec.extensions.assess#heading:## Exit Statuses",
   "code.evidence-assess.main#lines:96-105",
-  "code.evidence-assess.coverage-config#lines:292-328",
+  "code.evidence-assess.coverage-config#lines:302-345",
   "test.evidence-assess.cli#lines:144-377",
 ]
 note = "`0` when all checks pass, `1` on refusals or policy gate failures (after writing `.asse` when requested), and `2` on invalid input, configuration, confidentiality, or transport errors without writing `.asse`."

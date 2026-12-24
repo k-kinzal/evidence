@@ -17,7 +17,7 @@ from = [
   "spec.interfaces#heading:### Keys by Concept",
   "code.evidence.format.document#lines:96-171",
   "code.evidence.format.evid#lines:122-142",
-  "code.evidence.format.evid#lines:588-595",
+  "code.evidence.format.evid#lines:594-601",
 ]
 note = "Source, derived, generated, and authored fixtures parse without diagnostics; a definition with a subject-writing production is generated, one without is written."
 
@@ -27,7 +27,7 @@ at = "lines:61-89"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence.format.evid#lines:1094-1154",
+  "code.evidence.format.evid#lines:1100-1160",
 ]
 note = "Formats are inferred from the path case-insensitively (JSON, NDJSON as JSON Lines, TOML, Markdown, CSV as text), unknown extensions are binary, and a directory is a directory whatever its name; only text formats are line-addressable."
 

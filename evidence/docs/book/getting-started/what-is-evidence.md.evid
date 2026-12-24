@@ -61,7 +61,7 @@ from = [
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence.update#lines:510-604",
   "code.evidence.workspace#lines:1249-1289",
-  "code.evidence.status#lines:860-945",
+  "code.evidence.status#lines:882-967",
   "code.evidence.pin#lines:411-463",
   "test.evidence-cli.cli#lines:551-599",
 ]
@@ -115,10 +115,10 @@ from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.freshness#heading:## The State of a Claim",
   "spec.interfaces#heading:### Commands",
-  "code.evidence.status#lines:25-69",
-  "code.evidence.status#lines:549-616",
-  "code.evidence.status#lines:582-616",
-  "code.evidence-cli.commands#lines:382-431",
+  "code.evidence.status#lines:26-70",
+  "code.evidence.status#lines:569-636",
+  "code.evidence.status#lines:602-636",
+  "code.evidence-cli.commands#lines:382-448",
   "test.evidence-cli.cli#lines:551-599",
 ]
 note = "The knowledge states and their meanings, `status` listing all knowledge not `ok`, and the edit-status-update-pin loop."

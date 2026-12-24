@@ -507,6 +507,7 @@ fn asse_v1_toml_round_trips_and_validates_against_asse_schema() {
         subject: None,
         snapshot: snap,
         definition: def,
+        unreliable: Vec::new(),
         coverage: Some(CoverageAssessment {
             broad_share: 0.5,
             broad_min_lines: 40,
@@ -1273,4 +1274,57 @@ fn pin_can_confirm_a_common_claim_while_decision_requires_one_member_for_a_claim
     };
     let error = Assess::default().call(&fx.root, request).unwrap_err();
     assert!(error.to_string().contains("matches 2 subjects"), "{error}");
+}
+
+#[test]
+fn verify_records_unreliable_entries_and_fails_only_where_the_policy_forbids_them() {
+    let fx = Fixture::new();
+    let schema = evidence::format::EVID_SCHEMA_URL;
+    fx.write("vendors.json", "{\"price\":120,\"risk\":\"high\"}\n");
+    fx.write(
+        "vendors.json.evid",
+        &format!("\"$schema\" = '{schema}'\nid = 'vendors'\n[[evidence]]\nid = 'risk'\nat = 'json:/risk'\nunreliable = 'the buyer estimated it'\n"),
+    );
+    fx.write("report.md", "High risk.\nCosts 120.\n");
+    let report = |assess: &str| {
+        format!(
+            "\"$schema\" = '{schema}'\nid = 'report'\n[[evidence]]\nid = 'risk'\nat = 'lines:1'\nfrom = 'vendors#json:/risk'\n[[evidence]]\nid = 'price'\nat = 'lines:2'\nfrom = 'vendors#json:/price'\n{assess}"
+        )
+    };
+    fx.write("report.md.evid", &report(""));
+    let run = |targets: &[&str]| {
+        let result = Assess::default()
+            .call(&fx.root, verify(targets, false, None, false))
+            .unwrap();
+        let AssessReport::Verify { passed, knowledge } = result else {
+            panic!("expected Verify report");
+        };
+        (passed, knowledge)
+    };
+
+    // By default the observation is recorded and nothing fails. The reason is not copied.
+    let (passed, knowledge) = run(&["report"]);
+    assert!(passed);
+    let file = &knowledge[0].report;
+    assert_eq!(file.unreliable, ["risk"]);
+    let text = file.to_toml().unwrap();
+    assert!(!text.contains("the buyer"), "{text}");
+    assert_eq!(&AssessmentFile::parse(&text).unwrap(), file);
+
+    fx.write(
+        ".evidence/config.toml",
+        "[extensions.assess]\nallow_unreliable = false\n",
+    );
+    let (passed, knowledge) = run(&["report"]);
+    assert!(!passed);
+    assert_eq!(
+        knowledge[0].reasons,
+        ["entry `risk` rests on unreliable evidence"]
+    );
+    fx.write(
+        "report.md.evid",
+        &report("[meta.assess]\nallow_unreliable = true\n"),
+    );
+    assert!(run(&["report"]).0);
+    assert!(!run(&["vendors"]).0);
 }

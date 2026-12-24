@@ -22,31 +22,32 @@ note = "Initialize a worktree or bare peer or clone a peer relative to the clien
 
 [[evidence]]
 id = "status"
-at = "lines:179-217"
+at = "lines:179-225"
 from = [
   "spec.interfaces#heading:## The Rust Client",
   "spec.interfaces#heading:### Commands",
   "code.evidence.project#lines:255-263",
   "code.evidence.project#lines:409-413",
   "code.evidence.project#lines:486-489",
+  "spec.model#heading:## Unreliable Evidence",
 ]
-note = "Inspect all statuses, diagnostics, pending adoptions and distributed notices in one read scope. The attention view filters healthy subjects afterwards."
+note = "Inspect all statuses, diagnostics, pending adoptions and distributed notices in one read scope. The attention view filters healthy subjects afterwards. Unreliable entries are collected from all knowledge, including healthy ones."
 
 [[evidence]]
 id = "status-report"
-at = "lines:392-403"
+at = "lines:400-414"
 from = ["spec.interfaces#heading:## The Rust Client", "spec.interfaces#heading:### Output"]
 note = "Expose the status report as typed data with the fields used by the CLI JSON output."
 
 [[evidence]]
 id = "doctests"
-at = "lines:405-407"
+at = "lines:416-418"
 from = "spec.interfaces#heading:## The Rust Client"
 note = "Compile the client README integration examples as doctests."
 
 [[evidence]]
 id = "operations"
-at = "lines:219-389"
+at = "lines:227-397"
 from = "spec.interfaces#heading:## The Rust Client"
 note = "Typed methods for updating, pinning, reproducing, synchronizing, branching, inspecting, and configuring a project; each opens the project for the call."
 

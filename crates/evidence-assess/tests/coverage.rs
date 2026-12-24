@@ -533,3 +533,25 @@ from = "proof#lines:3"
             .code(exit);
     }
 }
+
+#[test]
+fn lines_of_unreliable_entries_are_counted_apart_from_their_status() {
+    let p = Project::new();
+    let schema = "\"$schema\" = \"https://evidence-cli.github.io/schemas/v1/evid.schema.json\"\n";
+    p.write("note.md", "Guess.\nSourced.\n");
+    p.write("source.md", "Sourced.\n");
+    p.write("source.md.evid", &format!("{schema}id = \"source\"\n"));
+    p.write(
+        "note.md.evid",
+        &format!("{schema}id = \"note\"\n[[evidence]]\nid = \"guess\"\nat = \"lines:1\"\nunreliable = \"no source\"\n[[evidence]]\nid = \"sourced\"\nat = \"lines:2\"\nfrom = \"source\"\n"),
+    );
+    p.pin(&["note"]);
+    let report = p.json(&["coverage", "note"]);
+    let report = &report["coverage"];
+    assert_eq!(report["counts"]["matched"], 2, "{report}");
+    assert_eq!(report["counts"]["unreliable"], 1);
+    assert_eq!(report["ratio"], 1.0);
+    assert_eq!(report["unreliable"][0]["reason"], "no source");
+    let text = p.stdout(&["coverage", "note"]);
+    assert!(text.contains("unreliable guess  no source"), "{text}");
+}

@@ -16,6 +16,7 @@ use crate::fingerprint;
 use crate::format::{
     Command, EvidenceEntry, FromRefs, Interval, KnowledgeOrigin, RefVersion, Reference,
 };
+use crate::reliability::{Node, UnreliableGround};
 use crate::snapshot::{ResolveError, Resolver, Version, disk_object};
 use crate::state::{RunRecord, SnapshotStorage};
 use crate::storage_policy;
@@ -202,6 +203,12 @@ pub struct ClaimStatus {
     /// Note from the definition.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// Why the definition marks this entry unreliable.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unreliable: Option<String>,
+    /// Entries marked unreliable that this one rests on.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unreliable_grounds: Vec<UnreliableGround>,
     /// When the pin was recorded.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pinned_at: Option<Timestamp>,
@@ -237,6 +244,12 @@ pub struct CommandStatus {
     /// When it last failed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub failed_at: Option<Timestamp>,
+    /// Why the definition marks what the command yields unreliable.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unreliable: Option<String>,
+    /// Entries marked unreliable that its inputs rest on.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unreliable_grounds: Vec<UnreliableGround>,
 }
 
 /// Status of a piece of knowledge.
@@ -347,11 +360,18 @@ fn status_with(resolver: &Resolver<'_>, knowledge: &Knowledge, now: Timestamp) -
                     format!("{cmd_name}: {}", r.message),
                 ));
             }
+            let (unreliable_grounds, notices) = reliability(resolver, knowledge, entry);
+            out.notices.extend(notices.into_iter().map(|n| Notice {
+                message: format!("{cmd_name}: {}", n.message),
+                ..n
+            }));
             out.commands.push(CommandStatus {
                 name: cmd_name.to_owned(),
                 reasons,
                 succeeded_at: record.map(|r| r.at),
                 failed_at: failure.map(|f| f.at),
+                unreliable: entry.unreliable.clone(),
+                unreliable_grounds,
             });
         }
     }
@@ -750,6 +770,8 @@ fn evaluate_entry(
         notices: Vec::new(),
         suggestion: None,
         note: entry.note.clone(),
+        unreliable: entry.unreliable.clone(),
+        unreliable_grounds: Vec::new(),
         pinned_at: pin.map(|p| p.recorded_at),
         pinned_by: pin.and_then(|p| p.recorded_by.clone()),
         pinned_run: pin.and_then(|p| p.run.clone()),
@@ -943,7 +965,49 @@ fn evaluate_entry(
             }
         }
     }
+    let (grounds, notices) = reliability(resolver, knowledge, entry);
+    status.unreliable_grounds = grounds;
+    status.notices.extend(notices);
     crate::ClaimSelection { status, span }
+}
+
+/// The marked entries `entry` rests on, and notices about them and its own mark.
+fn reliability(
+    resolver: &Resolver<'_>,
+    knowledge: &Knowledge,
+    entry: &EvidenceEntry,
+) -> (Vec<UnreliableGround>, Vec<Notice>) {
+    let notice = |code, message| Notice {
+        code,
+        detail: None,
+        message,
+    };
+    let found = resolver.reliability();
+    let node = Node::of(knowledge, entry);
+    let grounds = found.grounds(&node);
+    let mut notices: Vec<_> = entry
+        .unreliable
+        .iter()
+        .map(|reason| notice("unreliable", format!("marked unreliable: {reason}")))
+        .collect();
+    notices.extend(grounds.iter().map(|g| {
+        notice(
+            "unreliable-ground",
+            format!(
+                "rests on `{}#{}`, marked unreliable: {}",
+                g.id, g.entry, g.reason
+            ),
+        )
+    }));
+    notices.extend(found.undetermined(&node).map(|key| {
+        notice(
+            "reliability-unknown",
+            format!(
+                "`{key}` is fixed to another version than the one the `unreliable` marks of its target describe"
+            ),
+        )
+    }));
+    (grounds, notices)
 }
 
 /// For a fixed reference: how its revision differs from the target's current version.

@@ -38,37 +38,37 @@ at = "lines:270-333"
 from = [
   "spec.interfaces#heading:## The Rust Client",
   "spec.extensions.assess#heading:## Assessment Records",
-  "code.evidence.coverage#lines:170-237",
+  "code.evidence.coverage#lines:180-247",
   "code.evidence-assess.recording#lines:20-79",
 ]
 note = "Select the requested operation in the caller's directory. Coverage measures both directions and ReadReport resolves the selected subject's project report."
 
 [[evidence]]
 id = "verify"
-at = "lines:393-517"
+at = "lines:393-522"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "agents#heading:#### Security",
-  "code.evidence.coverage#lines:340-452",
+  "code.evidence.coverage#lines:361-473",
   "code.evidence-assess.recording#lines:143-266",
 ]
-note = "Prepare every subject, destination, measurement and permitted excerpt before contacting an evaluator. Issue reports on request only after all evaluations succeed."
+note = "Prepare every subject, destination, measurement and permitted excerpt before contacting an evaluator. Issue reports on request only after all evaluations succeed. Record the keys of unreliable entries without their reasons."
 
 [[evidence]]
 id = "decision"
-at = "lines:519-574"
+at = "lines:524-579"
 from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## Exit Statuses",
-  "code.evidence-assess.coverage-config#lines:169-189",
+  "code.evidence-assess.coverage-config#lines:176-196",
 ]
 note = "Evaluate claims with direct citations and apply the subject's acceptance policy without issuing a report."
 
 [[evidence]]
 id = "claim-targets"
-at = "lines:576-666"
+at = "lines:581-671"
 from = [
   "spec.interfaces#heading:### Targets",
   "spec.interfaces#heading:### Claims and Citations",
@@ -78,7 +78,7 @@ note = "Try the entire target before splitting off a claim key. Reject ambiguous
 
 [[evidence]]
 id = "capture-and-batch"
-at = "lines:668-850"
+at = "lines:673-855"
 from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## External Re-examination",
@@ -92,7 +92,7 @@ at = "lines:335-391"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Exit Statuses",
-  "code.evidence-assess.coverage-config#lines:292-328",
+  "code.evidence-assess.coverage-config#lines:302-345",
 ]
 note = "Combine subject and request policy, attach evaluator answers to the observations and compute failures from the validated report."
 

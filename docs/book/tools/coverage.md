@@ -103,6 +103,11 @@ evidence is their command lifecycle. A project-wide figure is therefore meaningf
 for documents you expect to carry citations. To measure just those, pass them as targets:
 IDs, paths, or directories.
 
+If a claim is marked [`unreliable`](../../reference/guides/evid-format.md#unreliable-evidence-unreliable),
+or rests on one that is, the report adds an `unreliable` line count and the reasons. The lines keep
+their status, because the claim exists and is current. A line counts as covered when any claim
+touches it, so for data with several values on a line, check the listed claims as well.
+
 ## Usage Coverage
 
 `--used` looks at the other side of citations: how much of a source do claims select?

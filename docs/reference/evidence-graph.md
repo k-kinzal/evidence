@@ -15,7 +15,8 @@ evidence graph [QUERY]
 Builds a property graph from the project's evidence files and prints either the entire
 graph or the subset selected by a read-only GQL query. The graph is built in memory each
 time from the current evidence files in the worktree; nothing is written, and the ledger,
-snapshots, pins, and history are not included. Use [evidence status](evidence-status.md)
+snapshots, pins, and history are not included. When an entry is marked `unreliable`, the current
+subjects are also read to find what rests on the marked ranges. Use [evidence status](evidence-status.md)
 for health and [evidence log](evidence-log.md) for history.
 
 ### Nodes
@@ -24,8 +25,8 @@ for health and [evidence log](evidence-log.md) for history.
 |-------|---------|------------|
 | `Evidence` | the evidence ID | the definition fields (`$schema`, `id`, `subject`, `format`, `schema`, `visibility`, `evidence`, `commands`, `meta`), plus `evid` (the path of the evidence file), `resolved_subject` (the subject path), `dirs` (every directory containing the subject, outermost first), and `origin` (`written` or `generated`) |
 | `Template` | the template's evidence ID | the fields of the template document (`each` and the keys rendered for each item), plus `id` and `evid` (the path of the template document) |
-| `Command` | `ID#command:NAME` | the fields of `[commands.NAME]` (`name`, `run`, `stdout`, `verify`, `reproduce`, `refresh`, ...) |
-| `Claim` | `ID#claim:KEY` | the fields of the manual evidence entry (`id`, `at`, `from`, `note`) |
+| `Command` | `ID#command:NAME` | the fields of `[commands.NAME]` (`name`, `run`, `stdout`, `verify`, `reproduce`, `refresh`, ...), and `unreliable` from the entry that names it |
+| `Claim` | `ID#claim:KEY` | the fields of the manual evidence entry (`id`, `at`, `from`, `note`, `unreliable`) |
 | `Unresolved` | the referenced target | `id`; created for a reference whose target does not exist |
 
 Paths are relative to the project root. `subject` is always set; when the evidence file
@@ -42,8 +43,10 @@ does not declare it, `subject` holds the derived subject path.
 | `INPUT` | `Command` | `Evidence` or `Unresolved` node it reads | Reference fields: `ref`, and optional `path`, `revision`, `at` |
 | `CITES` | `Claim` | `Evidence` or `Unresolved` node it cites | Reference fields: `ref`, and optional `path`, `revision`, `at` |
 | `SELECTS` | `Claim` | `Evidence` or `Claim` node that a [query](guides/evid-format.md#queries-query) in its `from` selects now | `query` |
+| `INHERITS_UNRELIABLE` | `Claim` or `Command` | each `Claim` or `Command` marked [`unreliable`](guides/evid-format.md#unreliable-evidence-unreliable) that it rests on, directly or through others | none |
 
-All edges are directed. `SELECTS` is a weak edge: its target may bear on the claim, but the
+All edges are directed. `INHERITS_UNRELIABLE` is derived from the others and leads straight to
+the marked entry. `SELECTS` is a weak edge: its target may bear on the claim, but the
 claim does not depend on it. Name the edge labels in a query to follow dependencies only. A
 query in `from` that cannot be evaluated adds no edges and is reported as a warning.
 
@@ -163,6 +166,17 @@ digraph evidence {
   "summary" -> "summary#claim:language" [label="HAS_CLAIM"];
   "summary#claim:language" -> "decisions" [label="CITES"];
 }
+```
+
+List the entries marked unreliable, then everything that rests on them.
+
+```console
+$ evidence graph "MATCH (e:Evidence)-[:HAS_CLAIM]->(c:Claim) WHERE c.unreliable IS NOT NULL RETURN e.id AS id, c.id AS claim, c.unreliable AS reason"
+id	claim	reason
+"vendors"	"acme-risk"	"Placeholder until the audit report arrives."
+$ evidence graph "MATCH (e:Evidence)-[:HAS_CLAIM|HAS_COMMAND]->(x)-[:INHERITS_UNRELIABLE]->(o) RETURN e.id AS id, o.id AS source, o.unreliable AS reason"
+id	source	reason
+"report"	"acme-risk"	"Placeholder until the audit report arrives."
 ```
 
 Inspect the properties of a node as JSON.

@@ -485,6 +485,11 @@ impl Assess {
                         .and_then(|_| knowledge.definition.subject.clone()),
                     snapshot,
                     definition,
+                    unreliable: inspect
+                        .unreliable(knowledge)
+                        .into_iter()
+                        .map(|entry| entry.entry)
+                        .collect(),
                     coverage,
                     decision: DecisionSet::default(),
                 };

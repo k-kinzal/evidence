@@ -26,7 +26,7 @@ at = "lines:164-198"
 from = [
   "spec.interfaces#heading:## The Rust Client",
   "code.evidence-client.lib#lines:27-158",
-  "code.evidence-client.lib#lines:179-217",
+  "code.evidence-client.lib#lines:179-225",
 ]
 note = "An empty template appears in the project listing. A complete review includes healthy subjects even when the attention view is empty."
 

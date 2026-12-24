@@ -1,0 +1,97 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "test.evidence.unreliable"
+subject = "../../../../crates/evidence/tests/unreliable.rs"
+visibility = "public"
+
+[[evidence]]
+id = "fixture"
+at = "lines:1-120"
+from = ["spec.model#heading:## Claims and Citations", "code.evidence.project"]
+note = "A project whose vendor table has one marked value beside a sourced one, with helpers to cite, pin, update and query."
+
+[[evidence]]
+id = "declaration"
+at = "lines:122-133"
+from = [
+  "spec.model#heading:## Claims and Citations",
+  "code.evidence.format.document#lines:353-363",
+  "code.evidence.format.document#lines:423-449",
+]
+note = "Only a marked claim may omit its grounds, and a blank reason is an error."
+
+[[evidence]]
+id = "independent-of-currency"
+at = "lines:135-155"
+from = [
+  "spec.model#heading:## Unreliable Evidence",
+  "spec.freshness#heading:## Remembering a Judgment",
+  "code.evidence.fingerprint#lines:84-102",
+]
+note = "A marked claim is stale until pinned and matched afterwards, with its mark reported as a notice. Changing the reason changes only that claim's definition."
+
+[[evidence]]
+id = "inherit-by-range"
+at = "lines:157-184"
+from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:208-235"]
+note = "Citing the marked value, its record, its line or the whole file inherits the mark; citing another value on the same line does not. Citing inside a marked record inherits it."
+
+[[evidence]]
+id = "csv-cells"
+at = "lines:186-204"
+from = [
+  "spec.model#heading:## Unreliable Evidence",
+  "code.evidence.reliability#lines:208-235",
+  "spec.interfaces#heading:## Selectors",
+]
+note = "A CSV field is marked on its own, even when it is empty."
+
+[[evidence]]
+id = "through-claims-and-commands"
+at = "lines:206-257"
+from = [
+  "spec.model#heading:## Unreliable Evidence",
+  "code.evidence.reliability#lines:65-157",
+  "code.evidence.graph",
+]
+note = "The mark passes through generated knowledge and several claims, appears in the graph, changes no state, and disappears downstream when the value is given a source."
+
+[[evidence]]
+id = "marked-command"
+at = "lines:259-275"
+from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.fingerprint#lines:104-180"]
+note = "Marking a command covers everything it yields and does not run it again."
+
+[[evidence]]
+id = "cycles"
+at = "lines:277-289"
+from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:65-157"]
+note = "Claims that cite each other share marks, and an entry is not listed as its own ground."
+
+[[evidence]]
+id = "not-carried"
+at = "lines:291-313"
+from = [
+  "spec.model#heading:## Unreliable Evidence",
+  "spec.freshness#heading:## The State of a Claim",
+]
+note = "A query over marked entries and a part no entry covers carry no mark. A new marked entry makes the query's claim suspect."
+
+[[evidence]]
+id = "lost-range"
+at = "lines:315-326"
+from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:208-235"]
+note = "A mark whose own range cannot be found still reaches citations until it is repaired."
+
+[[evidence]]
+id = "fixed-reference"
+at = "lines:328-358"
+from = [
+  "spec.model#heading:## Unreliable Evidence",
+  "code.evidence.reliability#lines:65-157",
+  "spec.freshness#heading:## The Present Version",
+]
+note = "A reference fixed to the present version inherits the mark. Once the version differs, it is reported as `reliability-unknown`."
+
+[meta]
+title = "crates/evidence/tests/unreliable.rs"
+tags = ["test"]

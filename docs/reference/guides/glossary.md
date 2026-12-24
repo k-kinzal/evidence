@@ -63,7 +63,7 @@ supports what, so it is reported separately and excluded from narrow coverage. S
 
 One `[evidence]` or `[[evidence]]` entry without `by`. It identifies a range of the
 [subject](#subject) with `at`, or the whole subject when omitted. Its `from` holds direct
-[references](#reference), queries, or both. A direct citation selects content. A query
+[references](#reference), queries, or both, and may be omitted only when the claim is marked [unreliable](#unreliable). A direct citation selects content. A query
 watches for newly selected knowledge. A generated subject can also have claims, each with
 its own [pin](#pin). See [Citing Knowledge](../../book/basics/citing-knowledge.md).
 
@@ -379,6 +379,13 @@ An evidence document with an `[each]` table. It renders one [definition](#defini
 item of its input and records each definition in the Ledger, so no evidence file is written for
 them. A template has an Evidence ID and a history of its own definitions, but no subject.
 [Evidence File Format](evid-format.md#templates-each).
+
+## Unreliable
+
+An [evidence entry](#claim) whose author declares, with a reason, that it cannot be relied on, such
+as a value that rests only on someone's judgment. Entries that rest on the marked range inherit the
+mark. It is independent of [health](#health): a claim can be matched and unreliable. See
+[Unreliable Evidence](evid-format.md#unreliable-evidence-unreliable).
 
 ## Upstream
 

@@ -32,7 +32,7 @@ from = [
   "spec.interfaces#heading:### Output",
   "code.evidence.journal#lines:344-386",
   "code.evidence.project#lines:409-413",
-  "code.evidence-cli.commands#lines:423-430",
+  "code.evidence-cli.commands#lines:424-447",
   "test.evidence-cli.cli#lines:867-922",
   "code.evidence.journal#lines:774-823",
 ]

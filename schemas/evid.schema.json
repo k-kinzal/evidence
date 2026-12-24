@@ -151,7 +151,7 @@
         },
         "from": {
           "$ref": "#/$defs/FromRefs",
-          "description": "Direct citations and queries for a claim, or inputs for a generation method."
+          "description": "Direct citations and queries for a claim, or inputs for a generation method.\nA claim marked `unreliable` may omit them."
         },
         "id": {
           "description": "Optional explicit identifier for this entry.",
@@ -161,6 +161,11 @@
         },
         "note": {
           "description": "Free-form note explaining the grounds.",
+          "type": "string"
+        },
+        "unreliable": {
+          "description": "Why this evidence cannot be relied on, although it exists. Whatever rests on the\ncovered range inherits the mark.",
+          "minLength": 1,
           "type": "string"
         }
       },
@@ -783,7 +788,7 @@
         },
         "from": {
           "$ref": "#/$defs/TemplateFromRefs",
-          "description": "Direct citations and queries for a claim, or inputs for a generation method."
+          "description": "Direct citations and queries for a claim, or inputs for a generation method.\nA claim marked `unreliable` may omit them."
         },
         "id": {
           "anyOf": [
@@ -801,6 +806,18 @@
         "note": {
           "description": "Free-form note explaining the grounds.",
           "type": "string"
+        },
+        "unreliable": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Placeholder"
+            }
+          ],
+          "description": "Why this evidence cannot be relied on, although it exists. Whatever rests on the\ncovered range inherits the mark."
         }
       },
       "type": "object"

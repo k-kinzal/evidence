@@ -112,6 +112,12 @@ fn run_coverage(ctx: &Display<'_>, target: &str, min: Option<f64>, lines: bool) 
         c.broken,
         c.uncovered,
     );
+    if c.unreliable > 0 {
+        say!(
+            "  unreliable {}  (of these lines, whatever their status)",
+            c.unreliable
+        );
+    }
     for b in &report.broad {
         print_broad(*o, b);
     }
@@ -155,6 +161,20 @@ fn run_coverage(ctx: &Display<'_>, target: &str, min: Option<f64>, lines: bool) 
         );
         if let Some(s) = &claim.suggestion {
             say!("        hint: {s}");
+        }
+    }
+    for entry in &report.unreliable {
+        if let Some(reason) = &entry.reason {
+            say!("  unreliable {}  {reason}", entry.entry);
+        }
+        for ground in &entry.grounds {
+            say!(
+                "  unreliable {}  rests on {}#{}: {}",
+                entry.entry,
+                ground.id,
+                ground.entry,
+                ground.reason
+            );
         }
     }
     Ok(if below { EXIT_PROBLEMS } else { 0 })

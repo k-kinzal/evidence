@@ -43,7 +43,7 @@ records:
 - `snapshot` and `definition` (`sha256:...` digests of the evaluated subject and normalized
   `.evid` declaration)
 - `[coverage]`: exact non-blank line counts (`matched`, `suspect`, `stale`, `broken`, `uncovered`,
-  `narrow_matched`), `uncovered_lines`, and `[[coverage.broad]]` findings
+  `narrow_matched`), `uncovered_lines`, and `[[coverage.broad]]` findings; `unreliable` lists the keys of unreliable entries
 - `[decision]` / `[[decision]]`: `kind`, `provider`, `model`, `timestamp`, optional
   `questions_per_request`, and `[[decision.evidence]]` entries binding each statement (`id`,
   `at`, `definition`, `fragment`) and its fixed `from` references (`ref` with `@sha256:...` +

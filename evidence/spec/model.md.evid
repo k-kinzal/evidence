@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "intro"
-at = "lines:1-66"
+at = "lines:1-67"
 from = [
   "agents#heading:### Knowledge Relationships Through Evidence",
   "spec.freshness#heading:## A Running Example",
@@ -56,6 +56,14 @@ from = [
 id = "the-knowledge-graph"
 at = "heading:## The Knowledge Graph"
 from = "agents#heading:### Knowledge Relationships Through Evidence"
+
+[[evidence]]
+id = "unreliable-evidence"
+at = "heading:## Unreliable Evidence"
+from = [
+  "agents#heading:### Knowledge Relationships Through Evidence",
+  "agents#heading:### Verification of Evidence Correctness",
+]
 
 [[evidence]]
 id = "confidentiality"

@@ -390,6 +390,7 @@ fn show_status(ctx: &Ctx) -> Result<i32> {
         diagnostics,
         pending_adoptions: pending,
         distributed,
+        unreliable,
     } = report;
     for status in &knowledge {
         say!(
@@ -421,6 +422,22 @@ fn show_status(ctx: &Ctx) -> Result<i32> {
         show_diagnostic(ctx, diagnostic);
     }
     show_issues(ctx, "status", &distributed)?;
+    for entry in &unreliable {
+        let label = ctx.out.paint("unreliable", Style::Yellow);
+        if let Some(reason) = &entry.reason {
+            say!("{label}  {}#{}  {reason}", entry.id, entry.entry);
+        }
+        for ground in &entry.grounds {
+            say!(
+                "{label}  {}#{}  rests on {}#{}: {}",
+                entry.id,
+                entry.entry,
+                ground.id,
+                ground.entry,
+                ground.reason
+            );
+        }
+    }
     if pending > 0 {
         say!("{pending} interrupted adoption(s) will be completed by the next update.");
     }

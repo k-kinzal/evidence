@@ -28,8 +28,8 @@ from = [
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence.update#lines:182-471",
   "code.evidence-cli.commands#lines:315-337",
-  "code.evidence.status#lines:300-303",
-  "code.evidence.status#lines:801-846",
+  "code.evidence.status#lines:313-316",
+  "code.evidence.status#lines:823-868",
 ]
 note = "`diff ID` shows the unrecorded edit, and deleting a pinned subject lets `update` restore the recorded plaintext version (`restored`), the subject being missing and its citations broken meanwhile."
 
@@ -45,7 +45,7 @@ from = [
   "code.evidence-cli.commands#lines:121-147",
   "code.evidence-cli.commands#lines:338-366",
   "code.evidence-cli.commands#lines:367-374",
-  "code.evidence.status#lines:645-702",
+  "code.evidence.status#lines:665-722",
   "test.evidence-cli.distributed#lines:999-1090",
 ]
 note = "`revert ID` takes back the version before the current one, prints `Recorded … for ID.`, restores the files, and its dependents become stale; rebuilding yields the same snapshot IDs because identity follows content."
@@ -58,7 +58,7 @@ from = [
   "code.evidence.distributed.worktree#lines:2743-2765",
   "code.evidence.distributed.worktree#lines:2767-2823",
   "code.evidence.distributed.worktree#lines:2825-2846",
-  "code.evidence.status#lines:921-947",
+  "code.evidence.status#lines:943-972",
   "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "`revert ID@VERSION` restores a named version, its subject, evidence file, and pins together, so the claims match again."
@@ -70,8 +70,8 @@ from = [
   "spec.ledger#heading:## Immutability",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "code.evidence.distributed.worktree#lines:2743-2765",
-  "code.evidence.status#lines:645-702",
-  "code.evidence.status#lines:921-947",
+  "code.evidence.status#lines:665-722",
+  "code.evidence.status#lines:943-972",
 ]
 note = "Reverting produced knowledge restores an old result while its inputs stay, so it is stale by input change and its dependents stale too."
 
@@ -82,7 +82,7 @@ from = [
   "spec.ledger#heading:## Immutability",
   "code.evidence.distributed.inspect#lines:218-286",
   "code.evidence.workspace#lines:829-867",
-  "code.evidence.status#lines:549-616",
+  "code.evidence.status#lines:569-636",
   "test.evidence-cli.distributed#lines:244-306",
 ]
 note = "Deleting an evidence file records a `define` marked deleted with the last version as parent and leaves the subject; references to the removed ID become broken, and a restored evidence file is a new version."

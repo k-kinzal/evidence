@@ -27,7 +27,7 @@ note = "The synopsis lists every key of a definition and of a template's `[each]
 
 [[evidence]]
 id = "description"
-at = "lines:65-88"
+at = "lines:66-89"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.interfaces#lines:40-48",
@@ -64,7 +64,7 @@ from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.freshness#heading:## The Present Version",
   "code.evidence.format.evid#lines:122-148",
-  "code.evidence.format.evid#lines:573-627",
+  "code.evidence.format.evid#lines:579-633",
   "test.evidence.acceptance#lines:205-231",
   "test.evidence.project#lines:1381-1396",
 ]
@@ -72,7 +72,7 @@ note = "A subject is produced when a production writes it, its present version b
 
 [[evidence]]
 id = "version"
-at = "lines:126-134"
+at = "lines:127-135"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "code.evidence.format.evid#lines:15-16",
@@ -88,8 +88,8 @@ from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.interfaces#heading:### One Subject per File",
   "spec.ledger#heading:## History",
-  "code.evidence.format.document#lines:277-481",
-  "code.evidence.format.document#lines:680-691",
+  "code.evidence.format.document#lines:277-493",
+  "code.evidence.format.document#lines:692-703",
   "code.evidence.workspace#lines:869-997",
 ]
 note = "The evidence ID's form, its role as the key of history, and the `duplicate-id` error come from the spec's keys and uniqueness rules, the ID pattern, and the workspace's insertion of knowledge."
@@ -99,7 +99,7 @@ id = "subject"
 at = "heading:### subject"
 from = [
   "spec.interfaces#heading:### One Subject per File",
-  "code.evidence.format.document#lines:277-481",
+  "code.evidence.format.document#lines:277-493",
   "code.evidence.workspace#lines:869-997",
   "code.evidence.workspace#lines:1386-1393",
   "code.evidence.validate#lines:97-106",
@@ -114,7 +114,7 @@ at = "heading:### format"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.model#heading:## Parts of Knowledge",
-  "code.evidence.format.evid#lines:1094-1154",
+  "code.evidence.format.evid#lines:1100-1160",
   "code.evidence.workspace#lines:185-190",
   "test.evidence.format#lines:61-89",
 ]
@@ -132,15 +132,19 @@ note = "The remaining keys are the tables of the spec's table, including the tem
 
 [[evidence]]
 id = "productions"
-at = "lines:355-392"
+at = "lines:357-394"
 from = ["spec.model#heading:## Two Kinds of Knowledge", "spec.interfaces#heading:### Productions"]
 note = "An entry with `by` names the command that produces the whole subject and its inputs, as Productions defines and the file rules enforce."
 
 [[evidence]]
 id = "claims"
-at = "lines:394-419"
-from = ["spec.model#heading:## Claims and Citations", "spec.interfaces#heading:### Claims and Citations"]
-note = "The keys of an entry written by hand and the rule that it needs at least one ground follow Claims and Citations and the file rules."
+at = "lines:396-422"
+from = [
+  "spec.model#heading:## Claims and Citations",
+  "spec.interfaces#heading:### Claims and Citations",
+  "code.evidence.format.document#lines:423-449",
+]
+note = "The keys of an entry written by hand and the rule that it needs at least one ground, unless it is marked `unreliable`, follow Claims and Citations and the file rules."
 
 [[evidence]]
 id = "pins-and-staleness"
@@ -149,7 +153,7 @@ from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence.pin#lines:31-122",
-  "code.evidence.status#lines:731-947",
+  "code.evidence.status#lines:751-972",
   "test.evidence.acceptance#lines:329-458",
   "test.evidence.acceptance#lines:460-478",
 ]
@@ -213,8 +217,8 @@ id = "durations"
 at = "heading:## Durations"
 from = [
   "spec.interfaces#heading:### Durations",
-  "code.evidence.format.evid#lines:1156-1212",
-  "code.evidence.format.evid#lines:1214-1257",
+  "code.evidence.format.evid#lines:1162-1218",
+  "code.evidence.format.evid#lines:1220-1263",
 ]
 note = "Durations use fixed units with a day of 24 hours and reject months, years, zero, and negatives, as the spec and the interval parser define."
 
@@ -257,6 +261,18 @@ from = [
   "test.evidence.query",
 ]
 note = "A query in `from` names a space of grounds in the evidence graph; what it may return and when it makes an entry suspect or broken follow the spec, and the query tests check it."
+
+[[evidence]]
+id = "unreliable"
+at = "heading:### Unreliable Evidence (unreliable)"
+from = [
+  "spec.model#heading:## Claims and Citations",
+  "spec.model#heading:## Unreliable Evidence",
+  "code.evidence.format.document#lines:353-363",
+  "code.evidence.reliability",
+  "test.evidence.unreliable",
+]
+note = "The reason is required, `from` may be omitted, and the mark is inherited by the selected ranges and through commands without affecting freshness, as the model chapter defines, the tracing implements and the integration tests check."
 
 [[evidence]]
 id = "templates"

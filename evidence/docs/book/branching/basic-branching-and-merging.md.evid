@@ -18,9 +18,9 @@ from = [
   "code.evidence-cli.commands#lines:68-120",
   "code.evidence-cli.commands#lines:234-284",
   "code.evidence-cli.commands#lines:338-374",
-  "code.evidence-cli.commands#lines:394-419",
+  "code.evidence-cli.commands#lines:395-420",
   "code.evidence.distributed.worktree#lines:2527-2641",
-  "code.evidence.status#lines:921-947",
+  "code.evidence.status#lines:943-972",
   "test.evidence-cli.distributed#lines:999-1090",
 ]
 note = "`evidence switch` prints `Switched to NAME.`, the listing stars the current branch, and pins and updates on the branch rebuild and stale downstream knowledge exactly as on main, as the switch, pin and update output and the status of claims show."
@@ -45,7 +45,7 @@ from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.ledger#heading:## History",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence-cli.commands#lines:455-494",
+  "code.evidence-cli.commands#lines:472-511",
   "code.evidence.distributed.worktree#lines:2643-2741",
   "code.evidence.distributed.merge#lines:21-66",
   "code.evidence.distributed.record#lines:92-149",
@@ -60,9 +60,9 @@ at = "heading:## Finishing the Merge"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.ledger#heading:### Branches",
-  "code.evidence.status#lines:921-947",
+  "code.evidence.status#lines:943-972",
   "code.evidence-cli.commands#lines:234-284",
-  "code.evidence-cli.commands#lines:423-430",
+  "code.evidence-cli.commands#lines:424-447",
   "code.evidence.distributed.worktree#lines:2422-2429",
   "test.evidence-cli.distributed#lines:1092-1133",
 ]

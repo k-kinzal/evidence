@@ -18,10 +18,12 @@ id = "claim-coverage"
 at = "heading:## Claim Coverage"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
-  "code.evidence-assess.coverage#lines:84-161",
-  "code.evidence-assess.coverage#lines:184-281",
+  "code.evidence-assess.coverage#lines:84-181",
+  "code.evidence-assess.coverage#lines:204-301",
+  "spec.model#heading:## Unreliable Evidence",
+  "test.evidence-assess.coverage#lines:537-557",
 ]
-note = "Claim coverage of a single piece of knowledge reports the matched share and the lines in each state. Coverage of several pieces of knowledge totals all counted lines. The line listing is available in the detailed view."
+note = "Claim coverage of a single piece of knowledge reports the matched share and the lines in each state. Coverage of several pieces of knowledge totals all counted lines. The line listing is available in the detailed view. Lines of unreliable entries are counted beside the states."
 
 [[evidence]]
 id = "usage-coverage"
@@ -29,7 +31,7 @@ at = "heading:## Usage Coverage"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "code.evidence-assess.coverage#lines:25-48",
-  "code.evidence-assess.coverage#lines:283-431",
+  "code.evidence-assess.coverage#lines:303-451",
   "code.evidence.coverage",
   "test.evidence-assess.coverage#lines:231-257",
   "test.evidence-assess.coverage#lines:317-341",
@@ -42,9 +44,9 @@ at = "heading:## Broad Claims"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.interfaces#heading:### What Belongs in Configuration",
-  "code.evidence.coverage#lines:253-338",
-  "code.evidence-assess.coverage#lines:167-182",
-  "code.evidence-assess.coverage#lines:433-531",
+  "code.evidence.coverage#lines:263-359",
+  "code.evidence-assess.coverage#lines:187-202",
+  "code.evidence-assess.coverage#lines:453-551",
 ]
 note = "A range over `broad_share` of a file with at least `broad_min_lines` counted lines is broad, `--broad` fails when one exists, and broad ranges never count toward the narrow share, as Broad Ranges and the broad report implement."
 
@@ -56,7 +58,7 @@ from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.extensions.assess#heading:## Exit Statuses",
   "spec.ledger#heading:## Immutability",
-  "code.evidence-assess.coverage#lines:84-161",
+  "code.evidence-assess.coverage#lines:84-181",
   "code.evidence-assess.main#lines:96-105",
   "code.evidence-cli.commands#lines:121-147",
   "test.evidence-assess.coverage#lines:89-108",

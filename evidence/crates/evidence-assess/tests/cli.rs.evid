@@ -41,8 +41,8 @@ from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence-assess.lib#lines:393-574",
-  "code.evidence.assessment#lines:84-234",
+  "code.evidence-assess.lib#lines:393-579",
+  "code.evidence.assessment#lines:84-239",
   "code.evidence-assess.recording#lines:143-163",
 ]
 note = "Check that `decision` stays stateless and `verify` evaluates and records each subject separately. Reports omit HTTP logs and prose excerpts. Check standalone exports as well."
@@ -55,7 +55,7 @@ from = [
   "spec.extensions.assess#heading:## Exit Statuses",
   "agents#heading:#### Security",
   "code.evidence-assess.adapter#lines:188-328",
-  "code.evidence-assess.lib#lines:740-751",
+  "code.evidence-assess.lib#lines:745-756",
 ]
 note = "Verifies OpenAI, Gemini, and Cloudflare Workers AI wire formats, recorded refusals exiting with status 1, and refusal to send confidential excerpts to non-loopback endpoints without `--allow-confidential`."
 

@@ -58,13 +58,14 @@ pub(crate) fn evidence_file(file: &EvidenceFile) -> ObjectId {
         .evidence
         .iter()
         .map(|entry| {
-            json!({
+            let value = json!({
                 "id": entry.id,
                 "at": entry.at.as_ref().map(ToString::to_string),
                 "from": grounds(&entry.from),
                 "by": entry.by,
                 "note": entry.note,
-            })
+            });
+            with_mark(value, entry)
         })
         .collect();
     let value = json!({
@@ -88,10 +89,20 @@ pub(crate) fn claim(entry: &EvidenceEntry) -> ObjectId {
         "from": grounds(&entry.from),
         "note": entry.note,
     });
-    digest(EVIDENCE_TAG, &value)
+    digest(EVIDENCE_TAG, &with_mark(value, entry))
 }
 
-/// Fingerprint of a command definition, excluding schedule/timeout knobs.
+/// Adds `unreliable` only when declared, so entries without it keep the fingerprints that
+/// existing pins and reports recorded.
+fn with_mark(mut value: Value, entry: &EvidenceEntry) -> Value {
+    if let (Value::Object(map), Some(reason)) = (&mut value, &entry.unreliable) {
+        map.insert("unreliable".into(), json!(reason));
+    }
+    value
+}
+
+/// Fingerprint of a command definition, excluding schedule/timeout knobs and the entry's
+/// `unreliable` mark, which does not change what the command yields.
 pub(crate) fn command(
     knowledge: &Knowledge,
     entry: &EvidenceEntry,

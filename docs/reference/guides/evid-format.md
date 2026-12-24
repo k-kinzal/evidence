@@ -20,6 +20,7 @@ at = "<selector>" | { ... }      # optional (manual citations only; omitted = wh
 from = "<reference>" | [<reference>, ...] | { <name> = "<reference>", ... }
 by = "<command name>"            # optional; names [commands.<name>]
 note = "..."
+unreliable = "<reason>"          # optional; the evidence exists but cannot be relied on
 
 [commands.<name>]
 run = ["<program>", "<arg>", ...]
@@ -348,9 +349,10 @@ citation** (omits `by`).
 |---|---|---|---|
 | `id` | string | none | Optional identifier, unique within the file. Letters, digits, `.`, `_`, `-`, starting with a letter or digit (at most 128 bytes). |
 | `at` | [selector](#selectors) | whole subject | Range of the subject this citation covers. Allowed on manual citations only; automated entries always produce the whole subject. |
-| `from` | [references](#references) | none | Grounds this entry rests on: a single reference, a list of references, or (for automated entries only) a named map `{ name = "<reference>" }`. Required on manual citations. |
+| `from` | [references](#references) | none | Grounds this entry rests on: a single reference, a list of references, or (for automated entries only) a named map `{ name = "<reference>" }`. Required on manual citations without `unreliable`. |
 | `by` | string | none | Name of the `[commands.<name>]` lifecycle that produces or acquires the subject. At most one entry in a file may set `by`. |
 | `note` | string | none | Free-form note explaining the grounds, reasoning, or caveats. Part of the definition. |
+| `unreliable` | string | none | Why this evidence cannot be relied on. Inherited by whatever rests on the covered range. See [Unreliable Evidence](#unreliable-evidence-unreliable). |
 
 ### Automated Entries (`by`)
 
@@ -395,7 +397,8 @@ but has not run yet triggers an `input-not-ready` warning.
 
 An entry without `by` is a manual citation (also called a *claim*): it states that the
 range selected by `at` (or the whole subject when `at` is omitted) rests on the grounds in
-`from`. `from` is required and accepts a single reference or a list of references and
+`from`. `from` is required, unless the entry is
+[marked `unreliable`](#unreliable-evidence-unreliable), and accepts a single reference or a list of references and
 [queries](#queries-query) (named maps are reserved for automated commands).
 
 Each manual citation has a stable key within its file: its explicit `id` if given, or its
@@ -434,7 +437,7 @@ from = [
 ```
 
 The query runs on the graph of [`evidence graph`](../evidence-graph.md), without `SELECTS`
-edges, so you can try it there first. It must `RETURN` nodes: `Evidence` nodes to be told about
+and `INHERITS_UNRELIABLE` edges, so you can try it there first. It must `RETURN` nodes: `Evidence` nodes to be told about
 new files, `Claim` nodes to be told about new manual entries. `LIMIT` is not allowed, and the
 entry's own file is never part of the space.
 
@@ -449,6 +452,45 @@ suspect  design  design.md
 Edits to what was selected, and removals, change nothing; cite a target directly when its
 content matters. A query that selects nothing draws a `query-empty` warning, since a misspelt
 property also matches nothing.
+
+### Unreliable Evidence (`unreliable`)
+
+When you turn a document into data, some values have a source and some are your own judgment.
+Mark the latter with the reason, instead of leaving them without an entry or citing something
+that does not support them:
+
+```toml
+# vendors.json.evid
+[[evidence]]
+id = "acme-price"
+at = "json:/0/price"
+from = "./quote.txt"
+
+[[evidence]]
+id = "acme-risk"
+at = "json:/0/risk"
+unreliable = "Placeholder until the audit report arrives."
+```
+
+The reason is required and is free text, so it can say whether the value is an estimate, a
+placeholder, or taken from a doubtful source. A marked claim may omit `from`. An entry with `by`
+can be marked too, for example when a model extracted the data; the mark then covers everything
+the command produces.
+
+Every claim that cites a marked range, and every command that reads one, inherits the mark, and so
+does whatever rests on those. The selected ranges decide: citing `vendors.json#json:/0/price` does
+not inherit the mark on `/0/risk`, even when both are on one line, but citing `#json:/0` or the
+whole file does. In CSV and TSV, mark a field with `csv:cell=ROW,COLUMN`. Select narrowly, or one
+marked value makes every citation of the file unreliable.
+
+The mark does not affect freshness. Adding, changing, or removing it changes the definition of a
+claim, which then needs a new pin; citing claims stay as they are, and a command is not run again.
+To clear an inherited mark, replace the marked entry's evidence and remove its `unreliable` key, or
+cite a better source.
+
+[`evidence status`](../evidence-status.md) lists the entries that are marked or inherit a mark,
+[`evidence graph`](../evidence-graph.md) can query them, and
+[`allow_unreliable`](../evidence-assess.md#configuration) makes `evidence assess verify` reject them.
 
 ### Pins and Staleness
 

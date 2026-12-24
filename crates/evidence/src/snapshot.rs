@@ -16,6 +16,7 @@ use evidence_ledger::objects::{ObjectId, ObjectKind, ObjectRef, Store};
 
 use crate::format::{KnowledgeOrigin, RefVersion, Reference, Selector};
 use crate::graph::DeclaredGraph;
+use crate::reliability::Reliability;
 use crate::state::{PinnedTarget, SnapshotStorage};
 use crate::workspace::{Knowledge, Workspace};
 
@@ -378,6 +379,7 @@ pub(crate) struct Resolver<'a> {
     captures: Option<RefCell<Captures>>,
     /// The graph queries select from, built when the first one is evaluated.
     graph: OnceCell<Result<DeclaredGraph, String>>,
+    reliability: OnceCell<Reliability>,
 }
 
 /// Successful captures of ordinary editable files during one inspection. Directory and
@@ -413,6 +415,7 @@ impl<'a> Resolver<'a> {
             selections: span_select::SelectionCache::default(),
             captures: None,
             graph: OnceCell::new(),
+            reliability: OnceCell::new(),
         }
     }
 
@@ -431,6 +434,11 @@ impl<'a> Resolver<'a> {
             .as_ref()
             .map_err(|e| crate::Error::Invalid(e.clone()))?
             .select(query)
+    }
+
+    /// The entries marked `unreliable` and what rests on them, traced once per resolver.
+    pub(crate) fn reliability(&self) -> &Reliability {
+        self.reliability.get_or_init(|| Reliability::trace(self))
     }
 
     fn capture_cache(&self, knowledge: &Knowledge) -> Option<&RefCell<Captures>> {

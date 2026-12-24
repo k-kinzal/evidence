@@ -134,7 +134,7 @@ from = [
 id = "template"
 at = "lines:30"
 from = [
-  "spec.model#lines:104-138",
+  "spec.model#lines:105-139",
   "spec.interfaces#heading:## Validation",
   "spec.updating#heading:## Conditions for Adoption",
 ]

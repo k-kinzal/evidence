@@ -71,7 +71,7 @@ from = [
   "spec.interfaces#heading:### Commands",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "code.evidence-cli.commands#lines:174-182",
-  "code.evidence-cli.commands#lines:382-431",
+  "code.evidence-cli.commands#lines:382-448",
   "code.evidence-graph.main",
   "code.evidence.project#lines:108-112",
   "code.evidence.distributed.mod#lines:186-229",
@@ -88,7 +88,7 @@ from = [
   "spec.interfaces#heading:### Strict Validation",
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Global Options",
-  "code.evidence-cli.commands#lines:382-431",
+  "code.evidence-cli.commands#lines:382-448",
   "code.evidence-cli.output#lines:35-82",
   "code.evidence.project#lines:82-106",
   "code.evidence.validate#lines:13-82",
@@ -142,12 +142,12 @@ from = [
   "spec.interfaces#heading:### Commands",
   "code.evidence-cli.commands#lines:285-298",
   "code.evidence-cli.commands#lines:301-375",
-  "code.evidence-cli.commands#lines:382-431",
+  "code.evidence-cli.commands#lines:382-448",
   "code.evidence-graph.lib",
   "code.evidence.graph",
   "code.evidence-graph.main",
   "code.evidence.update#lines:489-508",
-  "code.evidence.status#lines:300-303",
+  "code.evidence.status#lines:313-316",
   "code.evidence.distributed.worktree#lines:1865-1905",
 ]
 note = "A dry run lists the runs in dependency order without running them; the first update matches the snapshot file; the report claim is stale until pinned; the acquisition is reported local-only; GQL queries select subgraphs and project columns; a mutating query exits 2; updating a target reports the citing report as affected."
@@ -182,7 +182,7 @@ from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Writing Configuration",
   "spec.interfaces#heading:### Strict Validation",
-  "code.evidence-cli.commands#lines:539-620",
+  "code.evidence-cli.commands#lines:556-637",
   "code.evidence.layout#lines:74-125",
   "code.evidence.layout#lines:145-154",
   "code.evidence.layout#lines:169-213",
@@ -199,7 +199,7 @@ from = [
   "spec.interfaces#heading:### Global Options",
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.commands#lines:30-39",
-  "code.evidence-cli.commands#lines:539-620",
+  "code.evidence-cli.commands#lines:556-637",
   "code.evidence.layout#lines:69-72",
   "code.evidence.layout#lines:164-167",
   "code.evidence.layout#lines:296-307",
@@ -212,7 +212,7 @@ at = "lines:867-922"
 from = [
   "spec.ledger#heading:## Atomicity",
   "spec.updating#heading:## Adopting Atomically",
-  "code.evidence-cli.commands#lines:382-431",
+  "code.evidence-cli.commands#lines:382-448",
   "code.evidence.journal#lines:28-32",
   "code.evidence.journal#lines:201-284",
   "code.evidence.project#lines:409-413",
@@ -331,7 +331,7 @@ at = "lines:302-345"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.commands#lines:301-375",
-  "code.evidence-cli.commands#lines:382-431",
+  "code.evidence-cli.commands#lines:382-448",
 ]
 note = "An empty update reports only the absence of runs. Status still explains the unpinned claim once."
 
@@ -340,7 +340,7 @@ id = "rendered-definition-diff"
 at = "lines:347-387"
 from = [
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:496-537",
+  "code.evidence-cli.commands#lines:513-554",
 ]
 note = "Definition-only output includes the change in a template member's derivation."
 
@@ -353,6 +353,16 @@ from = [
   "code.evidence-cli.commands#lines:184-232",
   "code.evidence.reproduce#lines:467-515",
 ]
+
+[[evidence]]
+id = "unreliable-status"
+at = "lines:1513-1541"
+from = [
+  "spec.interfaces#heading:### Commands",
+  "spec.model#heading:## Unreliable Evidence",
+  "code.evidence-cli.commands#lines:382-448",
+]
+note = "Status lists a marked entry with its reason and a citing entry with its ground, while neither counts as knowledge needing attention."
 
 [meta]
 title = "crates/evidence-cli/tests/cli.rs"

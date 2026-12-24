@@ -14,7 +14,7 @@ id = "work-with-a-project"
 at = "lines:7-21"
 from = [
   "spec.interfaces#heading:## The Rust Client",
-  "code.evidence-client.lib#lines:66-389",
+  "code.evidence-client.lib#lines:66-397",
   "code.evidence.project#lines:449-452",
 ]
 note = "Open the project and perform a typed update. The client also offers status, pinning, reproduction, branching, history, and configuration."
@@ -25,7 +25,7 @@ at = "lines:23-26"
 from = [
   "spec.interfaces#heading:## The Rust Client",
   "code.evidence-client.lib#lines:27-158",
-  "code.evidence-client.lib#lines:179-217",
+  "code.evidence-client.lib#lines:179-225",
 ]
 note = "A project listing includes empty templates. A full review includes healthy subjects when inspection is possible."
 

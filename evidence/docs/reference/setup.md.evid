@@ -73,7 +73,7 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "code.evidence.layout#lines:386-393",
   "code.evidence.error#lines:1-22",
-  "code.evidence-cli.commands#lines:539-620",
+  "code.evidence-cli.commands#lines:556-637",
   "code.evidence.workspace#lines:222-338",
   "test.evidence-cli.cli#lines:539-549",
 ]

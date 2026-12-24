@@ -51,6 +51,7 @@ evidence graph "MATCH (e:Evidence) RETURN e.id AS id ORDER BY id"
   `Template` nodes are templates: `READS` connects one to its input, and `DEFINED_BY`
   connects rendered evidence to its template.
   `SELECTS` connects a claim to what a query in its `from` selects.
+  `INHERITS_UNRELIABLE` connects a claim or command to each entry marked `unreliable` that it rests on.
   Reference edges carry the declared fields such as `ref`, `at`, `path`, and `revision`.
   A missing target has the label `Unresolved`.
   Snapshots and history live outside the graph.

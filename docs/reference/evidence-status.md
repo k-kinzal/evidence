@@ -18,7 +18,7 @@ peers. It reads the evidence files, configuration, state recorded by earlier upd
 pins, subjects on disk, local ledger records, and the journal. To check what a peer has,
 run `evidence update --dry-run`.
 
-The report has four sections, printed in this order:
+The report has five sections, printed in this order:
 
 **Knowledge whose health is not `ok`.** Each piece of knowledge is printed as `HEALTH  ID  SUBJECT`,
 followed by indented reasons. A reason belonging to a production starts with its name
@@ -54,10 +54,16 @@ run even when other commands refuse to start.
 | `local-only` | The current version cannot be restored by a peer: a private editable subject without replay inputs, an acquisition without a reconstruction command, or knowledge that replays from such a subject. [evidence push](evidence-push.md) sends the record without the subject |
 | `corrupt-object` | The last [evidence gc](evidence-gc.md) found an object that failed verification |
 
+**Unreliable evidence**, formatted as `unreliable  ID#ENTRY  REASON` for an entry
+[marked `unreliable`](guides/evid-format.md#unreliable-evidence-unreliable) and as
+`unreliable  ID#ENTRY  rests on ID#ENTRY: REASON` for an entry that inherits the mark. These
+entries are listed whatever their health, and leave it unchanged.
+
 **Interrupted adoptions:** `N interrupted adoption(s) will be completed by the next
 update.`
 
-If there is nothing to report, `status` prints `Everything is up to date.`
+If there is nothing to report, or only unreliable evidence, `status` prints
+`Everything is up to date.`
 
 ## Options
 
@@ -107,14 +113,18 @@ confirmed), `pinned_subject`, `pinned_at`, `pinned_by`, and `reasons` (`code`, `
 `message`). Reason codes are stable identifiers such as `never-run`, `due`,
 `input-changed`, `claim-stale`, `reference-changed`, `unknown-ref`, and `run-failed`.
 `diagnostics` entries contain `severity`, `code`, `file`, `line`, `pointer`, and
-`message`; `distributed` entries contain `id`, `code`, and `message`.
+`message`; `distributed` entries contain `id`, `code`, and `message`. `unreliable` is present when
+an entry is marked or inherits a mark. Its entries contain `id`, `entry`, `reason` (when the entry
+itself is marked), and `grounds` (`id`, `entry`, and `reason` of each marked entry it rests on).
 
 `commands` entries contain `name`, `reasons`, and available `succeeded_at` and
 `failed_at` values. Knowledge rendered by a template carries its `derivation`. A claim can
 also carry `suggestion`, `note`, and `pinned_run`. Resolved reference entries can include
 `revision`. Knowledge and claim `notices` contain `code`, `message`, and optional `detail`.
 Notice codes include `reference-current-diff` for a fixed revision that differs from the
-current content, and `reference-pending` for a pending reference. Notices leave health unchanged.
+current content, `reference-pending` for a pending reference, `unreliable` and `unreliable-ground`
+for a marked entry and one that rests on it, and `reliability-unknown` for a revision that the
+present marks do not describe. Notices leave health unchanged.
 
 ## Exit Status
 

@@ -145,9 +145,9 @@ note = "Shortens snapshot IDs for human-readable update lines."
 
 [[evidence]]
 id = "show-status-collect"
-at = "lines:382-393"
+at = "lines:382-394"
 from = [
-  "code.evidence-client.lib#lines:179-217",
+  "code.evidence-client.lib#lines:179-225",
   "spec.interfaces#heading:### Commands",
   "spec.interfaces#heading:### Strict Validation",
   "spec.freshness#heading:## The State of Knowledge",
@@ -158,7 +158,7 @@ note = "Use the typed client status report and render it as JSON or terminal out
 
 [[evidence]]
 id = "show-status-pairs"
-at = "lines:394-419"
+at = "lines:395-420"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.freshness#heading:## The State of a Claim",
@@ -168,23 +168,24 @@ note = "Print knowledge and claim reasons once, suppressing a repeated claim sum
 
 [[evidence]]
 id = "show-status-diagnostics"
-at = "lines:420-422"
+at = "lines:421-423"
 from = ["spec.interfaces#heading:## Validation", "spec.interfaces#heading:### Output"]
 note = "Prints each diagnostic with its severity, code, file, line, JSON Pointer, and message."
 
 [[evidence]]
 id = "show-status-notices"
-at = "lines:423-430"
+at = "lines:424-447"
 from = [
   "spec.ledger#heading:## Atomicity",
   "spec.ledger#heading:### Structure Without Content",
   "spec.interfaces#heading:### Commands",
+  "spec.model#heading:## Unreliable Evidence",
 ]
-note = "Prints Ledger notices such as local-only content and conflicts, and the number of interrupted adoptions the next update will complete."
+note = "Prints Ledger notices such as local-only content and conflicts, and the number of interrupted adoptions the next update will complete. Entries that are marked `unreliable` or rest on a marked one are listed apart from what needs attention."
 
 [[evidence]]
 id = "show-issues"
-at = "lines:455-464"
+at = "lines:472-481"
 from = [
   "spec.interfaces#heading:### Output",
   "spec.ledger#heading:## Participants and Synchronization",
@@ -193,13 +194,13 @@ note = "Prints the Ledger's notices for a command, or emits them as the command'
 
 [[evidence]]
 id = "show-log"
-at = "lines:466-494"
+at = "lines:483-511"
 from = ["spec.ledger#heading:## History", "spec.ledger#heading:## Records"]
 note = "`log` lists the versions of an ID from the newest with their kind, self-reported time and author, changes, and parents."
 
 [[evidence]]
 id = "show-diff"
-at = "lines:496-537"
+at = "lines:513-554"
 from = [
   "spec.ledger#heading:## History",
   "spec.interfaces#heading:### Output",
@@ -208,7 +209,7 @@ note = "Display definition keys and template derivation changes together. Honor 
 
 [[evidence]]
 id = "config-load"
-at = "lines:539-620"
+at = "lines:556-637"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Global Options",
@@ -217,13 +218,13 @@ note = "`config` works outside a project with the global layer and otherwise use
 
 [[evidence]]
 id = "config-list"
-at = "lines:541-562"
+at = "lines:558-579"
 from = "spec.interfaces#heading:### Layers and Precedence"
 note = "`config list` prints every effective value, with `--show-origin` the layer it comes from."
 
 [[evidence]]
 id = "config-get"
-at = "lines:563-576"
+at = "lines:580-593"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Exit Status",
@@ -232,13 +233,13 @@ note = "`config get` prints one value and exits 1 when the key is not set."
 
 [[evidence]]
 id = "config-set"
-at = "lines:577-597"
+at = "lines:594-614"
 from = "spec.interfaces#heading:### Writing Configuration"
 note = "`config set` writes to the project layer, or the local or global one; outside a project only `--global` is allowed."
 
 [[evidence]]
 id = "config-path"
-at = "lines:598-618"
+at = "lines:615-635"
 from = "spec.interfaces#heading:### Layers and Precedence"
 note = "`config path` lists the files of the layers and whether each exists."
 

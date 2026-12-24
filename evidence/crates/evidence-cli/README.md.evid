@@ -63,8 +63,8 @@ from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.main#lines:51-66",
-  "code.evidence-cli.commands#lines:382-393",
-  "code.evidence-cli.commands#lines:563-576",
+  "code.evidence-cli.commands#lines:382-394",
+  "code.evidence-cli.commands#lines:580-593",
   "code.evidence-cli.output#lines:73-81",
   "test.evidence-cli.cli#lines:389-437",
   "test.evidence-cli.cli#lines:539-549",
@@ -82,8 +82,9 @@ from = [
   "code.evidence.graph",
   "test.evidence-graph.cli",
   "code.evidence-graph.main",
+  "spec.model#heading:## Unreliable Evidence",
 ]
-note = "The property graph that `evidence graph` shows and queries: node labels and properties, the HAS_*, INPUT, CITES and SELECTS edges, Template nodes with their READS and DEFINED_BY edges, Unresolved targets, DOT or tab-separated output, and read-only froGQL queries in memory; the knowledge graph of the model and the graph command define it, Core's graph module implements it, and the graph tests check it."
+note = "The property graph that `evidence graph` shows and queries: node labels and properties, the HAS_*, INPUT, CITES, SELECTS and INHERITS_UNRELIABLE edges, Template nodes with their READS and DEFINED_BY edges, Unresolved targets, DOT or tab-separated output, and read-only froGQL queries in memory; the knowledge graph of the model and the graph command define it, Core's graph module implements it, and the graph tests check it."
 
 [[evidence]]
 id = "shell-completion"

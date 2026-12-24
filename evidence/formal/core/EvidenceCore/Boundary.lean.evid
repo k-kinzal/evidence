@@ -22,7 +22,7 @@ from = [
 id = "templates"
 at = "marker:templates"
 from = [
-  "spec.model#lines:104-138",
+  "spec.model#lines:105-139",
   "spec.updating#heading:## Conditions for Adoption",
   "spec.model#heading:## Confidentiality",
   "spec.core-verification#lines:30",

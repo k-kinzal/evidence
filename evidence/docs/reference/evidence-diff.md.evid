@@ -48,7 +48,7 @@ at = "heading:## Options"
 from = [
   "spec.ledger#heading:## History",
   "code.evidence-cli.cli#lines:75-96",
-  "code.evidence-cli.commands#lines:496-537",
+  "code.evidence-cli.commands#lines:513-554",
   "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "Filters the comparison to TOML key changes with --definition and to subject changes with --subject. --stat lists changed parts."
@@ -68,7 +68,7 @@ at = "heading:## Output"
 from = [
   "spec.ledger#heading:## History",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:496-537",
+  "code.evidence-cli.commands#lines:513-554",
   "code.evidence.distributed.inspect#lines:19-41",
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence.distributed.inspect#lines:161-216",
@@ -102,7 +102,7 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## History",
-  "code.evidence-cli.commands#lines:496-537",
+  "code.evidence-cli.commands#lines:513-554",
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence.distributed.inspect#lines:535-569",
   "code.evidence.distributed.worktree#lines:2825-2846",

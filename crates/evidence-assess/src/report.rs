@@ -7,12 +7,14 @@
 use std::collections::BTreeMap;
 
 use evidence::format::{EvidenceEntry, KnowledgeOrigin, RefVersion, Selector, Span};
-use evidence::{ClaimState, ClaimStatus, Error, Inspection, Knowledge, Project, Result};
+use evidence::{
+    ClaimState, ClaimStatus, Error, Inspection, Knowledge, Project, Result, UnreliableEntry,
+};
 use serde::Serialize;
 
 use crate::line_coverage::LineCoverage;
 use crate::policy::{self, CoveragePolicy};
-use crate::records::{BroadFinding, CoverageAssessment, share};
+use crate::records::{BroadFinding, CoverageAssessment, IS_ZERO, share};
 
 /// Coverage status of a line, ordered by priority (the greatest wins where ranges overlap).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
@@ -86,6 +88,10 @@ pub struct CoverageCounts {
     /// Lines still matched after excluding broad claims. These overlap the status counts.
     #[serde(skip)]
     pub narrow_matched: usize,
+    /// Lines an entry covers that is marked `unreliable` or rests on one that is. These
+    /// overlap the status counts.
+    #[serde(skip_serializing_if = "IS_ZERO")]
+    pub unreliable: usize,
 }
 
 impl CoverageCounts {
@@ -113,6 +119,7 @@ impl std::ops::AddAssign<&Self> for CoverageCounts {
         self.broken += other.broken;
         self.uncovered += other.uncovered;
         self.narrow_matched += other.narrow_matched;
+        self.unreliable += other.unreliable;
     }
 }
 
@@ -143,6 +150,9 @@ pub struct CoverageReport {
     pub segments: Vec<CoverageSegment>,
     /// Evaluated evidence entries.
     pub claims: Vec<ClaimStatus>,
+    /// Entries marked `unreliable`, or resting on one that is.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unreliable: Vec<UnreliableEntry>,
     /// Per-line status, for rendering (index 0 = line 1).
     pub lines: Vec<LineStatus>,
 }
@@ -284,6 +294,13 @@ fn measure_subject(
             });
         }
     }
+    let unreliable = inspect.unreliable(knowledge);
+    let marked = |key: &str| unreliable.iter().any(|entry| entry.entry == key);
+    // What a command yields is the whole subject.
+    let generated = knowledge
+        .definition
+        .subject_producer()
+        .is_some_and(|(entry, _, _)| marked(&entry.key()));
     let mut counts = CoverageCounts::default();
     let mut lines = Vec::with_capacity(cov.lines().len());
     let mut segments: Vec<CoverageSegment> = Vec::new();
@@ -307,6 +324,9 @@ fn measure_subject(
             .map(|claim| claim.status.id.clone())
             .collect();
         let counted = usize::from(!line.blank);
+        if generated || covering.iter().any(|key| marked(key)) {
+            counts.unreliable += counted;
+        }
         match segments.last_mut() {
             Some(seg) if seg.status == status && seg.claims == covering => {
                 seg.end = n;
@@ -333,6 +353,7 @@ fn measure_subject(
         counts,
         segments,
         claims: claims.into_iter().map(|e| e.status).collect(),
+        unreliable,
         lines,
     })
 }

@@ -350,6 +350,18 @@ pub(crate) fn check(file: &EvidenceFile, evidence_array: bool) -> Vec<Diagnostic
             ));
         }
 
+        if entry
+            .unreliable
+            .as_ref()
+            .is_some_and(|reason| reason.trim().is_empty())
+        {
+            out.push(err(
+                "evidence",
+                "`unreliable` needs the reason the evidence cannot be relied on".into(),
+                &format!("{ptr}/unreliable"),
+            ));
+        }
+
         if let Some(cmd_name) = &entry.by {
             automated_indices.push((i, cmd_name.as_str()));
             if !valid_id(cmd_name) {
@@ -408,10 +420,10 @@ pub(crate) fn check(file: &EvidenceFile, evidence_array: bool) -> Vec<Diagnostic
                 producer_inputs = Some(names);
             }
         } else {
-            if entry.from.is_empty() {
+            if entry.from.is_empty() && entry.unreliable.is_none() {
                 out.push(err(
                     "evidence",
-                    "manual evidence entry needs `from` (or set `by` for automated generation)"
+                    "manual evidence entry needs `from` (or set `by` for automated generation, or `unreliable` with the reason it has no grounds to cite)"
                         .into(),
                     &ptr,
                 ));

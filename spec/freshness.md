@@ -74,7 +74,7 @@ was not made about the present, and a new one is needed.
 ```mermaid
 flowchart LR
     subgraph judged["what a judgment of entry alice depends on"]
-        def["the entry's definition<br/><i>id, at, from, note</i>"]
+        def["the entry's definition<br/><i>id, at, from, note, unreliable</i>"]
         claimed["the claimed part<br/><i>summary, section ## Alice</i>"]
         cited["the cited part<br/><i>scores, line 3</i>"]
     end
@@ -189,7 +189,7 @@ judgment itself.
 
 | A pin records | Why |
 |---|---|
-| the identity of the normalized entry definition (`id`, `at`, `from`, `note`) | a changed definition is a different claim |
+| the identity of the normalized entry definition (`id`, `at`, `from`, `note`, and `unreliable` when declared) | a changed definition is a different claim |
 | the version of the subject | names the content that was judged |
 | the identity of the claimed part | detects a change of the claimed text |
 | for each reference, its slot, normalized reference, resolved Ledger ID and version | identifies the source and content of this citation |
@@ -302,8 +302,9 @@ The method fingerprint comprises everything that determines what a run yields:
   targets it reads, and the format used to validate the subject.
 
 It excludes `timeout` settings (on the command, `verify`, and `reproduce`),
-`[commands.<name>.refresh].interval`, and opaque `[meta]`, because those change when or how
-long a command runs or carry non-Core metadata rather than changing what the command produces.
+`[commands.<name>.refresh].interval`, the entry's `unreliable` mark, and opaque `[meta]`, because
+those change when or how long a command runs, say how far its result can be relied on, or carry
+non-Core metadata rather than changing what the command produces.
 For current inputs, compare the resolved Ledger ID, recorded storage class when known, and
 content against the adopted run. For a selection, compare the identity of that part or
 selected file. For a whole subject compare kind and digest. An input
@@ -346,7 +347,8 @@ Some findings explain a situation without asking for an action, and they do not 
 state (reported as **notices**):
 
 - a cited piece of knowledge is waiting to be generated again,
-- a fixed reference no longer names the present version.
+- a fixed reference no longer names the present version,
+- an entry is marked unreliable, or [rests on one that is](model.md#unreliable-evidence).
 
 Deciding currency changes nothing. It depends only on definitions, on the record, and on the
 present content, so it gives the same answer whenever it is asked. The decision of what an

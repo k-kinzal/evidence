@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "test-module-header"
 at = "lines:1-53"
-from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:58"]
+from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:59"]
 note = "End-to-end tests through the `Project` entry point on temporary projects that run ordinary programs, with the fixture holding the temporary root."
 
 [[evidence]]
@@ -115,7 +115,7 @@ from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Conditions for Adoption",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence.status#lines:645-702",
+  "code.evidence.status#lines:665-722",
   "code.evidence.storage_policy#lines:14-64",
   "code.evidence.storage_policy#lines:29-63",
   "code.evidence.storage_policy#lines:66-85",
@@ -142,7 +142,7 @@ at = "lines:1244-1281"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.status#lines:731-947",
+  "code.evidence.status#lines:751-972",
 ]
 note = "A claim fixed to a revision stays ok through upstream changes and forced updates, but editing its claimed heading away breaks it."
 
@@ -189,7 +189,7 @@ from = [
   "spec.updating#heading:## Collecting the Result",
   "spec.ledger#heading:## The Object Store",
   "code.evidence.exec#lines:246-272",
-  "code.evidence.snapshot#lines:22-26",
+  "code.evidence.snapshot#lines:23-27",
   "code.evidence.store#lines:114-141",
   "code.evidence.project#lines:575-616",
 ]
@@ -278,8 +278,8 @@ id = "inspection-reflects-edits"
 at = "lines:2381-2416"
 from = [
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.status#lines:286-289",
-  "code.evidence.snapshot#lines:368-489",
+  "code.evidence.status#lines:299-302",
+  "code.evidence.snapshot#lines:369-497",
 ]
 note = "Verifies that two reports see the same cited snapshot in an inspection, and that a subsequent inspection of the same open project sees an intervening edit."
 

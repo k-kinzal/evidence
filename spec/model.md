@@ -37,6 +37,7 @@ classDiagram
         at?
         by?
         note?
+        unreliable?
     }
     class Command {
         run
@@ -276,6 +277,25 @@ from = [
 ]
 ```
 
+Some knowledge rests on a ground that nobody else can examine. A value in a hand-written table
+may be its author's estimate, or come from a source the author does not trust. Leaving the value
+without an entry would say that no evidence was given, which is a different fact. An entry
+therefore can be marked **unreliable**, with the reason:
+
+```toml
+# vendors.json.evid
+[[evidence]]
+id = "acme-risk"
+at = "json:/0/risk"
+unreliable = "The buyer's estimate. There is no document to cite."
+```
+
+A marked claim may omit `from`, because the reason takes its place. It may also cite a source
+that is itself doubtful, and an automated entry can be marked when what its command yields cannot
+be relied on. The mark is a declaration by the author. Evidence records it and carries it to
+whatever rests on it ([Unreliable Evidence](#unreliable-evidence)). It does not judge whether the
+mark, or its absence, is right.
+
 A subject that depends on nothing else—such as a primary source document or `AGENTS.md`—simply
 declares no `evidence` entries. How knowledge is examined beyond its currency is not part of this
 declaration. [Verification](verification.md) defines what an examination can rest on.
@@ -312,6 +332,35 @@ result of one query never depends on another.
 From the graph, three questions can be answered for every piece of knowledge: what it depends on, what depends
 on it, and everything that lies downstream of it. The rest of the system is built on these
 answers.
+
+## Unreliable Evidence
+
+Whoever cites a value marked unreliable has to know it, even through several documents. An entry
+**inherits** the mark when it rests on a marked entry, directly or through others:
+
+| An entry | Inherits from a marked or inheriting entry when |
+|---|---|
+| claim | one of its citations selects any byte of the range that entry covers |
+| automated entry (`by`) | one of its inputs does. The mark then covers the whole subject it produces |
+
+One such ground is enough, whatever else the entry cites. Two values on the same line are
+different ranges, so citing the price of a record does not inherit the mark on its risk. Citing
+the whole record does, and so does citing a value inside a marked record. If either range cannot
+be found, the mark is inherited until the broken entry is repaired.
+
+Three relations do not carry the mark. A `selects` edge says only that something may bear on a
+judgment. A `definition` edge explains a definition, not the content of its subject. A part that
+no entry covers has no mark to pass on: whether that is a gap or a primary source is a question
+for [coverage](extensions/assess.md#claim-coverage).
+
+Marks are read from the present definitions and located in the present versions. A reference fixed
+to any other version is reported as unknown (`reliability-unknown`), because the present marks do
+not describe that content.
+
+Nothing downstream can cancel an inherited mark. It disappears when the marked entry is given
+better evidence and its mark is removed, or when the citation is moved to a better source. The
+mark is independent of currency. It changes no state of a claim and causes no run, so a claim can
+be matched and unreliable at once.
 
 ## Confidentiality
 

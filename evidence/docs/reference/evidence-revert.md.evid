@@ -89,7 +89,7 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## Immutability",
   "code.evidence-cli.commands#lines:121-147",
-  "code.evidence-cli.commands#lines:466-494",
+  "code.evidence-cli.commands#lines:483-511",
   "code.evidence.distributed.worktree#lines:2743-2846",
   "code.evidence.distributed.worktree#lines:2486-2525",
   "test.evidence-cli.distributed#lines:999-1090",

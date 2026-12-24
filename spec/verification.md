@@ -26,6 +26,10 @@ their snapshot identities and storage classes. It also supplies each entry's fre
 identity of the normalized definition without `[meta]`. With these, a report can name exactly
 what it examined.
 
+An author can already know that a ground is weak. An entry
+[marked unreliable](model.md#unreliable-evidence) records that, and Core reports every entry that
+rests on it. This is a declaration to examine, like any other, and not the result of an examination.
+
 An Extension can stage a local report and retain the versions named in it together, or
 publish a [derived record](extensions.md#derived-records) under the rules for its inputs.
 Local retention adds no history entry. It keeps versions accessible during collection.

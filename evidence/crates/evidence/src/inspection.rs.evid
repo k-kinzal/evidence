@@ -13,8 +13,14 @@ from = [
 note = "Resolves a subject or claim through one Core evidence reader."
 
 [[evidence]]
+id = "unreliable-entries"
+at = "lines:150-154"
+from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:159-175"]
+note = "Lists the entries of a piece of knowledge that are marked `unreliable` or rest on a marked one, through the same reader."
+
+[[evidence]]
 id = "subject-files"
-at = "lines:171-260"
+at = "lines:177-266"
 from = ["spec.extensions#heading:### Boundary of the Core", "agents#heading:#### Identity"]
 note = "Exposes version identity, storage, text, and file paths using the same subject resolution."
 

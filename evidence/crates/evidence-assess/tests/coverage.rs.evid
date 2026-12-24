@@ -28,8 +28,8 @@ at = "lines:89-108"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Coverage as a Check",
-  "code.evidence-assess.coverage#lines:84-161",
-  "code.evidence.coverage#lines:188-201",
+  "code.evidence-assess.coverage#lines:84-181",
+  "code.evidence.coverage#lines:198-211",
 ]
 note = "A matched section's lines are matched and the title uncovered; --min fails with 1 below the backed share and succeeds above it; --lines prints every line with its status."
 
@@ -38,7 +38,7 @@ id = "measured-lines"
 at = "lines:110-122"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
-  "code.evidence.coverage#lines:226-237",
+  "code.evidence.coverage#lines:236-247",
 ]
 note = "Display measured lines for editable input that has never been pinned."
 
@@ -47,7 +47,7 @@ id = "measurement-policy"
 at = "lines:124-180"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
-  "code.evidence.coverage#lines:170-237",
+  "code.evidence.coverage#lines:180-247",
 ]
 note = "Use the subject's effective breadth settings across CLI and Rust measurements."
 
@@ -76,7 +76,7 @@ at = "lines:231-257"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
-  "code.evidence-assess.coverage#lines:283-431",
+  "code.evidence-assess.coverage#lines:303-451",
   "code.evidence.project#lines:302-340",
   "code.evidence.coverage",
 ]
@@ -88,7 +88,7 @@ at = "lines:317-341"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Coverage as a Check",
-  "code.evidence-assess.coverage#lines:283-431",
+  "code.evidence-assess.coverage#lines:303-451",
 ]
 note = "--lines prints every line of a single file, --files adds one row per file, --min applies to the matched share over all targets, and --lines over several files only warns."
 
@@ -98,7 +98,7 @@ at = "lines:343-365"
 from = [
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.interfaces#heading:### Output",
-  "code.evidence-assess.coverage#lines:184-281",
+  "code.evidence-assess.coverage#lines:204-301",
 ]
 note = "The total of several pieces of knowledge is computed over all counted lines together, a directory subject is skipped and reported, and --min applies to the total backed share."
 
@@ -127,10 +127,19 @@ from = [
   "spec.extensions.assess#heading:## Counted Lines",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "code.span-select.coverage#lines:18-73",
-  "code.evidence.coverage#lines:253-338",
-  "code.evidence-assess.coverage-config#lines:292-328",
+  "code.evidence.coverage#lines:263-359",
+  "code.evidence-assess.coverage-config#lines:302-345",
 ]
 note = "Count each line once under overlapping claims. Apply the minimum to the measured share before display rounding."
+
+[[evidence]]
+id = "test-unreliable-lines"
+at = "lines:537-557"
+from = [
+  "spec.extensions.assess#heading:## Claim Coverage",
+  "spec.model#heading:## Unreliable Evidence",
+]
+note = "Lines of a marked entry are counted apart from their status: the share stays full, and the entry is listed with its reason."
 
 [meta]
 title = "crates/evidence-assess/tests/coverage.rs"

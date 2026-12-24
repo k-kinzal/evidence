@@ -39,11 +39,11 @@ from = [
   "agents#heading:### Verification of Evidence Correctness",
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence-assess.lib#lines:393-517",
-  "code.evidence.assessment#lines:81-234",
+  "code.evidence-assess.lib#lines:393-522",
+  "code.evidence.assessment#lines:81-239",
   "schema.asse",
   "code.evidence-assess.recording#lines:1-266",
-  "code.evidence-assess.coverage-config#lines:292-328",
+  "code.evidence-assess.coverage-config#lines:302-345",
 ]
 note = "Describe the observations, acceptance rules and writes for verification, including the location of each report and the snapshots retained for project records."
 
@@ -57,9 +57,9 @@ from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence-assess.coverage#lines:50-82",
-  "code.evidence-assess.lib#lines:519-574",
-  "code.evidence-assess.lib#lines:576-666",
-  "code.evidence.coverage#lines:170-237",
+  "code.evidence-assess.lib#lines:524-579",
+  "code.evidence-assess.lib#lines:581-671",
+  "code.evidence.coverage#lines:180-247",
 ]
 note = "Stateless measurements and decision checks never write reports. A decision evaluates claims with direct citations."
 
@@ -94,10 +94,11 @@ from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence-assess.coverage-config#lines:9-328",
-  "test.evidence-assess.records#lines:895-1011",
+  "code.evidence-assess.coverage-config#lines:9-345",
+  "test.evidence-assess.records#lines:896-1012",
+  "test.evidence-assess.records#lines:1279-1330",
 ]
-note = "`[extensions.assess.coverage]`, `[extensions.assess.decision]`, and per-subject `[meta.assess]` overrides."
+note = "`[extensions.assess]` with `allow_unreliable`, `[extensions.assess.coverage]`, `[extensions.assess.decision]`, and per-subject `[meta.assess]` overrides."
 
 [[evidence]]
 id = "exit-status"
@@ -106,9 +107,9 @@ from = [
   "spec.extensions.assess#heading:## Exit Statuses",
   "code.evidence-assess.main#lines:96-105",
   "test.evidence-assess.cli#lines:144-377",
-  "code.evidence-assess.main#lines:170-271",
+  "code.evidence-assess.main#lines:170-278",
 ]
-note = "Report failures of active checks separately from input and transport errors. Skipping all checks leaves no policy failure."
+note = "Report failures of active checks separately from input and transport errors. Skipping all checks leaves no policy failure unless unreliable entries are rejected."
 
 [[evidence]]
 id = "see-also"

@@ -106,6 +106,11 @@ with the **narrow** share (`narrow_ratio`) computed without broad entries. A sus
 line does not count as backed until it is reviewed and pinned again, so coverage falls when a
 source changes, just as it falls when unsupported text is added.
 
+Lines of entries that are [marked unreliable](../model.md#unreliable-evidence), or rest on one
+that is, are also counted as **unreliable**. The count overlaps the statuses and lowers no share,
+because a claim can be matched and unreliable at once. The report names each such entry with its
+reason. When the entry that generates a subject is unreliable, all of its lines are.
+
 In the example the report reads:
 
 ```console
@@ -256,6 +261,7 @@ or return a label outside the allowed set. Both are valid observations to record
 | `"$schema"` (`https://evidence-cli.github.io/schemas/v1/asse.schema.json`) | declares the format contract |
 | `subject` (when not using the standard `<subject>.asse` sidecar layout) | locates the evaluated subject |
 | `snapshot` and `definition` (`sha256:...`) | binds the exact evaluated subject version and normalized `.evid` declaration (excluding `[meta]`) |
+| `unreliable` | names the entries that were marked unreliable or rested on one that was; the reasons stay in the definitions |
 | `[coverage]`: `matched`, `suspect`, `stale`, `broken`, `uncovered`, `narrow_matched`, `uncovered_lines`, `broad`, and non-default thresholds | records the observed line counts and broad selections under the effective thresholds |
 | `[decision]` / `[[decision]]`: `kind`, `provider`, `model`, `timestamp`, and non-default `questions_per_request` | identifies the rubric, evaluator and grouping used for the questions |
 | `[[decision.evidence]]`: `id`, `at`, `definition`, `fragment`, `from` (`{ ref = "...@sha256:...", fragment = "sha256:..." }`), and outcome (`assessed` with `label`, `probabilities`, optional `confidence`, or `refused`) | binds the exact statement and cited excerpts by content digest and records the observed probability distribution or refusal |
@@ -381,6 +387,11 @@ ok    summary  backed 57.1% (narrow 57.1%, broad 0)
       recorded summary.md.asse
 ```
 
+`allow_unreliable = false` under `[extensions.assess]`, or under `[meta.assess]` for one subject,
+makes `verify` fail for every unreliable entry of the subject. It is independent of coverage and
+Decision, so it also applies to subjects without text and when either is disabled. By default
+unreliable entries are recorded and nothing fails.
+
 ## External Re-examination
 
 The v1 report supports independent checks. The required inputs depend on the question.
@@ -446,14 +457,14 @@ Each subcommand distinguishes a completed check, a policy failure and an executi
 | Status | `coverage` | `decision` and `verify` |
 |---|---|---|
 | 0 | the report was produced and no check failed | every evaluated entry was assessed and all active policy gates passed |
-| 1 | a threshold or the breadth check failed | at least one entry was refused or a coverage/decision policy gate failed (after `.asse` was written when `--record` or `--output` was given) |
+| 1 | a threshold or the breadth check failed | at least one entry was refused or a coverage, decision or unreliable-entry policy gate failed (after `.asse` was written when `--record` or `--output` was given) |
 | 2 | the targets, options, or project could not be read | invalid input, configuration, credential or evaluator response, or a transport or write error |
 
 Problems with input, configuration, transport, or malformed distributions exit with status 2
 without writing `.asse`. By default, status 1 on `decision` or `verify` means an entry was
-refused or a configured coverage/label policy gate failed; without `allow_labels` configured,
+refused or a configured coverage, label or unreliable-entry policy gate failed; without `allow_labels` configured,
 any valid assessed label (including `contradicted`) satisfies the label check. If neither
-coverage nor Decision produced an observation, `verify` prints `skip` and treats the absence
+coverage nor Decision produced an observation and no entry is unreliable, `verify` prints `skip` and treats the absence
 of failed checks as success. The report has neither a coverage section nor a decision.
 
 ## What Verification Guarantees

@@ -36,7 +36,7 @@ from = [
   "spec.interfaces#heading:### Claims and Citations",
   "spec.interfaces#heading:### Durations",
   "spec.extensions.assess#heading:## Claim Coverage",
-  "code.evidence.format.evid#lines:1156-1212",
+  "code.evidence.format.evid#lines:1162-1218",
   "code.evidence.format.template#lines:1-23",
 ]
 note = "The evidence file beside its subject; a command with `run`, a refresh interval, and the `{output}` and `{input}` placeholders; and entries citing a whole piece of knowledge, a part, or a fixed revision."
@@ -104,7 +104,7 @@ from = [
   "code.evidence-cli.cli#lines:75-96",
   "code.evidence.distributed.inspect#lines:43-71",
   "code.evidence.distributed.inspect#lines:73-143",
-  "code.evidence-cli.commands#lines:496-537",
+  "code.evidence-cli.commands#lines:513-554",
   "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "Shows branch and revision history, differences between recorded versions, and the worktree comparison when no version is supplied."
@@ -230,9 +230,9 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.interfaces#heading:### Writing Configuration",
   "code.evidence.layout#lines:309-374",
-  "code.evidence-cli.commands#lines:541-562",
-  "code.evidence-cli.commands#lines:563-576",
-  "code.evidence-cli.commands#lines:577-597",
+  "code.evidence-cli.commands#lines:558-579",
+  "code.evidence-cli.commands#lines:580-593",
+  "code.evidence-cli.commands#lines:594-614",
   "code.evidence.format.config#lines:53-63",
   "test.evidence-cli.cli#lines:685-726",
 ]

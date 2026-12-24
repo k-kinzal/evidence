@@ -36,13 +36,13 @@ note = "Maps CLI subcommands to coverage or `Assess::call`, returning exit statu
 
 [[evidence]]
 id = "output"
-at = "lines:170-271"
+at = "lines:170-278"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.interfaces#heading:### Output",
   "spec.extensions.assess#heading:## Exit Statuses",
 ]
-note = "Render recorded observations and policy failures. In text output distinguish a skipped verification from passing checks, preserving the structured JSON response."
+note = "Render recorded observations and policy failures. In text output distinguish a skipped verification from passing checks, preserving the structured JSON response. Unreliable entries are shown whether or not the policy rejects them."
 
 [meta]
 title = "crates/evidence-assess/src/main.rs"

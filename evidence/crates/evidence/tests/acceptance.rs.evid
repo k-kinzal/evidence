@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "test-module-header"
 at = "lines:1-12"
-from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:58"]
+from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:59"]
 note = "Acceptance tests of project workflows (updates, pins, and revisions), written against the public types the Core exports."
 
 [[evidence]]
@@ -33,7 +33,7 @@ from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Choosing What Runs",
   "code.evidence.format.state#lines:149-193",
-  "code.evidence.status#lines:582-616",
+  "code.evidence.status#lines:602-636",
   "spec.updating#heading:## Propagation",
   "spec.reproduction#heading:## Selecting the execution to reproduce",
   "formal.core.reproduction#marker:inspection",
@@ -48,8 +48,8 @@ at = "lines:205-231"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
-  "code.evidence.snapshot#lines:444-491",
-  "code.evidence.status#lines:731-947",
+  "code.evidence.snapshot#lines:452-499",
+  "code.evidence.status#lines:751-972",
 ]
 note = "Editing a hand-written subject changes its present version, while editing a produced file leaves the adopted version as the present one, reports the knowledge modified, and keeps the claims citing it matched without touching any pin."
 
@@ -60,7 +60,7 @@ from = [
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence.update#lines:1127-1356",
-  "code.evidence.status#lines:731-947",
+  "code.evidence.status#lines:751-972",
 ]
 note = "When a run adopts a new subject, the hand-written claim about it keeps its pin, is not pinned by the run, and becomes stale naming both the changed claimed part and the changed cited part."
 
@@ -71,7 +71,7 @@ from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The State of a Claim",
   "code.evidence.fingerprint#lines:20-35",
-  "code.evidence.status#lines:731-947",
+  "code.evidence.status#lines:751-972",
 ]
 note = "Reformatting a claim's definition (whitespace, comments, inline tables) keeps it matched, while changing its note, its cited knowledge, or adding a citation makes it stale with `definition-changed`."
 
@@ -81,7 +81,7 @@ at = "lines:310-327"
 from = [
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## Remembering a Judgment",
-  "code.evidence.status#lines:731-947",
+  "code.evidence.status#lines:751-972",
 ]
 note = "An update runs nothing for hand-written knowledge and leaves its claims unpinned; after pinning, a changed selector is `definition-changed` even after a forced update."
 
@@ -91,7 +91,7 @@ at = "lines:329-349"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## Sameness of Content",
-  "code.evidence.status#lines:731-947",
+  "code.evidence.status#lines:751-972",
 ]
 note = "Editing the claimed part makes a claim stale with `subject-changed` whether its citation follows the present version or is fixed to a revision."
 
@@ -102,8 +102,8 @@ from = [
   "spec.freshness#heading:## Sameness of Content",
   "spec.freshness#heading:## The Present Version",
   "spec.freshness#heading:## The State of Knowledge",
-  "code.evidence.status#lines:731-947",
-  "code.evidence.status#lines:949-1007",
+  "code.evidence.status#lines:751-972",
+  "code.evidence.status#lines:1013-1071",
 ]
 note = "A change outside a cited section affects neither claim; a change inside it makes the following claim stale while the fixed one stays matched with a `fragment-differs` notice; removing the section breaks the following claim and gives the fixed one a `range-missing` notice."
 
@@ -112,8 +112,8 @@ id = "test-unavailable-fixed-revision-is-broken"
 at = "lines:460-478"
 from = [
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.snapshot#lines:315-358",
-  "code.evidence.snapshot#lines:509-549",
+  "code.evidence.snapshot#lines:316-359",
+  "code.evidence.snapshot#lines:517-557",
 ]
 note = "A citation fixed to a revision that was never stored is broken with `revision-missing`, even when the working file has exactly that content."
 
@@ -123,7 +123,7 @@ at = "lines:480-503"
 from = [
   "spec.freshness#heading:## Sameness of Content",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.status#lines:731-947",
+  "code.evidence.status#lines:751-972",
   "code.evidence.pin#lines:31-122",
 ]
 note = "After sections are reordered, a heading-selected claim stays matched, a line-selected claim is stale with a suggested new range where its pinned text now is, and the definition is not rewritten."
@@ -136,7 +136,7 @@ from = [
   "spec.freshness#heading:## The Present Version",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "code.evidence.pin#lines:31-122",
-  "code.evidence.snapshot#lines:551-580",
+  "code.evidence.snapshot#lines:559-588",
   "code.evidence.update#lines:754-1029",
 ]
 note = "Fixed citations and fixed inputs keep naming their revision through forced updates and new pins; only editing the revision in the definition moves them, which makes the claim `definition-changed` until it is pinned again."
@@ -179,9 +179,9 @@ at = "lines:617-646"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
-  "code.evidence.snapshot#lines:725-765",
+  "code.evidence.snapshot#lines:733-773",
   "code.evidence.update#lines:754-1029",
-  "code.evidence.status#lines:645-702",
+  "code.evidence.status#lines:665-722",
 ]
 note = "A command that edits its input's original while running still reads and records the captured version, and the knowledge is then both successfully run and stale with `input-changed`."
 
@@ -234,7 +234,7 @@ at = "lines:799-846"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.updating#heading:## Updating and Pinning",
-  "code.evidence.status#lines:300-303",
+  "code.evidence.status#lines:313-316",
 ]
 note = "Pinning knowledge that is failed, due, stale by input, and has a stale claim removes only the claim reason; the production reasons remain."
 
@@ -244,7 +244,7 @@ at = "lines:848-869"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.status#lines:949-1007",
+  "code.evidence.status#lines:1013-1071",
 ]
 note = "When the present version of knowledge cited at a fixed revision differs, the citing knowledge stays ok and carries a `reference-current-diff` notice."
 
@@ -254,7 +254,7 @@ at = "lines:871-898"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.updating#heading:## What a Run Sees",
-  "code.evidence.snapshot#lines:444-491",
+  "code.evidence.snapshot#lines:452-499",
   "code.evidence.update#lines:754-1029",
 ]
 note = "Citations of produced knowledge and runs that read it both resolve to its adopted version, not to an edit of its file."

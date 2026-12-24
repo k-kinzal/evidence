@@ -17,7 +17,7 @@ id = "member-reports"
 at = "lines:119-216"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
-  "code.evidence.assessment#lines:122-132",
+  "code.evidence.assessment#lines:127-137",
   "code.evidence-assess.recording#lines:1-79",
 ]
 note = "Check separate reports and stable export paths for template members across adoption. Leave legacy shared reports untouched."
@@ -46,24 +46,24 @@ id = "claim-targets"
 at = "lines:387-492"
 from = [
   "spec.interfaces#heading:### Targets",
-  "code.evidence-assess.lib#lines:576-666",
+  "code.evidence-assess.lib#lines:581-671",
   "code.evidence.pin#lines:202-236",
 ]
 note = "Resolve paths containing a hash and reject ambiguous target and claim combinations in both pin and decision."
 
 [[evidence]]
 id = "schema-and-invariants"
-at = "lines:494-646"
+at = "lines:494-647"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
-  "code.evidence.assessment#lines:84-814",
+  "code.evidence.assessment#lines:84-819",
   "schema.asse",
 ]
 note = "Validates `.asse` v1 TOML serialization, single `[decision]` vs. multiple `[[decision]]` round-trips against `schemas/asse.schema.json`, and parser rejection of broken invariants or unfixed references."
 
 [[evidence]]
 id = "external-re-examination-and-retention"
-at = "lines:648-821"
+at = "lines:649-822"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## External Re-examination",
@@ -74,19 +74,19 @@ note = "Verifies that `<subject>.asse` recorded by `verify --record` retains eva
 
 [[evidence]]
 id = "storage-independence-and-policy"
-at = "lines:823-1011"
+at = "lines:824-1012"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "agents#heading:#### Identity",
   "agents#heading:#### Security",
-  "code.evidence-assess.coverage-config#lines:9-328",
+  "code.evidence-assess.coverage-config#lines:9-345",
 ]
 note = "Verify storage independence and policy precedence. Reapply acceptance rules to the same observations with no change to the report or pin."
 
 [[evidence]]
 id = "export-after-evaluation"
-at = "lines:1013-1051"
+at = "lines:1014-1052"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "code.evidence-assess.recording#lines:143-163",
@@ -95,46 +95,57 @@ note = "An unrelated file created during evaluation must survive an export attem
 
 [[evidence]]
 id = "anonymous-owner"
-at = "lines:1053-1085"
+at = "lines:1054-1086"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "code.evidence-assess.recording#lines:35-64",
-  "code.evidence-assess.lib#lines:393-517",
+  "code.evidence-assess.lib#lines:393-522",
 ]
 note = "Recording needs an adopted identity for an anonymous document. Reject a new anonymous owner before calling the evaluator."
 
 [[evidence]]
 id = "broad-source"
-at = "lines:1087-1129"
+at = "lines:1088-1130"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence-assess.recording#lines:165-266",
-  "code.evidence.coverage#lines:340-452",
+  "code.evidence.coverage#lines:361-473",
 ]
 note = "Even a coverage-only report retains cited broad sources at the evaluated revision after edits and garbage collection."
 
 [[evidence]]
 id = "historical-coverage"
-at = "lines:1131-1194"
+at = "lines:1132-1195"
 from = [
   "spec.extensions.assess#heading:## External Re-examination",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.coverage#lines:340-452",
-  "code.evidence.assessment#lines:204-234",
+  "code.evidence.coverage#lines:361-473",
+  "code.evidence.assessment#lines:209-239",
 ]
 note = "The same statement and definition can have stale, matched and suspect coverage as pins and query selections change. Reading the saved report leaves the pin, currency and history intact."
 
 [[evidence]]
 id = "template-and-claim-targets"
-at = "lines:1196-1276"
+at = "lines:1197-1277"
 from = [
   "spec.interfaces#heading:### Targets",
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "code.evidence.pin#lines:202-236",
-  "code.evidence-assess.lib#lines:576-666",
+  "code.evidence-assess.lib#lines:581-671",
 ]
 note = "Ignore a template prefix that cannot name the claim. Pinning can confirm a common key across members while Decision needs one subject for an individual claim."
+
+[[evidence]]
+id = "unreliable-policy"
+at = "lines:1279-1330"
+from = [
+  "spec.extensions.assess#heading:## Coverage as a Check",
+  "spec.extensions.assess#heading:## Assessment Records",
+  "spec.model#heading:## Unreliable Evidence",
+  "code.evidence-assess.coverage-config#lines:302-345",
+]
+note = "Verification records which entries rest on unreliable evidence without copying the reason, and fails only where the project or the subject forbids them. Citing another value on the same line is not affected."
 
 [meta]
 title = "crates/evidence-assess/tests/records.rs"

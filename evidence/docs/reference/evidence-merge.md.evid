@@ -93,7 +93,7 @@ at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence-cli.commands#lines:455-464",
+  "code.evidence-cli.commands#lines:472-481",
   "code.evidence.distributed.worktree#lines:804-816",
   "test.evidence-cli.distributed#lines:1244-1291",
   "test.evidence-cli.distributed#lines:1596-1693",
@@ -118,7 +118,7 @@ id = "examples"
 at = "heading:## Examples"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:455-494",
+  "code.evidence-cli.commands#lines:472-511",
   "code.evidence.distributed.worktree#lines:2643-2741",
   "code.evidence.distributed.worktree#lines:1979-2020",
   "code.evidence.distributed.merge#lines:554-629",

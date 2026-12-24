@@ -104,6 +104,10 @@ pub struct AssessmentFile {
     /// Canonical fingerprint (`sha256:...`) of the evaluated `.evid` declaration (excluding `[meta]`).
     #[schemars(with = "SnapshotIdSchema")]
     pub definition: ObjectId,
+    /// Keys of the entries that were marked `unreliable`, or rested on an entry that was.
+    /// The reasons stay in the definitions.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unreliable: Vec<String>,
     /// Deterministic structural coverage and specificity evaluation of the subject.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub coverage: Option<CoverageAssessment>,
@@ -113,10 +117,11 @@ pub struct AssessmentFile {
 }
 
 impl AssessmentFile {
-    /// Whether verification produced coverage or an evaluator response, including refusals.
+    /// Whether verification produced coverage, an evaluator response (including refusals),
+    /// or an unreliable entry.
     #[must_use]
     pub fn has_observations(&self) -> bool {
-        self.coverage.is_some() || !self.decision.is_empty()
+        self.coverage.is_some() || !self.decision.is_empty() || !self.unreliable.is_empty()
     }
 
     /// A dedicated `.evid` file owns the matching `.asse` path. A template has no
@@ -248,7 +253,7 @@ fn default_broad_min_lines() -> usize {
 const IS_DEFAULT_BROAD_SHARE: fn(&f64) -> bool =
     |value| value.to_bits() == DEFAULT_BROAD_SHARE.to_bits();
 const IS_DEFAULT_BROAD_MIN_LINES: fn(&usize) -> bool = |value| *value == DEFAULT_BROAD_MIN_LINES;
-const IS_ZERO: fn(&usize) -> bool = |value| *value == 0;
+pub(crate) const IS_ZERO: fn(&usize) -> bool = |value| *value == 0;
 
 pub(crate) fn share(n: usize, total: usize) -> f64 {
     if total == 0 {

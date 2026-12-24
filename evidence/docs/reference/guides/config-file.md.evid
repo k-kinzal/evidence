@@ -70,10 +70,10 @@ id = "reading-and-writing-values"
 at = "heading:### Reading and Writing Values"
 from = [
   "spec.interfaces#heading:### Writing Configuration",
-  "code.evidence-cli.commands#lines:541-562",
-  "code.evidence-cli.commands#lines:563-576",
-  "code.evidence-cli.commands#lines:577-597",
-  "code.evidence-cli.commands#lines:539-620",
+  "code.evidence-cli.commands#lines:558-579",
+  "code.evidence-cli.commands#lines:580-593",
+  "code.evidence-cli.commands#lines:594-614",
+  "code.evidence-cli.commands#lines:556-637",
   "code.evidence.layout#lines:169-214",
   "code.evidence.layout#lines:309-374",
   "test.evidence-cli.cli#lines:685-726",
@@ -86,7 +86,7 @@ id = "showing-origins"
 at = "heading:### Showing Origins"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence-cli.commands#lines:541-562",
+  "code.evidence-cli.commands#lines:558-579",
   "code.evidence.layout#lines:169-214",
   "test.evidence-cli.cli#lines:685-726",
 ]
@@ -112,7 +112,7 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.pin#lines:124-133",
-  "code.evidence-cli.commands#lines:466-494",
+  "code.evidence-cli.commands#lines:483-511",
 ]
 note = "`user.name` is an optional string recorded as the self-reported author of records and pins and shown by `log`, as the configuration type and the spec's History section say."
 
@@ -179,7 +179,7 @@ at = "heading:### extensions.assess.coverage.broad_share"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.format.config#lines:18-42",
-  "code.evidence-assess.coverage#lines:433-531",
+  "code.evidence-assess.coverage#lines:453-551",
 ]
 note = "`extensions.assess.coverage.broad_share` (0 to 1, default 0.5) makes a range broad and excluded from narrow coverage, as Broad Ranges and the coverage configuration define."
 
@@ -189,7 +189,7 @@ at = "heading:### extensions.assess.coverage.broad_min_lines"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.format.config#lines:18-42",
-  "code.evidence-assess.coverage#lines:433-531",
+  "code.evidence-assess.coverage#lines:453-551",
 ]
 note = "`extensions.assess.coverage.broad_min_lines` (default 40) exempts short files from being broad, and the `--broad` report prints the share and minimum, as the coverage configuration and the broad report implement and the coverage test checks."
 

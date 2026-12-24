@@ -43,6 +43,7 @@ mod pin;
 mod plain;
 mod project;
 mod protection;
+mod reliability;
 mod remove;
 mod replay;
 mod reproduce;
@@ -71,6 +72,7 @@ pub use inspection::{CitationView, ClaimSelection, Inspection, KnowledgeView, Su
 pub use layout::{Layer, LoadedConfig};
 pub use pin::{KnowledgePins, PinFailure, PinOptions, PinReport, PinnedClaim, PinnedVersion};
 pub use project::{DirEntry, Object, Project, Pruned, StoreCheck};
+pub use reliability::{UnreliableEntry, UnreliableGround};
 pub use remove::Removed;
 pub use reproduce::{KnowledgeReproduction, Reproducibility, ReproductionReport};
 pub use state::{

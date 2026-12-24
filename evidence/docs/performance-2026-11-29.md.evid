@@ -14,8 +14,8 @@ at = "heading:## Bottlenecks"
 from = [
   "bench.core-ledger",
   "data.performance.2026-11-29",
-  "code.evidence.snapshot#lines:368-491",
-  "code.evidence.status#lines:286-289",
+  "code.evidence.snapshot#lines:369-499",
+  "code.evidence.status#lines:299-302",
   "code.evidence.workspace#lines:1118-1148",
   "code.evidence.update#lines:489-508",
   "code.evidence.distributed.store#lines:838-873",

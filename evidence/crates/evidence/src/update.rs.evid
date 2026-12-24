@@ -55,7 +55,7 @@ id = "run-codes"
 at = "lines:578-598"
 from = [
   "spec.updating#heading:## Choosing What Runs",
-  "code.evidence.status#lines:480-502",
+  "code.evidence.status#lines:500-522",
   "formal.core.freshness#marker:scheduling",
 ]
 note = "Suppress an unchanged failed attempt until its interval elapses. Ask which status reasons schedule an ordinary run and preserve reasons from upstream."

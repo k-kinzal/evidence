@@ -17,9 +17,9 @@ at = "lines:22-50"
 from = [
   "spec.core-verification#lines:20",
   "spec.model#heading:## Claims and Citations",
-  "code.evidence.status#lines:801-846",
-  "code.evidence.status#lines:920-947",
-  "code.evidence.snapshot#lines:265-291",
+  "code.evidence.status#lines:823-868",
+  "code.evidence.status#lines:942-972",
+  "code.evidence.snapshot#lines:266-292",
   "test.evidence.core-correspondence#marker:citation",
 ]
 
@@ -56,8 +56,8 @@ at = "lines:130-170"
 from = [
   "spec.core-verification#lines:24",
   "spec.freshness#heading:## Sameness of Content",
-  "code.evidence.status#lines:645-702",
-  "code.evidence.snapshot#lines:509-549",
+  "code.evidence.status#lines:665-722",
+  "code.evidence.snapshot#lines:517-557",
   "code.evidence.update#lines:510-604",
   "code.evidence.update#lines:293-372",
   "test.evidence.core-correspondence#marker:propagation",
@@ -70,7 +70,7 @@ from = [
   "spec.core-verification#lines:19",
   "spec.model#heading:## Versions and Identity",
   "code.evidence.reproduce#lines:467-515",
-  "code.evidence.snapshot#lines:265-291",
+  "code.evidence.snapshot#lines:266-292",
   "code.evidence-ledger.objects.store#lines:935-958",
   "test.evidence.core-correspondence#marker:identity",
 ]
@@ -96,7 +96,7 @@ from = [
   "code.evidence.reproduce#lines:303-383",
   "code.evidence.update#lines:754-850",
   "code.evidence.update#lines:1389-1460",
-  "code.evidence.status#lines:645-702",
+  "code.evidence.status#lines:665-722",
   "test.evidence.core-correspondence#marker:context",
 ]
 
@@ -106,12 +106,12 @@ at = "lines:270-313"
 from = [
   "spec.core-verification#lines:24",
   "spec.freshness#heading:## Sameness of Content",
-  "code.evidence.status#lines:645-702",
-  "code.evidence.snapshot#lines:509-549",
+  "code.evidence.status#lines:665-722",
+  "code.evidence.snapshot#lines:517-557",
   "code.evidence.update#lines:510-604",
   "code.evidence.update#lines:293-372",
   "test.evidence.core-correspondence#marker:propagation",
-  "code.evidence.status#lines:635-643",
+  "code.evidence.status#lines:655-663",
   "formal.core.identity#marker:snapshots",
 ]
 
@@ -122,10 +122,10 @@ from = [
   "spec.core-verification#lines:19",
   "spec.model#heading:## Versions and Identity",
   "code.evidence.reproduce#lines:467-515",
-  "code.evidence.snapshot#lines:265-291",
+  "code.evidence.snapshot#lines:266-292",
   "code.evidence-ledger.objects.store#lines:935-958",
   "test.evidence.core-correspondence#marker:identity",
-  "code.evidence.status#lines:635-643",
+  "code.evidence.status#lines:655-663",
   "formal.core.identity#marker:snapshots",
 ]
 
@@ -167,7 +167,7 @@ from = [
   "formal.core.identity#marker:snapshots",
   "formal.core.production#marker:preparation",
   "code.evidence.update#lines:936-983",
-  "code.evidence.snapshot#lines:673-691",
+  "code.evidence.snapshot#lines:681-699",
   "spec.model#heading:## Claims and Citations",
 ]
 
@@ -180,7 +180,7 @@ from = [
   "formal.core.identity#marker:snapshots",
   "formal.core.identity#marker:version",
   "code.evidence.distributed.worktree#lines:2486-2525",
-  "code.evidence.snapshot#lines:509-549",
+  "code.evidence.snapshot#lines:517-557",
 ]
 
 [[evidence]]

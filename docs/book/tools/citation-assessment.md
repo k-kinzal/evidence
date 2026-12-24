@@ -89,7 +89,7 @@ raw HTTP responses, prose excerpts, storage classes, or endpoint URLs. Instead, 
 
 - `snapshot` and `definition` (`sha256:...` digests of the evaluated subject and normalized
   `.evid` declaration)
-- `[coverage]` counts, `uncovered_lines`, and `[[coverage.broad]]` findings
+- `[coverage]` counts, `uncovered_lines`, and `[[coverage.broad]]` findings; `unreliable` lists the keys of unreliable entries
 - `[decision]` (`kind`, `provider`, `model`, `timestamp`, optional `questions_per_request`)
   and `[[decision.evidence]]` entries (`id`, `at`, `definition`, `fragment`, `from` references
   fixed with `@sha256:...` and `fragment` digests, plus `label` and `probabilities` or

@@ -1,0 +1,50 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.evidence.reliability"
+subject = "../../../../crates/evidence/src/reliability.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-14"
+from = [
+  "spec.model#heading:## Unreliable Evidence",
+  "agents#heading:### Verification of Evidence Correctness",
+]
+note = "Module documentation and imports: the mark is the author's declaration, carried along citations and inputs, and separate from freshness."
+
+[[evidence]]
+id = "reported-types"
+at = "lines:16-40"
+from = "spec.model#heading:## Unreliable Evidence"
+note = "A marked entry with its reason, and an entry that is marked, rests on marked ones, or both."
+
+[[evidence]]
+id = "nodes"
+at = "lines:42-63"
+from = "spec.model#heading:## The Knowledge Graph"
+note = "An entry is identified as a claim or as the command it names, like the nodes of the evidence graph."
+
+[[evidence]]
+id = "trace"
+at = "lines:65-157"
+from = [
+  "spec.model#heading:## Unreliable Evidence",
+  "spec.freshness#heading:## The Present Version",
+]
+note = "Carries each mark along citations and inputs until nothing more is reached, so cycles end. An inheriting entry passes marks on by its own range. A reference fixed to another version than the present one is kept as undetermined, and queries are not followed. Without marks no content is read."
+
+[[evidence]]
+id = "listing"
+at = "lines:159-206"
+from = "spec.model#heading:## Unreliable Evidence"
+note = "Lists the entries of a piece of knowledge, the marked entries a node rests on without itself, its undetermined references, and the links for the graph."
+
+[[evidence]]
+id = "range-overlap"
+at = "lines:208-235"
+from = "spec.model#heading:## Unreliable Evidence"
+note = "A mark is inherited when the cited and marked ranges share a byte, or an empty one lies within the other. A whole subject meets every part, and a range that cannot be found counts as met."
+
+[meta]
+title = "crates/evidence/src/reliability.rs"
+tags = ["code"]

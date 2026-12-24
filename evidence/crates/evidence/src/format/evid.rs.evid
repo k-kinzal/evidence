@@ -37,13 +37,13 @@ note = "Whether knowledge is written by hand (`written`, editable) or generated 
 
 [[evidence]]
 id = "evidence-definition-for-inspection"
-at = "lines:574-580"
+at = "lines:580-586"
 from = ["spec.extensions#heading:### Boundary of the Core", "spec.model#heading:## The Knowledge Graph"]
 note = "Returns the declaration without `[meta]`, for inspection by Core."
 
 [[evidence]]
 id = "subject-writer"
-at = "lines:588-608"
+at = "lines:594-614"
 from = [
   "spec.model#heading:## Two Kinds of Knowledge",
   "spec.interfaces#heading:### One Subject per File",
@@ -52,16 +52,17 @@ note = "Knowledge is generated when an entry names the command that produces its
 
 [[evidence]]
 id = "output"
-at = "lines:264-285"
+at = "lines:264-291"
 from = [
   "spec.interfaces#heading:### Productions",
   "spec.interfaces#heading:### Claims and Citations",
+  "spec.model#heading:## Claims and Citations",
 ]
-note = "An entry with a generation method describes a production. A claim can cite several sources or rely solely on a query."
+note = "An entry with a generation method describes a production. A claim can cite several sources or rely solely on a query. `unreliable` holds the author's reason the evidence cannot be relied on."
 
 [[evidence]]
 id = "production-kind"
-at = "lines:629-734"
+at = "lines:635-740"
 from = [
   "spec.interfaces#heading:### Productions",
   "spec.updating#heading:## What a Run Sees",
@@ -72,31 +73,31 @@ note = "The keys of `[commands.<name>]`: the command itself, its verification, r
 
 [[evidence]]
 id = "uses-previous-subject"
-at = "lines:685-721"
+at = "lines:691-727"
 from = ["spec.interfaces#heading:### Placeholders", "spec.ledger#heading:## Confidentiality"]
 note = "Whether the method reads `{subject}`, its own previous result, in any expanded field."
 
 [[evidence]]
 id = "action"
-at = "lines:736-825"
+at = "lines:742-831"
 from = "spec.interfaces#heading:### Productions"
 note = "The verification, reproduction, and refresh tables of a command; unset execution settings of `reproduce` come from the command."
 
 [[evidence]]
 id = "locator-value"
-at = "lines:838-846"
+at = "lines:844-852"
 from = ["spec.interfaces#heading:### Productions", "spec.interfaces#heading:### Placeholders"]
 note = "A locator value: fixed text or a command whose trimmed output is the value."
 
 [[evidence]]
 id = "reference"
-at = "lines:848-862"
+at = "lines:854-868"
 from = "spec.interfaces#heading:### Claims and Citations"
 note = "A reference: its target with an optional path, fixed revision, and selector, written as text or as a table."
 
 [[evidence]]
 id = "ref-version"
-at = "lines:1084-1092"
+at = "lines:1090-1098"
 from = [
   "spec.model#heading:## Claims and Citations",
   "spec.freshness#heading:## The Present Version",
@@ -105,7 +106,7 @@ note = "A citation follows the present version or is fixed to a revision."
 
 [[evidence]]
 id = "reference-accessors"
-at = "lines:951-1008"
+at = "lines:957-1014"
 from = [
   "spec.interfaces#heading:### Claims and Citations",
   "spec.interfaces#heading:### Placeholders",
@@ -114,32 +115,32 @@ note = "The parts of a reference, the version it resolves to and whether it is f
 
 [[evidence]]
 id = "format"
-at = "lines:1094-1154"
+at = "lines:1100-1160"
 from = ["spec.model#heading:## Pieces of Knowledge", "spec.interfaces#heading:### Keys by Concept"]
 note = "The subject formats and their inference from the path; directories and binary files are not text."
 
 [[evidence]]
 id = "interval"
-at = "lines:1156-1212"
+at = "lines:1162-1218"
 from = "spec.interfaces#heading:### Durations"
 note = "Durations with fixed units, where a day is 24 hours and a week 7 days; months, years, zero, and negative durations are rejected."
 
 [[evidence]]
 id = "test-durations-parse"
-at = "lines:1214-1238"
-from = ["spec.interfaces#heading:### Durations", "code.evidence.format.evid#lines:1169-1185"]
+at = "lines:1220-1244"
+from = ["spec.interfaces#heading:### Durations", "code.evidence.format.evid#lines:1175-1191"]
 note = "Tests that fixed units parse, including combined forms, and that calendar units and non-positive durations are rejected."
 
 [[evidence]]
 id = "test-durations-display"
-at = "lines:1240-1244"
-from = ["spec.interfaces#heading:### Durations", "code.evidence.format.evid#lines:1160-1167"]
+at = "lines:1246-1250"
+from = ["spec.interfaces#heading:### Durations", "code.evidence.format.evid#lines:1166-1173"]
 note = "Tests that durations are displayed in the written form."
 
 [[evidence]]
 id = "test-reference-shorthand"
-at = "lines:1246-1256"
-from = ["spec.interfaces#heading:### Claims and Citations", "code.evidence.format.evid#lines:864-949"]
+at = "lines:1252-1262"
+from = ["spec.interfaces#heading:### Claims and Citations", "code.evidence.format.evid#lines:870-955"]
 note = "Tests that a shorthand reference with a path, fixed revision, and selector parses into its parts and prints back unchanged."
 
 [[evidence]]
@@ -171,7 +172,7 @@ note = "`evidence` is one table or an array of tables, read and written alike."
 
 [[evidence]]
 id = "entry-identity"
-at = "lines:287-342"
+at = "lines:293-348"
 from = [
   "spec.interfaces#heading:### Claims and Citations",
   "spec.freshness#heading:## Remembering a Judgment",
@@ -180,25 +181,25 @@ note = "Classifies an entry as a generation (`by`) or a claim, and gives the ide
 
 [[evidence]]
 id = "grounds-and-queries"
-at = "lines:344-571"
+at = "lines:350-577"
 from = ["spec.interfaces#heading:### Claims and Citations", "spec.interfaces#heading:### Productions"]
 note = "What `from` accepts: one reference, a list of references and queries, or a map of named inputs. References and queries are read separately, so a query is never a dependency."
 
 [[evidence]]
 id = "citations"
-at = "lines:610-621"
+at = "lines:616-627"
 from = "spec.interfaces#heading:### Claims and Citations"
 note = "Iterate over claims, including query-only claims, and find one by its normalized key."
 
 [[evidence]]
 id = "execution-settings"
-at = "lines:827-836"
+at = "lines:833-842"
 from = "spec.interfaces#heading:### Productions"
 note = "The execution settings shared by the steps of a command."
 
 [[evidence]]
 id = "reference-forms"
-at = "lines:864-1082"
+at = "lines:870-1088"
 from = "spec.interfaces#heading:### Claims and Citations"
 note = "Parses and prints the shorthand `target[:path][@sha256:…][#selector]`, and reads the table form."
 

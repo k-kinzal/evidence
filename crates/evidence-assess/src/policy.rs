@@ -20,6 +20,10 @@ pub enum FacetPolicy<T> {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AssessPolicy {
+    /// Whether entries marked `unreliable`, or resting on one, are permitted during `verify`.
+    /// Defaults to `true`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allow_unreliable: Option<bool>,
     /// Coverage policy and verification thresholds (`[extensions.assess.coverage]`).
     #[serde(default)]
     pub coverage: CoveragePolicy,
@@ -32,6 +36,9 @@ pub struct AssessPolicy {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MetaAssess {
+    /// Subject-specific override of `allow_unreliable`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allow_unreliable: Option<bool>,
     /// Subject-specific coverage toggle or overrides (`coverage = false` or `[meta.assess.coverage]`).
     #[serde(default)]
     pub coverage: Option<FacetPolicy<CoveragePolicy>>,
@@ -268,6 +275,9 @@ pub fn load_for_knowledge(base: &AssessPolicy, knowledge: &Knowledge) -> Result<
     let origin = format!("{} [meta.assess]", knowledge.evid_rel);
     let meta: MetaAssess = serde_json::from_value(raw.clone())
         .map_err(|error| Error::Config(format!("{origin}: {error}")))?;
+    if meta.allow_unreliable.is_some() {
+        effective.allow_unreliable = meta.allow_unreliable;
+    }
     if let Some(cov) = meta.coverage {
         match cov {
             FacetPolicy::Enabled(enabled) => effective.coverage.enabled = Some(enabled),
@@ -294,6 +304,13 @@ impl AssessPolicy {
     /// This reads the recorded observations without calling the evaluator or changing any pin.
     pub fn failures(&self, file: &AssessmentFile) -> Vec<String> {
         let mut reasons = Vec::new();
+        if self.allow_unreliable == Some(false) {
+            reasons.extend(
+                file.unreliable
+                    .iter()
+                    .map(|entry| format!("entry `{entry}` rests on unreliable evidence")),
+            );
+        }
         if let Some(cov) = &file.coverage {
             for (name, share, minimum) in [
                 ("coverage", cov.ratio(), self.coverage.min),

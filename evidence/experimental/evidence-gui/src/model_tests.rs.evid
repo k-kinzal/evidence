@@ -43,7 +43,7 @@ id = "review"
 at = "lines:376-396"
 from = [
   "code.evidence-gui.model#lines:136-162",
-  "code.evidence-client.lib#lines:179-217",
+  "code.evidence-client.lib#lines:179-225",
 ]
 note = "A missing or moved subject cannot inherit a healthy status from a different listing."
 
@@ -53,7 +53,7 @@ at = "lines:422-446"
 from = [
   "spec.extensions.assess#heading:## Exit Statuses",
   "code.evidence-gui.model#lines:860-886",
-  "code.evidence.assessment#lines:115-120",
+  "code.evidence.assessment#lines:119-125",
 ]
 note = "Show an assessment with no observations as skipped."
 

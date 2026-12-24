@@ -10,8 +10,10 @@ from = [
   "spec.model#heading:## The Knowledge Graph",
   "spec.interfaces#heading:### Claims and Citations",
   "spec.extensions#heading:### Boundary of the Core",
+  "spec.model#heading:## Unreliable Evidence",
+  "code.evidence.reliability",
 ]
-note = "Builds the property graph of the loaded definitions, evaluates GQL over it, and selects the knowledge and manual entries a query in `from` names. Templates are nodes that `READS` their input, and rendered knowledge is `DEFINED_BY` its template. Queries in `from` see only declared edges; their selections are the `SELECTS` edges."
+note = "Builds the property graph of the loaded definitions, evaluates GQL over it, and selects the knowledge and manual entries a query in `from` names. Templates are nodes that `READS` their input, and rendered knowledge is `DEFINED_BY` its template. Queries in `from` see only declared edges; their selections are the `SELECTS` edges. `INHERITS_UNRELIABLE` edges lead from each entry to the marked entries it rests on, and are outside the declared graph too."
 
 [meta]
 title = "crates/evidence/src/graph.rs"

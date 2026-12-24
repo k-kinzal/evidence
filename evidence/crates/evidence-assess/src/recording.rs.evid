@@ -8,8 +8,8 @@ id = "destinations"
 at = "lines:1-141"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
-  "code.evidence.assessment#lines:122-132",
-  "code.evidence.assessment#lines:177-234",
+  "code.evidence.assessment#lines:127-137",
+  "code.evidence.assessment#lines:182-239",
 ]
 note = "Reserve subjects, definitions and project report paths across the whole project. Reject collisions in a batch and validate any existing report before reuse."
 
@@ -58,7 +58,7 @@ id = "exports"
 at = "lines:268-316"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
-  "code.evidence.assessment#lines:92-113",
+  "code.evidence.assessment#lines:92-117",
 ]
 note = "Resolve the subject relative to each export and stage the file beside its destination before replacement."
 

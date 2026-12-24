@@ -31,7 +31,7 @@ from = [
   "code.evidence.layout#lines:68-214",
   "code.evidence.layout#lines:127-143",
   "code.evidence.layout#lines:296-307",
-  "code.evidence-cli.commands#lines:539-620",
+  "code.evidence-cli.commands#lines:556-637",
   "code.evidence.project#lines:82-106",
   "test.evidence-cli.cli#lines:685-726",
   "test.evidence-cli.cli#lines:389-437",
@@ -44,10 +44,10 @@ at = "heading:## Commands"
 from = [
   "spec.interfaces#heading:### Writing Configuration",
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence-cli.commands#lines:540-562",
-  "code.evidence-cli.commands#lines:564-576",
-  "code.evidence-cli.commands#lines:577-597",
-  "code.evidence-cli.commands#lines:539-620",
+  "code.evidence-cli.commands#lines:557-579",
+  "code.evidence-cli.commands#lines:581-593",
+  "code.evidence-cli.commands#lines:594-614",
+  "code.evidence-cli.commands#lines:556-637",
   "code.evidence.layout#lines:145-167",
   "code.evidence.layout#lines:169-213",
   "code.evidence.layout#lines:309-374",
@@ -63,7 +63,7 @@ at = "heading:## Options"
 from = [
   "spec.interfaces#heading:### Writing Configuration",
   "code.evidence-cli.cli#lines:142-170",
-  "code.evidence-cli.commands#lines:577-597",
+  "code.evidence-cli.commands#lines:594-614",
   "test.evidence-cli.cli#lines:728-808",
 ]
 note = "`--show-origin`, `--global` (exclusive with `--local`, required outside a project), and `--local` are the clap options of `list` and `set`."
@@ -88,10 +88,10 @@ id = "output"
 at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:540-562",
-  "code.evidence-cli.commands#lines:564-576",
-  "code.evidence-cli.commands#lines:577-597",
-  "code.evidence-cli.commands#lines:539-620",
+  "code.evidence-cli.commands#lines:557-579",
+  "code.evidence-cli.commands#lines:581-593",
+  "code.evidence-cli.commands#lines:594-614",
+  "code.evidence-cli.commands#lines:556-637",
   "test.evidence-cli.cli#lines:728-808",
 ]
 note = "`Set KEY in FILE`, the `path` lines with `(not present)`, and the JSON keys `config` (for `list` and for `set`, with `key` and `path`), `value`, and `files` are what the CLI prints, as the path test checks."
@@ -101,8 +101,8 @@ id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:564-576",
-  "code.evidence-cli.commands#lines:577-597",
+  "code.evidence-cli.commands#lines:581-593",
+  "code.evidence-cli.commands#lines:594-614",
   "test.evidence-cli.cli#lines:685-726",
   "test.evidence-cli.cli#lines:728-808",
 ]
@@ -114,8 +114,8 @@ at = "heading:## Examples"
 from = [
   "spec.interfaces#heading:### Writing Configuration",
   "spec.interfaces#heading:### Strict Validation",
-  "code.evidence-cli.commands#lines:540-562",
-  "code.evidence-cli.commands#lines:564-576",
+  "code.evidence-cli.commands#lines:557-579",
+  "code.evidence-cli.commands#lines:581-593",
   "code.evidence.layout#lines:309-374",
   "code.evidence.validate#lines:59-82",
   "code.evidence-ledger.transport.mod",

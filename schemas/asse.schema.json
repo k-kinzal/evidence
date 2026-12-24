@@ -655,6 +655,13 @@
       "description": "Subject path relative to this `.asse` file's directory (or absolute) when not using the\nstandard `<subject>.asse` sidecar layout.",
       "minLength": 1,
       "type": "string"
+    },
+    "unreliable": {
+      "description": "Keys of the entries that were marked `unreliable`, or rested on an entry that was.\nThe reasons stay in the definitions.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     }
   },
   "required": [

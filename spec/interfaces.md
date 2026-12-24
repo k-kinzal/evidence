@@ -135,7 +135,7 @@ not listed is an error, so a misspelt key cannot silently stop meaning anything.
 | | `format` | optional: `json`, `jsonl`, `toml`, `yaml`, `xml`, `html`, `csv`, `tsv`, `markdown`, `text`, `directory`, or `binary`; inferred from the subject path when omitted |
 | contract | `schema` | optional structural JSON Schema contract: a file path string, an inline JSON Schema object table, or a boolean (`true` or `false`) |
 | confidentiality | `visibility` | optional: `"public"`, `"confidential"`, or `"local"`; omitted inherits from dependencies and `store.encryption` |
-| evidence | `evidence` | optional single `[evidence]` table or `[[evidence]]` array of tables (`id?`, `at?`, `from?`, `by?`, `note?`) |
+| evidence | `evidence` | optional single `[evidence]` table or `[[evidence]]` array of tables (`id?`, `at?`, `from?`, `by?`, `note?`, `unreliable?`) |
 | template | `each` | optional `[each]` table (`from`, `key` or `by`, `id?`): the document becomes a template that renders the other keys once per keyed item of `from`, substituting `${/pointer}` placeholders |
 | generation | `commands` | optional `[commands.<name>]` command lifecycle definitions referenced by `evidence[].by` |
 | metadata | `meta` | optional generic `[meta]` table opaque to Evidence Core; ignored by the freshness of its own knowledge and by fingerprints; a query can compare its values |
@@ -307,7 +307,7 @@ A reference to an unknown target is an error (`unknown-ref`), unless it is fixed
 the knowledge is removed.
 
 A **query** is a table `{ query = "..." }` in the list form of `from`. It is written in GQL and
-asked of the knowledge graph without its `SELECTS` edges. Every value it
+asked of the knowledge graph without its `SELECTS` and `INHERITS_UNRELIABLE` edges. Every value it
 returns must be an `Evidence` node (a piece of knowledge) or a `Claim` node (a manual entry), so `RETURN`
 decides whether a new file or a new entry counts as an addition. `LIMIT` is rejected, because it
 would choose a part of the space for reasons unrelated to its meaning. A query that cannot be
@@ -318,6 +318,7 @@ evaluated makes its entry broken (`query-invalid`). One that selects nothing dra
 |---|---|
 | every entry that cites `req` | `MATCH (c:Claim)-[:CITES]->(:Evidence {id: 'req'}) RETURN c` |
 | all knowledge whose subject is under `docs/adr` | `MATCH (e:Evidence) WHERE 'docs/adr' IN e.dirs RETURN e` |
+| every entry marked unreliable | `MATCH (c:Claim) WHERE c.unreliable IS NOT NULL RETURN c` |
 | all knowledge its author marked | `MATCH (e:Evidence) WHERE 'auth' IN e.meta.tags RETURN e` |
 
 Core gives no meaning to `[meta]`. A query compares the values it names, as a `json` selector
@@ -578,7 +579,7 @@ their history, and are defined in [The Ledger](ledger.md).
 | `update [TARGET…]` | brings the targets, or the whole project, up to date in dependency order ([Updating](updating.md)); `--force`, `--isolated`, `--offline`, `--branch`, `--dry-run`, `--jobs` |
 | `update --pin TARGET…` | pins the targets instead of running anything: their manual evidence entries, or the present content of a subject without manual entries |
 | `reproduce [TARGET…]` | re-executes recorded commands in an isolated scratch workspace against recorded inputs and verifies content identity ([Reproduction](reproduction.md)) |
-| `status` | all knowledge whose state is not `ok` with its reasons, then the diagnostics, Ledger notices, and interrupted adoptions |
+| `status` | all knowledge whose state is not `ok` with its reasons, then the diagnostics, Ledger notices, entries that are marked unreliable or rest on one that is, and interrupted adoptions |
 | `config list\|get\|set\|path` | the effective configuration, one value, a change to one layer, the files of the layers |
 | `log ID` | the history of a piece of knowledge |
 | `diff ID[@VERSION] [OTHER]` | the difference between two versions, or a version and the working copy |

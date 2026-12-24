@@ -146,6 +146,12 @@ impl<'a> Inspection<'a> {
     pub fn claims(&self, knowledge: &Knowledge) -> Vec<ClaimSelection> {
         status::evaluate_claims_at(&self.resolver, knowledge, self.now)
     }
+
+    /// Entries of `knowledge`, claims and the method that generates it alike, that are marked
+    /// `unreliable` or rest on an entry that is.
+    pub fn unreliable(&self, knowledge: &Knowledge) -> Vec<crate::UnreliableEntry> {
+        self.resolver.reliability().entries(knowledge)
+    }
 }
 
 /// One citation, its version identities and the selected text at both observations.

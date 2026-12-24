@@ -50,7 +50,7 @@ from = [
   "spec.extensions#heading:## What Makes Something an Extension",
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.output#lines:73-81",
-  "code.evidence.status#lines:242-281",
+  "code.evidence.status#lines:255-294",
   "manifest.evidence-assess#lines:11-24",
   "manifest.evidence-wiki#lines:21-36",
 ]

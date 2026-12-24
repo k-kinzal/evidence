@@ -195,6 +195,7 @@ impl Client {
                 knowledge: vec![],
                 diagnostics: vec![],
                 distributed: vec![],
+                unreliable: vec![],
             });
         }
         let (project, config_error) = self.open_project_for_status()?;
@@ -208,7 +209,14 @@ impl Client {
         }) {
             diagnostics.extend(config_error);
         }
+        let inspect = project.inspect();
+        let unreliable = project
+            .knowledge()
+            .iter()
+            .flat_map(|knowledge| inspect.unreliable(knowledge))
+            .collect();
         Ok(StatusReport {
+            unreliable,
             knowledge,
             diagnostics,
             pending_adoptions: project.pending_adoptions(),
@@ -400,6 +408,9 @@ pub struct StatusReport {
     pub pending_adoptions: usize,
     /// Findings from the distributed record store.
     pub distributed: Vec<SyncIssue>,
+    /// Entries marked `unreliable`, and entries that rest on one, whatever their health.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unreliable: Vec<evidence::UnreliableEntry>,
 }
 
 #[cfg(doctest)]

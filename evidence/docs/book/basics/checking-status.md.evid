@@ -9,7 +9,7 @@ at = "lines:1-6"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Commands",
-  "code.evidence-cli.commands#lines:382-431",
+  "code.evidence-cli.commands#lines:382-448",
 ]
 note = "Top-anchored: `status` answers what is no longer current and why, as the state of knowledge defines and the `status` command reports."
 
@@ -19,9 +19,9 @@ at = "heading:## What Status Compares"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## The State of Knowledge",
-  "code.evidence.status#lines:1-23",
-  "code.evidence.status#lines:378-413",
-  "code.evidence-cli.commands#lines:423-430",
+  "code.evidence.status#lines:1-24",
+  "code.evidence.status#lines:398-433",
+  "code.evidence-cli.commands#lines:424-447",
   "test.evidence-cli.cli#lines:286-300",
 ]
 note = "Status writes nothing and compares the files and evidence files with the records, folding production and claim states into the knowledge and printing `Everything is up to date.` when nothing needs attention; the read-only test shows it writes nothing."
@@ -32,10 +32,10 @@ at = "heading:## Reading the Output"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Output",
-  "code.evidence.status#lines:25-69",
-  "code.evidence.status#lines:549-616",
-  "code.evidence.status#lines:582-616",
-  "code.evidence-cli.commands#lines:394-419",
+  "code.evidence.status#lines:26-70",
+  "code.evidence.status#lines:569-636",
+  "code.evidence.status#lines:602-636",
+  "code.evidence-cli.commands#lines:395-420",
   "code.evidence-cli.output#lines:61-70",
   "test.evidence-cli.cli#lines:551-599",
   "test.evidence.project#lines:1381-1396",
@@ -63,7 +63,7 @@ at = "heading:## Sharing Problems"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:423-430",
+  "code.evidence-cli.commands#lines:424-447",
   "code.evidence.distributed.worktree#lines:1865-1905",
   "code.evidence.distributed.worktree#lines:1961-2005",
   "code.evidence.distributed.worktree#lines:1978-1991",
@@ -79,8 +79,8 @@ from = [
   "spec.freshness#heading:## What Is Guaranteed",
   "spec.verification#heading:## What Currency Leaves Open",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.status#lines:105-139",
-  "code.evidence.status#lines:645-702",
+  "code.evidence.status#lines:106-140",
+  "code.evidence.status#lines:665-722",
   "code.evidence.distributed.inspect#lines:73-143",
   "test.evidence.acceptance#lines:351-458",
 ]
@@ -92,10 +92,10 @@ at = "heading:## Status in Scripts"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:382-431",
-  "code.evidence.status#lines:71-103",
-  "code.evidence.status#lines:178-225",
-  "code.evidence.status#lines:242-281",
+  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence.status#lines:72-104",
+  "code.evidence.status#lines:179-232",
+  "code.evidence.status#lines:255-294",
   "code.evidence-cli.output#lines:73-81",
   "code.evidence-cli.commands#lines:234-284",
   "code.evidence-cli.commands#lines:301-375",

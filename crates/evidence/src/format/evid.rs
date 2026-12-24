@@ -273,6 +273,7 @@ pub struct EvidenceEntry {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub at: Option<Selector>,
     /// Direct citations and queries for a claim, or inputs for a generation method.
+    /// A claim marked `unreliable` may omit them.
     #[serde(default, skip_serializing_if = "FromRefs::is_empty")]
     pub from: FromRefs,
     /// Name of the `[commands.<name>]` lifecycle that produces or acquires the subject.
@@ -282,6 +283,11 @@ pub struct EvidenceEntry {
     /// Free-form note explaining the grounds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// Why this evidence cannot be relied on, although it exists. Whatever rests on the
+    /// covered range inherits the mark.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(min = 1))]
+    pub unreliable: Option<String>,
 }
 
 /// The role of one declaration. A generated subject can also have claims.

@@ -69,8 +69,8 @@ at = "heading:## Knowledge That Depends on the Change"
 from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.ledger#heading:## Participants and Synchronization",
-  "code.evidence.status#lines:921-947",
-  "code.evidence-cli.commands#lines:394-419",
+  "code.evidence.status#lines:943-972",
+  "code.evidence-cli.commands#lines:395-420",
   "code.evidence.distributed.worktree#lines:817-858",
   "test.evidence-cli.distributed#lines:830-938",
 ]

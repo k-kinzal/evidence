@@ -2,7 +2,8 @@
 //!
 //! The *declared* graph holds the definitions and the references written in them. Queries in
 //! `from` select from the declared graph only, so no query depends on the result of another.
-//! Their selections are the `SELECTS` edges of the full graph.
+//! Their selections are the `SELECTS` edges of the full graph, which also links each entry to
+//! the `unreliable` ones it rests on (`INHERITS_UNRELIABLE`).
 
 use std::collections::{BTreeSet, HashMap};
 
@@ -16,6 +17,8 @@ use serde_json::{Value, json};
 
 use crate::error::{Error, Result};
 use crate::format::Reference;
+use crate::reliability::Node;
+use crate::snapshot::Resolver;
 use crate::state::PinnedTarget;
 use crate::workspace::{Knowledge, Workspace};
 
@@ -167,9 +170,12 @@ impl Graph {
             props["origin"] = json!(definition.origin().as_str());
             graph.nodes[index].props = props;
             if let Some((entry, name, Some(command))) = definition.subject_producer() {
-                let id = format!("{}#command:{name}", knowledge.id);
+                let id = command_node(&knowledge.id, name);
                 let mut properties = to_json(command)?;
                 properties["name"] = json!(name);
+                if let Some(reason) = &entry.unreliable {
+                    properties["unreliable"] = json!(reason);
+                }
                 graph.node(&id, "Command", properties);
                 graph.edge(&knowledge.id, &id, "HAS_COMMAND", json!({}));
                 for input in entry.from.refs() {
@@ -403,6 +409,10 @@ fn claim_node(id: &str, key: &str) -> String {
     format!("{id}{CLAIM_NODE}{key}")
 }
 
+fn command_node(id: &str, name: &str) -> String {
+    format!("{id}#command:{name}")
+}
+
 fn compile(query: &str) -> Result<frogql::CompileResult> {
     frogql::compile_query_with_diagnostics(query).map_err(|error| Error::Invalid(error.to_string()))
 }
@@ -418,8 +428,9 @@ fn directories(path: &str) -> Vec<&str> {
         .collect()
 }
 
-/// The full graph: the declared graph and the selections of its queries. A query that cannot
-/// be evaluated is a warning here and makes its entry `broken`.
+/// The full graph: the declared graph, the selections of its queries, and the entries marked
+/// `unreliable` that others rest on. A query that cannot be evaluated is a warning here and
+/// makes its entry `broken`.
 fn full(ws: &Workspace) -> Result<(Graph, Vec<String>)> {
     let declared = DeclaredGraph::load(ws)?;
     let mut selections = Vec::new();
@@ -444,6 +455,17 @@ fn full(ws: &Workspace) -> Result<(Graph, Vec<String>)> {
     for (from, PinnedTarget { id, entry }, query) in selections {
         let to = entry.map_or_else(|| id.clone(), |key| claim_node(&id, &key));
         graph.edge(&from, &to, "SELECTS", json!({ "query": query }));
+    }
+    let node_id = |node: &Node| match node {
+        Node::Claim(id, key) => claim_node(id, key),
+        Node::Command(id, name) => command_node(id, name),
+    };
+    for (node, origin) in Resolver::for_inspection(ws).reliability().edges() {
+        let (from, to) = (node_id(node), node_id(origin));
+        // An undeclared command has no node to link.
+        if graph.by_id.contains_key(&from) && graph.by_id.contains_key(&to) {
+            graph.edge(&from, &to, "INHERITS_UNRELIABLE", json!({}));
+        }
     }
     Ok((graph, warnings))
 }

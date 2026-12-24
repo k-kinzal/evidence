@@ -1509,3 +1509,33 @@ fn git_shares_pins_without_rewriting_definitions_or_exposing_private_fragments()
         document["evidence"]["private"]
     );
 }
+
+#[test]
+fn status_lists_unreliable_evidence_apart_from_what_needs_attention() {
+    let p = Project::new();
+    p.write("vendors.json", "{\"price\":120,\"risk\":\"high\"}\n");
+    p.write(
+        "vendors.json.evid",
+        &format!("\"$schema\" = \"{SCHEMA}\"\nid = \"vendors\"\n[[evidence]]\nid = \"risk\"\nat = \"json:/risk\"\nunreliable = \"placeholder\"\n"),
+    );
+    p.write("report.md", "High risk.\n");
+    p.write(
+        "report.md.evid",
+        &format!("\"$schema\" = \"{SCHEMA}\"\nid = \"report\"\n[[evidence]]\nid = \"c\"\nfrom = \"vendors#json:/risk\"\n"),
+    );
+    p.cmd(&["update", "--pin", "vendors", "report"])
+        .assert()
+        .success();
+    let text = p.stdout(&["status"]);
+    assert!(
+        text.contains("unreliable  vendors#risk  placeholder\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains("unreliable  report#c  rests on vendors#risk: placeholder\n"),
+        "{text}"
+    );
+    let report = &p.json(&["status"])["status"];
+    assert_eq!(report["knowledge"], serde_json::json!([]));
+    assert_eq!(report["unreliable"][0]["grounds"][0]["entry"], "risk");
+}
