@@ -22,7 +22,7 @@ use crate::format::{
 };
 use crate::layout::Layout;
 use crate::snapshot::{ResolveError, Resolver, Version, disk_object, snapshot_filter};
-use crate::state::{ContentRecord, FailedAttempt, InputVersion, RunRecord, RunStatus};
+use crate::state::{ContentRecord, FailedAttempt, InputVersion, Lineage, RunRecord, RunStatus};
 use crate::status::command_reasons;
 use crate::storage_policy;
 use crate::subject_schema;
@@ -613,6 +613,7 @@ struct Staged {
     output: Version,
     inputs: BTreeMap<String, InputVersion>,
     locator: BTreeMap<String, String>,
+    lineage: Option<Lineage>,
     plan: ExecutionPlan,
 }
 
@@ -907,6 +908,7 @@ fn stage(
         dir: knowledge.evid_dir().to_path_buf(),
         subject: subject_copy,
         output: output.clone(),
+        lineage: tmp.join("lineage.jsonl"),
         cache,
         context_file: tmp.join("context.json"),
         inputs: run_inputs,
@@ -957,6 +959,24 @@ fn stage(
             ));
         }
     }
+    // Reacquiring a recorded version runs another command, which reports nothing.
+    let lineage = (reconstruction.is_none() && cmd.reports_lineage())
+        .then(|| {
+            let inputs = entry
+                .from
+                .entries()
+                .into_iter()
+                .filter_map(|(alias, input)| {
+                    let name = FromRefs::input_name(alias, input);
+                    let text = resolver.text(versions.get(&name)?, input.path()).ok();
+                    let selected = input.selector().cloned();
+                    Some((name, crate::lineage::Source { text, selected }))
+                })
+                .collect();
+            let text = std::fs::read_to_string(&output).ok();
+            crate::lineage::read(&ctx.lineage, text.as_deref(), &inputs)
+        })
+        .transpose()?;
     // A candidate that templates read must render valid definitions before it is adopted.
     for template in ws.templates_reading(&knowledge.id) {
         let each = template.each();
@@ -1024,6 +1044,7 @@ fn stage(
         output: new_subject,
         inputs: used.clone(),
         locator,
+        lineage,
         plan: plan.clone(),
     })
 }
@@ -1250,6 +1271,10 @@ fn adopt_staged(
     }
     state.previous_subject.clone_from(&previous_state.content);
     state.previous_locator = previous_state.runs.get(cmd_name).map(|r| r.locator.clone());
+    // A lineage describes the subject this run replaces.
+    for run in state.runs.values_mut() {
+        run.lineage = None;
+    }
     state.runs.insert(
         cmd_name.to_owned(),
         RunRecord {
@@ -1270,6 +1295,7 @@ fn adopt_staged(
             subject_storage: Some(*storage),
             inputs: staged.inputs.clone(),
             locator: staged.locator.clone(),
+            lineage: staged.lineage.clone(),
         },
     );
     state.failures.remove(cmd_name);

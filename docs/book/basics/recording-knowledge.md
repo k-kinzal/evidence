@@ -300,6 +300,7 @@ running the command, Evidence replaces these placeholders:
 | Placeholder | Becomes |
 |---|---|
 | `{output}` | The path where the command writes the new subject |
+| `{lineage}` | The path where the command can [report which parts of the output come from which parts of the inputs](../../reference/guides/evid-format.md#narrowing-a-mark-through-a-command-lineage) |
 | `{input}` | The path of a read-only copy of the single declared input |
 | `{input.snapshot}` | The identifier of that single input's version |
 | `{input.NAME}` | The path of a read-only copy of input `NAME`, at the version this run uses |

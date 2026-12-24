@@ -1,0 +1,52 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.evidence.lineage"
+subject = "../../../../crates/evidence/src/lineage.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-17"
+from = [
+  "spec.model#heading:### Lineage",
+  "spec.interfaces#heading:### Lineage",
+]
+note = "What is checked and what stays the statement of the command, and the size a record can carry."
+
+[[evidence]]
+id = "areas"
+at = "lines:19-93"
+from = "spec.model#heading:### Lineage"
+note = "A part of one version, or all of it: whether two parts meet, their union and intersection, and the lines they touch."
+
+[[evidence]]
+id = "byte-ranges"
+at = "lines:95-116"
+from = "spec.model#heading:## Unreliable Evidence"
+note = "Ranges meet when they share a byte or an empty one lies within the other. Merged ranges are ordered and do not overlap."
+
+[[evidence]]
+id = "reading"
+at = "lines:118-223"
+from = [
+  "spec.interfaces#heading:### Lineage",
+  "spec.updating#heading:### Collecting the Lineage",
+  "code.evidence.format.lineage#lines:83-109",
+  "code.span-select.index#lines:11-104",
+]
+note = "Reads the regular file the command wrote, rejects unknown inputs and parts that do not exist or that `from` does not select, and keeps the located byte ranges."
+
+[[evidence]]
+id = "propagation"
+at = "lines:225-273"
+from = "spec.model#heading:### Lineage"
+note = "The four cases of a marked part: named for a part of the output, named for all of it, not named in a complete input, and not entirely named in another input."
+
+[[evidence]]
+id = "undescribed-lines"
+at = "lines:274-298"
+from = "spec.model#heading:### Lineage"
+note = "Lines with a letter or digit that no link describes inherit what reaches the output."
+
+[meta]
+title = "crates/evidence/src/lineage.rs"
+tags = ["code"]

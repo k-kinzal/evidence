@@ -25,7 +25,7 @@ from = [
   "code.evidence.distributed.worktree#lines:621-623",
   "code.evidence.distributed.worktree#lines:2848-2878",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence-cli.commands#lines:483-511",
+  "code.evidence-cli.commands#lines:484-512",
   "test.evidence-cli.distributed#lines:1092-1133",
 ]
 note = "A branch tracks a latest version per ID; `evidence branch NAME` prints nothing, copies nothing, starts from the current version of every ID and does not switch, and `log --branch` shows the shared history, as branch creation and the log command implement."

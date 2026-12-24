@@ -8,8 +8,8 @@ id = "test-line-boundaries"
 at = "lines:3-39"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:114-155",
-  "code.span-select.lib#lines:404-437",
+  "code.span-select.lib#lines:116-157",
+  "code.span-select.lib#lines:406-439",
   "code.span-select.lines#lines:1-49",
   "code.span-select.lines#lines:30-48",
   "code.span-select.lines#lines:51-53",
@@ -19,7 +19,7 @@ note = "Checks line boundaries with CRLF and without a final newline, ranges pas
 [[evidence]]
 id = "test-reanchor"
 at = "lines:41-73"
-from = ["spec.freshness#heading:## The State of a Claim", "code.span-select.lib#lines:557-598"]
+from = ["spec.freshness#heading:## The State of a Claim", "code.span-select.lib#lines:559-600"]
 note = "Checks that exact content is preferred, that whitespace-tolerant matching is a fallback, and that missing or repeated content gives no suggestion."
 
 [[evidence]]

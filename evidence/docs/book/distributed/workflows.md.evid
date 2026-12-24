@@ -46,7 +46,7 @@ from = [
   "code.evidence-ledger.transport.mod",
   "code.evidence.distributed.worktree#lines:638-677",
   "code.evidence.distributed.worktree#lines:568-583",
-  "code.evidence-cli.commands#lines:594-614",
+  "code.evidence-cli.commands#lines:595-615",
   "test.evidence-cli.distributed#lines:379-440",
 ]
 note = "Any project directory can be a remote, every update fetches from all remotes, and `branch.main.remote` keeps records from other remotes stored but unable to advance `main` until they arrive through the named one, as the remotes, the branch-remote restriction and the upstream test show."

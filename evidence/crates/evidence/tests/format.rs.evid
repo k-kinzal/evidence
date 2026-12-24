@@ -27,7 +27,7 @@ at = "lines:61-89"
 from = [
   "spec.model#heading:## Pieces of Knowledge",
   "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence.format.evid#lines:1100-1160",
+  "code.evidence.format.evid#lines:1110-1170",
 ]
 note = "Formats are inferred from the path case-insensitively (JSON, NDJSON as JSON Lines, TOML, Markdown, CSV as text), unknown extensions are binary, and a directory is a directory whatever its name; only text formats are line-addressable."
 

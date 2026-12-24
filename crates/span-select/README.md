@@ -43,6 +43,7 @@ pointer it represents the parsed value. For CSV and TSV it represents decoded fi
   document was edited. It returns an error if the text is not found, or is found more than
   once.
 - **`LineIndex`:** fast conversion between byte offsets and line numbers.
+- **`RangeIndex`:** locates many parts of one text without reading it again for each selector.
 
 ## Example
 

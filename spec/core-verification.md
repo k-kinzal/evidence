@@ -68,7 +68,7 @@ Each comparison run records its revision, input digests, commands, tool versions
 seed, bounds, actual observations and verdict in a fresh report directory. Keep failed
 measurements and reduced counterexamples. A missing prerequisite, unknown case, incomplete
 report, unexecuted test or failed comparison cannot pass. Reports leave pins and adopted
-versions untouched. See [running the checks](../CONTRIBUTING.md#checking-core-decisions).
+versions untouched.
 
 The Core claims in this repository use explicit IDs. Check their stored citation order,
 keys and target IDs directly against the declarations. Verify the record hashes and the

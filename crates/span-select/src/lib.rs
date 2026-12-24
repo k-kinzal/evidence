@@ -26,6 +26,7 @@
 #![warn(missing_docs)]
 
 mod delimited;
+mod index;
 mod json;
 mod lines;
 mod markdown;
@@ -43,6 +44,7 @@ use std::ops::{Range, RangeInclusive};
 use std::str::FromStr;
 
 pub use delimited::delimited_records;
+pub use index::RangeIndex;
 pub use lines::LineIndex;
 pub use markdown::markdown_outline;
 
@@ -112,7 +114,7 @@ pub enum SelectError {
 }
 
 /// A 1-based, inclusive line range such as `40-58` or `7`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct LineRange {
     /// First line (1-based).
     pub start: usize,

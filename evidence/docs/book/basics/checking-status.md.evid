@@ -9,7 +9,7 @@ at = "lines:1-6"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Commands",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
 ]
 note = "Top-anchored: `status` answers what is no longer current and why, as the state of knowledge defines and the `status` command reports."
 
@@ -21,7 +21,7 @@ from = [
   "spec.freshness#heading:## The State of Knowledge",
   "code.evidence.status#lines:1-24",
   "code.evidence.status#lines:398-433",
-  "code.evidence-cli.commands#lines:424-447",
+  "code.evidence-cli.commands#lines:424-448",
   "test.evidence-cli.cli#lines:286-300",
 ]
 note = "Status writes nothing and compares the files and evidence files with the records, folding production and claim states into the knowledge and printing `Everything is up to date.` when nothing needs attention; the read-only test shows it writes nothing."
@@ -52,7 +52,7 @@ from = [
   "code.evidence.validate#lines:132-150",
   "code.evidence.workspace#lines:829-867",
   "code.evidence.workspace#lines:869-997",
-  "code.evidence.format.template#lines:42-68",
+  "code.evidence.format.template#lines:43-69",
   "test.evidence-cli.cli#lines:389-437",
 ]
 note = "Diagnostics with severity, stable code, file, line, and pointer are printed below the knowledge; the example codes (`schema`, `duplicate-id`, `unknown-ref`, `placeholder`, `claim-broken`, `missing-subject`) come from validation, and the published schema `schemas/evid.schema.json` is the one editors use."
@@ -63,7 +63,7 @@ at = "heading:## Sharing Problems"
 from = [
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:424-447",
+  "code.evidence-cli.commands#lines:424-448",
   "code.evidence.distributed.worktree#lines:1865-1905",
   "code.evidence.distributed.worktree#lines:1961-2005",
   "code.evidence.distributed.worktree#lines:1978-1991",
@@ -92,7 +92,7 @@ at = "heading:## Status in Scripts"
 from = [
   "spec.interfaces#heading:### Exit Status",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
   "code.evidence.status#lines:72-104",
   "code.evidence.status#lines:179-232",
   "code.evidence.status#lines:255-294",

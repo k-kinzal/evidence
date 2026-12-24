@@ -84,7 +84,7 @@ the CLI's `--json` output.
 
 The `format` module is the public API of the declarative file formats, and `state` holds worktree runtime state.
 
-- `format`: the declaration types (`EvidenceFile`, `EvidenceEntry`, `Evidence`, `KnowledgeOrigin`, `Command`, `Reference`, `Config`, …), `parse`, `render`, `evid_schema`, and `config_schema`;
+- `format`: the declaration types (`EvidenceFile`, `EvidenceEntry`, `Evidence`, `KnowledgeOrigin`, `Command`, `Reference`, `Config`, …), `parse`, `render`, `evid_schema`, `config_schema`, and `lineage_schema`;
 - `state`: runtime worktree state (`State`, `ContentRecord`, `RunRecord`, `PinRecord`, `PublicSnapshot`, `ConfidentialSnapshot`, …).
 
 ## What `update` does for one command
@@ -98,6 +98,7 @@ The `format` module is the public API of the declarative file formats, and `stat
    output with `stdout = true`. Runs never use a shell, and each has a timeout.
 4. **Check** the result:
    - it is well-formed (JSON, JSONL, TOML) and matches the declared `schema` (if any);
+   - the lineage follows its format and names parts that exist (if `run` names `{lineage}`);
    - `[commands.<name>.verify]` exits with 0 (if declared).
 5. **Adopt or keep:** on success, the subject and run record (and any `reproduce.locate`
    values) are adopted together through a journal (a crash leaves the old or the new state,
@@ -114,9 +115,9 @@ The public surface is defined in `lib.rs`, with public `format` and `state` modu
 | `project` | The `Project` facade: sequencing, target resolution, and the clock |
 | `layout` | Project discovery, configuration layers with origins, and the paths of the Ledger stores |
 | `workspace`, `derivation` | Discovery (honors `.evidenceignore`; never enters directory subjects), definitions rendered by templates, typed edges (`input`, `claim`), the command graph and its levels |
-| `update`, `exec`, `reproduce`, `subject_schema`, `snapshot` | Runs, reproduction, inputs and outputs, checks, locators, and snapshots |
+| `update`, `exec`, `reproduce`, `subject_schema`, `snapshot`, `lineage` | Runs, reproduction, inputs and outputs, checks, locators, snapshots, and which parts of an output rest on which inputs |
 | `history` | Evidence record schema, merge and adoption policy, branches, diffs, GC, and peer synchronization |
-| `status`, `inspection`, `pin`, `fingerprint`, `graph` | Currency and reasons; claim evaluation against `Current` and `Revision` references, resolved claim selections, pins, GQL property graph |
+| `status`, `inspection`, `pin`, `fingerprint`, `graph`, `reliability` | Currency and reasons; unreliable marks and what they reach; claim evaluation against `Current` and `Revision` references, resolved claim selections, pins, GQL property graph |
 | `derived`, `adoption`, `protection`, `plain`, `replay`, `storage_policy` | Opaque derived records, unified `SharedContent` adoption, worktree state protection, confidentiality, and restoration |
 | `add`, `remove`, `store`, `validate` | Scaffolding, removal, pruning, validation |
 | `format`, `state` | Declarative `.evid`/config formats and runtime worktree state (public) |

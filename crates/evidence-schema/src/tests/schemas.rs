@@ -22,6 +22,7 @@ fn writes_current_schemas_and_checks_the_saved_files() {
         ("evid.schema.json", evidence::format::evid_schema()),
         ("asse.schema.json", evidence_assess::asse_schema()),
         ("config.schema.json", evidence::format::config_schema()),
+        ("lineage.schema.json", evidence::format::lineage_schema()),
     ] {
         let saved = fs::read_to_string(dir.join(filename)).unwrap();
         assert!(saved.ends_with('\n'));
@@ -55,6 +56,7 @@ fn check_reports_stale_schemas_and_write_repairs_only_published_outputs() {
         "schemas/evid.schema.json",
         "schemas/asse.schema.json",
         "schemas/config.schema.json",
+        "schemas/lineage.schema.json",
         "schemas/retired.schema.json",
     ] {
         assert!(error.contains(filename), "{error}");

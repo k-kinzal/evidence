@@ -232,6 +232,7 @@ exact captured input versions rather than reading mutable working files directly
 | Placeholder | Value in a run |
 |---|---|
 | `{output}` | the path the command writes the new subject to; in `verify`, the candidate |
+| `{lineage}` | in `[commands.<name>].run` only: the path the command writes the [lineage](#lineage) of its output to |
 | `{subject}` | a read-only copy of the subject's present version |
 | `{input}` | a read-only copy of the single declared `from` input (requires exactly 1 input) |
 | `{input.snapshot}` | the snapshot ID of the single declared `from` input (requires exactly 1 input) |
@@ -254,7 +255,8 @@ relative directory component resolves from `cwd`; a bare name resolves using `PA
 Placeholders are expanded in `run`, `env`, `cwd`, `stdin`, and `reproduce.locate`. An unknown,
 malformed, or out-of-context placeholder is an error (`placeholder` or `reproduce-placeholder`):
 `{input}` or `{input.snapshot}` when the command does not have exactly one input, an unknown
-`{input.NAME}`, `{locate.KEY}` outside `reproduce.run` or naming an undeclared locator key. A
+`{input.NAME}`, `{lineage}` outside the `run` of the command that produces the subject,
+`{locate.KEY}` outside `reproduce.run` or naming an undeclared locator key. A
 command that reads `{subject}` depends on its own previous result, so its confidential replay
 payload uses project-key wrapping only. `{cache}` is for incremental speedups and is not
 recorded.
@@ -263,6 +265,41 @@ recorded.
 arguments are expanded at run time and not recorded, whereas locator values are recorded after
 the run and published with the knowledge. Environment variables often hold credentials, and AGENTS.md
 requires that confidential data not leak through derived records.
+
+### Lineage
+
+A command that names `{lineage}` in `run` writes a JSON Lines file to that path. Unlike the
+subject, whose form the command chooses and may constrain with `schema`, this file has one form,
+published as `lineage.schema.json`. The schema describes each line. Keys it does not list are
+errors, and blank lines are ignored.
+
+```jsonl
+{"version":1,"complete":["orders"]}
+{"at":"csv:row=1","from":[]}
+{"at":"csv:row=2","from":["orders#csv:row=5"]}
+{"at":"csv:row=3","from":["orders#csv:row=2","orders#csv:row=7"]}
+{"from":["orders#csv:cell=2,2"]}
+```
+
+The first line is the header:
+
+| Key | Meaning |
+|---|---|
+| `version` | required; `1` |
+| `complete` | optional names of inputs whose every influence on the output is listed; a part of such an input that no entry names has none |
+
+Every further line is an entry:
+
+| Key | Meaning |
+|---|---|
+| `at` | optional [selector](#selectors) of a part of the output; omitted means the whole output |
+| `from` | required list of `<input>` or `<input>#<selector>`, where `<input>` is the name used in `{input.NAME}`; an empty list describes a part that rests on no input, such as a fixed header |
+
+An input without a selector means the part of it that the entry's `from` in the evidence file
+selects. A run fails when the file is missing, does not follow the format, is larger than 1 MiB, or
+names an unknown input, a part that does not exist, or a part of an input that `from` does not
+select. A directory or binary output has no parts, so its entries omit `at`.
+[The Model](model.md#lineage) defines what the entries mean for unreliable evidence.
 
 ### Claims and Citations
 

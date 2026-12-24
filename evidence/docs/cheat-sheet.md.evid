@@ -36,8 +36,8 @@ from = [
   "spec.interfaces#heading:### Claims and Citations",
   "spec.interfaces#heading:### Durations",
   "spec.extensions.assess#heading:## Claim Coverage",
-  "code.evidence.format.evid#lines:1162-1218",
-  "code.evidence.format.template#lines:1-23",
+  "code.evidence.format.evid#lines:1172-1228",
+  "code.evidence.format.template#lines:1-24",
 ]
 note = "The evidence file beside its subject; a command with `run`, a refresh interval, and the `{output}` and `{input}` placeholders; and entries citing a whole piece of knowledge, a part, or a fixed revision."
 
@@ -46,9 +46,9 @@ id = "ways-to-select-part-of-a-document"
 at = "heading:## Ways to Select Part of a Document"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:114-155",
-  "code.span-select.lib#lines:157-180",
-  "code.span-select.lib#lines:204-235",
+  "code.span-select.lib#lines:116-157",
+  "code.span-select.lib#lines:159-182",
+  "code.span-select.lib#lines:206-237",
   "test.span-select.boundaries#lines:113-140",
   "test.span-select.boundaries#lines:92-111",
 ]
@@ -104,7 +104,7 @@ from = [
   "code.evidence-cli.cli#lines:75-96",
   "code.evidence.distributed.inspect#lines:43-71",
   "code.evidence.distributed.inspect#lines:73-143",
-  "code.evidence-cli.commands#lines:513-554",
+  "code.evidence-cli.commands#lines:514-555",
   "test.evidence-cli.distributed#lines:1528-1594",
 ]
 note = "Shows branch and revision history, differences between recorded versions, and the worktree comparison when no version is supplied."
@@ -230,9 +230,9 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.interfaces#heading:### Writing Configuration",
   "code.evidence.layout#lines:309-374",
-  "code.evidence-cli.commands#lines:558-579",
-  "code.evidence-cli.commands#lines:580-593",
-  "code.evidence-cli.commands#lines:594-614",
+  "code.evidence-cli.commands#lines:559-580",
+  "code.evidence-cli.commands#lines:581-594",
+  "code.evidence-cli.commands#lines:595-615",
   "code.evidence.format.config#lines:53-63",
   "test.evidence-cli.cli#lines:685-726",
 ]

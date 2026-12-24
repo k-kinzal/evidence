@@ -341,12 +341,15 @@ Whoever cites a value marked unreliable has to know it, even through several doc
 | An entry | Inherits from a marked or inheriting entry when |
 |---|---|
 | claim | one of its citations selects any byte of the range that entry covers |
-| automated entry (`by`) | one of its inputs does. The mark then covers the whole subject it produces |
+| automated entry (`by`) | one of its inputs does. The mark then covers the whole subject it produces, or the parts its [lineage](#lineage) names |
 
 One such ground is enough, whatever else the entry cites. Two values on the same line are
 different ranges, so citing the price of a record does not inherit the mark on its risk. Citing
 the whole record does, and so does citing a value inside a marked record. If either range cannot
-be found, the mark is inherited until the broken entry is repaired.
+be found, the mark is inherited until the broken entry is repaired. A selector that counts lines,
+records or items names another part once something is inserted before it. If such a part differs
+from what the entry was pinned with, the entry counts as covering the whole subject until it is
+pinned again.
 
 Three relations do not carry the mark. A `selects` edge says only that something may bear on a
 judgment. A `definition` edge explains a definition, not the content of its subject. A part that
@@ -361,6 +364,34 @@ Nothing downstream can cancel an inherited mark. It disappears when the marked e
 better evidence and its mark is removed, or when the citation is moved to a better source. The
 mark is independent of currency. It changes no state of a claim and causes no run, so a claim can
 be matched and unreliable at once.
+
+### Lineage
+
+Evidence does not know what a command does with its inputs, so one marked record makes everything
+the command yields unreliable. A command can narrow this by reporting the **lineage** of its
+output: which parts of it rest on which parts of the inputs. The format is fixed by Evidence
+([Interfaces](interfaces.md#lineage)), while the output itself stays in whatever form the command
+chooses.
+
+| A marked part of an input | Reaches |
+|---|---|
+| is named for a part of the output | that part, and every line of the output that no entry describes |
+| is named for the output as a whole | the whole output |
+| is not named, and the input is declared **complete** | nothing |
+| is not named, or only partly, and the input is not complete | the whole output |
+
+A value can matter without appearing in a record. If it decided which records were selected, how
+they were grouped or how they were ranked, it bears on what is missing as well, and the command has
+to name it for the whole output.
+
+Whatever the command leaves open widens the result, so a mark is lost only through a statement the
+command made. Evidence checks that the parts it names exist. It cannot check that they are the
+right ones or that an input is complete, just as it cannot check that a command reads only the part
+its input selects. A mark narrowed by a lineage is therefore reported as the command's account.
+
+The parts belong to the versions the run read. When an input has another version now, the mark
+covers the whole subject until the command runs again. Adding, moving or removing a mark leaves the
+versions as they are, so it takes effect without a run.
 
 ## Confidentiality
 

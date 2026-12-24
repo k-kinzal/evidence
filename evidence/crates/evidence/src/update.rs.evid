@@ -143,37 +143,37 @@ note = "Decides the reasons to run: forced or requested runs, the status reasons
 
 [[evidence]]
 id = "staged-and-failure"
-at = "lines:606-663"
+at = "lines:606-664"
 from = "spec.updating#heading:## The Life of a Run"
 note = "A run that passed its checks and waits to be adopted, with the definition it was planned from, and a failed run with the inputs it read."
 
 [[evidence]]
 id = "run-level"
-at = "lines:665-706"
+at = "lines:666-707"
 from = "spec.updating#heading:## Order and Parallelism"
 note = "Runs the productions of a stage concurrently, at most `jobs` at a time, and returns the results in a fixed order; a panicking run fails."
 
 [[evidence]]
 id = "run-id"
-at = "lines:708-718"
-from = ["spec.updating#heading:## Updating and Pinning", "code.evidence.update#lines:720-745"]
+at = "lines:709-719"
+from = ["spec.updating#heading:## Updating and Pinning", "code.evidence.update#lines:721-746"]
 note = "Derives the identifier of a run, by which pins and records name the run."
 
 [[evidence]]
 id = "execute"
-at = "lines:720-745"
+at = "lines:721-746"
 from = ["spec.updating#heading:## The Life of a Run", "spec.updating#heading:## When a Run Fails"]
 note = "Runs one production in its scratch directory and turns any failure into a failed attempt with its reason, removing what it staged."
 
 [[evidence]]
 id = "file-name"
-at = "lines:747-752"
-from = ["spec.updating#heading:## What a Run Sees", "code.evidence.update#lines:754-848"]
+at = "lines:748-753"
+from = ["spec.updating#heading:## What a Run Sees", "code.evidence.update#lines:755-849"]
 note = "The file name under which a subject is copied for a command."
 
 [[evidence]]
 id = "stage-inputs"
-at = "lines:754-850"
+at = "lines:755-851"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.interfaces#heading:### Placeholders",
@@ -184,7 +184,7 @@ note = "Checks that the definition still has its planned revisions, then resolve
 
 [[evidence]]
 id = "stage-protection"
-at = "lines:852-872"
+at = "lines:853-873"
 from = [
   "spec.ledger#heading:## Confidentiality",
   "formal.core.boundary#marker:dependencies",
@@ -194,31 +194,33 @@ note = "Decides whether the result may be plaintext from the inputs read, the ve
 
 [[evidence]]
 id = "stage-subject-copy"
-at = "lines:874-888"
+at = "lines:875-889"
 from = ["spec.updating#heading:## What a Run Sees", "spec.freshness#heading:## The Present Version"]
 note = "Gives the command a copy of the present version of its own subject, if there is one."
 
 [[evidence]]
 id = "stage-context-and-command"
-at = "lines:890-934"
+at = "lines:891-936"
 from = ["spec.updating#heading:## What a Run Sees", "spec.reproduction#heading:## Reconstruction"]
 note = "Prepares the cache, output, and context, and runs the command with the configured timeout; an acquisition received but never run here runs `reproduce.run` with the recorded locator values instead."
 
 [[evidence]]
 id = "stage-check-output"
-at = "lines:936-983"
+at = "lines:938-1003"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## Order and Parallelism",
   "spec.interfaces#heading:#### Subject Schema Validation",
   "formal.core.production#marker:preparation",
   "formal.core.identity#marker:snapshots",
+  "spec.updating#heading:### Collecting the Lineage",
+  "code.evidence.lineage#lines:118-223",
 ]
-note = "Checks the result before adoption: the subject was written without symbolic links, is well-formed, matches its schema, renders valid definitions for every template that reads its present version, and is accepted by `verify`, which may not change it."
+note = "Checks the result before adoption: the subject was written without symbolic links, is well-formed, matches its schema, has a valid lineage when the command names `{lineage}`, renders valid definitions for every template that reads its present version, and is accepted by `verify`, which may not change it."
 
 [[evidence]]
 id = "stage-locator"
-at = "lines:985-1003"
+at = "lines:1005-1023"
 from = [
   "spec.updating#heading:## Collecting the Result",
   "spec.reproduction#heading:## Reconstruction",
@@ -234,7 +236,7 @@ note = "Includes workspace diagnostics for the whole project or the files covere
 
 [[evidence]]
 id = "staged-result"
-at = "lines:1005-1047"
+at = "lines:1025-1068"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "formal.core.production#marker:preparation",
@@ -243,7 +245,7 @@ from = [
 
 [[evidence]]
 id = "adopt-or-fail"
-at = "lines:1049-1125"
+at = "lines:1070-1146"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
@@ -252,7 +254,7 @@ from = [
 
 [[evidence]]
 id = "recheck"
-at = "lines:1127-1179"
+at = "lines:1148-1200"
 from = [
   "spec.interfaces#heading:#### Subject Schema Validation",
   "spec.updating#heading:## Conditions for Adoption",
@@ -263,7 +265,7 @@ note = "Recheck the observed schema fingerprint and confirm that the stored outp
 
 [[evidence]]
 id = "output-change"
-at = "lines:1180-1250"
+at = "lines:1201-1271"
 from = [
   "spec.updating#heading:## Definition revisions and execution observations",
   "spec.updating#heading:## Propagation",
@@ -272,7 +274,7 @@ from = [
 
 [[evidence]]
 id = "execution-observation"
-at = "lines:1251-1276"
+at = "lines:1272-1302"
 from = [
   "spec.updating#heading:## Definition revisions and execution observations",
   "spec.reproduction#heading:## Selecting the execution to reproduce",
@@ -281,7 +283,7 @@ from = [
 
 [[evidence]]
 id = "commit"
-at = "lines:1277-1356"
+at = "lines:1303-1382"
 from = [
   "spec.updating#heading:## Adopting Atomically",
   "spec.updating#heading:## Definition revisions and execution observations",
@@ -291,7 +293,7 @@ from = [
 
 [[evidence]]
 id = "record-failure"
-at = "lines:1358-1387"
+at = "lines:1384-1413"
 from = [
   "spec.updating#heading:## When a Run Fails",
   "formal.core.production#marker:transitions",
@@ -300,7 +302,7 @@ from = [
 
 [[evidence]]
 id = "write-context"
-at = "lines:1389-1460"
+at = "lines:1415-1486"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.reproduction#heading:## Selecting the execution to reproduce",

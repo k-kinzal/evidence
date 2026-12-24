@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 
 use crate::format::config::Config;
 use crate::format::evid::{EVID_SCHEMA_URL, Each, EvidenceFile};
+use crate::format::lineage::{LineageEntry, LineageHeader};
 
 /// JSON Schema for snapshot IDs (`sha256:` followed by 64 lowercase hex characters).
 #[derive(Debug, JsonSchema)]
@@ -183,6 +184,27 @@ pub fn config_schema() -> serde_json::Value {
         generator().into_root_schema_for::<Config>(),
         CONFIG_SCHEMA_ID,
     )
+}
+
+/// `$id` of the lineage schema.
+const LINEAGE_SCHEMA_ID: &str = "https://evidence-cli.github.io/schemas/v1/lineage.schema.json";
+
+/// JSON Schema of each line a command writes to `{lineage}`.
+pub fn lineage_schema() -> Value {
+    let mut generator = generator();
+    let header = generator.subschema_for::<LineageHeader>();
+    let entry = generator.subschema_for::<LineageEntry>();
+    let mut defs = Value::Object(generator.take_definitions(true));
+    strip_null(&mut defs);
+    json!({
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": LINEAGE_SCHEMA_ID,
+        "title": "Evidence lineage",
+        "description": "One line of the JSON Lines file a command writes to `{lineage}`. The \
+                        first line is the header, and every further line is an entry.",
+        "oneOf": [header, entry],
+        "$defs": defs,
+    })
 }
 
 fn generator() -> schemars::SchemaGenerator {

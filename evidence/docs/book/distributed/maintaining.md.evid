@@ -52,7 +52,7 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.distributed.inspect#lines:161-216",
   "code.evidence.distributed.inspect#lines:218-286",
-  "code.evidence-cli.commands#lines:483-511",
+  "code.evidence-cli.commands#lines:484-512",
   "test.evidence-cli.distributed#lines:1382-1443",
 ]
 note = "A log line lists the parts a record changed, `subject` for a content change and definition values key by key, as the log's changed parts implement."

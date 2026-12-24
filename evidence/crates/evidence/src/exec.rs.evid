@@ -11,37 +11,37 @@ note = "Module for running the commands of evidence files: placeholder expansion
 
 [[evidence]]
 id = "run-input-and-context"
-at = "lines:20-84"
+at = "lines:20-86"
 from = ["spec.updating#heading:## What a Run Sees", "spec.interfaces#heading:### Placeholders"]
-note = "The values a run gives the command: the copies of its inputs with their snapshot IDs, storage classes and declarations, the subject copy, output and claims paths, cache, context file, and recorded locator values for reconstruction. Materialized inputs are made read-only while the command runs and restored afterwards."
+note = "The values a run gives the command: the copies of its inputs with their snapshot IDs, storage classes and declarations, the subject copy, output, lineage and claims paths, cache, context file, and recorded locator values for reconstruction. Materialized inputs are made read-only while the command runs and restored afterwards."
 
 [[evidence]]
 id = "input-lookup"
-at = "lines:86-101"
+at = "lines:88-103"
 from = ["spec.interfaces#heading:### Productions", "spec.interfaces#heading:### Placeholders"]
 note = "Finds the single input, or an input by the name it is known by in placeholders (its `as` name), falling back to its evidence ID and then the target as written."
 
 [[evidence]]
 id = "placeholder-values"
-at = "lines:103-152"
+at = "lines:105-155"
 from = ["spec.interfaces#heading:### Placeholders", "spec.reproduction#heading:## Reconstruction"]
 note = "Supplies the value of each placeholder in a run; an unset environment variable fails the run, `{env.NAME}` is rejected in locator values, and `{locate.KEY}` takes the recorded value in reconstruction. With several inputs, `{input.snapshot}` is the copy of the input named `snapshot`."
 
 [[evidence]]
 id = "run-environment"
-at = "lines:154-170"
+at = "lines:157-173"
 from = "spec.updating#heading:## What a Run Sees"
 note = "The `EVIDENCE_*` variables that extend the inherited environment for programs that prefer variables to arguments."
 
 [[evidence]]
 id = "build-command"
-at = "lines:173-219"
+at = "lines:176-222"
 from = ["spec.updating#heading:## What a Run Sees", "spec.interfaces#heading:### Productions"]
 note = "Builds the process for a command: program and expanded arguments, the evidence file's directory or `cwd` relative to it, extra `env`, and the command's own timeout else the configured one. A relative program with a directory part is resolved against the working directory, and a bare name is looked up on `PATH`."
 
 [[evidence]]
 id = "evaluate-locator"
-at = "lines:246-272"
+at = "lines:249-275"
 from = [
   "spec.updating#heading:## Collecting the Result",
   "spec.updating#heading:## Conditions for Adoption",
@@ -51,7 +51,7 @@ note = "Evaluates locator values after a successful run: fixed values with place
 
 [[evidence]]
 id = "process-and-result"
-at = "lines:274-319"
+at = "lines:277-322"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
@@ -60,70 +60,70 @@ note = "A process to run without a shell and the result of a finished one; succe
 
 [[evidence]]
 id = "process-run"
-at = "lines:323-385"
+at = "lines:326-388"
 from = ["spec.updating#heading:## What a Run Sees", "spec.updating#heading:## The Life of a Run"]
 note = "Starts and captures the command. A command with a deadline gets its own process group on Unix."
 
 [[evidence]]
 id = "wait-with-timeout"
-at = "lines:387-428"
+at = "lines:390-431"
 from = ["spec.updating#heading:## What a Run Sees", "spec.updating#heading:## When a Run Fails"]
 note = "Waits for the command and its captured output. On timeout it signals the Unix process group before reaping its leader and fails the run."
 
 [[evidence]]
 id = "find-program"
-at = "lines:430-465"
+at = "lines:433-468"
 from = "spec.interfaces#heading:## Validation"
 note = "Locates a program the way the runner will, so that validation can warn `program-not-found`."
 
 [[evidence]]
 id = "test-fixtures"
-at = "lines:467-506"
-from = ["spec.updating#heading:## What a Run Sees", "code.evidence.exec#lines:20-84"]
+at = "lines:470-510"
+from = ["spec.updating#heading:## What a Run Sees", "code.evidence.exec#lines:20-86"]
 note = "Unix test module with a run context holding one input named `r` and an action builder."
 
 [[evidence]]
 id = "test-captures-stdout-and-reports-failures"
-at = "lines:508-532"
+at = "lines:512-536"
 from = [
   "spec.updating#heading:## Collecting the Result",
   "spec.updating#heading:## Conditions for Adoption",
-  "code.evidence.exec#lines:103-148",
-  "code.evidence.exec#lines:323-385",
+  "code.evidence.exec#lines:105-151",
+  "code.evidence.exec#lines:326-388",
 ]
 note = "Verifies that `stdout = true` writes the output file with expanded placeholders and that a non-zero exit or a program that cannot start fails with a reason."
 
 [[evidence]]
 id = "test-feeds-stdin"
-at = "lines:534-544"
+at = "lines:538-548"
 from = "spec.updating#heading:## What a Run Sees"
 note = "Verifies that `stdin` names a file, relative to the evidence file, given to the command as standard input."
 
 [[evidence]]
 id = "test-times-out"
-at = "lines:546-557"
-from = ["spec.updating#heading:## What a Run Sees", "code.evidence.exec#lines:387-416"]
+at = "lines:550-561"
+from = ["spec.updating#heading:## What a Run Sees", "code.evidence.exec#lines:390-419"]
 note = "Verifies that a command exceeding its time limit is stopped and the run fails."
 
 [[evidence]]
 id = "test-evaluates-locators-without-secrets"
-at = "lines:559-593"
+at = "lines:563-597"
 from = [
   "spec.interfaces#heading:### Placeholders",
   "spec.updating#heading:## Collecting the Result",
-  "code.evidence.exec#lines:246-272",
+  "code.evidence.exec#lines:249-275",
 ]
 note = "Verifies fixed and command locator values, trimming of command output, and rejection of `{env.NAME}` in a fixed locator value."
 
 [[evidence]]
 id = "test-finds-programs"
-at = "lines:595-599"
-from = ["spec.interfaces#heading:## Validation", "code.evidence.exec#lines:430-465"]
+at = "lines:599-603"
+from = ["spec.interfaces#heading:## Validation", "code.evidence.exec#lines:433-468"]
 note = "Verifies that a program on `PATH` is found and a missing one is not."
 
 [[evidence]]
 id = "run-spec"
-at = "lines:221-244"
+at = "lines:224-247"
 from = "spec.interfaces#heading:### Productions"
 note = "Runs one step of a command, optionally capturing standard output as the subject; a failure carries the end of its error output."
 

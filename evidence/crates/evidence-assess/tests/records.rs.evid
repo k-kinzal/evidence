@@ -110,7 +110,7 @@ from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence-assess.recording#lines:165-266",
-  "code.evidence.coverage#lines:361-473",
+  "code.evidence.coverage#lines:377-489",
 ]
 note = "Even a coverage-only report retains cited broad sources at the evaluated revision after edits and garbage collection."
 
@@ -120,7 +120,7 @@ at = "lines:1132-1195"
 from = [
   "spec.extensions.assess#heading:## External Re-examination",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.coverage#lines:361-473",
+  "code.evidence.coverage#lines:377-489",
   "code.evidence.assessment#lines:209-239",
 ]
 note = "The same statement and definition can have stale, matched and suspect coverage as pins and query selections change. Reading the saved report leaves the pin, currency and history intact."

@@ -11,7 +11,7 @@ from = [
   "agents#heading:## Architecture",
   "spec.overview#heading:## Components",
   "spec.extensions#heading:## What Makes Something an Extension",
-  "code.evidence.lib#lines:1-90",
+  "code.evidence.lib#lines:1-91",
   "code.evidence.project#lines:1-27",
   "code.evidence.project#lines:29-40",
   "manifest.evidence#lines:1-10",
@@ -40,7 +40,7 @@ at = "lines:37-68"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.updating#heading:## Updating and Pinning",
-  "code.evidence.lib#lines:92-95",
+  "code.evidence.lib#lines:93-96",
   "code.evidence.project#lines:108-117",
   "code.evidence.project#lines:146-169",
   "code.evidence.project#lines:203-228",
@@ -75,23 +75,23 @@ id = "format-module"
 at = "lines:85-88"
 from = [
   "spec.interfaces#heading:## Validation",
-  "code.evidence.format.mod#lines:1-29",
-  "code.evidence.format.mod#lines:14-29",
-  "code.evidence.format.schema#lines:35-178",
-  "code.evidence.format.schema#lines:35-190",
+  "code.evidence.format.mod#lines:1-30",
+  "code.evidence.format.mod#lines:15-30",
+  "code.evidence.format.schema#lines:36-179",
+  "code.evidence.format.schema#lines:36-212",
   "test.evidence.format#lines:167-261",
   "test.evidence.format",
   "code.evidence.format.state",
 ]
-note = "The public `format` module exports the declaration types, parsing with schema and semantic diagnostics, rendering, and the two schema generators, and the public `state` module holds runtime worktree state; the validation layers of the specification define what parsing checks."
+note = "The public `format` module exports the declaration types, parsing with schema and semantic diagnostics, rendering, and the schema generators, and the public `state` module holds runtime worktree state; the validation layers of the specification define what parsing checks."
 
 [[evidence]]
 id = "inside"
 at = "heading:## Inside"
 from = [
   "agents#heading:## Architecture",
-  "code.evidence.lib#lines:27-59",
-  "code.evidence.lib#lines:64-89",
+  "code.evidence.lib#lines:27-60",
+  "code.evidence.lib#lines:65-90",
   "code.evidence.project#lines:1-27",
   "code.evidence.layout#lines:1-11",
   "code.evidence.workspace#lines:1-16",
@@ -103,7 +103,7 @@ from = [
   "code.evidence.format.state",
   "code.evidence.store#lines:1-9",
   "code.evidence.validate#lines:1-11",
-  "code.evidence.format.mod#lines:1-29",
+  "code.evidence.format.mod#lines:1-30",
 ]
 note = "The crate exports the `format` and `state` modules and groups its internal modules by responsibility."
 

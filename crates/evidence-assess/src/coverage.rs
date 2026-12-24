@@ -169,11 +169,12 @@ fn run_coverage(ctx: &Display<'_>, target: &str, min: Option<f64>, lines: bool) 
         }
         for ground in &entry.grounds {
             say!(
-                "  unreliable {}  rests on {}#{}: {}",
+                "  unreliable {}  rests on {}#{}: {}{}",
                 entry.entry,
                 ground.id,
                 ground.entry,
-                ground.reason
+                ground.reason,
+                ground.extent()
             );
         }
     }

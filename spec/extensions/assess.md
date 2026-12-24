@@ -109,7 +109,8 @@ source changes, just as it falls when unsupported text is added.
 Lines of entries that are [marked unreliable](../model.md#unreliable-evidence), or rest on one
 that is, are also counted as **unreliable**. The count overlaps the statuses and lowers no share,
 because a claim can be matched and unreliable at once. The report names each such entry with its
-reason. When the entry that generates a subject is unreliable, all of its lines are.
+reason. When the entry that generates a subject is unreliable, all of its
+lines are, except where its [lineage](../model.md#lineage) limits an inherited mark to some of them.
 
 In the example the report reads:
 

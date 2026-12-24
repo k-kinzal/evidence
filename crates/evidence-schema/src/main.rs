@@ -40,6 +40,7 @@ fn sync_schemas(dir: &Path, check: bool) -> Result<()> {
         ("evid.schema.json", evidence::format::evid_schema()),
         ("asse.schema.json", evidence_assess::asse_schema()),
         ("config.schema.json", evidence::format::config_schema()),
+        ("lineage.schema.json", evidence::format::lineage_schema()),
     ]);
     let mut changes = BTreeMap::new();
     for (&name, schema) in &published {

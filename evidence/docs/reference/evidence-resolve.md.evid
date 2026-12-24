@@ -95,7 +95,7 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence-cli.commands#lines:483-554",
+  "code.evidence-cli.commands#lines:484-555",
   "code.evidence.distributed.mod#lines:285-318",
   "code.evidence.distributed.mod#lines:396-425",
   "code.evidence.distributed.worktree#lines:2888-2975",

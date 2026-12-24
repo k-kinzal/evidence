@@ -14,15 +14,15 @@ id = "test-round-trip-and-rejections"
 at = "lines:93-110"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:114-180",
-  "code.span-select.lib#lines:204-235",
+  "code.span-select.lib#lines:116-182",
+  "code.span-select.lib#lines:206-237",
 ]
 note = "Checks that each form round-trips and that zero line numbers and unknown keys are rejected."
 
 [[evidence]]
 id = "test-line-range-schema"
 at = "lines:115-131"
-from = ["spec.interfaces#heading:## Validation", "code.span-select.lib#lines:182-197"]
+from = ["spec.interfaces#heading:## Validation", "code.span-select.lib#lines:184-199"]
 note = "Checks that the generated schema accepts exactly the text and integer forms of a line range."
 
 [[evidence]]

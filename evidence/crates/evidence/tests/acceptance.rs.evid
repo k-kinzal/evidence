@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "test-module-header"
 at = "lines:1-12"
-from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:59"]
+from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:60"]
 note = "Acceptance tests of project workflows (updates, pins, and revisions), written against the public types the Core exports."
 
 [[evidence]]
@@ -59,7 +59,7 @@ at = "lines:233-268"
 from = [
   "spec.updating#heading:## Updating and Pinning",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence.update#lines:1127-1356",
+  "code.evidence.update#lines:1148-1382",
   "code.evidence.status#lines:751-972",
 ]
 note = "When a run adopts a new subject, the hand-written claim about it keeps its pin, is not pinned by the run, and becomes stale naming both the changed claimed part and the changed cited part."
@@ -103,7 +103,7 @@ from = [
   "spec.freshness#heading:## The Present Version",
   "spec.freshness#heading:## The State of Knowledge",
   "code.evidence.status#lines:751-972",
-  "code.evidence.status#lines:1013-1071",
+  "code.evidence.status#lines:1016-1074",
 ]
 note = "A change outside a cited section affects neither claim; a change inside it makes the following claim stale while the fixed one stays matched with a `fragment-differs` notice; removing the section breaks the following claim and gives the fixed one a `range-missing` notice."
 
@@ -137,7 +137,7 @@ from = [
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "code.evidence.pin#lines:31-122",
   "code.evidence.snapshot#lines:559-588",
-  "code.evidence.update#lines:754-1029",
+  "code.evidence.update#lines:755-1050",
 ]
 note = "Fixed citations and fixed inputs keep naming their revision through forced updates and new pins; only editing the revision in the definition moves them, which makes the claim `definition-changed` until it is pinned again."
 
@@ -168,7 +168,7 @@ at = "lines:595-615"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
-  "code.evidence.update#lines:953-1381",
+  "code.evidence.update#lines:955-1407",
   "code.evidence.update",
 ]
 note = "A candidate that the `verify` command rejects is not adopted: the file and recorded content stay at the previous result and the knowledge is reported failed."
@@ -180,7 +180,7 @@ from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "code.evidence.snapshot#lines:733-773",
-  "code.evidence.update#lines:754-1029",
+  "code.evidence.update#lines:755-1050",
   "code.evidence.status#lines:665-722",
 ]
 note = "A command that edits its input's original while running still reads and records the captured version, and the knowledge is then both successfully run and stale with `input-changed`."
@@ -244,7 +244,7 @@ at = "lines:848-869"
 from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.status#lines:1013-1071",
+  "code.evidence.status#lines:1016-1074",
 ]
 note = "When the present version of knowledge cited at a fixed revision differs, the citing knowledge stays ok and carries a `reference-current-diff` notice."
 
@@ -255,7 +255,7 @@ from = [
   "spec.freshness#heading:## The Present Version",
   "spec.updating#heading:## What a Run Sees",
   "code.evidence.snapshot#lines:452-499",
-  "code.evidence.update#lines:754-1029",
+  "code.evidence.update#lines:755-1050",
 ]
 note = "Citations of produced knowledge and runs that read it both resolve to its adopted version, not to an edit of its file."
 

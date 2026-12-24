@@ -15,7 +15,7 @@ note = "Resolves a subject or claim through one Core evidence reader."
 [[evidence]]
 id = "unreliable-entries"
 at = "lines:150-154"
-from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:159-175"]
+from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:253-269"]
 note = "Lists the entries of a piece of knowledge that are marked `unreliable` or rest on a marked one, through the same reader."
 
 [[evidence]]

@@ -207,6 +207,12 @@ while structure remains public. It does not interpret record meaning and does no
 consensus: each receiving peer decides what to adopt. See
 [The Ledger](../../book/internals/ledger.md).
 
+## Lineage
+
+What a command reports about its output by writing to `{lineage}`: which parts of it rest on which
+parts of its inputs. Evidence uses it to limit the reach of an [unreliable](#unreliable) mark. See
+[Narrowing a Mark Through a Command](evid-format.md#narrowing-a-mark-through-a-command-lineage).
+
 ## Local-only
 
 Describes a version whose content other peers cannot restore or rebuild: a command with

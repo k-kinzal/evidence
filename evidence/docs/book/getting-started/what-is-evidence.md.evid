@@ -118,7 +118,7 @@ from = [
   "code.evidence.status#lines:26-70",
   "code.evidence.status#lines:569-636",
   "code.evidence.status#lines:602-636",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
   "test.evidence-cli.cli#lines:551-599",
 ]
 note = "The knowledge states and their meanings, `status` listing all knowledge not `ok`, and the edit-status-update-pin loop."

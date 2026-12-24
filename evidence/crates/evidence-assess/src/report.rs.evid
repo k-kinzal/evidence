@@ -57,18 +57,19 @@ note = "Share one inspection across measurements. Apply breadth settings for the
 
 [[evidence]]
 id = "claim-coverage-lines"
-at = "lines:263-359"
+at = "lines:263-375"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.span-select.coverage#lines:18-73",
+  "spec.model#heading:### Lineage",
 ]
-note = "Assign the most severe covering status to each line. Count full and narrow matches in the same traversal, excluding blank lines. A line is unreliable when any entry covering it is."
+note = "Assign the most severe covering status to each line. Count full and narrow matches in the same traversal, excluding blank lines. A line is unreliable when any entry covering it is. In a generated subject, all lines are, or those the lineage names."
 
 [[evidence]]
 id = "claim-coverage-report"
-at = "lines:344-359"
+at = "lines:360-375"
 from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",
@@ -77,7 +78,7 @@ note = "Report the measured snapshot with both matched shares, segments and per-
 
 [[evidence]]
 id = "verification-coverage"
-at = "lines:361-473"
+at = "lines:377-489"
 from = [
   "spec.extensions.assess#heading:## Assessment Records",
   "spec.extensions.assess#heading:## Claim Coverage",
@@ -88,7 +89,7 @@ note = "Project line counts and uncovered runs into the assessment. Associate ou
 
 [[evidence]]
 id = "usage-report"
-at = "lines:475-644"
+at = "lines:491-660"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Counted Lines",
@@ -98,7 +99,7 @@ note = "Report incoming citations per file, combined counts and skipped files. C
 
 [[evidence]]
 id = "incoming"
-at = "lines:646-866"
+at = "lines:662-882"
 from = [
   "spec.extensions.assess#heading:## Usage Coverage",
   "spec.extensions.assess#heading:## Broad Ranges",

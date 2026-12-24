@@ -53,7 +53,6 @@ Build the experimental extensions explicitly with `cargo build --manifest-path e
 
 ## Development
 
-See [Changing Evidence](CONTRIBUTING.md) for local checks, design review and CI coverage.
 See [Benchmarking Core and Ledger](docs/performance.md) for performance workloads and profiling.
 
 ## License

@@ -8,7 +8,7 @@ id = "test-line-ranges"
 at = "lines:5-16"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:493-555",
+  "code.span-select.lib#lines:495-557",
   "code.span-select.lines#lines:51-53",
 ]
 note = "Checks that any range inside a document selects exactly its lines."
@@ -18,7 +18,7 @@ id = "test-json-pointer"
 at = "lines:18-27"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:493-555",
+  "code.span-select.lib#lines:495-557",
   "code.span-select.json#lines:323-346",
 ]
 note = "Checks that every pointer into a generated document selects text that parses to the value a JSON library finds."
@@ -26,7 +26,7 @@ note = "Checks that every pointer into a generated document selects text that pa
 [[evidence]]
 id = "test-reanchor"
 at = "lines:29-38"
-from = ["spec.freshness#heading:## The State of a Claim", "code.span-select.lib#lines:557-598"]
+from = ["spec.freshness#heading:## The State of a Claim", "code.span-select.lib#lines:559-600"]
 note = "Checks that unique pinned text is found again after lines are inserted before it."
 
 [[evidence]]

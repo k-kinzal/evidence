@@ -429,12 +429,13 @@ fn show_status(ctx: &Ctx) -> Result<i32> {
         }
         for ground in &entry.grounds {
             say!(
-                "{label}  {}#{}  rests on {}#{}: {}",
+                "{label}  {}#{}  rests on {}#{}: {}{}",
                 entry.id,
                 entry.entry,
                 ground.id,
                 ground.entry,
-                ground.reason
+                ground.reason,
+                ground.extent()
             );
         }
     }

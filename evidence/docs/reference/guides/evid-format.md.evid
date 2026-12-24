@@ -33,7 +33,7 @@ from = [
   "spec.interfaces#lines:40-48",
   "spec.interfaces#heading:## Validation",
   "spec.ledger#heading:## Records",
-  "code.evidence.format.schema#lines:29-190",
+  "code.evidence.format.schema#lines:30-212",
   "code.evidence.format.document#lines:96-171",
   "code.evidence.format.evid#lines:21-96",
   "test.evidence.format#lines:418-457",
@@ -76,7 +76,7 @@ at = "lines:127-135"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "code.evidence.format.evid#lines:15-16",
-  "code.evidence.format.schema#lines:35-190",
+  "code.evidence.format.schema#lines:36-212",
   "test.evidence.format#lines:418-457",
 ]
 note = "`\"$schema\"` is required and names the format version; the format tests show the error for another URL."
@@ -89,7 +89,7 @@ from = [
   "spec.interfaces#heading:### One Subject per File",
   "spec.ledger#heading:## History",
   "code.evidence.format.document#lines:277-493",
-  "code.evidence.format.document#lines:692-703",
+  "code.evidence.format.document#lines:714-725",
   "code.evidence.workspace#lines:869-997",
 ]
 note = "The evidence ID's form, its role as the key of history, and the `duplicate-id` error come from the spec's keys and uniqueness rules, the ID pattern, and the workspace's insertion of knowledge."
@@ -114,7 +114,7 @@ at = "heading:### format"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.model#heading:## Parts of Knowledge",
-  "code.evidence.format.evid#lines:1100-1160",
+  "code.evidence.format.evid#lines:1110-1170",
   "code.evidence.workspace#lines:185-190",
   "test.evidence.format#lines:61-89",
 ]
@@ -170,7 +170,7 @@ id = "selector-lines"
 at = "heading:### lines"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:114-197",
+  "code.span-select.lib#lines:116-199",
   "code.span-select.lines#lines:51-53",
   "test.span-select.serde#lines:93-130",
   "test.span-select.boundaries#lines:3-39",
@@ -185,7 +185,7 @@ from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.markdown#lines:1-46",
   "code.span-select.markdown#lines:56-69",
-  "code.span-select.lib#lines:49-112",
+  "code.span-select.lib#lines:51-114",
   "test.span-select.boundaries#lines:113-140",
   "code.span-select.markdown#lines:122-139",
 ]
@@ -207,7 +207,7 @@ at = "heading:### The Context File"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "code.evidence.update",
-  "code.evidence.exec#lines:20-84",
+  "code.evidence.exec#lines:20-86",
   "test.evidence.project#lines:2074-2149",
 ]
 note = "The fields of the `{context}` JSON are those the update writes for each run."
@@ -217,8 +217,8 @@ id = "durations"
 at = "heading:## Durations"
 from = [
   "spec.interfaces#heading:### Durations",
-  "code.evidence.format.evid#lines:1162-1218",
-  "code.evidence.format.evid#lines:1220-1263",
+  "code.evidence.format.evid#lines:1172-1228",
+  "code.evidence.format.evid#lines:1230-1273",
 ]
 note = "Durations use fixed units with a day of 24 hours and reject months, years, zero, and negatives, as the spec and the interval parser define."
 
@@ -271,8 +271,11 @@ from = [
   "code.evidence.format.document#lines:353-363",
   "code.evidence.reliability",
   "test.evidence.unreliable",
+  "spec.interfaces#heading:### Lineage",
+  "code.evidence.lineage",
+  "test.evidence.lineage",
 ]
-note = "The reason is required, `from` may be omitted, and the mark is inherited by the selected ranges and through commands without affecting freshness, as the model chapter defines, the tracing implements and the integration tests check."
+note = "The reason is required, `from` may be omitted, and the mark is inherited by the selected ranges and through commands without affecting freshness, as the model chapter defines, the tracing implements and the integration tests check. A lineage limits what a command passes on, in the format the interface chapter fixes."
 
 [[evidence]]
 id = "templates"

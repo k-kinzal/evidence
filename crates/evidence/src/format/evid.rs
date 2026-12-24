@@ -636,7 +636,8 @@ impl Definition {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Command {
-    /// Program and arguments (executed without a shell).
+    /// Program and arguments (executed without a shell). A command that names `{lineage}`
+    /// also reports there which parts of its output rest on which parts of its inputs.
     #[schemars(length(min = 1))]
     pub run: Vec<String>,
     /// Capture standard output directly to `{output}`.
@@ -686,6 +687,15 @@ impl Command {
     /// Refresh interval, if declared.
     pub fn interval(&self) -> Option<Interval> {
         self.refresh.as_ref().map(|r| r.interval)
+    }
+
+    /// Whether the command reports the lineage of its output, which it declares by naming
+    /// `{lineage}` in `run`.
+    pub(crate) fn reports_lineage(&self) -> bool {
+        self.run.iter().any(|arg| {
+            super::template::placeholders(arg)
+                .is_ok_and(|items| items.contains(&super::template::Placeholder::Simple("lineage")))
+        })
     }
 
     /// A command can reach its previous result directly or through the context file.

@@ -555,3 +555,35 @@ fn lines_of_unreliable_entries_are_counted_apart_from_their_status() {
     let text = p.stdout(&["coverage", "note"]);
     assert!(text.contains("unreliable guess  no source"), "{text}");
 }
+
+#[test]
+#[cfg(unix)]
+fn generated_lines_are_unreliable_as_far_as_the_lineage_tells() {
+    let p = Project::new();
+    let schema = "\"$schema\" = \"https://evidence-cli.github.io/schemas/v1/evid.schema.json\"\n";
+    p.write("a.txt", "guess\nfact\n");
+    p.write(
+        "a.txt.evid",
+        &format!("{schema}id = \"a\"\n[[evidence]]\nid = \"m\"\nat = \"lines:1\"\nunreliable = \"estimate\"\n"),
+    );
+    p.write("lineage", "{\"version\":1,\"complete\":[\"a\"]}\n{\"at\":\"lines:1\",\"from\":[\"a#lines:2\"]}\n{\"at\":\"lines:2\",\"from\":[\"a#lines:1\"]}\n");
+    for (report, unreliable) in [("cp lineage $2", 1), ("true", 2)] {
+        let argument = if unreliable == 1 {
+            ", \"{lineage}\""
+        } else {
+            ""
+        };
+        p.write(
+            "b.txt.evid",
+            &format!("{schema}id = \"b\"\n[evidence]\nby = \"g\"\nfrom = \"a\"\n[commands.g]\nrun = [\"sh\", \"-c\", \"sort $0 > $1 && {report}\", \"{{input}}\", \"{{output}}\"{argument}]\n"),
+        );
+        let mut project = evidence::Project::open(p.dir.path()).unwrap();
+        let updated = project.update(&evidence::UpdateOptions::default()).unwrap();
+        assert!(!updated.has_failures(), "{updated:?}");
+        let coverage = p.json(&["coverage", "b"]);
+        assert_eq!(
+            coverage["coverage"]["counts"]["unreliable"], unreliable,
+            "{coverage}"
+        );
+    }
+}

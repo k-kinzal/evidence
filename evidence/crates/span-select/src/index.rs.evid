@@ -1,0 +1,30 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.span-select.index"
+subject = "../../../../crates/span-select/src/index.rs"
+visibility = "public"
+
+[[evidence]]
+id = "module-header"
+at = "lines:1-9"
+from = "spec.interfaces#heading:## Selectors"
+note = "Locates many parts of one text."
+
+[[evidence]]
+id = "range-index"
+at = "lines:11-104"
+from = [
+  "spec.interfaces#heading:## Selectors",
+  "code.span-select.json#lines:348-411",
+  "code.span-select.delimited#lines:198-241",
+]
+note = "Reads the text once for each format that is asked for, and answers positions, pointers, records and fields from that index."
+
+[[evidence]]
+id = "test-equals-selector"
+at = "lines:106-178"
+from = "code.span-select.lib"
+note = "Every indexed range equals the one the single selector resolves to, and both fail for the same selectors."
+
+[meta]
+title = "crates/span-select/src/index.rs"
+tags = ["code"]

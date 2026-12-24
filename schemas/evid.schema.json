@@ -24,7 +24,7 @@
           "description": "Optional reproduction lifecycle: record version locators and reacquire specific versions."
         },
         "run": {
-          "description": "Program and arguments (executed without a shell).",
+          "description": "Program and arguments (executed without a shell). A command that names `{lineage}`\nalso reports there which parts of its output rest on which parts of its inputs.",
           "items": {
             "type": "string"
           },
@@ -730,7 +730,7 @@
           "description": "Optional reproduction lifecycle: record version locators and reacquire specific versions."
         },
         "run": {
-          "description": "Program and arguments (executed without a shell).",
+          "description": "Program and arguments (executed without a shell). A command that names `{lineage}`\nalso reports there which parts of its output rest on which parts of its inputs.",
           "items": {
             "type": "string"
           },

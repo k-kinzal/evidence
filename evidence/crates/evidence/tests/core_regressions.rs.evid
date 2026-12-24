@@ -43,10 +43,10 @@ at = "lines:92-128"
 from = [
   "spec.core-verification#lines:22",
   "spec.updating#heading:## Conditions for Adoption",
-  "code.evidence.update#lines:936-983",
-  "code.evidence.update#lines:1127-1179",
+  "code.evidence.update#lines:938-1003",
+  "code.evidence.update#lines:1148-1200",
   "code.evidence.subject-schema#lines:63-156",
-  "code.evidence.update#lines:1358-1387",
+  "code.evidence.update#lines:1384-1413",
   "test.evidence.core-correspondence#marker:candidate",
 ]
 
@@ -69,7 +69,7 @@ at = "lines:172-192"
 from = [
   "spec.core-verification#lines:19",
   "spec.model#heading:## Versions and Identity",
-  "code.evidence.reproduce#lines:467-515",
+  "code.evidence.reproduce#lines:468-516",
   "code.evidence.snapshot#lines:266-292",
   "code.evidence-ledger.objects.store#lines:935-958",
   "test.evidence.core-correspondence#marker:identity",
@@ -94,8 +94,8 @@ from = [
   "spec.core-verification#lines:23",
   "spec.freshness#heading:## The Present Version",
   "code.evidence.reproduce#lines:303-383",
-  "code.evidence.update#lines:754-850",
-  "code.evidence.update#lines:1389-1460",
+  "code.evidence.update#lines:755-851",
+  "code.evidence.update#lines:1415-1486",
   "code.evidence.status#lines:665-722",
   "test.evidence.core-correspondence#marker:context",
 ]
@@ -121,7 +121,7 @@ at = "lines:315-341"
 from = [
   "spec.core-verification#lines:19",
   "spec.model#heading:## Versions and Identity",
-  "code.evidence.reproduce#lines:467-515",
+  "code.evidence.reproduce#lines:468-516",
   "code.evidence.snapshot#lines:266-292",
   "code.evidence-ledger.objects.store#lines:935-958",
   "test.evidence.core-correspondence#marker:identity",
@@ -152,7 +152,7 @@ from = [
   "formal.core.reproduction#marker:inspection",
   "formal.core.production#marker:history",
   "code.evidence.reproduce#lines:98-221",
-  "code.evidence.reproduce#lines:385-466",
+  "code.evidence.reproduce#lines:385-467",
   "code.evidence.adoption#lines:127-185",
   "code.evidence.distributed.worktree#lines:2767-2823",
   "code.evidence.plain#lines:180-226",
@@ -166,7 +166,7 @@ from = [
   "spec.updating#heading:## Conditions for Adoption",
   "formal.core.identity#marker:snapshots",
   "formal.core.production#marker:preparation",
-  "code.evidence.update#lines:936-983",
+  "code.evidence.update#lines:938-1003",
   "code.evidence.snapshot#lines:681-699",
   "spec.model#heading:## Claims and Citations",
 ]
@@ -211,8 +211,8 @@ from = [
   "formal.core.reproduction#marker:association",
   "code.evidence.adoption.wire#lines:27-58",
   "code.evidence.adoption.wire#lines:60-82",
-  "code.evidence.format.state#lines:280-309",
-  "code.evidence.format.state#lines:325-347",
+  "code.evidence.format.state#lines:280-312",
+  "code.evidence.format.state#lines:328-350",
   "code.evidence.reproduce#lines:98-194",
   "code.evidence.reproduce#lines:343-359",
   "code.evidence-ledger.record#lines:70-94",
@@ -220,6 +220,15 @@ from = [
   "code.evidence-ledger.shared#lines:405-449",
   "test.evidence.core-correspondence#marker:writer",
 ]
+
+[[evidence]]
+id = "lineage-is-shared"
+at = "lines:817-865"
+from = [
+  "spec.updating#heading:### Collecting the Lineage",
+  "spec.model#heading:### Lineage",
+]
+note = "A public run shares its lineage, and a checkout without the subject narrows the mark in the same way without a run."
 
 [meta]
 title = "crates/evidence/tests/core_regressions.rs"

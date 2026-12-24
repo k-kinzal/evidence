@@ -30,7 +30,7 @@ Edges point from the dependent knowledge to the knowledge it depends on:
 | `HAS_CLAIM` | `Evidence` | `Claim` | |
 | `CITES` | `Claim` | The cited `Evidence` | The reference's fields (`ref`, and optional `path`, `revision`, `at`) |
 | `SELECTS` | `Claim` | Each `Evidence` or `Claim` a query in its `from` selects | `query` |
-| `INHERITS_UNRELIABLE` | `Claim` or `Command` | Each entry marked `unreliable` that it rests on | |
+| `INHERITS_UNRELIABLE` | `Claim` or `Command` | Each entry marked `unreliable` that it rests on | `lines`, when the lineage of a command limits the mark to them |
 
 ```mermaid
 flowchart LR

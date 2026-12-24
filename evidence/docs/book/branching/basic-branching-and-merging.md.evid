@@ -45,7 +45,7 @@ from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.ledger#heading:## History",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence-cli.commands#lines:472-511",
+  "code.evidence-cli.commands#lines:473-512",
   "code.evidence.distributed.worktree#lines:2643-2741",
   "code.evidence.distributed.merge#lines:21-66",
   "code.evidence.distributed.record#lines:92-149",
@@ -62,7 +62,7 @@ from = [
   "spec.ledger#heading:### Branches",
   "code.evidence.status#lines:943-972",
   "code.evidence-cli.commands#lines:234-284",
-  "code.evidence-cli.commands#lines:424-447",
+  "code.evidence-cli.commands#lines:424-448",
   "code.evidence.distributed.worktree#lines:2422-2429",
   "test.evidence-cli.distributed#lines:1092-1133",
 ]

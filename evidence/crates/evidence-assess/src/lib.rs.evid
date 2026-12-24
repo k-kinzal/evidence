@@ -51,7 +51,7 @@ from = [
   "spec.extensions.assess#heading:## Evaluating Citation Correctness",
   "spec.extensions.assess#heading:## Coverage as a Check",
   "agents#heading:#### Security",
-  "code.evidence.coverage#lines:361-473",
+  "code.evidence.coverage#lines:377-489",
   "code.evidence-assess.recording#lines:143-266",
 ]
 note = "Prepare every subject, destination, measurement and permitted excerpt before contacting an evaluator. Issue reports on request only after all evaluations succeed. Record the keys of unreliable entries without their reasons."

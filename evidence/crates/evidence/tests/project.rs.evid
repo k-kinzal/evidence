@@ -6,7 +6,7 @@ visibility = "public"
 [[evidence]]
 id = "test-module-header"
 at = "lines:1-53"
-from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:59"]
+from = ["spec.overview#heading:## Components", "code.evidence.lib#lines:60"]
 note = "End-to-end tests through the `Project` entry point on temporary projects that run ordinary programs, with the fixture holding the temporary root."
 
 [[evidence]]
@@ -68,7 +68,7 @@ from = [
   "code.evidence.storage_policy#lines:14-64",
   "code.evidence.storage_policy#lines:29-63",
   "code.evidence.storage_policy#lines:66-85",
-  "code.evidence.update#lines:754-1029",
+  "code.evidence.update#lines:755-1050",
 ]
 note = "A production that reads its own previous subject depends on it, so after it was encrypted a later plaintext request fails, nothing is adopted, and no plaintext copy is written."
 
@@ -152,7 +152,7 @@ at = "lines:1283-1328"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
-  "code.evidence.update#lines:754-1029",
+  "code.evidence.update#lines:755-1050",
 ]
 note = "A result that violates `schema` or fails `verify` fails the run, keeps the previous content, does not cascade, and a later valid result clears the failure."
 
@@ -188,7 +188,7 @@ from = [
   "spec.model#heading:## Versions and Identity",
   "spec.updating#heading:## Collecting the Result",
   "spec.ledger#heading:## The Object Store",
-  "code.evidence.exec#lines:246-272",
+  "code.evidence.exec#lines:249-275",
   "code.evidence.snapshot#lines:23-27",
   "code.evidence.store#lines:114-141",
   "code.evidence.project#lines:575-616",
@@ -234,7 +234,7 @@ at = "lines:2033-2072"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.updating#heading:## When a Run Fails",
-  "code.evidence.exec#lines:334-416",
+  "code.evidence.exec#lines:337-419",
 ]
 note = "A production's own `timeout` overrides `execution.timeout`; exceeding it kills the command before it finishes, fails the run, and keeps the previous content."
 
@@ -244,7 +244,7 @@ at = "lines:2074-2149"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.updating#heading:## Collecting the Result",
-  "code.evidence.exec#lines:70-272",
+  "code.evidence.exec#lines:70-275",
   "code.evidence.update",
 ]
 note = "The command runs in `cwd`, reads `stdin`, gets `{context}`, `{cache}`, `{dir}` in env, and the matching EVIDENCE_* variables; its locator command's output is recorded; a failing locator fails the run with a truncated message and keeps the previous result and locator."

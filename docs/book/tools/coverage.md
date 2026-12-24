@@ -106,7 +106,9 @@ IDs, paths, or directories.
 If a claim is marked [`unreliable`](../../reference/guides/evid-format.md#unreliable-evidence-unreliable),
 or rests on one that is, the report adds an `unreliable` line count and the reasons. The lines keep
 their status, because the claim exists and is current. A line counts as covered when any claim
-touches it, so for data with several values on a line, check the listed claims as well.
+touches it, so for data with several values on a line, check the listed claims as well. All lines of
+a generated subject count when an input is unreliable, unless its command reports the
+[lineage](../../reference/guides/evid-format.md#narrowing-a-mark-through-a-command-lineage) of its output.
 
 ## Usage Coverage
 

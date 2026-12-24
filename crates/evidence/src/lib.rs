@@ -39,6 +39,7 @@ mod graph_props;
 mod history;
 mod inspection;
 mod layout;
+mod lineage;
 mod pin;
 mod plain;
 mod project;
@@ -76,9 +77,9 @@ pub use reliability::{UnreliableEntry, UnreliableGround};
 pub use remove::Removed;
 pub use reproduce::{KnowledgeReproduction, Reproducibility, ReproductionReport};
 pub use state::{
-    ConfidentialSnapshot, ContentRecord, FailedAttempt, InputVersion, PendingSnapshot,
-    PendingSource, PinRecord, PinnedContent, PinnedReference, PinnedTarget, PublicSnapshot,
-    RunRecord, RunStatus, SnapshotStorage, State, SubjectObservation,
+    ByteRange, ConfidentialSnapshot, ContentRecord, FailedAttempt, InputVersion, Lineage,
+    LineageLink, PendingSnapshot, PendingSource, PinRecord, PinnedContent, PinnedReference,
+    PinnedTarget, PublicSnapshot, RunRecord, RunStatus, SnapshotStorage, State, SubjectObservation,
 };
 pub use status::{
     ClaimReason, ClaimState, ClaimStatus, CommandStatus, Currency, KnowledgeStatus, Notice, Reason,

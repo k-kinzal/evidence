@@ -1,0 +1,125 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "test.evidence.lineage"
+subject = "../../../../crates/evidence/tests/lineage.rs"
+visibility = "public"
+
+[[evidence]]
+id = "fixture"
+at = "lines:1-119"
+from = [
+  "spec.model#heading:### Lineage",
+  "code.evidence.project",
+]
+note = "A table with one marked record or field, and commands that yield a prepared output with a prepared lineage."
+
+[[evidence]]
+id = "records"
+at = "lines:121-166"
+from = [
+  "spec.model#heading:### Lineage",
+  "code.evidence.lineage#lines:225-273",
+  "code.evidence.reliability#lines:136-251",
+]
+note = "Only the output record that names the marked one inherits, for citations by record, field and line. The notice and the graph name the line."
+
+[[evidence]]
+id = "complete"
+at = "lines:168-190"
+from = [
+  "spec.model#heading:### Lineage",
+  "code.evidence.lineage#lines:225-273",
+]
+note = "A marked part nobody names has no effect in a complete input, and covers the whole output in another one or without a lineage."
+
+[[evidence]]
+id = "incomplete"
+at = "lines:192-209"
+from = [
+  "spec.model#heading:### Lineage",
+  "code.evidence.lineage#lines:225-273",
+]
+note = "An input that is not complete narrows only marks it names entirely."
+
+[[evidence]]
+id = "aggregates"
+at = "lines:211-234"
+from = [
+  "spec.model#heading:### Lineage",
+  "code.evidence.lineage#lines:225-273",
+]
+note = "A sum inherits when one of its values does, and a value that decided the grouping reaches the whole output."
+
+[[evidence]]
+id = "undescribed-lines"
+at = "lines:236-250"
+from = [
+  "spec.model#heading:### Lineage",
+  "code.evidence.lineage#lines:274-298",
+]
+note = "A line no entry describes inherits what reaches the output, and nothing when nothing does."
+
+[[evidence]]
+id = "chains"
+at = "lines:252-280"
+from = [
+  "spec.model#heading:### Lineage",
+  "code.evidence.reliability#lines:136-251",
+]
+note = "Marks pass through two lineages and stop at a part that does not rest on them."
+
+[[evidence]]
+id = "versions"
+at = "lines:282-300"
+from = [
+  "spec.model#heading:### Lineage",
+  "code.evidence.reliability#lines:314-328",
+]
+note = "A moved mark takes effect without a run, and a new input version widens it until the command runs again."
+
+[[evidence]]
+id = "contract"
+at = "lines:302-354"
+from = [
+  "spec.interfaces#heading:### Lineage",
+  "spec.updating#heading:### Collecting the Lineage",
+  "spec.updating#heading:## Conditions for Adoption",
+  "code.evidence.lineage#lines:118-223",
+]
+note = "A missing, malformed or oversized lineage, or one that names an unknown input or part, fails the run and keeps the adopted version."
+
+[[evidence]]
+id = "named-input"
+at = "lines:356-368"
+from = [
+  "spec.interfaces#heading:### Lineage",
+  "code.evidence.lineage#lines:118-223",
+]
+note = "An input without a selector means what `from` selects."
+
+[[evidence]]
+id = "placeholder"
+at = "lines:370-390"
+from = "spec.interfaces#heading:### Placeholders"
+note = "`{lineage}` is an error outside the `run` of the command that yields the subject."
+
+[[evidence]]
+id = "drift"
+at = "lines:392-416"
+from = [
+  "spec.model#heading:## Unreliable Evidence",
+  "code.evidence.reliability#lines:342-382",
+]
+note = "A position that holds something else than was pinned covers the whole subject until pinned again, while a named section still finds its part."
+
+[[evidence]]
+id = "reproduction"
+at = "lines:418-433"
+from = [
+  "spec.updating#heading:### Collecting the Lineage",
+  "code.evidence.reproduce",
+]
+note = "A command that names `{lineage}` can be reproduced."
+
+[meta]
+title = "crates/evidence/tests/lineage.rs"
+tags = ["test"]

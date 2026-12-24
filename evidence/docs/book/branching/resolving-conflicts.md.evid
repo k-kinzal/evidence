@@ -16,7 +16,7 @@ from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence-cli.commands#lines:472-481",
+  "code.evidence-cli.commands#lines:473-482",
   "code.evidence.distributed.worktree#lines:2643-2741",
   "code.evidence.distributed.worktree#lines:804-816",
   "code.evidence.distributed.merge#lines:606-629",
@@ -35,7 +35,7 @@ from = [
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence.distributed.inspect#lines:403-501",
   "code.evidence.distributed.inspect#lines:535-569",
-  "code.evidence-cli.commands#lines:513-554",
+  "code.evidence-cli.commands#lines:514-555",
   "code.evidence.distributed.worktree#lines:2381-2420",
   "test.evidence-cli.distributed#lines:1596-1693",
 ]

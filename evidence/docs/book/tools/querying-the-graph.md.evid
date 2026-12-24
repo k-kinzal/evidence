@@ -25,7 +25,7 @@ from = [
   "code.evidence.graph",
   "spec.model#heading:## Unreliable Evidence",
 ]
-note = "The node labels, IDs, properties, and edge labels in the tables are exactly what Core's graph builds, and the graph and query tests check the shared Unresolved node, citation properties, metadata, `SELECTS` edges, and `INHERITS_UNRELIABLE` edges."
+note = "The node labels, IDs, properties, and edge labels in the tables are exactly what Core's graph builds, and the graph and query tests check the shared Unresolved node, citation properties, metadata, `SELECTS` edges, and `INHERITS_UNRELIABLE` edges with their `lines`."
 
 [[evidence]]
 id = "showing-the-graph"

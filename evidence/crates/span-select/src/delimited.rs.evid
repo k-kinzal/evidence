@@ -23,6 +23,12 @@ id = "decoded-records"
 at = "lines:57-72"
 from = "spec.interfaces#heading:### Delimited Records"
 
+[[evidence]]
+id = "table"
+at = "lines:198-241"
+from = "spec.interfaces#heading:### Delimited Records"
+note = "Keeps the ranges of all records and fields to answer several coordinates of one text."
+
 [meta]
 title = "crates/span-select/src/delimited.rs"
 tags = ["code"]

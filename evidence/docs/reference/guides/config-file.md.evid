@@ -36,8 +36,8 @@ from = [
   "spec.interfaces#heading:### What Belongs in Configuration",
   "spec.interfaces#heading:### Strict Validation",
   "code.evidence.format.schema#lines:1-9",
-  "code.evidence.format.schema#lines:29-33",
-  "code.evidence.format.schema#lines:180-186",
+  "code.evidence.format.schema#lines:30-34",
+  "code.evidence.format.schema#lines:181-187",
   "test.evidence.format",
 ]
 note = "Configuration is layered TOML plus the environment, has a JSON Schema generated from the Core's types with its `$id`, and decides how one participant works rather than what a piece of knowledge is, as the spec and the schema code say and the schema test checks."
@@ -70,10 +70,10 @@ id = "reading-and-writing-values"
 at = "heading:### Reading and Writing Values"
 from = [
   "spec.interfaces#heading:### Writing Configuration",
-  "code.evidence-cli.commands#lines:558-579",
-  "code.evidence-cli.commands#lines:580-593",
-  "code.evidence-cli.commands#lines:594-614",
-  "code.evidence-cli.commands#lines:556-637",
+  "code.evidence-cli.commands#lines:559-580",
+  "code.evidence-cli.commands#lines:581-594",
+  "code.evidence-cli.commands#lines:595-615",
+  "code.evidence-cli.commands#lines:557-638",
   "code.evidence.layout#lines:169-214",
   "code.evidence.layout#lines:309-374",
   "test.evidence-cli.cli#lines:685-726",
@@ -86,7 +86,7 @@ id = "showing-origins"
 at = "heading:### Showing Origins"
 from = [
   "spec.interfaces#heading:### Layers and Precedence",
-  "code.evidence-cli.commands#lines:558-579",
+  "code.evidence-cli.commands#lines:559-580",
   "code.evidence.layout#lines:169-214",
   "test.evidence-cli.cli#lines:685-726",
 ]
@@ -112,7 +112,7 @@ from = [
   "spec.ledger#heading:## History",
   "code.evidence.format.config#lines:44-51",
   "code.evidence.pin#lines:124-133",
-  "code.evidence-cli.commands#lines:483-511",
+  "code.evidence-cli.commands#lines:484-512",
 ]
 note = "`user.name` is an optional string recorded as the self-reported author of records and pins and shown by `log`, as the configuration type and the spec's History section say."
 
@@ -133,9 +133,9 @@ from = [
   "spec.updating#heading:## When a Run Fails",
   "spec.interfaces#heading:### Durations",
   "code.evidence.format.config#lines:53-63",
-  "code.evidence.update#lines:754-1029",
-  "code.evidence.exec#lines:173-219",
-  "code.evidence.exec#lines:387-428",
+  "code.evidence.update#lines:755-1050",
+  "code.evidence.exec#lines:176-222",
+  "code.evidence.exec#lines:390-431",
   "test.evidence.project#lines:2033-2072",
 ]
 note = "`execution.timeout` is the default time limit of a command, a locator command, a reproduction, or a `verify` check, overridden by their own `timeout`, and an exceeded limit kills the command and fails the run, as the update and runner code implement and the timeout test checks."
@@ -179,7 +179,7 @@ at = "heading:### extensions.assess.coverage.broad_share"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.format.config#lines:18-42",
-  "code.evidence-assess.coverage#lines:453-551",
+  "code.evidence-assess.coverage#lines:454-552",
 ]
 note = "`extensions.assess.coverage.broad_share` (0 to 1, default 0.5) makes a range broad and excluded from narrow coverage, as Broad Ranges and the coverage configuration define."
 
@@ -189,7 +189,7 @@ at = "heading:### extensions.assess.coverage.broad_min_lines"
 from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.format.config#lines:18-42",
-  "code.evidence-assess.coverage#lines:453-551",
+  "code.evidence-assess.coverage#lines:454-552",
 ]
 note = "`extensions.assess.coverage.broad_min_lines` (default 40) exempts short files from being broad, and the `--broad` report prints the share and minimum, as the coverage configuration and the broad report implement and the coverage test checks."
 

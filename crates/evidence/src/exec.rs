@@ -77,6 +77,8 @@ pub(crate) struct RunContext {
     pub subject: PathBuf,
     /// Where a command writes the new subject.
     pub output: PathBuf,
+    /// Where a command that names `{lineage}` reports what its output rests on.
+    pub(crate) lineage: PathBuf,
     pub cache: PathBuf,
     pub context_file: PathBuf,
     pub inputs: Vec<RunInput>,
@@ -105,6 +107,7 @@ impl RunContext {
         match p {
             Placeholder::Simple(name) => Ok(match name {
                 "output" => path(&self.output),
+                "lineage" => path(&self.lineage),
                 "subject" => path(&self.subject),
                 "root" => path(&self.root),
                 "dir" => path(&self.dir),
@@ -477,6 +480,7 @@ mod tests {
             dir: dir.into(),
             subject: dir.join("x.txt"),
             output: dir.join("out.txt"),
+            lineage: dir.join("lineage.jsonl"),
             cache: dir.join("cache"),
             context_file: dir.join("context.json"),
             inputs: vec![RunInput {

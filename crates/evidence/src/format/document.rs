@@ -507,7 +507,7 @@ fn check_command(
         name,
         command.exec_spec(),
         input_names,
-        TemplateUse::Command,
+        TemplateUse::Run,
         ptr,
         out,
     );
@@ -577,6 +577,8 @@ fn check_command(
 /// Locator values are stored, and only the reproduction command may read them.
 #[derive(Clone, Copy)]
 enum TemplateUse<'a> {
+    /// The command that produces the subject.
+    Run,
     Command,
     Locator,
     Reproduce(&'a ReproduceCommand),
@@ -595,12 +597,23 @@ fn check_exec_spec(
             Diagnostic::error("run", "`run` needs a program").at_pointer(format!("{ptr}/run")),
         );
     }
+    for (i, arg) in spec.run.iter().enumerate() {
+        check_template(
+            name,
+            arg,
+            input_names,
+            usage,
+            &format!("{ptr}/run/{i}"),
+            out,
+        );
+    }
+    let usage = match usage {
+        TemplateUse::Run => TemplateUse::Command,
+        usage => usage,
+    };
     let mut check = |text: &str, pointer: &str| {
         check_template(name, text, input_names, usage, pointer, out);
     };
-    for (i, arg) in spec.run.iter().enumerate() {
-        check(arg, &format!("{ptr}/run/{i}"));
-    }
     for (k, v) in spec.env {
         check(v, &format!("{ptr}/env/{}", pointer_token(k)));
     }
@@ -652,6 +665,15 @@ fn check_template(
                     Diagnostic::error(
                         "placeholder",
                         format!("`{{input.{n}}}` does not name an input of `{name}`"),
+                    )
+                    .at_pointer(ptr),
+                );
+            }
+            Placeholder::Simple("lineage") if !matches!(usage, TemplateUse::Run) => {
+                out.push(
+                    Diagnostic::error(
+                        "placeholder",
+                        format!("`{{lineage}}` is only available in `commands.{name}.run`"),
                     )
                     .at_pointer(ptr),
                 );

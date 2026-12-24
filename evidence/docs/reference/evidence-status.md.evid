@@ -31,9 +31,9 @@ from = [
   "spec.interfaces#heading:### Commands",
   "spec.ledger#heading:### Structure Without Content",
   "spec.ledger#heading:## Atomicity",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
   "code.evidence-cli.commands#lines:395-420",
-  "code.evidence-cli.commands#lines:424-447",
+  "code.evidence-cli.commands#lines:424-448",
   "code.evidence.status#lines:26-70",
   "code.evidence.status#lines:106-140",
   "code.evidence.distributed.worktree#lines:1961-2005",
@@ -43,6 +43,8 @@ from = [
   "test.evidence-cli.cli#lines:867-922",
   "spec.model#heading:## Unreliable Evidence",
   "test.evidence-cli.cli#lines:1513-1541",
+  "code.evidence.reliability#lines:19-70",
+  "test.evidence.lineage#lines:121-166",
 ]
 note = "`status` is read-only and prints, in order, the knowledge not `ok` with their reasons and claim reasons, the diagnostics, the Ledger notices (`conflict`, `local-only`, `corrupt-object`), and pending adoptions, with the knowledge and claim states of the freshness chapter, as the CLI's status and the Core's state code implement and the status and read-only tests verify. Unreliable entries are listed separately from what needs attention."
 
@@ -75,7 +77,7 @@ id = "output"
 at = "heading:## Output"
 from = [
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
   "code.evidence.status#lines:72-104",
   "code.evidence.status#lines:142-177",
   "code.evidence.status#lines:179-232",
@@ -84,15 +86,16 @@ from = [
   "test.evidence-cli.distributed#lines:1470-1526",
   "spec.model#heading:## Unreliable Evidence",
   "test.evidence-cli.cli#lines:1513-1541",
+  "code.evidence.reliability#lines:19-70",
 ]
-note = "The `status` envelope holds `knowledge`, `diagnostics`, `pending_adoptions`, `distributed`, and `unreliable` when an entry is marked or inherits a mark, with the knowledge, claim, and reason fields of the Core's status types, as the Output section shows and the status tests read."
+note = "The `status` envelope holds `knowledge`, `diagnostics`, `pending_adoptions`, `distributed`, and `unreliable` when an entry is marked or inherits a mark, with the knowledge, claim, and reason fields of the Core's status types, as the Output section shows and the status tests read. A ground has `lines` when a lineage limits it."
 
 [[evidence]]
 id = "exit-status"
 at = "heading:## Exit Status"
 from = [
   "spec.interfaces#heading:### Exit Status",
-  "code.evidence-cli.commands#lines:424-447",
+  "code.evidence-cli.commands#lines:424-448",
   "test.evidence-cli.cli#lines:539-549",
   "test.evidence-cli.cli#lines:389-437",
 ]
@@ -105,7 +108,7 @@ from = [
   "spec.freshness#heading:## The State of a Claim",
   "spec.freshness#heading:## The State of Knowledge",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
   "code.evidence.status#lines:569-636",
   "code.evidence.status#lines:823-868",
   "code.evidence.status#lines:882-914",

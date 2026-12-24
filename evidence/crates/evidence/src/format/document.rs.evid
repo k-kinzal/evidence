@@ -95,31 +95,34 @@ note = "File rules for an entry written by hand: it has grounds unless it is mar
 
 [[evidence]]
 id = "collect-templates"
-at = "lines:578-613"
+at = "lines:578-626"
 from = "spec.interfaces#heading:### Placeholders"
 note = "A step needs a program; placeholders are checked in `run`, `env`, `cwd`, and `stdin`."
 
 [[evidence]]
 id = "check-placeholders"
-at = "lines:615-690"
-from = "spec.interfaces#heading:### Placeholders"
-note = "Rejects malformed placeholders, `{input}` without exactly one input, unknown inputs, `{locate.KEY}` outside `reproduce.run` or for an unknown key, and `{env.NAME}` in a recorded locator value."
+at = "lines:628-712"
+from = [
+  "spec.interfaces#heading:### Placeholders",
+  "spec.interfaces#heading:### Lineage",
+]
+note = "Rejects malformed placeholders, `{input}` without exactly one input, unknown inputs, `{lineage}` outside the `run` of the command that yields the subject, `{locate.KEY}` outside `reproduce.run` or for an unknown key, and `{env.NAME}` in a recorded locator value."
 
 [[evidence]]
 id = "valid-id"
-at = "lines:692-703"
+at = "lines:714-725"
 from = "spec.interfaces#heading:### Keys by Concept"
 note = "The form of an evidence ID: lowercase letters, digits, `.`, `_`, `-`, starting with a letter or digit."
 
 [[evidence]]
 id = "write-error"
-at = "lines:714-723"
-from = ["spec.interfaces#heading:### Writing Configuration", "code.evidence.format.document#lines:735-739"]
+at = "lines:736-745"
+from = ["spec.interfaces#heading:### Writing Configuration", "code.evidence.format.document#lines:757-761"]
 note = "Errors writing a file atomically."
 
 [[evidence]]
 id = "definition-in"
-at = "lines:725-728"
+at = "lines:747-750"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "spec.updating#heading:## The Life of a Run",
@@ -128,19 +131,19 @@ note = "Parses a definition into a value whose parts can be compared, for combin
 
 [[evidence]]
 id = "render"
-at = "lines:730-733"
+at = "lines:752-755"
 from = "spec.interfaces#heading:### Keys by Concept"
 note = "Renders a definition as TOML."
 
 [[evidence]]
 id = "atomic-write"
-at = "lines:735-739"
+at = "lines:757-761"
 from = ["spec.interfaces#heading:### Writing Configuration", "spec.ledger#heading:## Atomicity"]
 note = "Writes a file through a temporary file renamed into place, so no reader sees a partial file."
 
 [[evidence]]
 id = "span-of-pointer"
-at = "lines:748-796"
+at = "lines:770-818"
 from = "spec.interfaces#heading:## Validation"
 note = "Finds the position of the value a JSON Pointer names in a TOML document, for the line of a diagnostic."
 
@@ -152,7 +155,7 @@ note = "File rules for the top-level keys: a supported `$schema`, a valid `id`, 
 
 [[evidence]]
 id = "entry-id"
-at = "lines:705-712"
+at = "lines:727-734"
 from = "spec.interfaces#heading:### Claims and Citations"
 note = "The characters allowed in the ID of an entry."
 

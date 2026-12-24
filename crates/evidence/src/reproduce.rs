@@ -450,6 +450,7 @@ fn reproduce_knowledge(
         dir,
         subject,
         output: output.clone(),
+        lineage: tmp.path().join("lineage.jsonl"),
         cache,
         context_file: tmp.path().join("context.json"),
         inputs: run_inputs,

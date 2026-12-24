@@ -21,7 +21,7 @@ from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.commands#lines:40-67",
   "code.evidence-cli.commands#lines:174-182",
-  "code.evidence-cli.commands#lines:556-637",
+  "code.evidence-cli.commands#lines:557-638",
 ]
 note = "Creates worktrees and bare peers, configures `remote.peer.url` in the local layer, and clones, all with an isolated global configuration."
 
@@ -59,7 +59,7 @@ from = [
   "spec.ledger#heading:## Immutability",
   "spec.ledger#heading:## History",
   "code.evidence-cli.commands#lines:121-149",
-  "code.evidence-cli.commands#lines:513-554",
+  "code.evidence-cli.commands#lines:514-555",
   "code.evidence.distributed.worktree#lines:1140-1465",
   "code.evidence.distributed.worktree#lines:2743-2765",
   "code.evidence.distributed.inspect#lines:73-143",
@@ -72,7 +72,7 @@ at = "lines:308-377"
 from = [
   "spec.ledger#heading:### Merging and Conflicts",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
   "code.evidence.distributed.mod#lines:396-425",
   "code.evidence.distributed.merge#lines:21-155",
   "code.evidence.distributed.worktree#lines:1961-2005",
@@ -97,7 +97,7 @@ from = [
   "spec.ledger#heading:### Branches",
   "spec.ledger#heading:## Participants and Synchronization",
   "code.evidence-cli.commands#lines:68-120",
-  "code.evidence-cli.commands#lines:483-511",
+  "code.evidence-cli.commands#lines:484-512",
   "code.evidence.distributed.mod#lines:186-229",
   "code.evidence.distributed.worktree#lines:2314-2379",
   "code.evidence.distributed.worktree#lines:2527-2641",
@@ -183,7 +183,7 @@ from = [
   "spec.ledger#heading:## Immutability",
   "code.evidence-cli.commands#lines:68-120",
   "code.evidence-cli.commands#lines:121-149",
-  "code.evidence-cli.commands#lines:483-511",
+  "code.evidence-cli.commands#lines:484-512",
   "code.evidence.distributed.worktree#lines:2527-2641",
   "code.evidence.distributed.worktree#lines:2643-2741",
   "code.evidence.distributed.worktree#lines:2743-2765",
@@ -241,7 +241,7 @@ at = "lines:1293-1353"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## Identity",
-  "code.evidence-cli.commands#lines:513-554",
+  "code.evidence-cli.commands#lines:514-555",
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence.distributed.inspect#lines:403-501",
 ]
@@ -252,7 +252,7 @@ id = "test-large-text-diff-reports-line-counts"
 at = "lines:1355-1380"
 from = [
   "spec.ledger#heading:## History",
-  "code.evidence-cli.commands#lines:513-554",
+  "code.evidence-cli.commands#lines:514-555",
   "code.evidence.distributed.inspect#lines:403-501",
   "code.evidence.distributed.inspect#lines:535-569",
 ]
@@ -264,7 +264,7 @@ at = "lines:1382-1443"
 from = [
   "spec.ledger#heading:## History",
   "spec.freshness#heading:## The State of a Claim",
-  "code.evidence-cli.commands#lines:513-554",
+  "code.evidence-cli.commands#lines:514-555",
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence.distributed.inspect#lines:218-286",
   "code.evidence.distributed.inspect#lines:503-533",
@@ -276,7 +276,7 @@ id = "test-binary-diff-reports-sizes"
 at = "lines:1445-1468"
 from = [
   "spec.ledger#heading:## History",
-  "code.evidence-cli.commands#lines:513-554",
+  "code.evidence-cli.commands#lines:514-555",
   "code.evidence.distributed.inspect#lines:403-501",
 ]
 note = "A binary difference reports sizes without bytes."
@@ -289,7 +289,7 @@ from = [
   "spec.ledger#heading:## Identity",
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.commands#lines:150-165",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
   "code.evidence.distributed.inspect#lines:582-612",
   "code.evidence.distributed.worktree#lines:1961-2005",
 ]
@@ -302,8 +302,8 @@ from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:## Immutability",
   "code.evidence-cli.commands#lines:121-149",
-  "code.evidence-cli.commands#lines:483-511",
-  "code.evidence-cli.commands#lines:513-554",
+  "code.evidence-cli.commands#lines:484-512",
+  "code.evidence-cli.commands#lines:514-555",
   "code.evidence.distributed.inspect#lines:43-71",
   "code.evidence.distributed.inspect#lines:73-143",
   "code.evidence.distributed.inspect#lines:218-286",
@@ -356,10 +356,10 @@ from = [
   "spec.reproduction#heading:## Replay",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.reproduction#heading:## What a Record Offers",
-  "code.evidence-cli.commands#lines:513-554",
-  "code.evidence.replay#lines:322-387",
-  "code.evidence.replay#lines:718-762",
-  "code.evidence.exec#lines:246-272",
+  "code.evidence-cli.commands#lines:514-555",
+  "code.evidence.replay#lines:323-388",
+  "code.evidence.replay#lines:719-763",
+  "code.evidence.exec#lines:249-275",
   "code.evidence.distributed.inspect#lines:403-501",
   "code.evidence.project#lines:637-640",
 ]

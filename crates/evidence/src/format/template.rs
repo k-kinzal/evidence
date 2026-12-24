@@ -3,6 +3,7 @@
 //! | Placeholder | Value |
 //! |-------------|-------|
 //! | `{output}` | path the command writes the new subject to (in `verify`: the candidate) |
+//! | `{lineage}` | path the command writes the lineage of its output to (in `run` only) |
 //! | `{subject}` | read-only copy of the subject version the run sees |
 //! | `{root}` | project root |
 //! | `{dir}` | directory of the evidence file |
@@ -19,7 +20,7 @@
 
 /// Names of the placeholders without a dot.
 pub(crate) const SIMPLE: &[&str] = &[
-    "output", "subject", "root", "dir", "id", "cache", "context", "input",
+    "output", "lineage", "subject", "root", "dir", "id", "cache", "context", "input",
 ];
 
 /// A parsed placeholder.

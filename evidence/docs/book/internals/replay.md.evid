@@ -29,8 +29,8 @@ at = "heading:## Opening a Version"
 from = [
   "spec.reproduction#heading:## How a Recipient Obtains Content",
   "spec.reproduction#heading:## Waiting for Content",
-  "code.evidence.replay#lines:322-387",
-  "code.evidence.replay#lines:475-494",
+  "code.evidence.replay#lines:323-388",
+  "code.evidence.replay#lines:476-495",
   "code.evidence.distributed.mod#lines:95-161",
   "test.evidence-cli.cli#lines:924-1064",
 ]
@@ -41,7 +41,7 @@ id = "the-wrong-bytes"
 at = "heading:## The Wrong Bytes"
 from = [
   "spec.reproduction#heading:## Waiting for Content",
-  "code.evidence.replay#lines:538-547",
+  "code.evidence.replay#lines:539-548",
   "test.evidence.distributed.worktree#lines:69-142",
   "test.evidence.unit.replay_integrity#lines:6-85",
 ]
@@ -53,7 +53,7 @@ at = "heading:## Rebuilt Inputs"
 from = [
   "spec.reproduction#heading:## Reconstruction",
   "spec.ledger#heading:## Sharing Through Git and Peers",
-  "code.evidence.replay#lines:428-464",
+  "code.evidence.replay#lines:429-465",
   "test.evidence-cli.distributed#lines:1788-1969",
   "test.evidence-cli.cli#lines:1222-1279",
 ]

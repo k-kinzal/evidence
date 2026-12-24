@@ -17,7 +17,7 @@ use serde_json::{Value, json};
 
 use crate::error::{Error, Result};
 use crate::format::Reference;
-use crate::reliability::Node;
+use crate::reliability::{Node, join_lines};
 use crate::snapshot::Resolver;
 use crate::state::PinnedTarget;
 use crate::workspace::{Knowledge, Workspace};
@@ -460,11 +460,16 @@ fn full(ws: &Workspace) -> Result<(Graph, Vec<String>)> {
         Node::Claim(id, key) => claim_node(id, key),
         Node::Command(id, name) => command_node(id, name),
     };
-    for (node, origin) in Resolver::for_inspection(ws).reliability().edges() {
+    for (node, origin, lines) in Resolver::for_inspection(ws).reliability().edges() {
         let (from, to) = (node_id(node), node_id(origin));
         // An undeclared command has no node to link.
         if graph.by_id.contains_key(&from) && graph.by_id.contains_key(&to) {
-            graph.edge(&from, &to, "INHERITS_UNRELIABLE", json!({}));
+            let properties = if lines.is_empty() {
+                json!({})
+            } else {
+                json!({ "lines": join_lines(lines, ",") })
+            };
+            graph.edge(&from, &to, "INHERITS_UNRELIABLE", properties);
         }
     }
     Ok((graph, warnings))

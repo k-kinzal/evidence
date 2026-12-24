@@ -46,7 +46,7 @@ from = "spec.readme#heading:## How This Specification Is Traced"
 [[evidence]]
 id = "development"
 at = "heading:## Development"
-from = ["doc.contributing", "doc.performance#lines:1-11"]
+from = "doc.performance#lines:1-11"
 
 [[evidence]]
 id = "license"

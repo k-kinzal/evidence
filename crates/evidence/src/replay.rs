@@ -223,6 +223,7 @@ fn same_basis(id: &str, before: &State, after: &State) -> bool {
                 run.fingerprint == next.fingerprint
                     && run.inputs == next.inputs
                     && run.execution == next.execution
+                    && run.lineage == next.lineage
             })
         })
         && dependencies(id, before) == dependencies(id, after)

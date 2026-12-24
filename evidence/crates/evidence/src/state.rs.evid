@@ -73,18 +73,18 @@ note = "The adopted version of generated knowledge and the run that produced it.
 
 [[evidence]]
 id = "run-record"
-at = "lines:280-309"
+at = "lines:280-312"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.interfaces#heading:### Productions",
   "spec.updating#heading:## Definition revisions and execution observations",
   "formal.core.production#marker:execution",
 ]
-note = "The last successful run: the identity of the method, the subject it wrote, the version of every input, and the recorded locator values."
+note = "The last successful run: the identity of the method, the subject it wrote, the version of every input, the recorded locator values, and the lineage the command reported."
 
 [[evidence]]
 id = "input-version"
-at = "lines:325-350"
+at = "lines:328-353"
 from = [
   "spec.freshness#heading:## The Currency of Generated Knowledge",
   "spec.updating#heading:## Definition revisions and execution observations",
@@ -94,7 +94,7 @@ note = "The version of an input a run read, the identity of its selected part, a
 
 [[evidence]]
 id = "failed-attempt"
-at = "lines:352-368"
+at = "lines:421-437"
 from = [
   "spec.updating#heading:## When a Run Fails",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
@@ -103,7 +103,7 @@ note = "The last failed attempt of a command, kept apart from its last successfu
 
 [[evidence]]
 id = "pin-record"
-at = "lines:370-397"
+at = "lines:439-466"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.freshness#heading:## The State of a Claim",
@@ -112,25 +112,25 @@ note = "A pin: the identity of the claim's definition, the subject version and c
 
 [[evidence]]
 id = "pinned-content"
-at = "lines:412-428"
+at = "lines:481-497"
 from = "spec.freshness#heading:## Remembering a Judgment"
 note = "The subject side of a pin: its version and the identity of the claimed part."
 
 [[evidence]]
 id = "pinned-reference"
-at = "lines:430-452"
+at = "lines:499-521"
 from = "spec.freshness#heading:## Remembering a Judgment"
 note = "One citation of a pin: its key, the version it resolved to, and the identity of the cited part."
 
 [[evidence]]
 id = "run-status"
-at = "lines:454-481"
+at = "lines:523-550"
 from = ["spec.updating#heading:## The Life of a Run", "spec.updating#heading:## When a Run Fails"]
 note = "A run reports changed, unchanged or failed. Failure keeps the previously adopted version."
 
 [[evidence]]
 id = "adopted-run-identities"
-at = "lines:483-525"
+at = "lines:552-595"
 from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## Definition revisions and execution observations",
@@ -167,12 +167,21 @@ from = [
 
 [[evidence]]
 id = "historical-inputs"
-at = "lines:311-323"
+at = "lines:314-326"
 from = [
   "spec.reproduction#heading:## Selecting the execution to reproduce",
   "spec.updating#heading:## What a Run Sees",
   "formal.core.reproduction#marker:reconstruction",
 ]
+
+[[evidence]]
+id = "lineage"
+at = "lines:355-419"
+from = [
+  "spec.model#heading:### Lineage",
+  "spec.updating#heading:### Collecting the Lineage",
+]
+note = "The parts of the subject and of each input version a command related, as located byte ranges, with the inputs it declared complete."
 
 [meta]
 title = "crates/evidence/src/state.rs"

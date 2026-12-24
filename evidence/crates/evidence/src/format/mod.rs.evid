@@ -5,23 +5,23 @@ visibility = "public"
 
 [[evidence]]
 id = "module-docs"
-at = "lines:1-12"
+at = "lines:1-13"
 from = ["spec.model#heading:## Pieces of Knowledge", "spec.interfaces#heading:## Validation"]
 note = "The file formats: an evidence file holds the definition and its state is loaded separately; parsing reports diagnostics in layers instead of stopping at the first problem."
 
 [[evidence]]
 id = "submodules"
-at = "lines:7-12"
+at = "lines:7-13"
 from = [
   "spec.overview#heading:## Components",
   "spec.interfaces#heading:### Keys by Concept",
-  "code.evidence.format.schema#lines:29-178",
+  "code.evidence.format.schema#lines:30-179",
 ]
-note = "The format modules define declarations, configuration, validation, and placeholder syntax."
+note = "The format modules define declarations, configuration, validation, placeholder syntax, and the lineage a command writes."
 
 [[evidence]]
 id = "public-formats"
-at = "lines:14-29"
+at = "lines:15-30"
 from = [
   "spec.overview#heading:## Components",
   "spec.interfaces#heading:## Validation",

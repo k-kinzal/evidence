@@ -994,8 +994,11 @@ fn reliability(
         notice(
             "unreliable-ground",
             format!(
-                "rests on `{}#{}`, marked unreliable: {}",
-                g.id, g.entry, g.reason
+                "rests on `{}#{}`, marked unreliable: {}{}",
+                g.id,
+                g.entry,
+                g.reason,
+                g.extent()
             ),
         )
     }));

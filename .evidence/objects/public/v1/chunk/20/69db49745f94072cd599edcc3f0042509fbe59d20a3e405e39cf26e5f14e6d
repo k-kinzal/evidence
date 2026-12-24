@@ -1,0 +1,254 @@
+{
+  "$defs": {
+    "LineRange": {
+      "anyOf": [
+        {
+          "pattern": "^\\s*[1-9][0-9]*\\s*(-\\s*[1-9][0-9]*\\s*)?$",
+          "type": "string"
+        },
+        {
+          "minimum": 1,
+          "type": "integer"
+        }
+      ],
+      "description": "1-based inclusive line range: `N` or `START-END`."
+    },
+    "LineageEntry": {
+      "additionalProperties": false,
+      "description": "Every further line: a part of the output and the parts of the inputs it rests on.",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Selector",
+          "default": null,
+          "description": "The part of the output. Omitted: the whole output, for example when the value decided\nwhich records were selected."
+        },
+        "from": {
+          "description": "The parts of the inputs. Empty: the part rests on no input, such as a fixed header.",
+          "items": {
+            "$ref": "#/$defs/LineageGround"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "from"
+      ],
+      "type": "object"
+    },
+    "LineageGround": {
+      "description": "The name of an input as in `{input.NAME}`, optionally followed by `#` and a shorthand selector: `orders#csv:row=5`.",
+      "pattern": "^[^#]+(#(lines:\\s*[1-9][0-9]*\\s*(-\\s*[1-9][0-9]*\\s*)?|(heading|xpath|css|csv|tsv|text|marker):.+|(json|jsonl|yaml|toml):.*))?$",
+      "type": "string"
+    },
+    "LineageHeader": {
+      "additionalProperties": false,
+      "description": "The first line of a lineage.",
+      "properties": {
+        "complete": {
+          "default": [],
+          "description": "Names of the inputs whose every influence on the output is listed below. A part of such\nan input that no line names had no influence.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "version": {
+          "const": 1,
+          "description": "Version of the format.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "type": "object"
+    },
+    "Selector": {
+      "anyOf": [
+        {
+          "description": "Shorthand selector (`lines:10-20`, `heading:## Title`, `json:/a/0`, `marker:name`, …).",
+          "pattern": "^(lines:\\s*[1-9][0-9]*\\s*(-\\s*[1-9][0-9]*\\s*)?|(heading|xpath|css|csv|tsv|text|marker):.+|(json|jsonl|yaml|toml):.*)$",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/SelectorObject"
+        }
+      ],
+      "description": "Names a part of a document: shorthand `<kind>:<value>` string or single-key object."
+    },
+    "SelectorObject": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A 1-based inclusive line range.",
+          "properties": {
+            "lines": {
+              "$ref": "#/$defs/LineRange"
+            }
+          },
+          "required": [
+            "lines"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A Markdown section by heading text. Leading `#`s, if given, also constrain the level.",
+          "properties": {
+            "heading": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "heading"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 JSON Pointer.",
+          "properties": {
+            "json": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "json"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into JSON Lines, treated as an array of nonblank records.",
+          "properties": {
+            "jsonl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "jsonl"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into a JSON-compatible YAML document.",
+          "properties": {
+            "yaml": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "yaml"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An RFC 6901 pointer into a TOML document.",
+          "properties": {
+            "toml": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "toml"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An `XPath` 1.0 expression selecting one XML node with a source range.",
+          "properties": {
+            "xpath": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "xpath"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A CSS selector matching one source-backed HTML element.",
+          "properties": {
+            "css": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "css"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A CSV fragment: `row=2`, `row=2-4`, or `cell=2,3`.",
+          "properties": {
+            "csv": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "csv"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A TSV fragment with the same coordinates as CSV and tab-separated fields.",
+          "properties": {
+            "tsv": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tsv"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A percent-encoded text directive matching one excerpt of the source.",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Lines between a `span:NAME` marker line and a `/span:NAME` marker line.",
+          "properties": {
+            "marker": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "marker"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$id": "https://evidence-cli.github.io/schemas/v1/lineage.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "One line of the JSON Lines file a command writes to `{lineage}`. The first line is the header, and every further line is an entry.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/LineageHeader"
+    },
+    {
+      "$ref": "#/$defs/LineageEntry"
+    }
+  ],
+  "title": "Evidence lineage"
+}

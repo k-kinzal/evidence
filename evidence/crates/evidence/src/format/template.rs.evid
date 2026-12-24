@@ -5,57 +5,57 @@ visibility = "public"
 
 [[evidence]]
 id = "module-docs"
-at = "lines:1-23"
+at = "lines:1-24"
 from = "spec.interfaces#heading:### Placeholders"
 note = "Documents the placeholders of a command and their values."
 
 [[evidence]]
 id = "placeholder-kinds"
-at = "lines:20-40"
+at = "lines:21-41"
 from = ["spec.interfaces#heading:### Placeholders", "spec.reproduction#heading:## Reconstruction"]
 note = "The placeholder vocabulary: the simple names, `{input.NAME}`, `{input.NAME.snapshot}`, `{env.NAME}`, and `{locate.KEY}` for reproduction."
 
 [[evidence]]
 id = "parse-placeholder"
-at = "lines:42-68"
+at = "lines:43-69"
 from = ["spec.interfaces#heading:### Placeholders", "spec.reproduction#heading:## Reconstruction"]
 note = "Parses the text between braces into a placeholder and rejects unknown names."
 
 [[evidence]]
 id = "list-and-expand"
-at = "lines:70-86"
+at = "lines:71-87"
 from = "spec.interfaces#heading:### Placeholders"
 note = "Lists the placeholders of a template for validation and expands them with a lookup that fails for a placeholder unavailable in the context."
 
 [[evidence]]
 id = "walk-template"
-at = "lines:88-120"
+at = "lines:89-121"
 from = "spec.interfaces#heading:### Placeholders"
 note = "Scans a template, turning `{{` and `}}` into literal braces and reporting an unmatched or unterminated brace as an error."
 
 [[evidence]]
 id = "test-lookup-fixture"
-at = "lines:122-168"
-from = ["spec.interfaces#heading:### Placeholders", "code.evidence.format.template#lines:70-86"]
+at = "lines:123-169"
+from = ["spec.interfaces#heading:### Placeholders", "code.evidence.format.template#lines:71-87"]
 note = "Test module header and a lookup that renders each kind of placeholder visibly, used by the tests below."
 
 [[evidence]]
 id = "test-expands-placeholders-and-escapes"
-at = "lines:141-152"
+at = "lines:142-153"
 from = [
   "spec.interfaces#heading:### Placeholders",
-  "code.evidence.format.template#lines:42-68",
-  "code.evidence.format.template#lines:88-120",
+  "code.evidence.format.template#lines:43-69",
+  "code.evidence.format.template#lines:89-121",
 ]
 note = "Verifies expansion of simple, input, snapshot, and environment placeholders and of the doubled-brace escapes."
 
 [[evidence]]
 id = "test-rejects-unknown-and-malformed"
-at = "lines:154-167"
+at = "lines:155-168"
 from = [
   "spec.interfaces#heading:### Placeholders",
-  "code.evidence.format.template#lines:42-68",
-  "code.evidence.format.template#lines:88-120",
+  "code.evidence.format.template#lines:43-69",
+  "code.evidence.format.template#lines:89-121",
 ]
 note = "Verifies that unknown, empty, unterminated, and unmatched placeholders are errors."
 

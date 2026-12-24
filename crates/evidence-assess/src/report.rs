@@ -296,11 +296,27 @@ fn measure_subject(
     }
     let unreliable = inspect.unreliable(knowledge);
     let marked = |key: &str| unreliable.iter().any(|entry| entry.entry == key);
-    // What a command yields is the whole subject.
-    let generated = knowledge
+    // What a command yields is the whole subject. Only its lineage can narrow what it inherits.
+    let producer = knowledge
         .definition
         .subject_producer()
-        .is_some_and(|(entry, _, _)| marked(&entry.key()));
+        .map(|(entry, _, _)| entry.key());
+    let generated: Vec<_> = unreliable
+        .iter()
+        .filter(|entry| Some(&entry.entry) == producer.as_ref())
+        .collect();
+    let yielded_unreliable = |line: usize| {
+        generated.iter().any(|entry| {
+            entry.reason.is_some()
+                || entry.grounds.iter().any(|ground| {
+                    ground.lines.is_empty()
+                        || ground
+                            .lines
+                            .iter()
+                            .any(|lines| (lines.start..=lines.end).contains(&line))
+                })
+        })
+    };
     let mut counts = CoverageCounts::default();
     let mut lines = Vec::with_capacity(cov.lines().len());
     let mut segments: Vec<CoverageSegment> = Vec::new();
@@ -324,7 +340,7 @@ fn measure_subject(
             .map(|claim| claim.status.id.clone())
             .collect();
         let counted = usize::from(!line.blank);
-        if generated || covering.iter().any(|key| marked(key)) {
+        if yielded_unreliable(n) || covering.iter().any(|key| marked(key)) {
             counts.unreliable += counted;
         }
         match segments.last_mut() {

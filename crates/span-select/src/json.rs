@@ -1,6 +1,6 @@
 //! A minimal, span-preserving JSON scanner used to locate values by JSON Pointer.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
 use crate::SelectError;
@@ -343,6 +343,71 @@ pub(crate) fn resolve(text: &str, pointer: &str) -> Result<Range<usize>> {
         }
     }
     scanner.value()
+}
+
+/// Byte ranges of every value, by pointer.
+pub(crate) fn index(text: &str) -> Result<HashMap<String, Range<usize>>> {
+    let mut scanner = Scanner {
+        bytes: text.as_bytes(),
+        text,
+        pos: 0,
+    };
+    // Settles what is valid, so the walk below only collects ranges.
+    scanner.value()?;
+    scanner.ws();
+    if scanner.peek().is_some() {
+        return scanner.err("unexpected content after the JSON value");
+    }
+    scanner.pos = 0;
+    let mut out = HashMap::new();
+    scanner.collect(&mut String::new(), &mut out)?;
+    Ok(out)
+}
+
+impl Scanner<'_> {
+    /// Records the range of the value at the cursor and of every value inside it.
+    fn collect(
+        &mut self,
+        pointer: &mut String,
+        out: &mut HashMap<String, Range<usize>>,
+    ) -> Result<()> {
+        self.ws();
+        let start = self.pos;
+        let parent = pointer.len();
+        let close = match self.peek() {
+            Some(b'{') => b'}',
+            Some(b'[') => b']',
+            _ => {
+                out.insert(pointer.clone(), self.value()?);
+                return Ok(());
+            }
+        };
+        self.pos += 1;
+        self.ws();
+        let mut item = 0_usize;
+        while self.peek() != Some(close) {
+            pointer.push('/');
+            if close == b'}' {
+                let key = self.string()?;
+                pointer.push_str(&key.replace('~', "~0").replace('/', "~1"));
+                self.ws();
+                self.expect(b':', "expected `:`")?;
+            } else {
+                pointer.push_str(&item.to_string());
+            }
+            self.collect(pointer, out)?;
+            pointer.truncate(parent);
+            item += 1;
+            self.ws();
+            if self.peek() == Some(b',') {
+                self.pos += 1;
+                self.ws();
+            }
+        }
+        self.pos += 1;
+        out.insert(pointer.clone(), start..self.pos);
+        Ok(())
+    }
 }
 
 #[cfg(test)]

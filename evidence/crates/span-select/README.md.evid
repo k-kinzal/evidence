@@ -10,7 +10,7 @@ from = [
   "spec.model#heading:## Parts of Knowledge",
   "spec.interfaces#heading:## Selectors",
   "spec.freshness#heading:## The State of a Claim",
-  "code.span-select.lib#lines:1-47",
+  "code.span-select.lib#lines:1-49",
   "manifest.span-select#lines:1-11",
 ]
 note = "Introduces source selection and re-anchoring for Evidence claims and citations."
@@ -20,9 +20,9 @@ id = "selectors"
 at = "heading:## Selectors"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:204-235",
-  "code.span-select.lib#lines:404-437",
-  "code.span-select.lib#lines:493-555",
+  "code.span-select.lib#lines:206-237",
+  "code.span-select.lib#lines:406-439",
+  "code.span-select.lib#lines:495-557",
   "code.span-select.lines#lines:51-53",
   "code.span-select.markdown#lines:1-46",
   "code.span-select.markdown#lines:67-98",
@@ -41,7 +41,7 @@ id = "what-else-it-does"
 at = "heading:## What else it does"
 from = [
   "spec.freshness#heading:## The State of a Claim",
-  "code.span-select.lib#lines:557-598",
+  "code.span-select.lib#lines:559-600",
   "code.span-select.lines#lines:1-49",
   "code.span-select.lines#lines:30-48",
   "test.span-select.boundaries#lines:41-73",
@@ -53,9 +53,9 @@ id = "example"
 at = "heading:## Example"
 from = [
   "spec.interfaces#heading:## Selectors",
-  "code.span-select.lib#lines:600-603",
-  "code.span-select.lib#lines:493-555",
-  "code.span-select.lib#lines:557-598",
+  "code.span-select.lib#lines:602-605",
+  "code.span-select.lib#lines:495-557",
+  "code.span-select.lib#lines:559-600",
   "test.span-select.boundaries#lines:41-73",
   "test.span-select.props#lines:18-27",
 ]
@@ -67,9 +67,9 @@ at = "heading:## Features"
 from = [
   "spec.interfaces#heading:## Validation",
   "manifest.span-select#toml:/features",
-  "code.span-select.lib#lines:157-180",
-  "code.span-select.lib#lines:182-197",
-  "code.span-select.lib#lines:493-555",
+  "code.span-select.lib#lines:159-182",
+  "code.span-select.lib#lines:184-199",
+  "code.span-select.lib#lines:495-557",
   "test.span-select.serde#lines:93-110",
   "test.span-select.serde#lines:115-131",
   "manifest.workspace#lines:23",

@@ -306,6 +306,9 @@ pub struct RunRecord {
     /// Where the content came from (the evaluated `reproduce.locate` table).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub locator: BTreeMap<String, String>,
+    /// Which parts of the subject rest on which parts of the inputs, when the command reports it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lineage: Option<Lineage>,
 }
 
 impl RunRecord {
@@ -347,6 +350,72 @@ pub struct InputVersion {
     /// The input names a fixed revision.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub fixed: bool,
+}
+
+/// A part of one version, in bytes. Written as `START-END`, where `END` is not included.
+///
+/// The text form keeps a record readable through the tagged enum that shares it: `serde_json`
+/// cannot buffer numbers there when `arbitrary_precision` is enabled.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(try_from = "String", into = "String")]
+#[schemars(with = "String", extend("pattern" = "^[0-9]+-[0-9]+$"))]
+pub struct ByteRange {
+    /// First byte.
+    pub start: usize,
+    /// The byte after the last one.
+    pub end: usize,
+}
+
+impl From<ByteRange> for String {
+    fn from(range: ByteRange) -> Self {
+        format!("{}-{}", range.start, range.end)
+    }
+}
+
+impl TryFrom<String> for ByteRange {
+    type Error = String;
+
+    fn try_from(text: String) -> Result<Self, String> {
+        text.split_once('-')
+            .and_then(|(start, end)| {
+                let (start, end) = (start.parse().ok()?, end.parse().ok()?);
+                (start <= end).then_some(Self { start, end })
+            })
+            .ok_or_else(|| format!("invalid byte range `{text}`"))
+    }
+}
+
+impl From<std::ops::Range<usize>> for ByteRange {
+    fn from(range: std::ops::Range<usize>) -> Self {
+        Self {
+            start: range.start,
+            end: range.end,
+        }
+    }
+}
+
+/// What a command reported in `{lineage}`, located in the exact versions of the run.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Lineage {
+    /// Inputs whose every influence on the subject is in `links`.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub complete: BTreeSet<String>,
+    /// The parts of the subject the command described.
+    pub links: Vec<LineageLink>,
+}
+
+/// A part of a subject and the parts of the inputs it rests on.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct LineageLink {
+    /// The part of the subject (`None`: all of it).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<ByteRange>,
+    /// The parts of each input, by input name (`None`: all of it).
+    pub from: BTreeMap<String, Option<Vec<ByteRange>>>,
 }
 
 /// A failed attempt of a command.
@@ -510,6 +579,7 @@ fn adopted_run_requires_agreement_on_every_known_fact() {
             subject_storage: Some(SnapshotStorage::Plain),
             inputs: BTreeMap::new(),
             locator: BTreeMap::new(),
+            lineage: None,
         };
         let state = State {
             content: Some(content),

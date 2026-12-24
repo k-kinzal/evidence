@@ -71,7 +71,7 @@ from = [
   "spec.interfaces#heading:### Commands",
   "spec.updating#heading:## Forced, Offline, and Dry-Run Updates",
   "code.evidence-cli.commands#lines:174-182",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
   "code.evidence-graph.main",
   "code.evidence.project#lines:108-112",
   "code.evidence.distributed.mod#lines:186-229",
@@ -88,7 +88,7 @@ from = [
   "spec.interfaces#heading:### Strict Validation",
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Global Options",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
   "code.evidence-cli.output#lines:35-82",
   "code.evidence.project#lines:82-106",
   "code.evidence.validate#lines:13-82",
@@ -113,7 +113,7 @@ at = "lines:489-537"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.updating#heading:## When a Run Fails",
-  "code.evidence.exec#lines:365-428",
+  "code.evidence.exec#lines:368-431",
   "code.evidence.update",
 ]
 note = "Checks that a timeout stops a shell's background child whether the shell is waiting or has exited, and that the previous subject is preserved."
@@ -142,7 +142,7 @@ from = [
   "spec.interfaces#heading:### Commands",
   "code.evidence-cli.commands#lines:285-298",
   "code.evidence-cli.commands#lines:301-375",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
   "code.evidence-graph.lib",
   "code.evidence.graph",
   "code.evidence-graph.main",
@@ -159,7 +159,7 @@ from = [
   "spec.interfaces#heading:### Global Options",
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.main#lines:37-50",
-  "code.evidence.update#lines:720-745",
+  "code.evidence.update#lines:721-746",
 ]
 note = "`-v`, `-vv`, `-vvv`, and `EVIDENCE_LOG` choose the log level, logging goes only to standard error, and the JSON output stays intact."
 
@@ -170,7 +170,7 @@ from = [
   "spec.updating#heading:## When a Run Fails",
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.commands#lines:301-375",
-  "code.evidence.update#lines:182-635",
+  "code.evidence.update#lines:182-636",
   "code.evidence.update",
 ]
 note = "A failed run exits 1, keeps the adopted subject, and records the failed attempt; the dependent re-runs on the last good input unchanged."
@@ -182,7 +182,7 @@ from = [
   "spec.interfaces#heading:### Layers and Precedence",
   "spec.interfaces#heading:### Writing Configuration",
   "spec.interfaces#heading:### Strict Validation",
-  "code.evidence-cli.commands#lines:556-637",
+  "code.evidence-cli.commands#lines:557-638",
   "code.evidence.layout#lines:74-125",
   "code.evidence.layout#lines:145-154",
   "code.evidence.layout#lines:169-213",
@@ -199,7 +199,7 @@ from = [
   "spec.interfaces#heading:### Global Options",
   "spec.interfaces#heading:### Exit Status",
   "code.evidence-cli.commands#lines:30-39",
-  "code.evidence-cli.commands#lines:556-637",
+  "code.evidence-cli.commands#lines:557-638",
   "code.evidence.layout#lines:69-72",
   "code.evidence.layout#lines:164-167",
   "code.evidence.layout#lines:296-307",
@@ -212,7 +212,7 @@ at = "lines:867-922"
 from = [
   "spec.ledger#heading:## Atomicity",
   "spec.updating#heading:## Adopting Atomically",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
   "code.evidence.journal#lines:28-32",
   "code.evidence.journal#lines:201-284",
   "code.evidence.project#lines:409-413",
@@ -230,8 +230,8 @@ from = [
   "spec.reproduction#heading:## Waiting for Content",
   "code.evidence-cli.commands#lines:285-298",
   "code.evidence-cli.commands#lines:301-375",
-  "code.evidence.replay#lines:322-387",
-  "code.evidence.replay#lines:538-547",
+  "code.evidence.replay#lines:323-388",
+  "code.evidence.replay#lines:539-548",
   "code.evidence.storage_policy#lines:29-63",
   "code.evidence.project#lines:481-494",
   "code.evidence.project#lines:551-571",
@@ -275,8 +275,8 @@ from = [
   "spec.ledger#heading:## Confidentiality",
   "spec.reproduction#heading:## Replay",
   "code.evidence.replay#lines:31-111",
-  "code.evidence.replay#lines:412-426",
-  "code.evidence.replay#lines:322-387",
+  "code.evidence.replay#lines:413-427",
+  "code.evidence.replay#lines:323-388",
 ]
 note = "A large encrypted result is published as a replay stream of bounded parts without the project key, and a clone that fetches the same input restores it."
 
@@ -285,8 +285,8 @@ id = "test-replay-restores-directory-from-mixed-inputs"
 at = "lines:1293-1334"
 from = [
   "spec.reproduction#heading:## Replay",
-  "code.evidence.replay#lines:322-387",
-  "code.evidence.replay#lines:428-464",
+  "code.evidence.replay#lines:323-388",
+  "code.evidence.replay#lines:429-465",
 ]
 note = "A directory result whose inputs are a directory and a file is restored by replay once a clone holds both inputs."
 
@@ -331,7 +331,7 @@ at = "lines:302-345"
 from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.commands#lines:301-375",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
 ]
 note = "An empty update reports only the absence of runs. Status still explains the unpinned claim once."
 
@@ -340,7 +340,7 @@ id = "rendered-definition-diff"
 at = "lines:347-387"
 from = [
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:513-554",
+  "code.evidence-cli.commands#lines:514-555",
 ]
 note = "Definition-only output includes the change in a template member's derivation."
 
@@ -351,7 +351,7 @@ from = [
   "spec.reproduction#heading:## What It Is to Reproduce a Version",
   "formal.core.identity#marker:snapshots",
   "code.evidence-cli.commands#lines:184-232",
-  "code.evidence.reproduce#lines:467-515",
+  "code.evidence.reproduce#lines:468-516",
 ]
 
 [[evidence]]
@@ -360,7 +360,7 @@ at = "lines:1513-1541"
 from = [
   "spec.interfaces#heading:### Commands",
   "spec.model#heading:## Unreliable Evidence",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
 ]
 note = "Status lists a marked entry with its reason and a citing entry with its ground, while neither counts as knowledge needing attention."
 

@@ -15,7 +15,7 @@ at = "lines:21-64"
 from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.interfaces#heading:### One Subject per File",
-  "code.evidence.format.schema#lines:35-178",
+  "code.evidence.format.schema#lines:36-179",
 ]
 note = "The definition's fixed top-level keys by concept, whether written in an evidence file or rendered by a template; unknown keys are errors, and the definition holds no state."
 
@@ -62,42 +62,42 @@ note = "An entry with a generation method describes a production. A claim can ci
 
 [[evidence]]
 id = "production-kind"
-at = "lines:635-740"
+at = "lines:635-750"
 from = [
   "spec.interfaces#heading:### Productions",
   "spec.updating#heading:## What a Run Sees",
   "spec.updating#heading:## Definition revisions and execution observations",
   "formal.core.production#marker:preparation",
 ]
-note = "The keys of `[commands.<name>]`: the command itself, its verification, reproduction, and refresh settings."
+note = "The keys of `[commands.<name>]`: the command itself, its verification, reproduction, and refresh settings. A command declares that it reports a lineage by naming `{lineage}` in `run`."
 
 [[evidence]]
 id = "uses-previous-subject"
-at = "lines:691-727"
+at = "lines:701-737"
 from = ["spec.interfaces#heading:### Placeholders", "spec.ledger#heading:## Confidentiality"]
 note = "Whether the method reads `{subject}`, its own previous result, in any expanded field."
 
 [[evidence]]
 id = "action"
-at = "lines:742-831"
+at = "lines:752-841"
 from = "spec.interfaces#heading:### Productions"
 note = "The verification, reproduction, and refresh tables of a command; unset execution settings of `reproduce` come from the command."
 
 [[evidence]]
 id = "locator-value"
-at = "lines:844-852"
+at = "lines:854-862"
 from = ["spec.interfaces#heading:### Productions", "spec.interfaces#heading:### Placeholders"]
 note = "A locator value: fixed text or a command whose trimmed output is the value."
 
 [[evidence]]
 id = "reference"
-at = "lines:854-868"
+at = "lines:864-878"
 from = "spec.interfaces#heading:### Claims and Citations"
 note = "A reference: its target with an optional path, fixed revision, and selector, written as text or as a table."
 
 [[evidence]]
 id = "ref-version"
-at = "lines:1090-1098"
+at = "lines:1100-1108"
 from = [
   "spec.model#heading:## Claims and Citations",
   "spec.freshness#heading:## The Present Version",
@@ -106,7 +106,7 @@ note = "A citation follows the present version or is fixed to a revision."
 
 [[evidence]]
 id = "reference-accessors"
-at = "lines:957-1014"
+at = "lines:967-1024"
 from = [
   "spec.interfaces#heading:### Claims and Citations",
   "spec.interfaces#heading:### Placeholders",
@@ -115,32 +115,32 @@ note = "The parts of a reference, the version it resolves to and whether it is f
 
 [[evidence]]
 id = "format"
-at = "lines:1100-1160"
+at = "lines:1110-1170"
 from = ["spec.model#heading:## Pieces of Knowledge", "spec.interfaces#heading:### Keys by Concept"]
 note = "The subject formats and their inference from the path; directories and binary files are not text."
 
 [[evidence]]
 id = "interval"
-at = "lines:1162-1218"
+at = "lines:1172-1228"
 from = "spec.interfaces#heading:### Durations"
 note = "Durations with fixed units, where a day is 24 hours and a week 7 days; months, years, zero, and negative durations are rejected."
 
 [[evidence]]
 id = "test-durations-parse"
-at = "lines:1220-1244"
-from = ["spec.interfaces#heading:### Durations", "code.evidence.format.evid#lines:1175-1191"]
+at = "lines:1230-1254"
+from = ["spec.interfaces#heading:### Durations", "code.evidence.format.evid#lines:1185-1201"]
 note = "Tests that fixed units parse, including combined forms, and that calendar units and non-positive durations are rejected."
 
 [[evidence]]
 id = "test-durations-display"
-at = "lines:1246-1250"
-from = ["spec.interfaces#heading:### Durations", "code.evidence.format.evid#lines:1166-1173"]
+at = "lines:1256-1260"
+from = ["spec.interfaces#heading:### Durations", "code.evidence.format.evid#lines:1176-1183"]
 note = "Tests that durations are displayed in the written form."
 
 [[evidence]]
 id = "test-reference-shorthand"
-at = "lines:1252-1262"
-from = ["spec.interfaces#heading:### Claims and Citations", "code.evidence.format.evid#lines:870-955"]
+at = "lines:1262-1272"
+from = ["spec.interfaces#heading:### Claims and Citations", "code.evidence.format.evid#lines:880-965"]
 note = "Tests that a shorthand reference with a path, fixed revision, and selector parses into its parts and prints back unchanged."
 
 [[evidence]]
@@ -193,13 +193,13 @@ note = "Iterate over claims, including query-only claims, and find one by its no
 
 [[evidence]]
 id = "execution-settings"
-at = "lines:833-842"
+at = "lines:843-852"
 from = "spec.interfaces#heading:### Productions"
 note = "The execution settings shared by the steps of a command."
 
 [[evidence]]
 id = "reference-forms"
-at = "lines:870-1088"
+at = "lines:880-1098"
 from = "spec.interfaces#heading:### Claims and Citations"
 note = "Parses and prints the shorthand `target[:path][@sha256:…][#selector]`, and reads the table form."
 

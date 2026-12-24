@@ -58,8 +58,9 @@ from = [
   "test.evidence.query#lines:238-260",
   "spec.model#heading:## Unreliable Evidence",
   "test.evidence.unreliable#lines:206-275",
+  "test.evidence.lineage#lines:121-166",
 ]
-note = "Graph edges expose the reference fields of inputs and citations, `SELECTS` edges the query that selects their target, `DEFINED_BY` edges the derivation of rendered knowledge, and `READS` edges the template's `each.from`. `INHERITS_UNRELIABLE` edges lead straight to the marked entry. The tests check the reference, `SELECTS` and `INHERITS_UNRELIABLE` edges."
+note = "Graph edges expose the reference fields of inputs and citations, `SELECTS` edges the query that selects their target, `DEFINED_BY` edges the derivation of rendered knowledge, and `READS` edges the template's `each.from`. `INHERITS_UNRELIABLE` edges lead straight to the marked entry. The tests check the reference, `SELECTS` and `INHERITS_UNRELIABLE` edges. Their `lines` come from the lineage of a command."
 
 [[evidence]]
 id = "queries"

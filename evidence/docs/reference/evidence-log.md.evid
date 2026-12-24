@@ -75,7 +75,7 @@ from = [
   "spec.ledger#heading:## Records",
   "spec.ledger#heading:## History",
   "spec.interfaces#heading:### Output",
-  "code.evidence-cli.commands#lines:483-511",
+  "code.evidence-cli.commands#lines:484-512",
   "code.evidence.distributed.inspect#lines:19-41",
   "code.evidence.distributed.inspect#lines:43-71",
   "code.evidence.distributed.inspect#lines:161-216",
@@ -105,7 +105,7 @@ at = "heading:## Examples"
 from = [
   "spec.ledger#heading:## History",
   "spec.ledger#heading:### Merging and Conflicts",
-  "code.evidence-cli.commands#lines:483-511",
+  "code.evidence-cli.commands#lines:484-512",
   "code.evidence.distributed.worktree#lines:2848-2878",
   "test.evidence-cli.distributed#lines:442-523",
   "test.evidence-cli.distributed#lines:940-997",

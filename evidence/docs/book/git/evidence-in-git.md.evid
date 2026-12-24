@@ -70,7 +70,7 @@ at = "heading:## Restoring a Fresh Checkout"
 from = [
   "spec.ledger#heading:## Sharing Through Git and Peers",
   "spec.reproduction#heading:## How a Recipient Obtains Content",
-  "code.evidence-cli.commands#lines:382-470",
+  "code.evidence-cli.commands#lines:382-471",
   "code.evidence.distributed.worktree#lines:1907-1959",
   "code.evidence.adoption#lines:392-394",
   "test.evidence-cli.cli#lines:1129-1220",

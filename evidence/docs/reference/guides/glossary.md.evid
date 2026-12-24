@@ -44,7 +44,7 @@ from = [
   "spec.updating#heading:## Conditions for Adoption",
   "spec.updating#heading:## When a Run Fails",
   "code.evidence.update",
-  "code.evidence.update#lines:1207-1245",
+  "code.evidence.update#lines:1228-1266",
   "doc.reference.guides.glossary#heading:## Journal",
 ]
 note = "Adoption commits subject and run record in one journal transaction, and a failed run or a result rejected by `verify` or `schema` adopts nothing, as Updating defines and the update's adopt and failure paths implement."
@@ -95,7 +95,7 @@ from = [
   "spec.extensions.assess#heading:## Broad Ranges",
   "code.evidence.format.config#lines:18-42",
   "code.evidence.coverage#lines:160-177",
-  "code.evidence.coverage#lines:263-359",
+  "code.evidence.coverage#lines:263-375",
   "doc.reference.guides.config-file#lines:1",
   "doc.book.tools.coverage#lines:1",
 ]
@@ -135,7 +135,7 @@ from = [
   "spec.extensions.assess#heading:## Claim Coverage",
   "spec.extensions.assess#heading:## Usage Coverage",
   "code.evidence.assessment#lines:258-265",
-  "code.evidence.coverage#lines:344-359",
+  "code.evidence.coverage#lines:360-375",
   "code.evidence-assess.coverage#lines:50-82",
   "doc.book.tools.coverage#lines:1",
   "code.evidence.coverage#lines:180-247",
@@ -227,7 +227,7 @@ from = [
   "spec.interfaces#heading:### Keys by Concept",
   "spec.interfaces#heading:### Targets",
   "spec.ledger#heading:## History",
-  "code.evidence.format.document#lines:692-703",
+  "code.evidence.format.document#lines:714-725",
   "code.evidence.workspace#lines:869-997",
   "code.evidence-ledger.record#lines:174-177",
   "code.evidence.derivation#lines:53-59",
@@ -255,7 +255,7 @@ at = "heading:## Fixed revision"
 from = [
   "spec.interfaces#heading:### Claims and Citations",
   "spec.freshness#heading:## The Present Version",
-  "code.evidence.format.evid#lines:1090-1098",
+  "code.evidence.format.evid#lines:1100-1108",
   "code.evidence.snapshot#lines:517-557",
 ]
 note = "A citation with `revision = \"sha256:…\"` names one snapshot permanently, so later changes to the cited subject do not make it stale, as the citations section defines and the fixed citation resolution implements."
@@ -267,7 +267,7 @@ from = [
   "spec.freshness#heading:## The State of Knowledge",
   "spec.interfaces#heading:### Commands",
   "code.evidence.status#lines:26-70",
-  "code.evidence-cli.commands#lines:382-448",
+  "code.evidence-cli.commands#lines:382-449",
   "doc.book.basics.checking-status#lines:1",
 ]
 note = "The knowledge states `due`, `suspect`, `stale`, `modified`, `failed`, `missing` and `broken`, with `ok` knowledge not listed by status, are the states The State of Knowledge defines and the health type and status command implement."
@@ -278,7 +278,7 @@ at = "heading:## Input"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.freshness#heading:## The Currency of Generated Knowledge",
-  "code.evidence.update#lines:754-848",
+  "code.evidence.update#lines:755-849",
   "code.evidence.status#lines:665-722",
   "code.evidence.storage_policy#lines:66-85",
 ]
@@ -291,7 +291,7 @@ from = [
   "spec.updating#heading:## Choosing What Runs",
   "spec.interfaces#heading:### Durations",
   "code.evidence.status#lines:602-636",
-  "code.evidence.format.evid#lines:1162-1218",
+  "code.evidence.format.evid#lines:1172-1228",
 ]
 note = "A production's `interval` makes its knowledge `due` once it has elapsed since the last run, and without one a production runs only on change or request, as Choosing What Runs defines and the due reason and duration type implement."
 
@@ -321,6 +321,15 @@ from = [
 note = "The Ledger identifies records by content, keeps them immutable with per-ID history, transfers only by adding, separates structure from confidential content, and leaves acceptance to the receiver, as AGENTS.md and the Ledger chapter state and the distributed module implements."
 
 [[evidence]]
+id = "lineage"
+at = "heading:## Lineage"
+from = [
+  "spec.model#heading:### Lineage",
+  "doc.reference.guides.evid-format#heading:#### Narrowing a Mark Through a Command ({lineage})",
+]
+note = "What a command reports about its output through `{lineage}`, used to limit the reach of a mark."
+
+[[evidence]]
 id = "local-only"
 at = "heading:## Local-only"
 from = [
@@ -338,8 +347,8 @@ at = "heading:## Locator"
 from = [
   "spec.reproduction#heading:## Reconstruction",
   "spec.interfaces#heading:### Productions",
-  "code.evidence.format.evid#lines:844-852",
-  "code.evidence.exec#lines:246-272",
+  "code.evidence.format.evid#lines:854-862",
+  "code.evidence.exec#lines:249-275",
 ]
 note = "Locator values, fixed or computed after a successful run, are published in the record of an acquisition with `reproduce` and expanded as `{locate.KEY}`, as Reconstruction defines and the locator evaluation and acquisition record implement."
 
@@ -424,7 +433,7 @@ at = "heading:## Pin"
 from = [
   "spec.freshness#heading:## Remembering a Judgment",
   "spec.updating#heading:## Updating and Pinning",
-  "code.evidence.format.state#lines:370-397",
+  "code.evidence.format.state#lines:439-466",
   "code.evidence.pin#lines:249-291",
   "doc.book.basics.citing-knowledge#lines:1",
   "code.evidence.pin#lines:31-122",
@@ -436,8 +445,8 @@ id = "placeholder"
 at = "heading:## Placeholder"
 from = [
   "spec.interfaces#heading:### Placeholders",
-  "code.evidence.format.template#lines:20-40",
-  "code.evidence.format.template#lines:88-120",
+  "code.evidence.format.template#lines:21-41",
+  "code.evidence.format.template#lines:89-121",
   "doc.reference.guides.evid-format#heading:## Placeholders",
 ]
 note = "Placeholders are braced names such as `{output}` and `{input.raw}` expanded when a command runs, with `{{` and `}}` as literal braces, as the Placeholders section defines and the template parser implements."
@@ -458,7 +467,7 @@ at = "heading:## Production"
 from = [
   "agents#heading:### Knowledge Reproducibility Through Evidence",
   "spec.interfaces#heading:### Productions",
-  "code.evidence.format.state#lines:280-309",
+  "code.evidence.format.state#lines:280-312",
   "doc.book.basics.recording-knowledge#lines:1",
 ]
 note = "A production, named by `by` and defined in `[commands.<name>]`, writes the subject, and its command, input versions and locator values are recorded with each run as the evidence of generated knowledge, as AGENTS.md and Productions define and the production and run record types implement."
@@ -521,8 +530,8 @@ from = [
   "spec.reproduction#heading:## Replay",
   "spec.ledger#heading:## Confidentiality",
   "spec.extensions.assess#heading:## External Re-examination",
-  "code.evidence.replay#lines:253-320",
-  "code.evidence.replay#lines:322-387",
+  "code.evidence.replay#lines:254-321",
+  "code.evidence.replay#lines:323-388",
   "doc.book.internals.replay#lines:1",
 ]
 note = "Replay opens an encrypted accepted version with a key derived from the exact bytes of its inputs, whereas `.asse` evaluation reports provide the digests and parameters needed for independent external re-examination."
@@ -533,9 +542,9 @@ at = "heading:## Run"
 from = [
   "spec.updating#heading:## The Life of a Run",
   "spec.updating#heading:## When a Run Fails",
-  "code.evidence.format.state#lines:280-309",
-  "code.evidence.format.state#lines:352-368",
-  "code.evidence.format.state#lines:454-481",
+  "code.evidence.format.state#lines:280-312",
+  "code.evidence.format.state#lines:421-437",
+  "code.evidence.format.state#lines:523-550",
   "code.evidence.update",
 ]
 note = "A run is one execution of a production; a success records method, input versions and locator values and is adopted, a failure is kept as a failed attempt only, and an identical result is `unchanged`, as The Life of a Run and When a Run Fails define and the run record, failed attempt and run status implement."
@@ -546,7 +555,7 @@ at = "heading:## Selector"
 from = [
   "spec.interfaces#heading:## Selectors",
   "spec.model#heading:## Parts of Knowledge",
-  "code.span-select.lib#lines:204-235",
+  "code.span-select.lib#lines:206-237",
   "doc.reference.guides.evid-format#heading:## Selectors",
 ]
 note = "A selector names part of a document as text or a single-key table, in `at` of an entry or a reference, as Selectors defines and the selector type implements."
@@ -635,7 +644,7 @@ at = "heading:## Version"
 from = [
   "spec.ledger#heading:## History",
   "spec.interfaces#heading:### Targets",
-  "code.evidence-cli.commands#lines:483-511",
+  "code.evidence-cli.commands#lines:484-512",
   "code.evidence.distributed.inspect#lines:145-159",
   "code.evidence.distributed.worktree#lines:2825-2846",
   "test.evidence-cli.distributed#lines:1528-1594",

@@ -56,7 +56,9 @@ run even when other commands refuse to start.
 
 **Unreliable evidence**, formatted as `unreliable  ID#ENTRY  REASON` for an entry
 [marked `unreliable`](guides/evid-format.md#unreliable-evidence-unreliable) and as
-`unreliable  ID#ENTRY  rests on ID#ENTRY: REASON` for an entry that inherits the mark. These
+`unreliable  ID#ENTRY  rests on ID#ENTRY: REASON` for an entry that inherits the mark. When a
+command reports the [lineage](guides/evid-format.md#narrowing-a-mark-through-a-command-lineage) of
+its output, the affected lines follow as `(lines 2-3, 7, according to the command)`. These
 entries are listed whatever their health, and leave it unchanged.
 
 **Interrupted adoptions:** `N interrupted adoption(s) will be completed by the next
@@ -115,7 +117,8 @@ confirmed), `pinned_subject`, `pinned_at`, `pinned_by`, and `reasons` (`code`, `
 `diagnostics` entries contain `severity`, `code`, `file`, `line`, `pointer`, and
 `message`; `distributed` entries contain `id`, `code`, and `message`. `unreliable` is present when
 an entry is marked or inherits a mark. Its entries contain `id`, `entry`, `reason` (when the entry
-itself is marked), and `grounds` (`id`, `entry`, and `reason` of each marked entry it rests on).
+itself is marked), and `grounds` (`id`, `entry`, and `reason` of each marked entry it rests on, and
+`lines` when the lineage of a command limits the mark to them).
 
 `commands` entries contain `name`, `reasons`, and available `succeeded_at` and
 `failed_at` values. Knowledge rendered by a template carries its `derivation`. A claim can

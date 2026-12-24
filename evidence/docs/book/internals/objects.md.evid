@@ -20,7 +20,7 @@ from = [
   "code.evidence-ledger.objects.store#lines:188-214",
   "code.evidence-ledger.objects.chunks#lines:1-11",
   "code.evidence.layout#lines:512-515",
-  "code.evidence.replay#lines:316-320",
+  "code.evidence.replay#lines:317-321",
 ]
 note = "The local store keeps blobs, trees, and sealed objects for this worktree, the shared plain, replay, and pins stores hold manifests of at most 4 MiB parts for peers and Git, and the identity never depends on the storage."
 

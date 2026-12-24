@@ -251,6 +251,7 @@ The command refers to what it is given through placeholders in its arguments, wh
 | `{input.NAME}`, `{input.NAME.snapshot}` | the copy of input `NAME`, and the snapshot ID of the version copied |
 | `{subject}` | the copy of the present version of the subject, if any |
 | `{output}` | where the command writes the new subject (and the candidate path in `[commands.<name>.verify]`) |
+| `{lineage}` | where the command reports which parts of the new subject rest on which parts of its inputs |
 | `{context}` | a JSON document (version 2) describing the run: evidence ID, run ID, command name, content mode, optional `title` from `meta.title`, subject path and snapshot, evidence file path, output path, inputs with their ID, name, path, snapshot, storage class, reference, and fixed flag, and previous snapshot and locators |
 | `{id}`, `{dir}`, `{root}` | the Ledger evidence ID, the evidence file's directory, the project root |
 | `{cache}` | a directory of this knowledge that persists from run to run |
@@ -286,6 +287,17 @@ After the command succeeds and passes well-formedness, schema, and verification 
 placeholders filled in (without `{env.NAME}`), and locator commands run in the same way as the
 command itself, with their trimmed standard output recorded as the value.
 
+### Collecting the Lineage
+
+Naming `{lineage}` in `run` declares that the command reports the
+[lineage](model.md#lineage) of its output. The path is in the scratch directory of the run and
+nothing exists there yet. Once the command has succeeded, Core reads the file, checks it against
+the [fixed format](interfaces.md#lineage), and locates every part it names in the candidate subject
+and in the exact input versions. What it located is recorded with the run and shared as the run is,
+so the lineage of confidential knowledge stays confidential. The file itself is discarded.
+
+Running `reproduce.run` for a recorded version reports no lineage, because it is another command.
+
 ## Definition revisions and execution observations
 
 For each successful execution Core records the exact definition digest and path, producer
@@ -316,6 +328,7 @@ what a run may yield is part of what defines generated knowledge.
 | the command succeeded | it started, exited with status 0, and finished within its time limit |
 | the subject was written | `{output}` exists and contains no symbolic links |
 | the subject is well-formed | a generated JSON, JSON Lines, or TOML subject parses as its format |
+| the lineage is valid | a command that names `{lineage}` wrote it there in the [fixed format](interfaces.md#lineage), and every part it names exists in the candidate or in what `from` selects |
 | the subject satisfies its schema | the candidate passes the schema captured for the run, including local `$ref` targets, and the same fingerprint still applies at the adoption check |
 | the subject is accepted | `[commands.<name>.verify]`, if declared, exits with status 0 and leaves the candidate's kind and digest unchanged |
 | the locator is known | every `[commands.<name>.reproduce].locate` entry evaluated without error |

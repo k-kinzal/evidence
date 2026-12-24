@@ -222,13 +222,13 @@ note = "Require a matching pin for each resolved citation. Check the Ledger ID o
 
 [[evidence]]
 id = "reliability-notices"
-at = "lines:974-1011"
-from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:177-195"]
+at = "lines:974-1014"
+from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:271-294"]
 note = "Report an entry's own mark, each marked entry it rests on, and fixed references whose version the marks do not describe, as the notices `unreliable`, `unreliable-ground` and `reliability-unknown`."
 
 [[evidence]]
 id = "current-difference"
-at = "lines:1013-1071"
+at = "lines:1016-1074"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.freshness#heading:## The State of Knowledge",
@@ -238,7 +238,7 @@ note = "For a citation fixed to a revision, a notice of whether the cited part i
 
 [[evidence]]
 id = "pending-reference"
-at = "lines:1073-1115"
+at = "lines:1076-1118"
 from = [
   "spec.freshness#heading:## The Present Version",
   "spec.freshness#heading:## The State of Knowledge",

@@ -1,0 +1,44 @@
+"$schema" = "https://evidence-cli.github.io/schemas/v1/evid.schema.json"
+id = "code.evidence.format.lineage"
+subject = "../../../../../crates/evidence/src/format/lineage.rs"
+visibility = "public"
+
+[[evidence]]
+id = "types"
+at = "lines:1-42"
+from = "spec.interfaces#heading:### Lineage"
+note = "The header with `version` and `complete`, an entry with `at` and `from`, and a named part of an input. Unknown keys are errors."
+
+[[evidence]]
+id = "ground-text"
+at = "lines:44-81"
+from = [
+  "spec.interfaces#heading:### Lineage",
+  "spec.interfaces#heading:## Selectors",
+]
+note = "An input name, optionally followed by `#` and a shorthand selector, with the matching schema pattern. A present `at` cannot be null."
+
+[[evidence]]
+id = "parse"
+at = "lines:83-109"
+from = "spec.interfaces#heading:### Lineage"
+note = "Reads the header and then the entries, ignores blank lines, and names the line of an error."
+
+[[evidence]]
+id = "test-schema-agreement"
+at = "lines:111-145"
+from = [
+  "spec.interfaces#heading:### Lineage",
+  "code.evidence.format.schema#lines:189-208",
+]
+note = "The published schema and the reader accept and reject the same lines."
+
+[[evidence]]
+id = "test-header-first"
+at = "lines:147-155"
+from = "spec.interfaces#heading:### Lineage"
+note = "A lineage without a header is rejected, and an error names its line."
+
+[meta]
+title = "crates/evidence/src/format/lineage.rs"
+tags = ["code"]

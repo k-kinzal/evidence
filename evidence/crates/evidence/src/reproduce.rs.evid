@@ -59,7 +59,7 @@ note = "Check each recorded slot, materialized name and selection and deliver th
 
 [[evidence]]
 id = "previous-context"
-at = "lines:385-466"
+at = "lines:385-467"
 from = [
   "spec.updating#heading:## What a Run Sees",
   "spec.reproduction#heading:## Selecting the execution to reproduce",
@@ -68,7 +68,7 @@ from = [
 
 [[evidence]]
 id = "typed-result"
-at = "lines:467-515"
+at = "lines:468-516"
 from = [
   "spec.reproduction#heading:## What It Is to Reproduce a Version",
   "formal.core.identity#marker:snapshots",
@@ -77,7 +77,7 @@ from = [
 
 [[evidence]]
 id = "scratch"
-at = "lines:517-585"
+at = "lines:518-586"
 from = [
   "spec.reproduction#heading:## Selecting the execution to reproduce",
   "spec.reproduction#heading:## What It Is to Reproduce a Version",

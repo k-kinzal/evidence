@@ -194,3 +194,48 @@ pub(crate) fn resolve(
     }
     selected.ok_or_else(|| SelectError::NoMatch(format, query.into()))
 }
+
+/// Source ranges of every record and field.
+#[derive(Debug)]
+pub(crate) struct Table {
+    format: &'static str,
+    records: Vec<(Range<usize>, Vec<Range<usize>>)>,
+}
+
+impl Table {
+    pub(crate) fn read(
+        text: &str,
+        delimiter: u8,
+        format: &'static str,
+    ) -> Result<Self, SelectError> {
+        let mut source = Records::new(text, delimiter, format);
+        let mut records: Vec<(Range<usize>, Vec<Range<usize>>)> = Vec::new();
+        while let Some((bytes, fields)) = source.record()? {
+            if records
+                .first()
+                .is_some_and(|(_, f)| f.len() != fields.len())
+            {
+                return Err(source.invalid("records have different numbers of fields"));
+            }
+            records.push((bytes, fields.into_iter().map(|(bytes, _)| bytes).collect()));
+        }
+        Ok(Self { format, records })
+    }
+
+    pub(crate) fn find(&self, query: &str) -> Result<Range<usize>, SelectError> {
+        let fragment = fragment(query)
+            .ok_or_else(|| SelectError::InvalidSelection(self.format, query.into()))?;
+        match fragment {
+            Fragment::Rows(first, last) => self
+                .records
+                .get(first - 1)
+                .zip(self.records.get(last - 1))
+                .map(|((first, _), (last, _))| first.start..last.end),
+            Fragment::Cell(row, column) => self
+                .records
+                .get(row - 1)
+                .and_then(|(_, fields)| fields.get(column - 1).cloned()),
+        }
+        .ok_or_else(|| SelectError::NoMatch(self.format, query.into()))
+    }
+}

@@ -4,13 +4,16 @@
 //! never decides whether anything is correct. It is separate from freshness, so it changes
 //! neither the state of a claim nor what an update runs.
 
+use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+use evidence_ledger::objects::ObjectRef;
 use serde::Serialize;
-use span_select::Span;
 
-use crate::format::{Evidence, EvidenceEntry, Reference, Selector};
+use crate::format::{Evidence, EvidenceEntry, FromRefs, LineRange, ObjectId, Reference, Selector};
+use crate::lineage::Area;
 use crate::snapshot::Resolver;
+use crate::state::Lineage;
 use crate::workspace::Knowledge;
 
 /// An entry marked `unreliable` that another entry rests on, directly or through others.
@@ -22,6 +25,33 @@ pub struct UnreliableGround {
     pub entry: String,
     /// The author's reason.
     pub reason: String,
+    /// Lines of the subject that rest on it, when the command that yields the subject reports
+    /// the lineage of its output. Empty: everything the entry covers.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub lines: Vec<LineRange>,
+}
+
+impl UnreliableGround {
+    /// Names the affected lines and who says so, to follow a message about this ground.
+    /// Empty when everything the entry covers is affected.
+    pub fn extent(&self) -> String {
+        if self.lines.is_empty() {
+            return String::new();
+        }
+        let noun = match self.lines.as_slice() {
+            [one] if one.start == one.end => "line",
+            _ => "lines",
+        };
+        format!(
+            " ({noun} {}, according to the command)",
+            join_lines(&self.lines, ", ")
+        )
+    }
+}
+
+pub(crate) fn join_lines(lines: &[LineRange], separator: &str) -> String {
+    let lines: Vec<_> = lines.iter().map(ToString::to_string).collect();
+    lines.join(separator)
 }
 
 /// An entry that is marked `unreliable`, rests on one that is, or both.
@@ -66,10 +96,41 @@ impl Node {
 #[derive(Debug, Default)]
 pub(crate) struct Reliability {
     marked: BTreeMap<Node, UnreliableGround>,
-    /// Marked entries each entry rests on. A marked entry reaches itself.
-    reached: BTreeMap<Node, BTreeSet<Node>>,
+    /// Marked entries each entry rests on, with the part of its subject that does. A marked
+    /// entry reaches itself.
+    reached: BTreeMap<Node, BTreeMap<Node, Area>>,
+    /// Lines of what a command yields that rest on a marked entry, where its lineage tells.
+    lines: BTreeMap<(Node, Node), Vec<LineRange>>,
     /// References fixed to a version that the present marks do not describe.
     undetermined: BTreeMap<Node, BTreeSet<String>>,
+}
+
+/// The present version of a subject.
+#[derive(Default)]
+struct Present {
+    object: Option<ObjectRef>,
+    text: Option<String>,
+}
+
+impl Present {
+    fn of(resolver: &Resolver<'_>, knowledge: &Knowledge) -> Self {
+        let Ok(version) = resolver.current(knowledge) else {
+            return Self::default();
+        };
+        Self {
+            object: Some(version.object()),
+            text: resolver.text(&version, None).ok(),
+        }
+    }
+}
+
+/// An entry that rests on some knowledge, and the reference that says so.
+struct Citing<'a> {
+    node: Node,
+    knowledge: &'a Knowledge,
+    entry: &'a EvidenceEntry,
+    alias: Option<&'a str>,
+    reference: &'a Reference,
 }
 
 impl Reliability {
@@ -78,7 +139,8 @@ impl Reliability {
     pub(crate) fn trace(resolver: &Resolver<'_>) -> Self {
         let ws = resolver.ws;
         let mut found = Self::default();
-        let mut entries = HashMap::new();
+        let mut citing: HashMap<&str, Vec<Citing<'_>>> = HashMap::new();
+        let mut marked = Vec::new();
         for knowledge in ws.knowledge() {
             for entry in &knowledge.definition.evidence {
                 let node = Node::of(knowledge, entry);
@@ -89,67 +151,99 @@ impl Reliability {
                             id: knowledge.id.clone(),
                             entry: entry.key(),
                             reason: reason.clone(),
+                            lines: Vec::new(),
                         },
                     );
+                    marked.push((node.clone(), knowledge, entry));
                 }
-                entries.insert(node, (knowledge, entry));
-            }
-        }
-        if found.marked.is_empty() {
-            return found;
-        }
-
-        let mut citing: HashMap<&str, Vec<(Node, &Reference)>> = HashMap::new();
-        for knowledge in ws.knowledge() {
-            for entry in &knowledge.definition.evidence {
-                for reference in entry.from.refs() {
+                for (alias, reference) in entry.from.entries() {
                     if let Some(target) = ws.resolve_ref(knowledge, reference) {
-                        citing
-                            .entry(&target.id)
-                            .or_default()
-                            .push((Node::of(knowledge, entry), reference));
+                        citing.entry(&target.id).or_default().push(Citing {
+                            node: node.clone(),
+                            knowledge,
+                            entry,
+                            alias,
+                            reference,
+                        });
                     }
                 }
             }
         }
 
-        let mut texts = HashMap::new();
-        let mut queue: Vec<Node> = found.marked.keys().cloned().collect();
-        for node in &queue {
+        let mut present: HashMap<&str, Present> = HashMap::new();
+        let mut queue = Vec::new();
+        for (node, knowledge, entry) in marked {
+            let subject = present
+                .entry(&knowledge.id)
+                .or_insert_with(|| Present::of(resolver, knowledge));
+            let area = covered(resolver, knowledge, entry, subject);
             found
                 .reached
-                .insert(node.clone(), BTreeSet::from([node.clone()]));
+                .insert(node.clone(), BTreeMap::from([(node.clone(), area)]));
+            queue.push(node);
         }
         while let Some(source) = queue.pop() {
-            let Some(&(knowledge, entry)) = entries.get(&source) else {
+            let Some(cited) = ws.get(source.knowledge()) else {
                 continue;
             };
             let origins = found.reached.get(&source).cloned().unwrap_or_default();
-            for (node, reference) in citing.get(source.knowledge()).into_iter().flatten() {
-                if reference.is_fixed()
-                    && reference.revision() != resolver.current_snapshot(knowledge)
+            for by in citing.get(source.knowledge()).into_iter().flatten() {
+                for knowledge in [cited, by.knowledge] {
+                    present
+                        .entry(&knowledge.id)
+                        .or_insert_with(|| Present::of(resolver, knowledge));
+                }
+                let (Some(ground), Some(subject)) =
+                    (present.get(&*cited.id), present.get(&*by.knowledge.id))
+                else {
+                    continue;
+                };
+                if by.reference.is_fixed()
+                    && by.reference.revision() != ground.object.map(|object| object.digest)
                 {
                     found
                         .undetermined
-                        .entry(node.clone())
+                        .entry(by.node.clone())
                         .or_default()
-                        .insert(reference.key());
+                        .insert(by.reference.key());
                     continue;
                 }
-                let text = texts
-                    .entry(source.knowledge().to_owned())
-                    .or_insert_with(|| {
-                        let version = resolver.current(knowledge).ok()?;
-                        resolver.text(&version, None).ok()
-                    });
-                if !meets(resolver, entry.at.as_ref(), reference, text.as_deref()) {
-                    continue;
+                let selected = selected(resolver, by.reference.selector(), ground);
+                let lineage = by.lineage(cited, ground);
+                for (origin, area) in origins.iter().filter(|(_, area)| area.meets(&selected)) {
+                    let area = match (&by.node, &lineage) {
+                        (Node::Claim(..), _) => covered(resolver, by.knowledge, by.entry, subject),
+                        (Node::Command(..), None) => Area::Whole,
+                        (Node::Command(..), Some((name, lineage))) => {
+                            let area = area.within(&selected);
+                            match lineage.reached(name, &area, subject.text.as_deref()) {
+                                Some(area) => area,
+                                None => continue,
+                            }
+                        }
+                    };
+                    let reached = found.reached.entry(by.node.clone()).or_default();
+                    let grew = match reached.entry(origin.clone()) {
+                        Entry::Vacant(entry) => {
+                            entry.insert(area);
+                            true
+                        }
+                        Entry::Occupied(mut entry) => entry.get_mut().extend(area),
+                    };
+                    if grew {
+                        queue.push(by.node.clone());
+                    }
                 }
-                let reached = found.reached.entry(node.clone()).or_default();
-                let before = reached.len();
-                reached.extend(origins.iter().cloned());
-                if reached.len() > before {
-                    queue.push(node.clone());
+            }
+        }
+        for (node, origins) in &found.reached {
+            let Node::Command(id, _) = node else { continue };
+            let Some(text) = present.get(id.as_str()).and_then(|p| p.text.as_deref()) else {
+                continue;
+            };
+            for (origin, area) in origins {
+                if let Some(lines) = area.lines(text) {
+                    found.lines.insert((node.clone(), origin.clone()), lines);
                 }
             }
         }
@@ -179,9 +273,14 @@ impl Reliability {
         self.reached
             .get(node)
             .into_iter()
-            .flatten()
+            .flat_map(BTreeMap::keys)
             .filter(|origin| *origin != node)
-            .filter_map(|origin| self.marked.get(origin).cloned())
+            .filter_map(|origin| {
+                Some(UnreliableGround {
+                    lines: self.lines_of(node, origin).to_vec(),
+                    ..self.marked.get(origin)?.clone()
+                })
+            })
             .collect()
     }
 
@@ -194,42 +293,90 @@ impl Reliability {
             .map(String::as_str)
     }
 
-    /// Every entry and marked entry it rests on, without an entry's own mark.
-    pub(crate) fn edges(&self) -> impl Iterator<Item = (&Node, &Node)> {
-        self.reached.iter().flat_map(|(node, origins)| {
+    /// Every entry and marked entry it rests on, without an entry's own mark, and the lines
+    /// that rest on it when the entry is a command whose lineage tells.
+    pub(crate) fn edges(&self) -> impl Iterator<Item = (&Node, &Node, &[LineRange])> {
+        self.reached.iter().flat_map(move |(node, origins)| {
             origins
-                .iter()
+                .keys()
                 .filter(move |origin| *origin != node)
-                .map(move |origin| (node, origin))
+                .map(move |origin| (node, origin, self.lines_of(node, origin)))
         })
     }
-}
 
-/// Whether a reference selects anything the marked range covers. A whole subject meets every
-/// part of it. A range that cannot be found might be the marked one, so it meets it too until
-/// the entry is repaired.
-fn meets(
-    resolver: &Resolver<'_>,
-    marked: Option<&Selector>,
-    reference: &Reference,
-    text: Option<&str>,
-) -> bool {
-    let (Some(marked), Some(cited), Some(text)) = (marked, reference.selector(), text) else {
-        return true;
-    };
-    let span = |selector| resolver.selections.select(selector, text).map(|(s, _)| s);
-    match (span(marked), span(cited)) {
-        (Ok(marked), Ok(cited)) => overlap(&marked, &cited),
-        _ => true,
+    fn lines_of(&self, node: &Node, origin: &Node) -> &[LineRange] {
+        self.lines
+            .get(&(node.clone(), origin.clone()))
+            .map_or(&[], Vec::as_slice)
     }
 }
 
-/// Compares bytes, since values that share a line are still different values. An empty range,
-/// such as an empty field, meets whatever contains it.
-fn overlap(a: &Span, b: &Span) -> bool {
-    let (a, b) = (&a.bytes, &b.bytes);
-    let within = |x: &std::ops::Range<usize>, y: &std::ops::Range<usize>| {
-        x.is_empty() && y.start <= x.start && x.end <= y.end
+impl<'a> Citing<'a> {
+    /// The input name and lineage of the run that yielded the present subject, when that run
+    /// read the present version of `cited`. The parts a lineage names belong to that version.
+    fn lineage(&self, cited: &Knowledge, ground: &Present) -> Option<(String, &'a Lineage)> {
+        let Node::Command(_, command) = &self.node else {
+            return None;
+        };
+        let run = self.knowledge.state.as_ref()?.adopted_run(command)?;
+        let name = FromRefs::input_name(self.alias, self.reference);
+        let used = run.inputs.get(&name)?;
+        let same = used.id == cited.id
+            && ground.object == Some(crate::state::snapshot_ref(used.snapshot, used.directory));
+        same.then_some((name, run.lineage.as_ref()?))
+    }
+}
+
+/// The part of the present version a selector names. A range that cannot be found might be any
+/// part, so it counts as the whole subject until the entry is repaired.
+fn selected(resolver: &Resolver<'_>, selector: Option<&Selector>, subject: &Present) -> Area {
+    let (Some(selector), Some(text)) = (selector, &subject.text) else {
+        return Area::Whole;
     };
-    a.start < b.end && b.start < a.end || within(a, b) || within(b, a)
+    resolver
+        .selections
+        .select(selector, text)
+        .map_or(Area::Whole, |(span, _)| Area::part(span.bytes))
+}
+
+/// The part of its subject an entry speaks for. A position that holds something else than when
+/// the entry was pinned may no longer be the part its author meant.
+fn covered(
+    resolver: &Resolver<'_>,
+    knowledge: &Knowledge,
+    entry: &EvidenceEntry,
+    subject: &Present,
+) -> Area {
+    let (Some(selector), Some(text)) = (&entry.at, &subject.text) else {
+        return Area::Whole;
+    };
+    let Ok((span, content)) = resolver.selections.select(selector, text) else {
+        return Area::Whole;
+    };
+    let pinned = knowledge
+        .state
+        .as_ref()
+        .and_then(|state| state.pins.get(&entry.key()));
+    if positional(selector)
+        && pinned.is_some_and(|pin| pin.content.fragment != ObjectId::of(content.as_bytes()))
+    {
+        return Area::Whole;
+    }
+    Area::part(span.bytes)
+}
+
+/// Whether a selector counts lines, records or items, and so names another part once something
+/// is inserted before it.
+fn positional(selector: &Selector) -> bool {
+    match selector {
+        Selector::Lines(_) | Selector::Csv(_) | Selector::Tsv(_) | Selector::Jsonl(_) => true,
+        Selector::Json(pointer) | Selector::Yaml(pointer) | Selector::Toml(pointer) => pointer
+            .split('/')
+            .any(|token| !token.is_empty() && token.bytes().all(|b| b.is_ascii_digit())),
+        Selector::Heading(_)
+        | Selector::XPath(_)
+        | Selector::Css(_)
+        | Selector::Text(_)
+        | Selector::Marker(_) => false,
+    }
 }

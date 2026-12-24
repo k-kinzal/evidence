@@ -59,7 +59,7 @@ from = [
   "formal.core.witnesses#marker:typed",
   "formal.core.examples#marker:identity",
   "knowledge.core-cases#lines:65-73",
-  "code.evidence.reproduce#lines:467-515",
+  "code.evidence.reproduce#lines:468-516",
   "code.evidence.snapshot#lines:266-292",
   "code.evidence-ledger.objects.store#lines:935-958",
   "test.evidence.core-correspondence#marker:comparison",
@@ -116,10 +116,10 @@ from = [
   "formal.core.production#marker:transitions",
   "formal.core.examples#marker:production",
   "knowledge.core-cases#lines:89-96",
-  "code.evidence.update#lines:936-983",
-  "code.evidence.update#lines:1127-1179",
+  "code.evidence.update#lines:938-1003",
+  "code.evidence.update#lines:1148-1200",
   "code.evidence.subject-schema#lines:63-156",
-  "code.evidence.update#lines:1358-1387",
+  "code.evidence.update#lines:1384-1413",
   "test.evidence.core-correspondence#marker:comparison",
 ]
 
@@ -138,8 +138,8 @@ from = [
   "formal.core.examples#marker:inputs",
   "knowledge.core-cases#lines:97-100",
   "code.evidence.reproduce#lines:303-383",
-  "code.evidence.update#lines:754-850",
-  "code.evidence.update#lines:1389-1460",
+  "code.evidence.update#lines:755-851",
+  "code.evidence.update#lines:1415-1486",
   "code.evidence.status#lines:665-722",
   "test.evidence.core-correspondence#marker:comparison",
 ]
@@ -220,7 +220,7 @@ from = [
   "code.evidence.status#lines:518-568",
   "code.evidence.status#lines:569-636",
   "code.evidence.update#lines:510-604",
-  "code.evidence.update#lines:1180-1250",
+  "code.evidence.update#lines:1201-1271",
   "test.evidence.core-correspondence#marker:comparison",
 ]
 
@@ -251,7 +251,7 @@ from = [
   "formal.core.examples#marker:boundaries",
   "knowledge.core-cases#lines:170-175",
   "code.evidence.storage_policy#lines:14-85",
-  "code.evidence.update#lines:852-872",
+  "code.evidence.update#lines:853-873",
   "code.evidence.pin#lines:360-387",
   "test.evidence.core-correspondence#marker:comparison",
 ]
@@ -287,8 +287,8 @@ from = [
   "knowledge.core-cases#lines:182-193",
   "code.evidence.status#lines:823-868",
   "code.evidence.status#lines:942-972",
-  "code.evidence.format.evid#lines:997-1014",
-  "code.evidence.format.state#lines:430-452",
+  "code.evidence.format.evid#lines:1007-1024",
+  "code.evidence.format.state#lines:499-521",
   "test.evidence.core-correspondence#marker:comparison",
 ]
 
@@ -306,7 +306,7 @@ from = [
   "knowledge.core-cases#lines:194-201",
   "code.evidence.format.state#lines:168-193",
   "code.evidence.status#lines:569-636",
-  "code.evidence.format.state#lines:261-309",
+  "code.evidence.format.state#lines:261-312",
   "test.evidence.core-correspondence#marker:comparison",
 ]
 
@@ -321,9 +321,9 @@ from = [
   "formal.core.production#marker:execution",
   "formal.core.examples#marker:observations",
   "knowledge.core-cases#lines:202-209",
-  "code.evidence.update#lines:1180-1250",
-  "code.evidence.update#lines:1251-1276",
-  "code.evidence.format.evid#lines:691-727",
+  "code.evidence.update#lines:1201-1271",
+  "code.evidence.update#lines:1272-1302",
+  "code.evidence.format.evid#lines:701-737",
   "test.evidence.core-correspondence#marker:comparison",
 ]
 

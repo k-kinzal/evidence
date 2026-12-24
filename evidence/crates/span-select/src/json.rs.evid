@@ -47,7 +47,7 @@ note = "Validates the whole document as one JSON value without trailing content,
 
 [[evidence]]
 id = "test-locates-values"
-at = "lines:348-373"
+at = "lines:413-438"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.json#lines:43-114",
@@ -58,7 +58,7 @@ note = "Checks values at nested pointers, escaped tokens, escaped member names, 
 
 [[evidence]]
 id = "test-missing-and-invalid"
-at = "lines:375-405"
+at = "lines:440-470"
 from = [
   "spec.interfaces#heading:## Selectors",
   "code.span-select.json#lines:230-290",
@@ -67,6 +67,12 @@ from = [
   "code.span-select.json#lines:323-346",
 ]
 note = "Checks that documents that are not strict JSON (a leading zero, an incomplete exponent, a duplicate key, trailing content) fail even when the selected value is valid, and that missing elements, leading-zero indexes, malformed pointers, and truncated documents fail."
+
+[[evidence]]
+id = "index"
+at = "lines:348-411"
+from = "spec.interfaces#heading:## Selectors"
+note = "Records the range of every value of a document under its pointer in one pass."
 
 [meta]
 title = "crates/span-select/src/json.rs"

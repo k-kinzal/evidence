@@ -19,7 +19,7 @@ from = [
   "spec.reproduction#heading:## What It Is to Reproduce a Version",
   "spec.reproduction#heading:## Knowledge That Cannot Be Reproduced",
   "code.evidence.reproduce#lines:223-383",
-  "code.evidence.reproduce#lines:467-515",
+  "code.evidence.reproduce#lines:468-516",
   "formal.core.reproduction#marker:reconstruction",
 ]
 
@@ -28,7 +28,7 @@ id = "parallel"
 at = "lines:172-211"
 from = [
   "spec.updating#heading:## Order and Parallelism",
-  "code.evidence.update#lines:665-706",
+  "code.evidence.update#lines:666-707",
   "formal.core.planning#marker:stages",
 ]
 
@@ -47,8 +47,8 @@ id = "working-directory"
 at = "lines:253-283"
 from = [
   "spec.reproduction#heading:## Selecting the execution to reproduce",
-  "code.evidence.reproduce#lines:517-585",
-  "code.evidence.reproduce#lines:385-466",
+  "code.evidence.reproduce#lines:518-586",
+  "code.evidence.reproduce#lines:385-467",
 ]
 
 [meta]

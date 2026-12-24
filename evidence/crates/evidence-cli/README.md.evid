@@ -64,7 +64,7 @@ from = [
   "spec.interfaces#heading:### Output",
   "code.evidence-cli.main#lines:51-66",
   "code.evidence-cli.commands#lines:382-394",
-  "code.evidence-cli.commands#lines:580-593",
+  "code.evidence-cli.commands#lines:581-594",
   "code.evidence-cli.output#lines:73-81",
   "test.evidence-cli.cli#lines:389-437",
   "test.evidence-cli.cli#lines:539-549",

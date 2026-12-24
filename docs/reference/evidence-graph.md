@@ -43,7 +43,7 @@ does not declare it, `subject` holds the derived subject path.
 | `INPUT` | `Command` | `Evidence` or `Unresolved` node it reads | Reference fields: `ref`, and optional `path`, `revision`, `at` |
 | `CITES` | `Claim` | `Evidence` or `Unresolved` node it cites | Reference fields: `ref`, and optional `path`, `revision`, `at` |
 | `SELECTS` | `Claim` | `Evidence` or `Claim` node that a [query](guides/evid-format.md#queries-query) in its `from` selects now | `query` |
-| `INHERITS_UNRELIABLE` | `Claim` or `Command` | each `Claim` or `Command` marked [`unreliable`](guides/evid-format.md#unreliable-evidence-unreliable) that it rests on, directly or through others | none |
+| `INHERITS_UNRELIABLE` | `Claim` or `Command` | each `Claim` or `Command` marked [`unreliable`](guides/evid-format.md#unreliable-evidence-unreliable) that it rests on, directly or through others | `lines` of the subject, such as `2-3,7`, when the lineage of a command limits the mark to them |
 
 All edges are directed. `INHERITS_UNRELIABLE` is derived from the others and leads straight to
 the marked entry. `SELECTS` is a weak edge: its target may bear on the claim, but the

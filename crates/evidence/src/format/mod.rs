@@ -8,6 +8,7 @@ mod config;
 mod diagnostic;
 pub(crate) mod document;
 mod evid;
+pub(crate) mod lineage;
 pub(crate) mod schema;
 pub(crate) mod template;
 
@@ -25,7 +26,7 @@ pub use evid::{
     VerifyCommand, VisibilityPolicy,
 };
 pub use evidence_ledger::objects::ObjectId;
-pub use schema::{SnapshotIdSchema, TimestampSchema, config_schema, evid_schema};
+pub use schema::{SnapshotIdSchema, TimestampSchema, config_schema, evid_schema, lineage_schema};
 pub use span_select::{LineRange, Selector, Span};
 
 /// Namespaced values in configuration files, interpreted by their owning extensions.

@@ -814,6 +814,56 @@ stdout = true"#
 }
 // /span:local-execution
 
+#[test]
+fn a_public_run_shares_its_lineage_and_its_marks_narrow_after_checkout() {
+    let repo = Repo::new();
+    repo.write("source", "guess\nfact\n");
+    repo.define(
+        "source",
+        "source",
+        r#"visibility = "public"
+[[evidence]]
+id = "m"
+at = "lines:1"
+unreliable = "estimate""#,
+    );
+    repo.pin("source");
+    repo.define(
+        "out",
+        "out",
+        r#"visibility = "public"
+[evidence]
+by = "make"
+from = "source"
+[commands.make]
+run = ["sh", "-c", """cat "$0" > "$1"
+echo '{{"version":1,"complete":["source"]}}' > "$2"
+echo '{{"at":"lines:1","from":["source#lines:1"]}}' >> "$2"
+echo '{{"at":"lines:2","from":["source#lines:2"]}}' >> "$2"
+""", "{input}", "{output}", "{lineage}"]"#,
+    );
+    let report = repo.update();
+    assert!(!report.has_failures(), "{report:?}");
+    let recorded = |repo: &Repo| {
+        let project = repo.open();
+        let out = project.get("out").unwrap();
+        let status = project.status(out);
+        assert_eq!(status.currency, Currency::Ok, "{status:?}");
+        let grounds = &status.commands[0].unreliable_grounds;
+        assert_eq!(grounds.len(), 1);
+        assert_eq!(grounds[0].lines[0].to_string(), "1");
+        out.state().runs["make"].lineage.clone().unwrap()
+    };
+    let lineage = recorded(&repo);
+    assert_eq!(lineage.links.len(), 2);
+
+    let checkout = public_checkout(&repo, &["source.evid", "out.evid"]);
+    let report = checkout.update();
+    assert!(report.runs.is_empty(), "{report:?}");
+    assert_eq!(checkout.read("out"), "guess\nfact\n");
+    assert_eq!(recorded(&checkout), lineage);
+}
+
 // span:legacy
 #[test]
 fn earlier_public_runs_keep_their_address_and_reproduce_after_checkout() {

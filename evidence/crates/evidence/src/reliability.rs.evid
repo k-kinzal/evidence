@@ -5,7 +5,7 @@ visibility = "public"
 
 [[evidence]]
 id = "module-header"
-at = "lines:1-14"
+at = "lines:1-17"
 from = [
   "spec.model#heading:## Unreliable Evidence",
   "agents#heading:### Verification of Evidence Correctness",
@@ -14,36 +14,53 @@ note = "Module documentation and imports: the mark is the author's declaration, 
 
 [[evidence]]
 id = "reported-types"
-at = "lines:16-40"
-from = "spec.model#heading:## Unreliable Evidence"
-note = "A marked entry with its reason, and an entry that is marked, rests on marked ones, or both."
+at = "lines:19-70"
+from = [
+  "spec.model#heading:## Unreliable Evidence",
+  "spec.model#heading:### Lineage",
+]
+note = "A marked entry with its reason and the lines a lineage limits it to, and an entry that is marked, rests on marked ones, or both. A limited mark is worded as the account of the command."
 
 [[evidence]]
 id = "nodes"
-at = "lines:42-63"
+at = "lines:72-93"
 from = "spec.model#heading:## The Knowledge Graph"
 note = "An entry is identified as a claim or as the command it names, like the nodes of the evidence graph."
 
 [[evidence]]
 id = "trace"
-at = "lines:65-157"
+at = "lines:95-251"
 from = [
   "spec.model#heading:## Unreliable Evidence",
+  "spec.model#heading:### Lineage",
   "spec.freshness#heading:## The Present Version",
+  "code.evidence.lineage#lines:19-93",
 ]
-note = "Carries each mark along citations and inputs until nothing more is reached, so cycles end. An inheriting entry passes marks on by its own range. A reference fixed to another version than the present one is kept as undetermined, and queries are not followed. Without marks no content is read."
+note = "Carries the affected area of each mark along citations and inputs until nothing grows, so cycles end. A claim passes marks on by its own range, and a command by its lineage or as a whole. A reference fixed to another version than the present one is kept as undetermined, and queries are not followed. Without marks no content is read."
 
 [[evidence]]
 id = "listing"
-at = "lines:159-206"
+at = "lines:253-312"
 from = "spec.model#heading:## Unreliable Evidence"
 note = "Lists the entries of a piece of knowledge, the marked entries a node rests on without itself, its undetermined references, and the links for the graph."
 
 [[evidence]]
+id = "lineage-version"
+at = "lines:314-328"
+from = "spec.model#heading:### Lineage"
+note = "A lineage applies only when the adopted run read the present version and kind of the same input."
+
+[[evidence]]
 id = "range-overlap"
-at = "lines:208-235"
+at = "lines:330-340"
+from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.lineage#lines:95-116"]
+note = "The part a citation or input selects, which inherits a mark when the two overlap. A part that cannot be found stands for the whole subject."
+
+[[evidence]]
+id = "covered-part"
+at = "lines:342-382"
 from = "spec.model#heading:## Unreliable Evidence"
-note = "A mark is inherited when the cited and marked ranges share a byte, or an empty one lies within the other. A whole subject meets every part, and a range that cannot be found counts as met."
+note = "The part an entry speaks for. A counted position whose content differs from the pinned one, or a part that cannot be found, stands for the whole subject."
 
 [meta]
 title = "crates/evidence/src/reliability.rs"

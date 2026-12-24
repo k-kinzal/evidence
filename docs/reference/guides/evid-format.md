@@ -492,6 +492,47 @@ cite a better source.
 [`evidence graph`](../evidence-graph.md) can query them, and
 [`allow_unreliable`](../evidence-assess.md#configuration) makes `evidence assess verify` reject them.
 
+#### Narrowing a Mark Through a Command (`{lineage}`)
+
+A command that reads a marked record makes its whole output unreliable, because Evidence does not
+know what the command does. Let the command say which part of the output comes from where by adding
+`{lineage}` to `run`:
+
+```toml
+# west.csv.evid
+[evidence]
+from = "./orders.csv"
+by = "extract"
+
+[commands.extract]
+run = ["python3", "extract.py", "{input}", "{output}", "{lineage}"]
+```
+
+`{lineage}` becomes the path of a file that does not exist yet, like `{output}`. The command writes
+one JSON value per line to it:
+
+```jsonl
+{"version":1,"complete":["orders"]}
+{"at":"csv:row=1","from":[]}
+{"at":"csv:row=2","from":["orders#csv:row=5"]}
+{"at":"csv:row=3","from":["orders#csv:row=2","orders#csv:row=7"]}
+{"from":["orders#csv:cell=2,2"]}
+```
+
+- `at` selects a part of the output, and `from` lists the parts of the inputs it rests on. An
+  aggregate lists every record it covers.
+- Leave out `at` when a value affects the whole output, for example because it decided which
+  records were selected, how they were grouped, or how they were ranked.
+- `complete` names inputs whose every influence is listed. Only then is a marked part that no line
+  names harmless. Without it, such a mark reaches the whole output.
+- Describe every line of the output. A line you leave out inherits every mark that reaches the
+  output. Use `"from": []` for a line that rests on no input, such as a header.
+
+`schemas/lineage.schema.json` defines each line. If the file is missing or invalid, or names a part
+that does not exist, the run fails and the adopted version stays. Evidence cannot check that the
+report is true, so messages about such a mark end with `according to the command`. The report can be
+up to 1 MiB, roughly 20,000 lines like the ones above.
+
 ### Pins and Staleness
 
 A manual citation is *pinned* when it is confirmed against specific versions:
@@ -910,6 +951,7 @@ each `env` value, `cwd`, `stdin`, and `reproduce.locate` of commands and `verify
 | Placeholder | Value | Restrictions |
 |---|---|---|
 | `{output}` | Path the command writes the new subject to; in `verify`, the candidate version. | |
+| `{lineage}` | Path the command writes the [lineage](#narrowing-a-mark-through-a-command-lineage) of its output to. | Only in the command's own `run`. |
 | `{subject}` | Read-only copy of the subject version the run sees. It does not exist before the first adopted version. | |
 | `{root}` | The project root. | |
 | `{dir}` | Directory of the evidence file. | |

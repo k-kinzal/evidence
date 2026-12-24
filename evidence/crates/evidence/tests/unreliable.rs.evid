@@ -32,7 +32,7 @@ note = "A marked claim is stale until pinned and matched afterwards, with its ma
 [[evidence]]
 id = "inherit-by-range"
 at = "lines:157-184"
-from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:208-235"]
+from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:330-366", "code.evidence.lineage#lines:95-116"]
 note = "Citing the marked value, its record, its line or the whole file inherits the mark; citing another value on the same line does not. Citing inside a marked record inherits it."
 
 [[evidence]]
@@ -40,7 +40,7 @@ id = "csv-cells"
 at = "lines:186-204"
 from = [
   "spec.model#heading:## Unreliable Evidence",
-  "code.evidence.reliability#lines:208-235",
+  "code.evidence.reliability#lines:330-366", "code.evidence.lineage#lines:95-116",
   "spec.interfaces#heading:## Selectors",
 ]
 note = "A CSV field is marked on its own, even when it is empty."
@@ -50,7 +50,7 @@ id = "through-claims-and-commands"
 at = "lines:206-257"
 from = [
   "spec.model#heading:## Unreliable Evidence",
-  "code.evidence.reliability#lines:65-157",
+  "code.evidence.reliability#lines:95-251",
   "code.evidence.graph",
 ]
 note = "The mark passes through generated knowledge and several claims, appears in the graph, changes no state, and disappears downstream when the value is given a source."
@@ -64,7 +64,7 @@ note = "Marking a command covers everything it yields and does not run it again.
 [[evidence]]
 id = "cycles"
 at = "lines:277-289"
-from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:65-157"]
+from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:95-251"]
 note = "Claims that cite each other share marks, and an entry is not listed as its own ground."
 
 [[evidence]]
@@ -79,7 +79,7 @@ note = "A query over marked entries and a part no entry covers carry no mark. A 
 [[evidence]]
 id = "lost-range"
 at = "lines:315-326"
-from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:208-235"]
+from = ["spec.model#heading:## Unreliable Evidence", "code.evidence.reliability#lines:330-366", "code.evidence.lineage#lines:95-116"]
 note = "A mark whose own range cannot be found still reaches citations until it is repaired."
 
 [[evidence]]
@@ -87,7 +87,7 @@ id = "fixed-reference"
 at = "lines:328-358"
 from = [
   "spec.model#heading:## Unreliable Evidence",
-  "code.evidence.reliability#lines:65-157",
+  "code.evidence.reliability#lines:95-251",
   "spec.freshness#heading:## The Present Version",
 ]
 note = "A reference fixed to the present version inherits the mark. Once the version differs, it is reported as `reliability-unknown`."
